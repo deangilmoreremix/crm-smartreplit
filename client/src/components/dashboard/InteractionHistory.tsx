@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useContactStore } from '../../store/contactStore';
+import { useDealStore } from '../../store/dealStore';
 import { useNavigate } from 'react-router-dom';
 import { useCommunicationStore } from '../../store/communicationStore';
 import { useDemoDataSafe } from '../../contexts/DemoDataContext';
@@ -33,6 +34,7 @@ interface Interaction {
 const InteractionHistory: React.FC = () => {
   const { isDark } = useTheme();
   const { contacts } = useContactStore();
+  const { deals } = useDealStore();
   const navigate = useNavigate();
   const { showDemoData } = useDemoDataSafe();
   const logs = useCommunicationStore((s) => s.communicationLogs);

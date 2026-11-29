@@ -43,7 +43,7 @@ export async function prepare(page: Page): Promise<Collected> {
       route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) });
     if (url.includes('/auth/v1/')) return json({ data: { session: null }, session: null, user: null });
     // Full-access entitlement for the dev user (.single() expects one object).
-    if (url.includes('/rest/v1/user_entitlements')) {
+    if (/\/rest\/v1\/(smartcrm_)?user_entitlements/.test(url)) {
       return json({ id: 'e2e', email: 'dev@smartcrm.local', package: 'super_admin', openclaw_enabled: true, admin_enabled: true, source: 'local smoke stub' });
     }
     return json([]);

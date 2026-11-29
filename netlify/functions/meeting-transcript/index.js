@@ -175,15 +175,19 @@ async function handler(event, context) {
     // Redact PII from transcript for privacy
     const safeTranscript = redactPII(transcript);
     
-    // Get AI provider configuration from user settings or environment
-    const { data: userData, error: userError } = await getSupabaseClient()
+    // The user's own OpenAI key (user_api_keys: one row per provider); there is no server key
+    const { data: userKey, error: userError } = await getSupabaseClient()
       .from('user_api_keys')
-      .select('openai_api_key')
-      .eq('id', user.id)
-      .single();
+      .select('api_key')
+      .eq('user_id', user.id)
+      .eq('provider', 'openai')
+      .eq('is_active', true)
+      .order('is_default', { ascending: false })
+      .limit(1)
+      .maybeSingle();
     
     if (userError) {
-      console.warn('Could not fetch user API keys, using environment variables');
+      console.warn('Could not fetch user API key:', userError.message);
     }
     
     // Prepare AI analysis prompt
@@ -236,8 +240,7 @@ If information is not available, use empty arrays or null values.
     let aiResponse = null;
     let usedProvider = 'openai';
     
-    // Try user-provided OpenAI key first
-    let openaiKey = userData?.openai_api_key || process.env.OPENAI_API_KEY;
+    const openaiKey = userKey?.api_key;
     
     if (openaiKey) {
       try {
@@ -281,9 +284,9 @@ If information is not available, use empty arrays or null values.
       }
     }
     
-    // If OpenAI failed, use a basic fallback
+    // If OpenAI failed or the user has no key, use a basic fallback
     if (!aiResponse) {
-      console.warn('OpenAI analysis failed, using basic fallback');
+      console.warn('OpenAI unavailable, using basic fallback');
       aiResponse = {
         summary: `Meeting transcript for "${meetingTitle}" on ${meetingDate} with ${participants.length} participants.`,
         action_items: [],
@@ -328,7 +331,7 @@ ${aiResponse.action_items && aiResponse.action_items.length > 0
     
     // Create the note as a communication record
     const { data: noteData, error: noteError } = await supabase2
-      .from('communications')
+      .from('smartcrm_communications')
       .insert({
         customer_id: user.id, // Assuming user has a customer_id, adjust as needed
         type: 'note',
@@ -370,7 +373,7 @@ ${aiResponse.action_items && aiResponse.action_items.length > 0
         if (actionItem.assignee && actionItem.assignee !== 'unassigned') {
           // Look for contact by name (simplified - in production you'd want better matching)
           const { data: contactData, error: contactError } = await supabase2
-            .from('contacts')
+            .from('smartcrm_contacts')
             .select('id')
             .ilike('first_name', `%${actionItem.assignee.split(' ')[0]}%`)
             .limit(1);
@@ -395,7 +398,7 @@ ${aiResponse.action_items && aiResponse.action_items.length > 0
         }
         
         const { data: taskData, error: taskError } = await supabase2
-          .from('communications')
+          .from('smartcrm_communications')
           .insert({
             customer_id: user.id,
             type: 'task',
@@ -434,7 +437,7 @@ ${aiResponse.action_items && aiResponse.action_items.length > 0
         
         // Create a communication record for the follow-up meeting
         const { data: followUpData, error: followUpError } = await supabase2
-          .from('communications')
+          .from('smartcrm_communications')
           .insert({
             customer_id: user.id,
             type: 'meeting',

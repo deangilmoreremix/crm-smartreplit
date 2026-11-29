@@ -247,6 +247,8 @@ export const useContactStore = create<ContactStore>((set, get) => ({
             notes: contact.notes || '',
             source: contact.source || 'Website',
             sources: contact.sources || [contact.source || 'Website'],
+            // The API stores the lead score as 0-1 (null until scored); the UI uses 0-100
+            aiScore: contact.score != null && contact.score !== '' ? Math.round(Number(contact.score) * 100) : undefined,
             createdAt: contact.createdAt ? new Date(contact.createdAt) : new Date(),
             updatedAt: contact.updatedAt ? new Date(contact.updatedAt) : new Date(),
           };
@@ -273,8 +275,8 @@ export const useContactStore = create<ContactStore>((set, get) => ({
         includeScore: true,
       });
 
-      set({ isLoading: false, fuse });
-      logger.info('Using local contacts (not authenticated)', `${contacts.length} contacts loaded`);
+      set({ isLoading: false, fuse, error: `Could not load contacts (${response.status})` });
+      logger.warn('Contacts API returned an error', `status ${response.status}`);
     } catch (error) {
       // Fallback to local state on error
       const contacts = Object.values(get().contacts);
@@ -284,8 +286,8 @@ export const useContactStore = create<ContactStore>((set, get) => ({
         includeScore: true,
       });
 
-      set({ isLoading: false, fuse });
-      logger.warn('API unavailable, using local contacts', error as Error);
+      set({ isLoading: false, fuse, error: 'Could not load contacts' });
+      logger.warn('Contacts API unavailable', error as Error);
     }
   },
 
@@ -537,39 +539,11 @@ export const useContactStore = create<ContactStore>((set, get) => ({
     set({ selectedContacts: [] });
   },
 
-  // AI features - call real API endpoints. On failure the existing contact data is left
-  // untouched and `error` is set on the store.
+  // AI features - call real API endpoints (no fabricated fallback values). On failure the
+  // existing contact data is left untouched and `error` is set on the store.
   analyzeContact: async (id: string) => {
     try {
-      const response = await fetch(`/api/contacts/${id}/score`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.error || `Scoring failed (${response.status})`);
-      }
-
-      const result = await response.json();
-      // Server returns score on a 0-100 scale
-      const score = Math.max(0, Math.min(100, Math.round(Number(result.score))));
-      if (!Number.isFinite(score)) throw new Error('Scoring returned no score');
-
-      set((state) => ({
-        error: null,
-        contacts: {
-          ...state.contacts,
-          [id]: {
-            ...state.contacts[id],
-            aiScore: score,
-            score,
-            updatedAt: new Date(),
-          },
-        },
-      }));
-
+      const score = await get().scoreContact(id);
       logger.info('Contact analyzed successfully', { contactId: id, score });
     } catch (error) {
       logger.error('Failed to analyze contact', error as Error);
@@ -585,14 +559,10 @@ export const useContactStore = create<ContactStore>((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
       });
-
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.error || `Enrichment failed (${response.status})`);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.data) {
+        throw new Error(result.message || result.error || `Enrichment failed (${response.status})`);
       }
-
-      const result = await response.json();
-      if (!result.data) throw new Error('Enrichment returned no data');
 
       set((state) => ({
         error: null,
@@ -621,15 +591,12 @@ export const useContactStore = create<ContactStore>((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
       });
-
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.error || `Scoring failed (${response.status})`);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || typeof result.score !== 'number') {
+        throw new Error(result.message || result.error || `Scoring failed (${response.status})`);
       }
-
-      const result = await response.json();
-      const score = Math.max(0, Math.min(100, Math.round(Number(result.score))));
-      if (!Number.isFinite(score)) throw new Error('Scoring returned no score');
+      // The server returns the AI score on a 0-100 scale
+      const score = Math.max(0, Math.min(100, Math.round(result.score)));
 
       set((state) => ({
         error: null,

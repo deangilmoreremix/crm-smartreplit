@@ -126,4 +126,19 @@ describe('ErrorBoundary', () => {
     // Restore original environment
     vi.unstubAllEnvs();
   });
+
+  it('shows the error message in development mode', () => {
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('PROD', false);
+
+    render(
+      <ErrorBoundary>
+        <ThrowError />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByText('Test error')).toBeInTheDocument();
+
+    vi.unstubAllEnvs();
+  });
 });

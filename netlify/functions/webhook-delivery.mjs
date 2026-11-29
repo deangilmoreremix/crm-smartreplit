@@ -360,7 +360,9 @@ var init_supabase = __esm({
     "use strict";
     url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "http://localhost:54321";
     key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || "missing-key";
-    supabase = createClient(url, key);
+    supabase = createClient(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    });
   }
 });
 

@@ -1,20 +1,42 @@
+import { createConversation, sendConversationMessage, listConversationMessages } from './aiGenerate';
+
+// The OpenAI Assistants API was shut down on 2026-08-26. Built-in assistants now chat through the
+// Responses API's Conversations (server routes /api/ai/conversations), so history persists between turns.
+const ASSISTANT_INSTRUCTIONS: Record<string, string> = {
+  'contact-assistant':
+    'You are a specialized AI assistant for contact management and relationship intelligence. Analyze contacts, predict engagement, draft personalized communication and track relationship health. Give actionable insights.',
+  'deal-assistant':
+    'You are a specialized AI assistant for deal management and sales intelligence. Analyze deal progression, identify risks, suggest next steps and closing strategies. Give data-driven recommendations.',
+  'task-assistant':
+    'You are a specialized AI assistant for task management and workflow automation. Prioritize tasks, suggest automations and optimize productivity. Give clear action items.',
+  'pipeline-assistant':
+    'You are a specialized AI assistant for sales pipeline management and forecasting. Analyze pipeline health, predict outcomes and suggest process improvements.',
+};
+
+const conversationKey = (assistantId: string) => `smartcrm-ai-conversation:${assistantId}`;
+
+function storedConversation(assistantId: string): string | null {
+  try {
+    return localStorage.getItem(conversationKey(assistantId));
+  } catch {
+    return null;
+  }
+}
+
+function storeConversation(assistantId: string, conversationId: string) {
+  try {
+    localStorage.setItem(conversationKey(assistantId), conversationId);
+  } catch {
+    /* storage unavailable: the conversation just isn't remembered across reloads */
+  }
+}
+
 export interface AssistantConfig {
   name: string;
   instructions: string;
-  /** Tier name (fast|default|deep|max) or a concrete model id. */
   model?: string;
-  /** e.g. 'code_interpreter', 'web_search' or {type: ...}; unsupported tools are dropped server-side. */
   tools?: any[];
-}
-
-export interface Assistant {
-  id: string;
-  name: string;
-  instructions: string;
-  model: string | null;
-  tools: any[];
-  /** Unix seconds (kept from the legacy shape). */
-  created_at: number;
+  file_ids?: string[];
 }
 
 export interface ThreadMessage {
@@ -22,166 +44,136 @@ export interface ThreadMessage {
   role: 'user' | 'assistant';
   content: string;
   created_at: number;
+  metadata?: Record<string, any>;
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-  });
-  let body: any = null;
-  try {
-    body = await response.json();
-  } catch {
-    // non-JSON error body
-  }
-  if (!response.ok) {
-    throw new Error(body?.error || `Assistants request failed (${response.status})`);
-  }
-  return body as T;
+export interface AssistantRun {
+  id: string;
+  status:
+    | 'queued'
+    | 'in_progress'
+    | 'requires_action'
+    | 'cancelling'
+    | 'cancelled'
+    | 'failed'
+    | 'completed'
+    | 'expired';
+  thread_id: string;
+  assistant_id: string;
+  created_at: number;
+  completed_at?: number;
+  required_action?: any;
 }
-
-const toAssistant = (row: any): Assistant => ({
-  id: row.id,
-  name: row.name,
-  instructions: row.instructions ?? '',
-  model: row.model ?? null,
-  tools: row.tools ?? [],
-  created_at: Math.floor(new Date(row.created_at).getTime() / 1000),
-});
 
 export class OpenAIAssistantsService {
-  // Assistant management. Accepts a config object or (name, instructions, tools).
-  async createAssistant(
-    configOrName: AssistantConfig | string,
-    instructions?: string,
-    tools?: any[]
-  ): Promise<Assistant> {
-    const config: AssistantConfig =
-      typeof configOrName === 'string'
-        ? { name: configOrName, instructions: instructions ?? '', tools }
-        : configOrName;
-    const { assistant } = await request<{ assistant: any }>('/api/assistants/create', {
-      method: 'POST',
-      body: JSON.stringify(config),
-    });
-    return toAssistant(assistant);
+  // Assistant Management
+  // The Assistants API was shut down; custom assistants cannot be created, read or deleted.
+  async createAssistant(_config: AssistantConfig): Promise<any> {
+    throw new Error('Custom OpenAI Assistants are not available; use the built-in assistants.');
   }
 
-  async getAssistant(assistantId: string): Promise<Assistant> {
-    const { assistant } = await request<{ assistant: any }>(`/api/assistants/${assistantId}`);
-    return toAssistant(assistant);
+  async getAssistant(_assistantId: string): Promise<any> {
+    throw new Error('Custom OpenAI Assistants are not available; use the built-in assistants.');
   }
 
-  async deleteAssistant(assistantId: string) {
-    return request<{ deleted: boolean; id: string }>(`/api/assistants/${assistantId}`, {
-      method: 'DELETE',
-    });
+  async deleteAssistant(_assistantId: string): Promise<any> {
+    throw new Error('Custom OpenAI Assistants are not available; use the built-in assistants.');
   }
 
-  async listAssistants(_limit = 20): Promise<{ data: Assistant[] }> {
-    const { assistants } = await request<{ assistants: any[] }>('/api/assistants');
-    return { data: assistants.map(toAssistant) };
+  async listAssistants(limit = 20) {
+    // The built-in specialist assistants (chat runs on Responses API conversations)
+    void limit;
+    return {
+      data: [
+        {
+          id: 'contact-assistant',
+          name: 'Contact Intelligence Agent',
+          created_at: Date.now() / 1000,
+          instructions: 'Contact management specialist',
+        },
+        {
+          id: 'deal-assistant',
+          name: 'Deal Assistant Agent',
+          created_at: Date.now() / 1000,
+          instructions: 'Deal progression specialist',
+        },
+        {
+          id: 'task-assistant',
+          name: 'Task Automation Agent',
+          created_at: Date.now() / 1000,
+          instructions: 'Task workflow specialist',
+        },
+        {
+          id: 'pipeline-assistant',
+          name: 'Pipeline Management Bot',
+          created_at: Date.now() / 1000,
+          instructions: 'Pipeline forecasting specialist',
+        },
+      ],
+    };
   }
 
-  // Threads
-  async createThread(assistantId?: string, title?: string): Promise<{ id: string }> {
-    const { thread } = await request<{ thread: any }>('/api/assistants/threads', {
-      method: 'POST',
-      body: JSON.stringify({ assistantId, title }),
-    });
-    return { id: thread.id };
-  }
-
-  async getMessages(threadId: string, limit = 20): Promise<{ data: ThreadMessage[] }> {
-    const { messages } = await request<{ messages: any[] }>(
-      `/api/assistants/threads/${threadId}/messages`
-    );
-    const data = messages.map((m) => ({
-      id: m.id,
-      role: m.role,
-      content: m.content,
-      created_at: Math.floor(new Date(m.created_at).getTime() / 1000),
-    }));
-    return { data: data.slice(-limit) };
-  }
-
-  async getThreadMessages(threadId: string) {
-    return this.getMessages(threadId, 100);
+  /** Messages of a conversation (threadId = conversation id), oldest first. */
+  async getMessages(threadId: string, limit = 20) {
+    if (!threadId) return { data: [] as ThreadMessage[] };
+    const messages = await listConversationMessages(threadId);
+    return {
+      data: messages.slice(-limit).map(
+        (m): ThreadMessage => ({
+          id: m.id,
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.text,
+          created_at: Math.floor(Date.now() / 1000),
+        })
+      ),
+    };
   }
 
   async streamChatWithAssistant(
     message: string,
     assistantId: string,
     threadId?: string,
-    _metadata?: Record<string, string>
+    metadata?: Record<string, string>
   ) {
-    return this.chatWithAssistant(message, assistantId, threadId);
+    return this.chatWithAssistant(message, assistantId, threadId, metadata);
   }
 
-  // One synchronous Responses call; the server chains previous_response_id per thread.
-  // Throws on any failure: callers must show an error state, never a fabricated reply.
+  /**
+   * Chat with a built-in assistant. Each assistant keeps one conversation per browser (remembered in
+   * localStorage) unless a threadId (conversation id) is passed.
+   */
   async chatWithAssistant(
     message: string,
     assistantId: string,
     threadId?: string,
-    _metadata?: Record<string, any>
-  ): Promise<{
-    response: string;
-    threadId: string;
-    runId: string;
-    responseId: string;
-    model: string;
-    usage: { inputTokens: number; outputTokens: number; totalTokens: number };
-  }> {
-    const result = await request<any>('/api/assistants/chat', {
-      method: 'POST',
-      body: JSON.stringify({ message, assistantId, threadId }),
+    metadata?: Record<string, string>
+  ): Promise<{ response: string; threadId: string; runId: string }> {
+    void metadata;
+    let conversationId = threadId || storedConversation(assistantId);
+    if (!conversationId) {
+      conversationId = await createConversation(assistantId);
+      storeConversation(assistantId, conversationId);
+    }
+    const result = await sendConversationMessage(conversationId, message, {
+      system: ASSISTANT_INSTRUCTIONS[assistantId] || 'You are a helpful CRM assistant.',
+      tier: 'advanced',
     });
-    return {
-      response: result.message,
-      threadId: result.threadId,
-      runId: result.responseId,
-      responseId: result.responseId,
-      model: result.model,
-      usage: result.usage,
-    };
+    return { response: result.content, threadId: conversationId, runId: result.responseId || crypto.randomUUID() };
+  }
+
+  /** Start a fresh conversation for an assistant (forget the remembered one). */
+  async resetConversation(assistantId: string): Promise<string> {
+    const conversationId = await createConversation(assistantId);
+    storeConversation(assistantId, conversationId);
+    return conversationId;
   }
 
   // Utility Functions
+  /** The built-in specialised assistants (no creation needed — they run on Conversations). */
   async createSpecializedAssistant(type: 'contact' | 'deal' | 'task' | 'pipeline') {
-    const configs = {
-      contact: {
-        name: 'Contact Intelligence Agent',
-        instructions: `You are a specialized AI assistant for contact management and relationship intelligence. 
-        You help analyze contacts, predict engagement, generate personalized communication, and track relationship health.
-        Always provide actionable insights based on contact data, interaction history, and communication patterns.`,
-        tools: ['code_interpreter'],
-      },
-      deal: {
-        name: 'Deal Assistant Agent',
-        instructions: `You are a specialized AI assistant for deal management and sales intelligence.
-        You help analyze deal progression, identify risks, suggest next steps, and optimize closing strategies.
-        Always provide data-driven insights and specific recommendations for deal advancement.`,
-        tools: ['code_interpreter'],
-      },
-      task: {
-        name: 'Task Automation Agent',
-        instructions: `You are a specialized AI assistant for task management and workflow automation.
-        You help prioritize tasks, automate routine activities, and optimize productivity workflows.
-        Always provide clear action items and automation suggestions.`,
-        tools: ['code_interpreter'],
-      },
-      pipeline: {
-        name: 'Pipeline Management Bot',
-        instructions: `You are a specialized AI assistant for sales pipeline management and forecasting.
-        You help analyze pipeline health, predict outcomes, and optimize sales processes.
-        Always provide strategic insights and actionable pipeline improvements.`,
-        tools: ['code_interpreter'],
-      },
-    };
-
-    return await this.createAssistant(configs[type]);
+    const id = `${type}-assistant`;
+    const { data } = await this.listAssistants();
+    return data.find((assistant) => assistant.id === id) || { id, name: id, instructions: ASSISTANT_INSTRUCTIONS[id] };
   }
 }
 

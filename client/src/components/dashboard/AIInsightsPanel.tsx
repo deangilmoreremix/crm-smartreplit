@@ -261,7 +261,7 @@ const AIInsightsPanel = () => {
       </div>
 
       {error && (
-        <div className={`p-4 mb-4 rounded-lg ${isDark ? 'bg-red-500/10' : 'bg-red-50'}`}>
+        <div role="alert" className={`p-4 mb-4 rounded-lg ${isDark ? 'bg-red-500/10' : 'bg-red-50'}`}>
           <div className="flex items-start">
             <Info className={`h-5 w-5 mt-0.5 ${isDark ? 'text-red-400' : 'text-red-500'}`} />
             <div className="ml-3">

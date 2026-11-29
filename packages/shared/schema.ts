@@ -147,7 +147,6 @@ export const contacts = pgTable('contacts', {
   enrichmentData: jsonb('enrichment_data'),
   lastEnrichedAt: timestamp('last_enriched_at'),
   customFields: jsonb('custom_fields').default({}),
-  position: integer('position').default(0),
   idempotencyKey: varchar('idempotency_key', { length: 64 }),
   version: integer('version').default(1),
   createdAt: timestamp('created_at').defaultNow(),

@@ -1,45 +1,35 @@
-import { aiAdvanced } from './aiToolsApiService';
+import { analyzeImageAI, generateAI, fileToDataUrl } from './aiGenerate';
 
-/**
- * Vision analysis via the server (POST /api/ai/vision/analyze).
- * No API keys are handled in the browser.
- */
+// Image and document analysis through the OpenAI Responses API (POST /api/ai/generate with image or file
+// input) on the user's own OpenAI key. It previously called api.openai.com from the browser with a key
+// nothing ever set.
 export const useOpenAIVision = () => {
   const analyzeImage = async (imageUrl: string, prompt: string = "What's in this image?") => {
-    const data = await aiAdvanced.analyzeImage(imageUrl, prompt);
-    const analysis = data?.analysis;
-    const text = typeof analysis === 'string' ? analysis : analysis?.analysis;
-    return (text as string) || 'Unable to analyze image';
+    const analysis = await analyzeImageAI(imageUrl, prompt);
+    return analysis || 'Unable to analyze image';
   };
 
+  /** Analyse an uploaded image, or a document such as a PDF (sent as a file input). */
   const analyzeImageFile = async (file: File, prompt: string = "What's in this image?") => {
-    return new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64 = reader.result as string;
-          const result = await analyzeImage(base64, prompt);
-          resolve(result);
-        } catch (error) {
-          reject(error);
-        }
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+    const dataUrl = await fileToDataUrl(file);
+    if (file.type.startsWith('image/')) return analyzeImage(dataUrl, prompt);
+    const { content } = await generateAI({ prompt, files: [{ filename: file.name, data: dataUrl }] });
+    return content || 'Unable to analyze document';
   };
 
-  const analyzeCompetitorVisuals = (imageUrl: string, competitorName: string) =>
-    analyzeImage(
-      imageUrl,
-      `Analyze this image as competitive intelligence about ${competitorName}. Describe branding, messaging, positioning, pricing or offer details, strengths and weaknesses, and how we could differentiate.`
-    );
-
+  // Used by VisionAnalyzerContent (it called these, but they never existed)
   const analyzeClientDocument = (imageUrl: string) =>
     analyzeImage(
       imageUrl,
-      'Extract the text from this document, then summarize its purpose, key terms, dates, amounts, parties involved, and any action items.'
+      'This is a client document. Extract the key information (parties, dates, amounts, terms, action items) and summarise it.'
     );
 
-  return { analyzeImage, analyzeImageFile, analyzeCompetitorVisuals, analyzeClientDocument };
+  const analyzeCompetitorVisuals = (imageUrl: string, competitorName?: string) =>
+    analyzeImage(
+      imageUrl,
+      `Analyse this competitor visual${competitorName ? ` from ${competitorName}` : ''}: messaging, positioning, design, ` +
+        'target audience, and how we could differentiate.'
+    );
+
+  return { analyzeImage, analyzeImageFile, analyzeClientDocument, analyzeCompetitorVisuals };
 };

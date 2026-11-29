@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { DEFAULT_MODEL } from '@shared/aiModels';
-import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 
+/**
+ * The user's own OpenAI key, stored server-side via /api/user/api-keys
+ * (user_api_keys: one row per provider). Loaded keys come back masked.
+ */
 export interface ApiConfig {
   openai: {
     apiKey: string;
@@ -23,22 +26,23 @@ export interface UseAIApiKeysReturn {
   saveApiKeys: (config: ApiConfig) => Promise<boolean>;
   testConnection: (
     provider: 'openai' | 'openclaw',
-    apiKey: string, 
+    apiKey: string,
     baseUrl?: string
   ) => Promise<{ success: boolean; message: string }>;
 }
+
+const isMasked = (key: string) => key.includes('****');
 
 export const useAIApiKeys = (): UseAIApiKeysReturn => {
   const { user } = useAuthStore();
   const [apiConfig, setApiConfig] = useState<ApiConfig>({
     openai: { apiKey: '', model: DEFAULT_MODEL },
-    openclaw: { apiKey: '', model: 'default', baseUrl: '' }
+    openclaw: { apiKey: '', model: 'default', baseUrl: '' },
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load API keys on mount
   useEffect(() => {
     if (user?.id) {
       loadApiKeys();
@@ -46,41 +50,25 @@ export const useAIApiKeys = (): UseAIApiKeysReturn => {
   }, [user?.id]);
 
   const loadApiKeys = async () => {
-    if (!user?.id) return;
-
     setIsLoading(true);
     setError(null);
-
     try {
-      const { data, error: fetchError } = await supabase
-        .from('user_api_keys')
-        .select(`
-          openai_api_key, 
-          openai_model, 
-          openclaw_api_key,
-          openclaw_model,
-          openclaw_base_url
-        `)
-        .eq('user_id', user.id)
-        .single();
-
-      if (fetchError && fetchError.code !== 'PGRST113') {
-        throw fetchError;
-      }
-
-      if (data) {
-        setApiConfig({
-          openai: {
-            apiKey: data.openai_api_key || '',
-            model: data.openai_model || DEFAULT_MODEL
-          },
-          openclaw: {
-            apiKey: data.openclaw_api_key || '',
-            model: data.openclaw_model || 'default',
-            baseUrl: data.openclaw_base_url || ''
-          }
-        });
-      }
+      const response = await fetch('/api/user/api-keys');
+      if (!response.ok) throw new Error(`Failed to load API keys (${response.status})`);
+      const { keys = [] } = await response.json();
+      const openai = keys.find((k: any) => k.provider === 'openai');
+      const openclaw = keys.find((k: any) => k.provider === 'openclaw');
+      setApiConfig({
+        openai: {
+          apiKey: openai?.apiKey || '',
+          model: openai?.model || DEFAULT_MODEL,
+        },
+        openclaw: {
+          apiKey: openclaw?.apiKey || '',
+          model: openclaw?.model || 'default',
+          baseUrl: openclaw?.metadata?.base_url || '',
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load API keys');
     } finally {
@@ -93,27 +81,57 @@ export const useAIApiKeys = (): UseAIApiKeysReturn => {
       setError('User not authenticated');
       return false;
     }
-
     setIsSaving(true);
     setError(null);
-
     try {
-      const { error: saveError } = await supabase
-        .from('user_api_keys')
-        .upsert({
-          user_id: user.id,
-          openai_api_key: config.openai.apiKey,
-          openai_model: config.openai.model,
-          openclaw_api_key: config.openclaw.apiKey,
-          openclaw_model: config.openclaw.model,
-          openclaw_base_url: config.openclaw.baseUrl || null,
-          updated_at: new Date().toISOString()
+      const key = config.openai.apiKey.trim();
+      // A masked key is the one already stored: only the model may have changed
+      if (key && !isMasked(key)) {
+        const response = await fetch('/api/user/api-keys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: 'openai', apiKey: key, model: config.openai.model }),
         });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Failed to save API key');
+      } else if (key && config.openai.model !== apiConfig.openai.model) {
+        const listResponse = await fetch('/api/user/api-keys');
+        const { keys = [] } = await listResponse.json();
+        const existing = keys.find((k: any) => k.provider === 'openai');
+        if (existing) {
+          const response = await fetch(`/api/user/api-keys/${existing.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: config.openai.model }),
+          });
+          if (!response.ok) throw new Error('Failed to update model');
+        }
+      }
 
-      if (saveError) throw saveError;
+      // OpenClaw: provider 'openclaw' row, base URL in metadata (the server only accepts public https URLs)
+      const clawKey = config.openclaw.apiKey.trim();
+      const clawBaseUrl = config.openclaw.baseUrl || '';
+      const clawChanged =
+        clawKey !== apiConfig.openclaw.apiKey || clawBaseUrl !== (apiConfig.openclaw.baseUrl || '');
+      if (clawKey && clawChanged) {
+        if (isMasked(clawKey)) {
+          throw new Error('Re-enter your OpenClaw key to change its settings.');
+        }
+        const response = await fetch('/api/user/api-keys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: 'openclaw',
+            apiKey: clawKey,
+            baseUrl: clawBaseUrl,
+            model: config.openclaw.model,
+          }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Failed to save OpenClaw key');
+      }
 
-      // Refresh local state
-      setApiConfig(config);
+      await loadApiKeys();
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save API keys');
@@ -126,44 +144,31 @@ export const useAIApiKeys = (): UseAIApiKeysReturn => {
   const testConnection = async (
     provider: 'openai' | 'openclaw',
     apiKey: string,
-    baseUrl?: string
+    _baseUrl?: string
   ): Promise<{ success: boolean; message: string }> => {
     if (!apiKey) {
       return { success: false, message: 'API key is required' };
     }
 
     try {
-      let endpoint: string;
-      let body: any = {};
-
-      if (provider === 'openai') {
-        endpoint = '/api/openai/status';
-      } else {
-        // OpenClaw
-        endpoint = '/api/openclaw/health';
-        // OpenClaw health endpoint accepts the key via Authorization header
+      if (provider === 'openclaw') {
+        const response = await fetch('/api/openclaw/health');
+        const data = await response.json().catch(() => ({}));
+        return response.ok
+          ? { success: true, message: 'Connection successful!' }
+          : { success: false, message: data.error || 'Connection failed' };
       }
 
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      };
-
-      // If custom baseUrl is provided for OpenClaw, we could proxy it, but for now we use our backend
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body)
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        return { success: true, message: 'Connection successful!' };
-      } else {
-        return { success: false, message: data.error || 'Connection failed' };
+      // The stored key is tested server-side; a new key must be saved first
+      if (!isMasked(apiKey)) {
+        return { success: true, message: 'Key format looks valid. It will be verified when you save.' };
       }
-    } catch (err) {
+      const response = await fetch('/api/openai/status');
+      const data = await response.json().catch(() => ({}));
+      return data?.openai?.available
+        ? { success: true, message: `Connection successful (${data.openai.model})` }
+        : { success: false, message: data?.openai?.error || 'Connection failed' };
+    } catch {
       return { success: false, message: 'Network error occurred' };
     }
   };
@@ -174,7 +179,7 @@ export const useAIApiKeys = (): UseAIApiKeysReturn => {
     isSaving,
     error,
     saveApiKeys,
-    testConnection
+    testConnection,
   };
 };
 

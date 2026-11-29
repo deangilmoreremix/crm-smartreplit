@@ -9,10 +9,10 @@
  *   chunks when the stream completes rather than incrementally.
  * - Netlify enforces its own function timeout (default 10s, up to 26s on paid plans).
  */
+import './polyfills'; // must be first: Node 20 has no global WebSocket (see polyfills.ts)
 import serverless from 'serverless-http';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { buildApp } from './app';
-import { registerRoutes } from './routes';
+import { buildApp, registerApiRoutes } from './app';
 
 const FUNCTION_PREFIX = '/.netlify/functions/api';
 
@@ -20,12 +20,7 @@ let cachedHandler: ReturnType<typeof serverless> | null = null;
 
 async function createHandler() {
   const api = buildApp();
-  await registerRoutes(api);
-  api.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    console.error(`API error ${status}:`, err.message);
-    res.status(status).json({ message: err.message || 'Internal Server Error' });
-  });
+  await registerApiRoutes(api);
 
   // Normalise the path: Netlify may deliver either /api/... (rewrite) or
   // /.netlify/functions/api/... (direct call). Express routes live under /api.

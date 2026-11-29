@@ -9,4 +9,3 @@ export { webSocketManager, useWebSocket } from './webSocketManager';
 export * from './themeService';
 
 // Re-export service utilities
-export * from './serviceUtils';

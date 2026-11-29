@@ -2,12 +2,13 @@
 // Handles CRUD operations with AI-powered contact intelligence
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { respondJson, embed } from '../_shared/openai.ts'
+import { getUserOpenAI, NO_KEY_MESSAGE, DEFAULT_MODEL, ADVANCED_MODEL } from '../_shared/userOpenAI.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-app-id',
 }
+
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -44,10 +45,21 @@ Deno.serve(async (req) => {
     }
 
     if (!userId) {
-      userId = '63491d04-4227-43fc-a320-0270679ab286'
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     const tenantId = '00000000-0000-0000-0000-000000000001'
+
+    // OpenAI client from the caller's own key, created on first AI use
+    let openaiClient: any = null
+    const getOpenAI = async () => {
+      openaiClient ??= await getUserOpenAI(userId!)
+      if (!openaiClient) throw Object.assign(new Error(NO_KEY_MESSAGE), { needsApiKey: true })
+      return openaiClient
+    }
 
     const { method, url } = req
     const urlObj = new URL(url)
@@ -70,11 +82,16 @@ Deno.serve(async (req) => {
         const limit = parseInt(urlObj.searchParams.get('limit') || '20')
         
         // Use OpenAI embeddings for semantic search
-        const queryEmbedding = await embed(query)
+        const embeddingResponse = await (await getOpenAI()).embeddings.create({
+          model: 'text-embedding-3-small',
+          input: query,
+        })
+        
+        const queryEmbedding = embeddingResponse.data[0].embedding
         
         // Search contacts with similarity (using enrichment_data for vector search)
         const { data: contacts } = await supabase
-          .from('contacts')
+          .from('smartcrm_contacts')
           .select('*')
           .or(`firstname.ilike.%${query}%,lastname.ilike.%${query}%,company.ilike.%${query}%,email.ilike.%${query}%`)
           .limit(limit)
@@ -91,12 +108,14 @@ Deno.serve(async (req) => {
               Return JSON with: relevance_score (0-1), summary (why match)`
 
             try {
-              const { data: scoring } = await respondJson({
-                model: 'fast',
-                input: scorePrompt,
-                effort: 'none',
+              const scoreResponse = await (await getOpenAI()).chat.completions.create({
+                model: DEFAULT_MODEL,
+                messages: [{ role: 'user', content: scorePrompt }],
+                response_format: { type: 'json_object' },
                 temperature: 0.1,
               })
+              
+              const scoring = JSON.parse(scoreResponse.choices[0].message.content || '{}')
               return { ...contact, ai_score: scoring.relevance_score, ai_summary: scoring.summary }
             } catch {
               return { ...contact, ai_score: 0.5, ai_summary: '' }
@@ -119,7 +138,7 @@ Deno.serve(async (req) => {
         const { contact_id, question } = await req.json()
         
         const { data: contact } = await supabase
-          .from('contacts')
+          .from('smartcrm_contacts')
           .select('*')
           .eq('id', contact_id)
           .single()
@@ -133,7 +152,7 @@ Deno.serve(async (req) => {
 
         // Get contact history
         const { data: activities } = await supabase
-          .from('contact_activities')
+          .from('smartcrm_contact_activities')
           .select('*')
           .eq('contact_id', contact_id)
           .order('created_at', { ascending: false })
@@ -155,12 +174,14 @@ Deno.serve(async (req) => {
           
           Return JSON with: answer, confidence (0-1), suggested_actions (array)`
 
-        const { data: insights } = await respondJson({
-          model: 'default',
-          input: insightPrompt,
-          effort: 'none',
+        const completion = await (await getOpenAI()).chat.completions.create({
+          model: ADVANCED_MODEL,
+          messages: [{ role: 'user', content: insightPrompt }],
+          response_format: { type: 'json_object' },
           temperature: 0.3,
         })
+
+        const insights = JSON.parse(completion.choices[0].message.content || '{}')
 
         return new Response(JSON.stringify({
           success: true,
@@ -177,7 +198,7 @@ Deno.serve(async (req) => {
         if (contactId && contactId !== 'contacts') {
           if (action === 'activities') {
             const { data: activities, error } = await supabase
-              .from('contact_activities')
+              .from('smartcrm_contact_activities')
               .select('*')
               .eq('contact_id', contactId)
               .order('created_at', { ascending: false })
@@ -188,7 +209,7 @@ Deno.serve(async (req) => {
             })
           } else {
             const { data: contact, error } = await supabase
-              .from('contacts')
+              .from('smartcrm_contacts')
               .select('*')
               .eq('id', contactId)
               .single()
@@ -200,7 +221,7 @@ Deno.serve(async (req) => {
           }
         } else {
           const { data: contacts, error } = await supabase
-            .from('contacts')
+            .from('smartcrm_contacts')
             .select('*')
             .order('createdat', { ascending: false })
 
@@ -214,7 +235,7 @@ Deno.serve(async (req) => {
         if (contactId && action) {
           if (action === 'enrich') {
             const { data: contact } = await supabase
-              .from('contacts')
+              .from('smartcrm_contacts')
               .select('*')
               .eq('id', contactId)
               .single()
@@ -230,15 +251,17 @@ Deno.serve(async (req) => {
 
               Return JSON with: linkedin_url, background, company_size, revenue_range, industry_insights, interests`
 
-            const { data: enrichedData } = await respondJson({
-              model: 'default',
-              input: prompt,
-              effort: 'none',
+            const completion = await (await getOpenAI()).chat.completions.create({
+              model: ADVANCED_MODEL,
+              messages: [{ role: 'user', content: prompt }],
+              response_format: { type: 'json_object' },
               temperature: 0.3,
             })
 
+            const enrichedData = JSON.parse(completion.choices[0].message.content || '{}')
+
             const { data: updated } = await supabase
-              .from('contacts')
+              .from('smartcrm_contacts')
               .update({
                 enrichment_data: enrichedData,
                 last_enriched_at: new Date().toISOString(),
@@ -247,7 +270,7 @@ Deno.serve(async (req) => {
               .select()
               .single()
 
-            await supabase.from('contact_activities').insert({
+            await supabase.from('smartcrm_contact_activities').insert({
               contact_id: contactId,
               activity_type: 'enrichment',
               description: 'Contact data enriched with AI',
@@ -259,7 +282,7 @@ Deno.serve(async (req) => {
             })
           } else if (action === 'score') {
             const { data: contact } = await supabase
-              .from('contacts')
+              .from('smartcrm_contacts')
               .select('*')
               .eq('id', contactId)
               .single()
@@ -277,15 +300,17 @@ Deno.serve(async (req) => {
 
               Return JSON with: score (0-100), rationale, lead_score, engagement_score`
 
-            const { data: scoreData } = await respondJson({
-              model: 'default',
-              input: prompt,
-              effort: 'none',
+            const completion = await (await getOpenAI()).chat.completions.create({
+              model: ADVANCED_MODEL,
+              messages: [{ role: 'user', content: prompt }],
+              response_format: { type: 'json_object' },
               temperature: 0.3,
             })
 
+            const scoreData = JSON.parse(completion.choices[0].message.content || '{}')
+
             const { data: updated } = await supabase
-              .from('contacts')
+              .from('smartcrm_contacts')
               .update({
                 score: scoreData.score / 100,
                 ai_score_rationale: scoreData.rationale,
@@ -294,7 +319,7 @@ Deno.serve(async (req) => {
               .select()
               .single()
 
-            await supabase.from('contact_activities').insert({
+            await supabase.from('smartcrm_contact_activities').insert({
               contact_id: contactId,
               activity_type: 'scoring',
               description: `AI score calculated: ${scoreData.score}`,
@@ -308,7 +333,7 @@ Deno.serve(async (req) => {
             const activityData = await req.json()
 
             const { data: activity } = await supabase
-              .from('contact_activities')
+              .from('smartcrm_contact_activities')
               .insert({
                 contact_id: contactId,
                 activity_type: activityData.activity_type || activityData.type,
@@ -327,7 +352,7 @@ Deno.serve(async (req) => {
             const { message_type, context } = await req.json()
             
             const { data: contact } = await supabase
-              .from('contacts')
+              .from('smartcrm_contacts')
               .select('*')
               .eq('id', contactId)
               .single()
@@ -344,12 +369,14 @@ Deno.serve(async (req) => {
               Return JSON with: subject, body, tone (professional/friendly/formal),
               estimated_response_rate (0-1), key_points_to_mention (array)`
 
-            const { data: composed } = await respondJson({
-              model: 'default',
-              input: composePrompt,
-              effort: 'none',
+            const completion = await (await getOpenAI()).chat.completions.create({
+              model: ADVANCED_MODEL,
+              messages: [{ role: 'user', content: composePrompt }],
+              response_format: { type: 'json_object' },
               temperature: 0.5,
             })
+
+            const composed = JSON.parse(completion.choices[0].message.content || '{}')
 
             return new Response(JSON.stringify({
               success: true,
@@ -382,7 +409,7 @@ Deno.serve(async (req) => {
           }
 
           const { data: contact } = await supabase
-            .from('contacts')
+            .from('smartcrm_contacts')
             .insert(contactData)
             .select()
             .single()
@@ -405,7 +432,7 @@ Deno.serve(async (req) => {
         if (contactId && action === 'custom-fields') {
           const customFieldsData = await req.json()
 
-          await supabase.from('contact_custom_fields').delete().eq('contact_id', contactId)
+          await supabase.from('smartcrm_contact_custom_fields').delete().eq('contact_id', contactId)
 
           if (customFieldsData && Array.isArray(customFieldsData)) {
             const fieldsToInsert = customFieldsData.map((field: any) => ({
@@ -414,7 +441,7 @@ Deno.serve(async (req) => {
               field_value: field.value || field.field_value,
             }))
 
-            await supabase.from('contact_custom_fields').insert(fieldsToInsert)
+            await supabase.from('smartcrm_contact_custom_fields').insert(fieldsToInsert)
           }
 
           return new Response(JSON.stringify({ success: true }), {
@@ -442,7 +469,7 @@ Deno.serve(async (req) => {
           updateFields.updatedat = new Date().toISOString()
 
           const { data: updated } = await supabase
-            .from('contacts')
+            .from('smartcrm_contacts')
             .update(updateFields)
             .eq('id', contactId)
             .select()
@@ -454,7 +481,7 @@ Deno.serve(async (req) => {
         }
 
       case 'DELETE':
-        const { error: deleteError } = await supabase.from('contacts').delete().eq('id', contactId)
+        const { error: deleteError } = await supabase.from('smartcrm_contacts').delete().eq('id', contactId)
 
         if (deleteError) throw deleteError
         return new Response(JSON.stringify({ success: true }), {
@@ -468,8 +495,8 @@ Deno.serve(async (req) => {
         })
     }
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
+    return new Response(JSON.stringify({ error: error.message, needsApiKey: error.needsApiKey || undefined }), {
+      status: error.needsApiKey ? 400 : 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }

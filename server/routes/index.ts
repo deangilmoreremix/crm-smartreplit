@@ -33,6 +33,7 @@ import { registerAIAdvancedRoutes } from './aiAdvanced';
 import { registerAIAutomationRoutes } from './aiAutomation';
 import { registerPartnersRoutes } from './partners';
 import { registerAIJobRoutes } from './aiJobs';
+import { registerLeadAutomationRoutes } from './leadAutomation';
 
 export async function registerRoutes(app: Express): Promise<void> {
   // Register authentication routes
@@ -92,12 +93,13 @@ export async function registerRoutes(app: Express): Promise<void> {
   app.use('/api/companies', companiesRoutes);
 
   // Register OpenAI routes
+  // These routers declare full /api/openai/... paths, so mount them at the root
   console.log('Registering OpenAI routes at /api/openai');
-  app.use('/api/openai', openaiRoutes);
+  app.use(openaiRoutes);
 
   // Register OpenAI Responses API routes
   console.log('Registering OpenAI Responses API routes at /api/openai');
-  app.use('/api/openai', openaiResponsesRoutes);
+  app.use(openaiResponsesRoutes);
 
   // Assistants (Responses API: saved configs + chained threads)
   app.use('/api/assistants', assistantsRoutes);
@@ -140,6 +142,10 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register partners routes
   console.log('Registering partners routes');
   registerPartnersRoutes(app);
+
+  // Register lead automation routes (settings, scoring, campaigns)
+  console.log('Registering lead automation routes');
+  registerLeadAutomationRoutes(app);
 
   // Public REST API (/api/v1, API-key auth). Keep LAST: it ends with a JSON 404 catch-all on /api/v1.
   registerPublicApiRoutes(app);

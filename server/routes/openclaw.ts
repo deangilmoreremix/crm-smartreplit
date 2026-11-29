@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
+import { DEFAULT_MODEL, ADVANCED_MODEL, IMAGE_MODEL } from '../services/openaiModels';
 import { eq, and, or, like, desc, asc } from 'drizzle-orm';
 import { db, isDbAvailable } from '../db';
 import {
@@ -8,6 +10,7 @@ import {
   appointments,
   communications,
   notes,
+  automationRules,
   insertContactSchema,
   insertDealSchema,
   insertTaskSchema,
@@ -16,13 +19,13 @@ import {
   insertNoteSchema,
 } from '../../shared/schema';
 import { supabase } from '../supabase';
-import { respondJson, respondText, getOpenAIClient } from '../services/openaiClient';
-import { generateImages, toDataUrl } from '../services/openaiImages';
-import { tierModel, imageModel } from '../../shared/aiModels';
+import OpenAI from 'openai';
 import { requireAuth } from './auth';
 import { requireEntitlement } from '../middleware/entitlements';
 import { FeatureKey } from '../types/entitlements';
 import { memoryService } from '../memory';
+import { listVideosForUser, createVideoForUser } from './videos';
+import { isSafeExternalUrl } from '../services/safeUrl';
 
 const router = Router();
 
@@ -41,10 +44,17 @@ router.use((req, res, next) => {
 const OPENCLAW_API_URL = process.env.OPENCLAW_API_URL || 'http://localhost:3001';
 const OPENCLAW_API_KEY = process.env.OPENCLAW_API_KEY || '';
 
+// Optional comma-separated allowlist for per-user OpenClaw base URLs (exact hostnames)
+const OPENCLAW_ALLOWED_HOSTS = (process.env.OPENCLAW_ALLOWED_HOSTS || '')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean);
+
 /**
  * Get the effective OpenClaw API key and base URL for a given user.
- * Priority: per-user key from user_api_keys > server-level env var
- * Priority for base URL: per-user baseUrl from user_api_keys > OPENCLAW_API_URL
+ * Per-user settings live in user_api_keys as the provider='openclaw' row
+ * (api_key = key, metadata.base_url = optional self-hosted URL); server env vars are the fallback.
+ * A per-user base URL is used only if it is https and resolves to public addresses (SSRF guard).
  */
 async function getOpenClawConfigForUser(
   userId: string
@@ -56,15 +66,22 @@ async function getOpenClawConfigForUser(
     if (supabase && userId) {
       const { data } = await supabase
         .from('user_api_keys')
-        .select('openclaw_api_key, openclaw_base_url')
+        .select('api_key, metadata')
         .eq('user_id', userId)
-        .single();
+        .eq('provider', 'openclaw')
+        .eq('is_active', true)
+        .maybeSingle();
 
-      if (data?.openclaw_api_key) {
-        apiKey = data.openclaw_api_key;
+      if (data?.api_key) {
+        apiKey = data.api_key;
       }
-      if (data?.openclaw_base_url) {
-        baseUrl = data.openclaw_base_url;
+      const userBaseUrl = (data?.metadata as any)?.base_url;
+      if (userBaseUrl) {
+        if (await isSafeExternalUrl(userBaseUrl, { allowedHosts: OPENCLAW_ALLOWED_HOSTS })) {
+          baseUrl = userBaseUrl.replace(/\/+$/, '');
+        } else {
+          console.warn('Ignoring unsafe per-user OpenClaw base URL; using server default');
+        }
       }
     }
   } catch (err) {
@@ -72,6 +89,11 @@ async function getOpenClawConfigForUser(
   }
 
   return { apiKey, baseUrl };
+}
+
+// OpenAI client for the signed-in user of the current request (their own key; no server fallback)
+async function getOpenAIClient(): Promise<OpenAI | null> {
+  return (await getUserOpenAIClient())?.client ?? null;
 }
 
 // Rate limiting for AI tools (simple in-memory)
@@ -547,8 +569,8 @@ const crmTools = [
   // Image Generation
   {
     name: 'generate_image',
-    description: 'Generate an image using AI (GPT Image 2.6)',
-    parameters: { prompt: 'string', size: 'string?', quality: 'string?', complexity: 'string?', tier: 'fast | quality ?' },
+    description: 'Generate an image with OpenAI (size: 1024x1024, 1536x1024 or 1024x1536)',
+    parameters: { prompt: 'string', size: 'string?' },
     category: 'ai',
   },
   // Video/Demo
@@ -674,6 +696,7 @@ router.post('/chat', async (req, res) => {
       `${effectiveBaseUrl}/api/v1/chat/completions`,
       {
         method: 'POST',
+        redirect: 'error', // never follow redirects from a (possibly user-supplied) base URL
         headers: {
           'Content-Type': 'application/json',
           ...(effectiveApiKey ? { Authorization: `Bearer ${effectiveApiKey}` } : {}),
@@ -734,6 +757,7 @@ router.post('/chat/stream', async (req, res) => {
       `${effectiveBaseUrl}/api/v1/chat/completions`,
       {
         method: 'POST',
+        redirect: 'error', // never follow redirects from a (possibly user-supplied) base URL
         headers: {
           'Content-Type': 'application/json',
           ...(effectiveApiKey ? { Authorization: `Bearer ${effectiveApiKey}` } : {}),
@@ -761,8 +785,8 @@ router.post('/chat/stream', async (req, res) => {
       const { done, value } = await reader.read();
       if (done) break;
 
-      const chunk = decoder.decode(value);
-      res.write(`data: ${chunk}\n\n`);
+      // Upstream already sends SSE frames ("data: ...\n\n"); pass them through unchanged
+      res.write(decoder.decode(value, { stream: true }));
     }
 
     res.end();
@@ -1028,7 +1052,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
       }
 
       case 'cancel_appointment': {
-        const appointmentId = parseInt(params.appointmentId);
+        const appointmentId = String(params.appointmentId); // appointments.id is a UUID
         await db!
           .delete(appointments)
           .where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId)));
@@ -1160,19 +1184,28 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         }
         if (!entity) return { error: `${params.entityType} not found` };
 
-        const apiKey = process.env.OPENAI_API_KEY;
-        if (!apiKey) return { error: 'OpenAI API key not configured' };
+        const openaiClient = await getOpenAIClient();
+        if (!openaiClient) return { error: NO_KEY_MESSAGE };
 
-        const { data: insights } = await respondJson({
-          tier: 'fast',
-          instructions:
-            'You are a CRM analyst. Provide actionable insights for the given entity. Return JSON with: summary (string), recommendations (string array), riskLevel (low/medium/high), nextBestAction (string), confidence (number 0-1).',
-          input: `Analyze this ${params.entityType} and provide insights: ${JSON.stringify(entity)}`,
-          effort: 'none',
+        const response = await openaiClient.chat.completions.create({
+          model: DEFAULT_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a CRM analyst. Provide actionable insights for the given entity. Return JSON with: summary (string), recommendations (string array), riskLevel (low/medium/high), nextBestAction (string), confidence (number 0-1).',
+            },
+            {
+              role: 'user',
+              content: `Analyze this ${params.entityType} and provide insights: ${JSON.stringify(entity)}`,
+            },
+          ],
+          response_format: { type: 'json_object' },
           temperature: 0.3,
-          maxOutputTokens: 500,
+          max_tokens: 500,
         });
 
+        const insights = JSON.parse(response.choices[0].message.content || '{}');
         return { entityType: params.entityType, entityId: params.entityId, ...insights };
       }
 
@@ -1566,7 +1599,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           return { error: 'Contact not found' };
         }
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(
@@ -1576,22 +1609,29 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               { tool: 'analyze_lead_score', contactId }
             )
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions:
-              'You are a sales AI expert. Analyze the lead and provide a lead score from 1-100 with detailed reasoning. Return JSON with fields: score, reasoning, strengths, weaknesses, recommendations.',
-            input: `Analyze this lead: ${JSON.stringify(contact)}`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are a sales AI expert. Analyze the lead and provide a lead score from 1-100 with detailed reasoning. Return JSON with fields: score, reasoning, strengths, weaknesses, recommendations.',
+              },
+              {
+                role: 'user',
+                content: `Analyze this lead: ${JSON.stringify(contact)}`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.3,
-            maxOutputTokens: 1000,
+            max_tokens: 1000,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           // Record successful analysis
           memoryService
@@ -1653,7 +1693,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           .where(and(eq(communications.contactId, contactId), eq(communications.profileId, userId)))
           .limit(10);
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(
@@ -1663,7 +1703,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               { tool: 'generate_personalization', contactId }
             )
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         const previousInteractions = comms.map(
@@ -1671,18 +1711,25 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         );
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions:
-              'You are a personalization expert. Generate personalized outreach strategies based on contact data and interaction history. Return JSON with fields: recommendations (array of objects with title, description, priority), talkingPoints (array), bestApproach, suggestedTiming.',
-            input: `Contact: ${JSON.stringify(contact)}. Previous interactions: ${JSON.stringify(previousInteractions)}`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are a personalization expert. Generate personalized outreach strategies based on contact data and interaction history. Return JSON with fields: recommendations (array of objects with title, description, priority), talkingPoints (array), bestApproach, suggestedTiming.',
+              },
+              {
+                role: 'user',
+                content: `Contact: ${JSON.stringify(contact)}. Previous interactions: ${JSON.stringify(previousInteractions)}`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.7,
-            maxOutputTokens: 1500,
+            max_tokens: 1500,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           memoryService
             .recordObservation(
@@ -1733,7 +1780,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           return { error: 'Contact not found' };
         }
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(userId, 'system_event', 'enrich_contact: OpenAI not configured', {
@@ -1741,22 +1788,29 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               contactId,
             })
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions:
-              'You are a contact research expert. Enrich the contact with likely information based on what you know. Return JSON with fields: suggestedFields (object with field values to add), socialProfiles, companyInfo, industryInsights, confidence.',
-            input: `Research and enrich this contact: ${JSON.stringify(contact)}`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are a contact research expert. Enrich the contact with likely information based on what you know. Return JSON with fields: suggestedFields (object with field values to add), socialProfiles, companyInfo, industryInsights, confidence.',
+              },
+              {
+                role: 'user',
+                content: `Research and enrich this contact: ${JSON.stringify(contact)}`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.5,
-            maxOutputTokens: 1500,
+            max_tokens: 1500,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           memoryService
             .recordObservation(
@@ -1811,7 +1865,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           return { error: 'Contact not found' };
         }
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(
@@ -1821,7 +1875,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               { tool: 'social_media_research', contactId }
             )
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         const platforms = params.platforms
@@ -1829,17 +1883,24 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           : ['LinkedIn', 'Twitter', 'Instagram', 'YouTube', 'GitHub'];
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions: `You are a social media research expert. Research likely social media profiles for the contact on these platforms: ${platforms.join(', ')}. Return JSON with fields: profiles (array with platform, username, url, confidence), personalityInsights (object with communicationStyle, interests), engagementMetrics (object with bestPostingTimes, recommendedContent), monitoringRecommendations (array of strings).`,
-            input: `Research social media for: ${JSON.stringify(contact)}`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content: `You are a social media research expert. Research likely social media profiles for the contact on these platforms: ${platforms.join(', ')}. Return JSON with fields: profiles (array with platform, username, url, confidence), personalityInsights (object with communicationStyle, interests), engagementMetrics (object with bestPostingTimes, recommendedContent), monitoringRecommendations (array of strings).`,
+              },
+              {
+                role: 'user',
+                content: `Research social media for: ${JSON.stringify(contact)}`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.5,
-            maxOutputTokens: 1500,
+            max_tokens: 1500,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           memoryService
             .recordObservation(
@@ -1886,29 +1947,36 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           return { error: 'Text is required for sentiment analysis' };
         }
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(userId, 'system_event', 'analyze_sentiment: OpenAI not configured', {
               tool: 'analyze_sentiment',
             })
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         try {
-          const response = await respondText({
-            tier: 'fast',
-            instructions:
-              'You are a sentiment analysis expert. Analyze the sentiment and return JSON with: sentiment (positive/negative/neutral/mixed), score (1-100), confidence, keyPhrases (array), emotionalTone.',
-            input: `Analyze the sentiment of: "${text}"`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: DEFAULT_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are a sentiment analysis expert. Analyze the sentiment and return JSON with: sentiment (positive/negative/neutral/mixed), score (1-100), confidence, keyPhrases (array), emotionalTone.',
+              },
+              {
+                role: 'user',
+                content: `Analyze the sentiment of: "${text}"`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.3,
-            maxOutputTokens: 500,
+            max_tokens: 500,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           memoryService
             .recordObservation(
@@ -1966,7 +2034,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         const purpose = params.purpose || 'follow-up';
         const context = params.context || '';
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(
@@ -1976,22 +2044,29 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               { tool: 'generate_email_draft', contactId, purpose }
             )
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions:
-              'You are a sales email expert. Draft professional, personalized emails. Return JSON with: subject, body, suggestedSendTime.',
-            input: `Draft a ${purpose} email to ${contact.name} (${contact.position} at ${contact.company}). Additional context: ${context}. Contact info: ${JSON.stringify(contact)}`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are a sales email expert. Draft professional, personalized emails. Return JSON with: subject, body, suggestedSendTime.',
+              },
+              {
+                role: 'user',
+                content: `Draft a ${purpose} email to ${contact.name} (${contact.position} at ${contact.company}). Additional context: ${context}. Contact info: ${JSON.stringify(contact)}`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.7,
-            maxOutputTokens: 1000,
+            max_tokens: 1000,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           memoryService
             .recordObservation(
@@ -2053,7 +2128,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           return { error: 'Maximum 50 contacts per bulk analysis' };
         }
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(
@@ -2063,7 +2138,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               { tool: 'bulk_analyze_contacts', contactIdsCount: contactIds.length }
             )
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         const results = [];
@@ -2079,18 +2154,22 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
 
             if (contact) {
               try {
-                const response = await respondText({
-                  tier: 'fast',
-                  instructions:
-                    'Analyze this lead. Return JSON with: score (1-100), reasoning, recommendations.',
-                  input: `Contact: ${JSON.stringify(contact)}`,
-                  json: true,
-                  effort: 'none',
+                const response = await client.chat.completions.create({
+                  model: DEFAULT_MODEL,
+                  messages: [
+                    {
+                      role: 'system',
+                      content:
+                        'Analyze this lead. Return JSON with: score (1-100), reasoning, recommendations.',
+                    },
+                    { role: 'user', content: `Contact: ${JSON.stringify(contact)}` },
+                  ],
+                  response_format: { type: 'json_object' },
                   temperature: 0.3,
-                  maxOutputTokens: 300,
+                  max_tokens: 300,
                 });
 
-                const result = safeJsonParse(response.text || '{}');
+                const result = safeJsonParse(response.choices[0].message.content || '{}');
                 results.push({ contactId, contactName: contact.name, ...result });
                 successCount++;
               } catch (e: unknown) {
@@ -2252,7 +2331,7 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           contact = found;
         }
 
-        const client = getOpenAIClient();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService
             .recordObservation(userId, 'system_event', 'analyze_deal: OpenAI not configured', {
@@ -2261,22 +2340,29 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               dealName: deal.name,
             })
             .catch(() => {});
-          return { error: 'OpenAI API key not configured' };
+          return { error: NO_KEY_MESSAGE };
         }
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions:
-              'You are a sales strategy expert. Analyze this deal and return JSON with: winProbability, strengths (array), risks (array), recommendedActions (array), timeline, competitivePosition, pricingRecommendation.',
-            input: `Deal: ${JSON.stringify(deal)}. Contact: ${JSON.stringify(contact)}. Analyze this deal strategically.`,
-            json: true,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are a sales strategy expert. Analyze this deal and return JSON with: winProbability, strengths (array), risks (array), recommendedActions (array), timeline, competitivePosition, pricingRecommendation.',
+              },
+              {
+                role: 'user',
+                content: `Deal: ${JSON.stringify(deal)}. Contact: ${JSON.stringify(contact)}. Analyze this deal strategically.`,
+              },
+            ],
+            response_format: { type: 'json_object' },
             temperature: 0.4,
-            maxOutputTokens: 1500,
+            max_tokens: 1500,
           });
 
-          const result = safeJsonParse(response.text || '{}');
+          const result = safeJsonParse(response.choices[0].message.content || '{}');
 
           memoryService
             .recordObservation(
@@ -2585,25 +2671,28 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         const prompt = params.prompt;
         if (!prompt) return { error: 'Prompt is required for image generation' };
 
-        const client = getOpenAIClient();
-        if (!client) return { error: 'OpenAI API key not configured' };
+        const client = await getOpenAIClient();
+        if (!client) return { error: NO_KEY_MESSAGE };
 
-        const size = typeof params.size === 'string' && /^(auto|\d{3,4}x\d{3,4})$/.test(params.size)
-          ? params.size
-          : '1024x1024';
-        const tier = params.tier === 'quality' ? 'quality' : 'fast';
+        const size = params.size || '1024x1024';
+        const validSizes = ['1024x1024', '1536x1024', '1024x1536'];
+        const imageSize = validSizes.includes(size) ? size : '1024x1024';
 
-        const images = await generateImages({
+        const response = await client.images.generate({
+          model: IMAGE_MODEL,
           prompt,
-          tier,
-          size,
-          quality: params.quality,
-          complexity: params.complexity,
-          userId: (req as any).userId,
+          size: imageSize as any,
+          n: 1,
         });
-        const list = images.map((img) => ({ url: toDataUrl(img), b64_json: img.b64 }));
 
-        return { images: list, url: list[0].url, model: imageModel(tier), size };
+        return {
+          images: response.data.map((img) => ({
+            url: img.url,
+            revisedPrompt: img.revised_prompt,
+          })),
+          model: IMAGE_MODEL,
+          size: imageSize,
+        };
       }
 
       // Demo Agent
@@ -2611,69 +2700,47 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         const productName = params.productName;
         if (!productName) return { error: 'Product name is required' };
 
-        const client = getOpenAIClient();
-        if (!client) return { error: 'OpenAI API key not configured' };
+        const client = await getOpenAIClient();
+        if (!client) return { error: NO_KEY_MESSAGE };
 
-        const response = await respondText({
-          tier: 'deep',
-          instructions:
-            'You are a product demo expert. Create compelling demo scripts. Return JSON with: introduction, keyFeatures (array with name, demo, benefit), callToAction, estimatedDuration, talkingPoints (array).',
-          input: `Create a demo script for: ${productName}. Description: ${params.productDescription || 'N/A'}. Target audience: ${params.targetAudience || 'business professionals'}`,
-          json: true,
-          effort: 'none',
+        const response = await client.chat.completions.create({
+          model: ADVANCED_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a product demo expert. Create compelling demo scripts. Return JSON with: introduction, keyFeatures (array with name, demo, benefit), callToAction, estimatedDuration, talkingPoints (array).',
+            },
+            {
+              role: 'user',
+              content: `Create a demo script for: ${productName}. Description: ${params.productDescription || 'N/A'}. Target audience: ${params.targetAudience || 'business professionals'}`,
+            },
+          ],
+          response_format: { type: 'json_object' },
           temperature: 0.7,
-          maxOutputTokens: 2000,
+          max_tokens: 2000,
         });
 
-        return safeJsonParse(response.text || '{}');
+        return safeJsonParse(response.choices[0].message.content || '{}');
       }
 
       // Video Management
       case 'list_videos': {
+        if (!userId) return { error: 'Authentication required' };
         const limit = params.limit || 20;
-        const videoRes = await fetch(
-          `${process.env.CRM_BASE_URL || 'http://localhost:3000'}/api/videos`,
-          {
-            headers: {
-              Authorization: req.headers.authorization || '',
-              Cookie: req.headers.cookie || '',
-            },
-          }
-        );
-
-        if (!videoRes.ok) {
-          return { videos: [], count: 0 };
-        }
-
-        const videos = await videoRes.json();
+        const videos = listVideosForUser(userId);
         return { videos: videos.slice(0, limit), count: videos.length };
       }
 
       case 'create_video': {
-        const videoRes = await fetch(
-          `${process.env.CRM_BASE_URL || 'http://localhost:3000'}/api/videos`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: req.headers.authorization || '',
-              Cookie: req.headers.cookie || '',
-            },
-            body: JSON.stringify({
-              title: params.title,
-              script: params.script,
-              recipient: params.recipientEmail
-                ? { email: params.recipientEmail, name: params.recipientName }
-                : undefined,
-            }),
-          }
-        );
-
-        if (!videoRes.ok) {
-          return { error: 'Failed to create video' };
-        }
-
-        const video = await videoRes.json();
+        if (!userId) return { error: 'Authentication required' };
+        if (!params.title || !params.script) return { error: 'title and script are required' };
+        const video = createVideoForUser(userId, {
+          title: params.title,
+          script: params.script,
+          recipientName: params.recipientName,
+          recipientEmail: params.recipientEmail,
+        });
         return { video };
       }
 
@@ -2780,30 +2847,31 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         if (execError) return { error: 'Failed to create execution', details: execError.message };
 
         // Execute the agent (using OpenAI for now)
-        const client = getOpenAIClient();
-        if (!client) return { error: 'OpenAI API key not configured' };
+        const client = await getOpenAIClient();
+        if (!client) return { error: NO_KEY_MESSAGE };
 
         const systemPrompt = agent.system_prompt || `You are a helpful AI agent.`;
         const userPrompt = `Task: ${task}\n\nInput data: ${JSON.stringify(input)}`;
 
         try {
-          const response = await respondText({
-            tier: 'deep',
-            instructions: systemPrompt,
-            input: userPrompt,
-            effort: 'none',
+          const response = await client.chat.completions.create({
+            model: ADVANCED_MODEL,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt },
+            ],
             temperature: 0.7,
-            maxOutputTokens: 2000,
+            max_tokens: 2000,
           });
 
-          const output = response.text;
+          const output = response.choices[0].message.content;
 
           // Update execution as completed
           await supabase
             .from('agent_executions')
             .update({
               status: 'completed',
-              output_data: { result: output, model: tierModel('deep') },
+              output_data: { result: output, model: ADVANCED_MODEL },
               completed_at: new Date().toISOString(),
             })
             .eq('id', execution.id);
@@ -2886,8 +2954,8 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           optimal_days: [],
         };
 
-        const client = getOpenAIClient();
-        if (!client) return { error: 'OpenAI API key not configured' };
+        const client = await getOpenAIClient();
+        if (!client) return { error: NO_KEY_MESSAGE };
 
         // Get relevant contact if provided
         let contactInfo = '';
@@ -2901,18 +2969,25 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           }
         }
 
-        const response = await respondText({
-          tier: 'deep',
-          instructions:
-            'You are a meeting scheduling expert. Based on the context provided, suggest optimal meeting times and durations. Return JSON with: recommended_times (array of time slots with day, hour, reason), recommended_durations (array with duration, use_case), optimal_days (array of best days of week for meetings with reasons).',
-          input: `Context: ${context}\n\n${contactInfo}\n\nProvide meeting scheduling suggestions.`,
-          json: true,
-          effort: 'none',
+        const response = await client.chat.completions.create({
+          model: ADVANCED_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a meeting scheduling expert. Based on the context provided, suggest optimal meeting times and durations. Return JSON with: recommended_times (array of time slots with day, hour, reason), recommended_durations (array with duration, use_case), optimal_days (array of best days of week for meetings with reasons).',
+            },
+            {
+              role: 'user',
+              content: `Context: ${context}\n\n${contactInfo}\n\nProvide meeting scheduling suggestions.`,
+            },
+          ],
+          response_format: { type: 'json_object' },
           temperature: 0.5,
-          maxOutputTokens: 1000,
+          max_tokens: 1000,
         });
 
-        suggestions = safeJsonParse(response.text || '{}');
+        suggestions = safeJsonParse(response.choices[0].message.content || '{}');
         return suggestions;
       }
 
@@ -2924,8 +2999,8 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
 
         if (!title) return { error: 'Meeting title is required' };
 
-        const client = getOpenAIClient();
-        if (!client) return { error: 'OpenAI API key not configured' };
+        const client = await getOpenAIClient();
+        if (!client) return { error: NO_KEY_MESSAGE };
 
         // Get contacts for the meeting
         const contactInfo: any[] = [];
@@ -2944,18 +3019,25 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
         }
 
         // Find optimal meeting time
-        const response = await respondText({
-          tier: 'deep',
-          instructions:
-            'You are a meeting scheduling expert. Find the optimal meeting time considering business hours (9am-5pm weekdays). Return JSON with: suggested_date (ISO string), suggested_time, duration_minutes, meeting_type (internal/external), agenda_points (array), preparation_notes.',
-          input: `Meeting: ${title}\nDuration: ${duration} minutes\nContext: ${meetingContext}\nAttendees: ${JSON.stringify(contactInfo)}`,
-          json: true,
-          effort: 'none',
+        const response = await client.chat.completions.create({
+          model: ADVANCED_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a meeting scheduling expert. Find the optimal meeting time considering business hours (9am-5pm weekdays). Return JSON with: suggested_date (ISO string), suggested_time, duration_minutes, meeting_type (internal/external), agenda_points (array), preparation_notes.',
+            },
+            {
+              role: 'user',
+              content: `Meeting: ${title}\nDuration: ${duration} minutes\nContext: ${meetingContext}\nAttendees: ${JSON.stringify(contactInfo)}`,
+            },
+          ],
+          response_format: { type: 'json_object' },
           temperature: 0.3,
-          maxOutputTokens: 800,
+          max_tokens: 800,
         });
 
-        const scheduling = safeJsonParse(response.text || '{}');
+        const scheduling = safeJsonParse(response.choices[0].message.content || '{}');
 
         // Create the appointment
         const suggestedDate = scheduling.suggested_date || new Date().toISOString();
@@ -2987,34 +3069,41 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
           .select()
           .from(appointments)
           .where(
-            and(eq(appointments.id, parseInt(appointmentId)), eq(appointments.profileId, userId))
+            and(eq(appointments.id, String(appointmentId)), eq(appointments.profileId, userId))
           );
 
         if (!appointment) return { error: 'Appointment not found' };
 
-        const client = getOpenAIClient();
-        if (!client) return { error: 'OpenAI API key not configured' };
+        const client = await getOpenAIClient();
+        if (!client) return { error: NO_KEY_MESSAGE };
 
-        // Get related notes and communications
-        const notes = await db!
-          .select()
-          .from(notes)
-          .where(
-            and(eq(notes.appointmentId, parseInt(appointmentId)), eq(notes.profileId, userId))
-          );
+        // Related notes: notes have no appointment link, so use the appointment's contact
+        const relatedNotes = appointment.contactId
+          ? await db!
+              .select()
+              .from(notes)
+              .where(and(eq(notes.contactId, appointment.contactId), eq(notes.profileId, userId)))
+          : [];
 
-        const response = await respondText({
-          tier: 'deep',
-          instructions:
-            'You are a meeting summarization expert. Create a comprehensive summary with: attendees, meeting_title, date_time, duration_actual, key_discussion_points (array), decisions_made (array), action_items (array with task, assignee, due_date), follow_up_required (boolean), next_steps.',
-          input: `Meeting Details:\nTitle: ${appointment.title}\nDate: ${appointment.dateTime}\nDuration: ${appointment.duration} minutes\nNotes: ${appointment.notes || 'N/A'}\n\nRelated Notes: ${notes.map((n) => n.content).join('\n') || 'None'}`,
-          json: true,
-          effort: 'none',
+        const response = await client.chat.completions.create({
+          model: ADVANCED_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a meeting summarization expert. Create a comprehensive summary with: attendees, meeting_title, date_time, duration_actual, key_discussion_points (array), decisions_made (array), action_items (array with task, assignee, due_date), follow_up_required (boolean), next_steps.',
+            },
+            {
+              role: 'user',
+              content: `Meeting Details:\nTitle: ${appointment.title}\nStart: ${appointment.startTime}\nEnd: ${appointment.endTime}\nDescription: ${appointment.description || 'N/A'}\n\nRelated Notes: ${relatedNotes.map((n) => n.content).join('\n') || 'None'}`,
+            },
+          ],
+          response_format: { type: 'json_object' },
           temperature: 0.3,
-          maxOutputTokens: 1500,
+          max_tokens: 1500,
         });
 
-        return safeJsonParse(response.text || '{}');
+        return safeJsonParse(response.choices[0].message.content || '{}');
       }
 
       default:

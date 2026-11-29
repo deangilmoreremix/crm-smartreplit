@@ -4,13 +4,11 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { enhancedAIService } from '../services/enhancedAIService';
 import { supabaseAIService } from '../services/supabaseAIService';
 import { aiOrchestratorService } from '../services/aiOrchestratorService';
 import { openAIService } from '../services/openAIService';
-import { aiSalesTools } from '../services/aiToolsApiService';
+import { generateAI } from '../services/aiGenerate';
 import { Contact } from '../types/contact';
-import { MODEL_TIERS } from '@shared/aiModels';
 
 // Define types for task optimization
 export type TaskType =
@@ -62,30 +60,27 @@ interface SmartBulkRequest {
   timeLimit?: number;
 }
 
-// Enhanced AI integration: orchestrator for analysis text, server lead-score endpoint for numeric scores
+// Enhanced AI integration service mock (to be replaced with actual implementation)
 const enhancedAI = {
   scoreContact: async (contactId: string, contact: any, urgency: string = 'medium') => {
-    console.log('Scoring contact with enhancedAI', { contactId, urgency });
-
-    // Use aiOrchestratorService to select the right model
-    const [result, leadScore] = await Promise.all([
-      aiOrchestratorService.analyzeDeal(
-        { contact, priority: urgency },
-        { priority: urgency as any }
-      ),
-      aiSalesTools.leadScore(contact),
-    ]);
-
-    if (!leadScore?.success || typeof leadScore.scoring?.score !== 'number') {
-      throw new Error(leadScore?.error || 'Lead scoring failed. Check that an OpenAI API key is configured.');
-    }
+    // Real AI score (0-100) with strict JSON Schema output
+    const result = await generateAI({
+      prompt: `Score this contact as a sales lead from 0 to 100 and explain briefly.\n\n${JSON.stringify(contact)}`,
+      schemaName: 'lead_score',
+      schema: {
+        type: 'object',
+        properties: { score: { type: 'integer' }, reasoning: { type: 'string' } },
+        required: ['score', 'reasoning'],
+        additionalProperties: false,
+      },
+    });
 
     return {
       contactId,
-      score: Math.max(0, Math.min(100, Math.round(leadScore.scoring.score))),
+      score: Math.max(0, Math.min(100, Number(result.data?.score))),
       modelUsed: result.model,
       urgency,
-      results: result.content,
+      results: result.data,
     };
   },
 
@@ -96,6 +91,7 @@ const enhancedAI = {
   ) => {
     console.log('Enriching contact with enhancedAI', { contactId, priority });
 
+    // Simulate enrichment with aiOrchestratorService
     const result = await aiOrchestratorService.generateContactInsights([contact], {
       priority: priority === 'premium' ? 'quality' : 'balanced',
     });
@@ -109,32 +105,24 @@ const enhancedAI = {
   },
 
   categorizeAndTag: async (contactId: string, contact: any) => {
-    console.log('Categorizing contact', contactId);
-
-    // Fast tier for categorization
-    const result = await enhancedAIService.generateContent({
-      prompt: `Categorize this contact and suggest tags. Respond with JSON only: {"categories": string[], "tags": string[]}. Contact: ${JSON.stringify(contact)}`,
-      model: MODEL_TIERS.fast,
-      featureUsed: 'categorization',
+    const result = await generateAI({
+      prompt: `Categorize this CRM contact and suggest tags.\n\n${JSON.stringify(contact)}`,
+      schemaName: 'contact_categories',
+      schema: {
+        type: 'object',
+        properties: {
+          categories: { type: 'array', items: { type: 'string' } },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['categories', 'tags'],
+        additionalProperties: false,
+      },
     });
-
-    const text = String(result.content ?? '');
-    const start = text.indexOf('{');
-    const end = text.lastIndexOf('}');
-    let parsed: { categories?: string[]; tags?: string[] };
-    try {
-      parsed = JSON.parse(text.slice(start, end + 1));
-    } catch {
-      throw new Error('Categorization returned invalid data');
-    }
 
     return {
       contactId,
       modelUsed: result.model,
-      results: {
-        categories: Array.isArray(parsed.categories) ? parsed.categories : [],
-        tags: Array.isArray(parsed.tags) ? parsed.tags : [],
-      },
+      results: { categories: result.data?.categories || [], tags: result.data?.tags || [] },
     };
   },
 
@@ -189,29 +177,31 @@ const enhancedAI = {
         processed: results.length,
         successful: results.filter((r) => r.success).length,
         failed: results.filter((r) => !r.success).length,
-        totalTime: Date.now() - startedAt,
+        totalTime: Date.now() - startedAt, // measured, in ms
       },
       results,
     };
   },
 
   smartAnalyzeContact: async (request: EnhancedAIAnalysisRequest) => {
-    console.log('Smart analyzing contact', request);
-
-    // Custom analysis
-    const result = await enhancedAIService.generateContent({
-      prompt: `Analyze this contact: ${JSON.stringify(request)}`,
-      model: MODEL_TIERS.default,
-      featureUsed: 'custom-analysis',
+    const result = await generateAI({
+      prompt: `Analyze this contact and give an overall analysis plus specific insights.\n\n${JSON.stringify(request)}`,
+      schemaName: 'contact_analysis',
+      schema: {
+        type: 'object',
+        properties: {
+          analysis: { type: 'string' },
+          insights: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['analysis', 'insights'],
+        additionalProperties: false,
+      },
     });
 
     return {
       contactId: request.contactId,
       modelUsed: result.model,
-      results: {
-        analysis: 'Custom analysis completed',
-        insights: ['Insight 1', 'Insight 2'],
-      },
+      results: { analysis: result.data?.analysis || '', insights: result.data?.insights || [] },
     };
   },
 
@@ -240,7 +230,8 @@ const enhancedAI = {
         (aiOrchestratorService.getUsageStatistics().totalSuccesses || 0) /
         (aiOrchestratorService.getUsageStatistics().totalCalls || 1),
       avgResponseTime: aiOrchestratorService.getUsageStatistics().avgResponseTime || 0,
-      modelPerformance: [],
+      // Per-model statistics are not tracked; previously these were invented numbers
+      modelPerformance: [] as any[],
     };
   },
 };
@@ -256,32 +247,26 @@ const logger = {
 // Helper class for task optimization
 class TaskOptimizationHelper {
   getRecommendations(taskType: TaskType): TaskRecommendation | null {
+    // The app runs on two OpenAI models (server/services/openaiModels.ts). No accuracy or cost
+    // figures are claimed here: they are not measured.
+    const fast = (reasoning: string): TaskRecommendation => ({
+      recommendedModel: 'gpt-6-luna',
+      recommendedProvider: 'OpenAI',
+      reasoning,
+      alternativeModels: ['gpt-6.1-sol'],
+    });
+    const advanced = (reasoning: string): TaskRecommendation => ({
+      recommendedModel: 'gpt-6.1-sol',
+      recommendedProvider: 'OpenAI',
+      reasoning,
+      alternativeModels: ['gpt-6-luna'],
+    });
     const recommendations: Record<TaskType, TaskRecommendation> = {
-      contact_scoring: {
-        recommendedModel: MODEL_TIERS.default,
-        recommendedProvider: 'OpenAI',
-        reasoning: 'Default tier balances accuracy and cost for contact scoring.',
-        alternativeModels: [MODEL_TIERS.fast],
-      },
-      categorization: {
-        recommendedModel: MODEL_TIERS.fast,
-        recommendedProvider: 'OpenAI',
-        reasoning: 'Fast tier is efficient for high-volume categorization.',
-        alternativeModels: [MODEL_TIERS.default],
-      },
-      contact_enrichment: {
-        recommendedModel: MODEL_TIERS.deep,
-        recommendedProvider: 'OpenAI',
-        reasoning: 'Deep tier gives higher-quality analysis when enriching contact data.',
-        alternativeModels: [MODEL_TIERS.default],
-      },
-      lead_qualification: {
-        recommendedModel: MODEL_TIERS.default,
-        recommendedProvider: 'OpenAI',
-        reasoning: 'Default tier handles nuanced lead qualification judgments well.',
-        alternativeModels: [MODEL_TIERS.deep],
-      },
-    };
+      contact_scoring: fast('Scoring is a high-volume task; the efficient model is used by default.'),
+      categorization: fast('Categorization and tagging are simple classification tasks.'),
+      contact_enrichment: advanced('Enrichment benefits from the stronger model and live web research.'),
+      lead_qualification: advanced('Qualification needs more nuanced reasoning.'),
+    } as Record<TaskType, TaskRecommendation>;
 
     return recommendations[taskType] || null;
   }
@@ -300,6 +285,7 @@ class TaskOptimizationHelper {
         (aiOrchestratorService.getUsageStatistics().totalSuccesses || 0) /
         (aiOrchestratorService.getUsageStatistics().totalCalls || 1),
       avgResponseTime: aiOrchestratorService.getUsageStatistics().avgResponseTime || 0,
+      // Per-model statistics are not tracked; previously these were invented numbers
       modelPerformance: [],
     };
   }

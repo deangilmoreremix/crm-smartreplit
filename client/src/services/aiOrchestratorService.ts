@@ -196,6 +196,7 @@ class AIOrchestratorService {
         } else {
           return tierModel('default');
         }
+        return 'gpt-6-luna';
       }
     } catch (error) {
       console.warn('Failed to check server availability for model selection:', error);

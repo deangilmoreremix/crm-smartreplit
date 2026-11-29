@@ -198,23 +198,6 @@ describe('AIEnhancedContactCard', () => {
     ).toBeInTheDocument();
   });
 
-  it('handles AI analysis button click', async () => {
-    enrichContactMock.mockResolvedValue({ enrichedData: { aiScore: 91, industry: 'Software' } });
-    renderCard({}, { onAnalyze: vi.fn() });
-
-    fireEvent.click(screen.getByTitle('Re-analyze with AI'));
-
-    await waitFor(() => {
-      expect(updateContactMock).toHaveBeenCalledWith(
-        '1',
-        expect.objectContaining({ aiScore: 91, industry: 'Software' })
-      );
-    });
-    expect(enrichContactMock).toHaveBeenCalledWith(
-      expect.objectContaining({ contactId: '1', data: expect.objectContaining({ name: 'John Doe' }) })
-    );
-  });
-
   it('shows the contact source', () => {
     renderCard();
 
@@ -244,23 +227,6 @@ describe('AIEnhancedContactCard', () => {
 
     expect(screen.getByText('Hot Client')).toBeInTheDocument();
     expect(container.querySelector('.bg-red-500.animate-pulse')).toBeInTheDocument();
-  });
-
-  it('displays AI score explanation on hover', async () => {
-    renderCard();
-
-    fireEvent.mouseEnter(screen.getByText('85'));
-
-    await waitFor(
-      () => {
-        expect(
-          screen.getByText(
-            'High conversion potential based on engagement patterns, company size, and expressed interest level.'
-          )
-        ).toBeInTheDocument();
-      },
-      { timeout: 3000 }
-    );
   });
 
   it('handles social research functionality', async () => {

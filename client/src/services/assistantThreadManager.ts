@@ -1,4 +1,10 @@
-import { openaiAssistantsService } from './openaiAssistantsService';
+import {
+  createConversation,
+  sendConversationMessage,
+  listConversationMessages,
+  type ConversationMessage,
+} from './aiGenerate';
+import OpenAI from 'openai';
 
 export interface AssistantThread {
   id: string;
@@ -16,8 +22,7 @@ export class AssistantThreadManager {
   async getOrCreateThread(
     entityType: 'contact' | 'deal' | 'task' | 'pipeline',
     entityId: string,
-    context?: Record<string, any>,
-    assistantId?: string
+    context?: Record<string, any>
   ): Promise<AssistantThread> {
     const threadKey = `${entityType}_${entityId}`;
 
@@ -26,7 +31,7 @@ export class AssistantThreadManager {
     }
 
     // Create new persistent thread
-    const thread = await this.createAssistantThread(entityType, entityId, context, assistantId);
+    const thread = await this.createAssistantThread(entityType, entityId, context);
     this.threads.set(threadKey, thread);
 
     return thread;
@@ -51,44 +56,58 @@ export class AssistantThreadManager {
     }
   }
 
+  /** Each entity thread is an OpenAI Responses API conversation, so context carries between turns. */
   private async createAssistantThread(
     entityType: string,
     entityId: string,
-    context?: Record<string, any>,
-    assistantId?: string
+    context?: Record<string, any>
   ): Promise<AssistantThread> {
-    const thread = await openaiAssistantsService.createThread(assistantId, `${entityType}:${entityId}`);
-
+    const conversationId = await createConversation(`${entityType}:${entityId}`);
     return {
-      id: thread.id,
+      id: conversationId,
       type: entityType as any,
       entityId,
-      assistantId: assistantId || '',
+      assistantId: this.getAssistantIdForEntity(entityType),
       lastInteraction: new Date(),
       messageCount: 0,
       context: context || {},
     };
   }
 
-  private async syncThreadAcrossApps(thread: AssistantThread): Promise<void> {
-    // Broadcast thread updates to all remote apps
-    const remoteApps = [
-      'pipeline-intelligence',
-      'contact-analytics',
-      'deal-insights',
-      'task-automation',
-    ];
+  /** Message history of a thread (conversation), oldest first. */
+  async getThreadMessages(threadId: string): Promise<ConversationMessage[]> {
+    return listConversationMessages(threadId);
+  }
 
-    for (const app of remoteApps) {
-      try {
-        await fetch(`/api/remote-sync/${app}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ thread }),
-        });
-      } catch (error) {
-        console.warn(`Failed to sync thread to ${app}:`, error);
-      }
+  private async syncThreadAcrossApps(thread: AssistantThread): Promise<void> {
+    // /api/remote-sync/* never existed, so there is nothing to broadcast to; threads stay local
+    void thread;
+  }
+
+  private getAssistantIdForEntity(entityType: string): string {
+    // The built-in assistants (see openaiAssistantsService); the Assistants API IDs are gone
+    return ['contact', 'deal', 'task', 'pipeline'].includes(entityType) ? `${entityType}-assistant` : 'default_assistant';
+  }
+
+  private async callAssistantThread(
+    message: string,
+    assistantId: string,
+    threadId?: string,
+    context?: any
+  ): Promise<any> {
+    try {
+      const system = `You are a CRM assistant (${assistantId}).${context ? ` Context: ${JSON.stringify(context)}` : ''}`;
+      const conversationId = threadId || (await createConversation(assistantId));
+      const { content, model } = await sendConversationMessage(conversationId, message, { system, tier: 'advanced' });
+
+      return {
+        result: content,
+        model,
+        threadId: conversationId,
+      };
+    } catch (error) {
+      console.error('Assistant thread call failed:', error);
+      throw error;
     }
   }
 }

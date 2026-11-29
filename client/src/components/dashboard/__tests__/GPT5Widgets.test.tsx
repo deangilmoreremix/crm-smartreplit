@@ -83,9 +83,9 @@ describe('GPT5SmartKPICards', () => {
     h.kpi.mockResolvedValue({ summary: 'Real AI summary', recommendations: ['Do X'] });
     const { container } = render(<GPT5SmartKPICards />);
     await advance(900);
-    expect(screen.getAllByText('$4,500').length).toBeGreaterThan(0); // pipeline
+    expect(screen.getAllByText('$3,000').length).toBe(2); // pipeline (open deals only) and avg of the single active deal
+    expect(screen.queryByText('$4,500')).not.toBeInTheDocument(); // closed deals are not pipeline
     expect(screen.getByText('33.3%')).toBeInTheDocument(); // 1 won / 3
-    expect(screen.getByText('$3,000')).toBeInTheDocument(); // avg of the single active deal
     expect(screen.getByText('Real AI summary')).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/15\.2|8\.7|12\.4|5\.3|92%|Projected/);
     // no history is invented

@@ -13,7 +13,14 @@ vi.mock('../../middleware/entitlements', () => ({
 }));
 
 const { getKey, respondJson } = vi.hoisted(() => ({ getKey: vi.fn(), respondJson: vi.fn() }));
-vi.mock('../../services/openaiUserKey', () => ({ getUserOpenAIKey: getKey }));
+// getKey stands in for the per-user key lookup; the client itself is a stub (the app never sees a real SDK here)
+vi.mock('../../services/userOpenAI', () => ({
+  NO_KEY_MESSAGE: 'Add your OpenAI API key in Settings → API Keys to use AI features.',
+  getUserOpenAIClient: async (userId: string) => {
+    const key = await getKey(userId);
+    return key ? { client: {}, model: 'gpt-6-luna', savedModel: key.model } : null;
+  },
+}));
 vi.mock('../../services/openaiClient', () => ({
   createUserClient: () => ({}),
   respondJson,
@@ -29,33 +36,14 @@ app.use(express.json());
 registerAIRoutes(app);
 
 const cases = [
-  {
-    route: '/api/openai/kpi-analysis',
-    ok: { summary: 'Revenue up', recommendations: ['Hire'] },
-    noKey: { summary: expect.stringContaining('Configure') },
-    failure: { summary: 'Analysis unavailable', recommendations: ['Retry'] },
-  },
-  {
-    route: '/api/openai/deal-intelligence',
-    ok: { probability_score: 80, risk_level: 'low', recommendations: ['Close'] },
-    noKey: { probability_score: 65, recommendations: ['Configure OpenAI API key in Settings'] },
-    failure: { probability_score: 65, recommendations: ['Retry'] },
-  },
-  {
-    route: '/api/openai/business-intelligence',
-    ok: { market_insights: ['Growing'] },
-    noKey: { market_insights: ['Configure OpenAI API key in Settings'] },
-    failure: { market_insights: ['Retry analysis'] },
-  },
-  {
-    route: '/api/openai/smart-greeting',
-    ok: { greeting: 'Hi', insight: 'Nice' },
-    noKey: { greeting: expect.stringContaining('Good') },
-    failure: { greeting: expect.stringContaining('Good') },
-  },
+  { route: '/api/openai/kpi-analysis', ok: { summary: 'Revenue up', recommendations: ['Hire'] } },
+  { route: '/api/openai/deal-intelligence', ok: { probability_score: 80, risk_level: 'low', recommendations: ['Close'] } },
+  { route: '/api/openai/business-intelligence', ok: { market_insights: ['Growing'] } },
+  { route: '/api/openai/smart-greeting', ok: { greeting: 'Hi', insight: 'Nice' } },
 ];
 
-describe.each(cases)('$route', ({ route, ok, noKey, failure }) => {
+// These routes never return canned output: no key is a 400, a failed call is a 500.
+describe.each(cases)('$route', ({ route, ok }) => {
   beforeEach(() => {
     getKey.mockReset();
     respondJson.mockReset();
@@ -70,27 +58,27 @@ describe.each(cases)('$route', ({ route, ok, noKey, failure }) => {
     expect(res.body.needsApiKey).toBeUndefined();
   });
 
-  it('no key returns 200 with source "fallback" and needsApiKey true', async () => {
+  it('no key returns 400 with needsApiKey true and no canned data', async () => {
     getKey.mockResolvedValue(null);
     const res = await request(app).post(route).send({ timeOfDay: 'morning' });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ ...noKey, source: 'fallback', needsApiKey: true });
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ needsApiKey: true });
+    expect(res.body.source).toBeUndefined();
     expect(respondJson).not.toHaveBeenCalled();
   });
 
-  it('AI failure returns 200 with source "fallback", needsApiKey false and an error', async () => {
+  it('AI failure returns 500 with an error and no canned data', async () => {
     getKey.mockResolvedValue({ apiKey: 'sk-test', model: null });
-    respondJson.mockRejectedValue(new Error('boom: sk-secret'));
+    respondJson.mockRejectedValue(new Error('upstream exploded'));
     const res = await request(app).post(route).send({ timeOfDay: 'morning' });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ ...failure, source: 'fallback', needsApiKey: false, error: 'AI request failed' });
-    expect(JSON.stringify(res.body)).not.toContain('sk-secret');
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'upstream exploded' });
   });
 
-  it('a key lookup error is also a fallback, not a 500', async () => {
+  it('a key lookup error is a 500, not a canned success', async () => {
     getKey.mockRejectedValue(new Error('db down'));
     const res = await request(app).post(route).send({ timeOfDay: 'morning' });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ source: 'fallback', needsApiKey: false });
+    expect(res.status).toBe(500);
+    expect(res.body.source).toBeUndefined();
   });
 });

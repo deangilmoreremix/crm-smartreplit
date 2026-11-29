@@ -107,6 +107,58 @@ const readDemoEnabled = (): boolean => {
   }
 };
 
+// Server rows (shared/schema.ts `appointments`) <-> store Appointment.
+// Fields the table has no column for (type, contact name/email/phone, notes) live in `attendees[0]`.
+const fromServerAppointment = (row: any): Appointment => {
+  const meta = (Array.isArray(row.attendees) && row.attendees[0]) || {};
+  const date = new Date(row.startTime);
+  const endDate = new Date(row.endTime);
+  return {
+    id: String(row.id),
+    title: row.title,
+    contactId: row.contactId != null ? String(row.contactId) : undefined,
+    contactName: meta.name || '',
+    contactEmail: meta.email,
+    contactPhone: meta.phone,
+    date,
+    endDate,
+    duration: Math.max(0, Math.round((endDate.getTime() - date.getTime()) / 60000)),
+    type: meta.type || 'video',
+    status: row.status || 'scheduled',
+    location: row.location || undefined,
+    notes: row.description || undefined,
+    createdAt: new Date(row.createdAt),
+    updatedAt: new Date(row.updatedAt),
+  };
+};
+
+const toServerAppointment = (a: Partial<Appointment>): Record<string, any> => {
+  const body: Record<string, any> = {};
+  if (a.title !== undefined) body.title = a.title;
+  if (a.notes !== undefined) body.description = a.notes;
+  if (a.date !== undefined) body.startTime = a.date;
+  if (a.endDate !== undefined) body.endTime = a.endDate;
+  else if (a.date !== undefined && a.duration !== undefined)
+    body.endTime = new Date(new Date(a.date).getTime() + a.duration * 60000);
+  if (a.status !== undefined) body.status = a.status;
+  if (a.location !== undefined) body.location = a.location;
+  if (a.contactId && /^\d+$/.test(a.contactId)) body.contactId = Number(a.contactId);
+  if (a.contactName !== undefined || a.contactEmail !== undefined || a.type !== undefined) {
+    body.attendees = [{ name: a.contactName, email: a.contactEmail, phone: a.contactPhone, type: a.type }];
+  }
+  return body;
+};
+
+const apiRequest = async (url: string, init?: RequestInit) => {
+  const response = await fetch(url, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || body.message || `Request failed (${response.status})`);
+  return body;
+};
+
 export const useAppointmentStore = create<AppointmentState>((set, get) => ({
   appointments: {},
   selectedAppointment: null,
@@ -129,10 +181,11 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
     set({ isLoading: true, error: null });
 
     try {
-      // Keep the user's own appointments; add sample ones only while demo data is enabled.
-      const existing = Object.values(get().appointments).filter((a) => !a.isDemo);
+      const rows = await apiRequest('/api/appointments');
+      const real = (Array.isArray(rows) ? rows : []).map(fromServerAppointment);
+      // Sample appointments are client-only: added while demo data is enabled, never sent to the server.
       const mockAppointments: Appointment[] = [
-        ...existing,
+        ...real,
         ...(get().demoEnabled ? buildSampleAppointments() : []),
       ];
 
@@ -146,7 +199,7 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
 
       set({ appointments: appointmentsMap, isLoading: false });
     } catch (error) {
-      set({ error: 'Failed to fetch appointments', isLoading: false });
+      set({ error: error instanceof Error ? error.message : 'Failed to fetch appointments', isLoading: false });
     }
   },
 
@@ -154,8 +207,19 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
     set({ isLoading: true, error: null });
 
     try {
+      const draft: Partial<Appointment> = {
+        ...appointmentData,
+        date: appointmentData.date || new Date(),
+        duration: appointmentData.duration || 30,
+        type: appointmentData.type || 'video',
+        status: appointmentData.status || 'scheduled',
+      };
+      const saved = await apiRequest('/api/appointments', {
+        method: 'POST',
+        body: JSON.stringify(toServerAppointment(draft)),
+      });
       const newAppointment: Appointment = {
-        id: Date.now().toString(),
+        id: String(saved.id),
         title: appointmentData.title || '',
         contactId: appointmentData.contactId,
         contactName: appointmentData.contactName || '',
@@ -182,7 +246,7 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
         selectedSlot: null,
       });
     } catch (error) {
-      set({ error: 'Failed to create appointment', isLoading: false });
+      set({ error: error instanceof Error ? error.message : 'Failed to create appointment', isLoading: false });
     }
   },
 
@@ -195,6 +259,14 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
 
       if (!existingAppointment) {
         throw new Error('Appointment not found');
+      }
+
+      // Sample appointments have no server row.
+      if (!existingAppointment.isDemo) {
+        await apiRequest(`/api/appointments/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(toServerAppointment(updates)),
+        });
       }
 
       const updatedAppointment: Appointment = {
@@ -211,7 +283,7 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
         isLoading: false,
       });
     } catch (error) {
-      set({ error: 'Failed to update appointment', isLoading: false });
+      set({ error: error instanceof Error ? error.message : 'Failed to update appointment', isLoading: false });
     }
   },
 
@@ -220,6 +292,7 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
 
     try {
       const { appointments } = get();
+      if (!appointments[id]?.isDemo) await apiRequest(`/api/appointments/${id}`, { method: 'DELETE' });
       const { [id]: deleted, ...remainingAppointments } = appointments;
 
       set({
@@ -228,7 +301,7 @@ export const useAppointmentStore = create<AppointmentState>((set, get) => ({
         isLoading: false,
       });
     } catch (error) {
-      set({ error: 'Failed to delete appointment', isLoading: false });
+      set({ error: error instanceof Error ? error.message : 'Failed to delete appointment', isLoading: false });
     }
   },
 

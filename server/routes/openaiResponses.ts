@@ -1,8 +1,7 @@
 import { Router, Request, Response } from 'express';
-import { eq, and } from 'drizzle-orm';
-import { db } from '../db';
-import { userApiKeys } from '../../shared/schema';
+import { NO_KEY_MESSAGE } from '../services/userOpenAI';
 import { requireAuth } from './auth';
+import { createUserOpenAIClient } from './ai';
 import { SELECTABLE_MODELS, tierModel } from '../../shared/aiModels';
 
 const router = Router();
@@ -22,26 +21,6 @@ const RESPONSES_API_MODELS: ResponsesModel[] = SELECTABLE_MODELS.map((m) => ({
   pricing: '',
   contextLength: '',
 }));
-
-async function getUserOpenAIResponses(userId: string): Promise<{ apiKey: string; model: string } | null> {
-  if (!db) return null;
-
-  const keyRecord = await db.query.userApiKeys.findFirst({
-    where: and(
-      eq(userApiKeys.userId, userId),
-      eq(userApiKeys.provider, 'openai'),
-      eq(userApiKeys.isActive, true)
-    ),
-    orderBy: (userApiKeys, { desc }) => [desc(userApiKeys.isDefault)],
-  });
-
-  if (!keyRecord || !keyRecord.apiKey) return null;
-
-  return {
-    apiKey: keyRecord.apiKey,
-    model: keyRecord.model || tierModel('default'),
-  };
-}
 
 function extractResponseText(response: any): string {
   try {
@@ -72,14 +51,13 @@ function extractResponseText(response: any): string {
 }
 
 export async function createResponse(userId: string, input: string, model?: string): Promise<any> {
-  const userKeyData = await getUserOpenAIResponses(userId);
+  const userKeyData = await createUserOpenAIClient(userId);
   if (!userKeyData) {
-    throw new Error('No active OpenAI API key configured. Add your key in Settings > API Keys.');
+    throw new Error(NO_KEY_MESSAGE);
   }
 
   const selectedModel = model || userKeyData.model || tierModel('default');
-  const OpenAI = (await import('openai')).default;
-  const openai = new OpenAI({ apiKey: userKeyData.apiKey });
+  const openai = userKeyData.client;
 
   try {
     const response = await openai.responses.create({
@@ -144,16 +122,13 @@ router.post('/api/openai/responses/stream', requireAuth(), async (req: Request, 
       return res.status(400).json({ error: 'Input string is required' });
     }
 
-    const userKeyData = await getUserOpenAIResponses(userId);
+    const userKeyData = await createUserOpenAIClient(userId);
     if (!userKeyData) {
-      return res.status(400).json({
-        error: 'No active OpenAI API key configured. Add your key in Settings > API Keys.',
-      });
+      return res.status(400).json({ error: NO_KEY_MESSAGE, needsApiKey: true });
     }
 
     const selectedModel = model || userKeyData.model || tierModel('default');
-    const OpenAI = (await import('openai')).default;
-    const openai = new OpenAI({ apiKey: userKeyData.apiKey });
+    const openai = userKeyData.client;
 
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');

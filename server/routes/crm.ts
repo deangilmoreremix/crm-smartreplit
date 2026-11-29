@@ -1,4 +1,7 @@
  import type { Express } from 'express';
+  import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
+  import { ADVANCED_MODEL } from '../services/openaiModels';
+  import { respond, webSearchTool } from '../services/openaiResponses';
   import { eq, and, desc, sql } from 'drizzle-orm';
   import {
     contacts,
@@ -255,6 +258,10 @@ import { emitCrmEvent } from '../services/workflowTriggers';
         return res.status(400).json({ error: 'primaryId and duplicateId are required' });
       }
 
+      if (primaryId === duplicateId) {
+        return res.status(400).json({ error: 'Cannot merge a contact with itself' });
+      }
+
       const { db } = await import('../db');
 
       const [primary] = await db
@@ -269,10 +276,6 @@ import { emitCrmEvent } from '../services/workflowTriggers';
 
       if (!primary || !duplicate) {
         return res.status(404).json({ error: 'Primary or duplicate contact not found' });
-      }
-
-      if (primaryId === duplicateId) {
-        return res.status(400).json({ error: 'Cannot merge a contact with itself' });
       }
 
       const updatePayload: any = { ...(mergedFields || {}), updatedAt: new Date() };
@@ -1282,6 +1285,11 @@ import { emitCrmEvent } from '../services/workflowTriggers';
 
         let enrichedData;
         try {
+          const openaiData = await getUserOpenAIClient(userId);
+          if (!openaiData) {
+            return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+          }
+          const openai = openaiData.client;
           const prompt = `Enrich this contact's information with additional professional details:
 Name: ${contact.firstName} ${contact.lastName}
 Title: ${contact.title || ''}
@@ -1289,17 +1297,20 @@ Company: ${contact.company || ''}
 Industry: ${contact.industry || ''}
 Email: ${contact.email || ''}
 
+Search the web for this person and their company. Only include details you found; leave unknown fields empty.
 Return as JSON with keys: companySize, industry, socialProfiles, insights`;
 
-          const completion = await respondText({
-            tier: 'default',
+          // Research feature: Responses API with live web search; citations saved with the data
+          const result = await respond(openai, {
+            model: ADVANCED_MODEL,
             input: prompt,
-            effort: 'none',
-            temperature: 0.3,
+            json: true,
+            tools: [webSearchTool()],
           });
 
           try {
-            enrichedData = JSON.parse(completion.text || '{}');
+            if (!result.data) throw new Error('No JSON in response');
+            enrichedData = { ...result.data, sources: result.sources };
           } catch (parseError) {
             memoryService.recordObservation(
               userId,
@@ -1361,8 +1372,8 @@ Return as JSON with keys: companySize, industry, socialProfiles, insights`;
         memoryService.recordObservation(
           userId,
           'error',
-          `Enrichment exception for contact ${contactId}: ${error.message}`,
-          { endpoint: '/api/contacts/:id/enrich', contactId, stack: error.stack?.slice(0, 200) }
+          `Enrichment exception for contact ${req.params.id}: ${error.message}`,
+          { endpoint: '/api/contacts/:id/enrich', contactId: req.params.id, stack: error.stack?.slice(0, 200) }
         ).catch(() => {});
         
         res.status(500).json({ error: 'Enrichment failed', details: error.message });
@@ -1425,6 +1436,11 @@ Return as JSON with keys: companySize, industry, socialProfiles, insights`;
 
         let scoreData;
         try {
+          const openaiData = await getUserOpenAIClient(userId);
+          if (!openaiData) {
+            return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+          }
+          const openai = openaiData.client;
           const prompt = `Score this contact's sales potential on a scale of 0-100:
 Name: ${contact.firstName} ${contact.lastName}
 Title: ${contact.title || ''}
@@ -1436,6 +1452,7 @@ Notes: ${contact.notes || ''}
 Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
 
           const completion = await respondText({
+            client: openai,
             tier: 'default',
             input: prompt,
             effort: 'none',
@@ -1512,8 +1529,8 @@ Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
         memoryService.recordObservation(
           userId,
           'error',
-          `Scoring exception for contact ${contactId}: ${error.message}`,
-          { endpoint: '/api/contacts/:id/score', contactId, stack: error.stack?.slice(0, 200) }
+          `Scoring exception for contact ${req.params.id}: ${error.message}`,
+          { endpoint: '/api/contacts/:id/score', contactId: req.params.id, stack: error.stack?.slice(0, 200) }
         ).catch(() => {});
         
         res.status(500).json({ error: 'Scoring failed', details: error.message });

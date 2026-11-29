@@ -1,48 +1,32 @@
 import { supabase } from './supabase';
 
 /**
- * The API (Netlify Function) is stateless: it verifies the Supabase access token sent in
- * the Authorization header. Rather than touching ~100 fetch call sites, wrap window.fetch
- * once so same-origin /api/* and /.netlify/functions/* requests carry the signed-in user's
- * token (unless the caller already set an Authorization header).
+ * Attach the signed-in user's Supabase access token to same-origin API requests
+ * (/api/* and /.netlify/functions/*) that don't already carry an Authorization header.
+ * The server verifies this token; most client services call fetch('/api/...') without it.
  */
-const isApiUrl = (url: string): boolean => {
-  try {
-    const u = new URL(url, window.location.origin);
-    return (
-      u.origin === window.location.origin &&
-      (u.pathname.startsWith('/api/') || u.pathname.startsWith('/.netlify/functions/'))
-    );
-  } catch {
-    return false;
-  }
-};
-
-let installed = false;
+const isApiPath = (pathname: string): boolean =>
+  pathname.startsWith('/api/') || pathname.startsWith('/.netlify/functions/');
 
 export function installApiAuthFetch(): void {
-  if (installed || typeof window === 'undefined') return;
-  installed = true;
+  if (typeof window === 'undefined' || !supabase) return;
+
   const originalFetch = window.fetch.bind(window);
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    try {
-      const url =
-        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-      if (isApiUrl(url)) {
-        const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-        if (!headers.has('Authorization')) {
-          const { data } = await supabase.auth.getSession();
-          const token = data.session?.access_token;
-          if (token) {
-            headers.set('Authorization', `Bearer ${token}`);
-            return originalFetch(input, { ...init, headers });
-          }
-        }
-      }
-    } catch {
-      // fall through to the plain request
+    const url = new URL(
+      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+      window.location.href
+    );
+    const isApiCall = url.origin === window.location.origin && isApiPath(url.pathname);
+    if (!isApiCall) return originalFetch(input, init);
+
+    const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+    if (!headers.has('Authorization')) {
+      const { data } = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (token) headers.set('Authorization', `Bearer ${token}`);
     }
-    return originalFetch(input, init);
+    return originalFetch(input, { ...init, headers });
   };
 }

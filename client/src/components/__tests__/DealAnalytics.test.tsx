@@ -101,4 +101,17 @@ describe('DealAnalytics', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Quarter' }));
     expect(revenue()).toHaveTextContent('$10.0k');
   });
+
+  it('shows real period-over-period changes and not the old hard-coded literals', () => {
+    useContactStore.setState({ contacts: {} });
+    setDeals([
+      deal('closed-won', 2000, { createdAt: daysAgo(3), updatedAt: daysAgo(2), actualCloseDate: daysAgo(2) }),
+      deal('closed-won', 1000, { createdAt: daysAgo(45), updatedAt: daysAgo(40), actualCloseDate: daysAgo(40) }),
+    ]);
+    render(<DealAnalytics />);
+    expect(screen.getAllByText(/\+100%/).length).toBeGreaterThanOrEqual(1);
+    for (const fake of ['+12.5%', '+8.2%', '+15.3%', '-2.1%']) {
+      expect(screen.queryByText(fake)).not.toBeInTheDocument();
+    }
+  });
 });

@@ -2,6 +2,8 @@
 // Calls the server-side OpenAI routes (server/routes/ai.ts). It never fabricates results:
 // every failure surfaces as a typed AIServiceError so the UI can render an explicit state.
 
+import { generateAI } from './aiGenerate';
+
 export type AIErrorKind =
   | 'needs_api_key'
   | 'forbidden'
@@ -90,6 +92,19 @@ const detectServerFallback = (endpoint: string, data: Json): AIServiceError | nu
   }
   return null;
 };
+
+/** Run a Responses-API JSON generation, mapping failures to typed AIServiceError (never fabricated output). */
+async function generateJSON(prompt: string, tier: 'default' | 'advanced' = 'advanced'): Promise<any> {
+  try {
+    const { content } = await generateAI({ prompt, json: true, tier });
+    return JSON.parse(content);
+  } catch (e) {
+    if (isAIServiceError(e)) throw e;
+    if (e instanceof SyntaxError) throw new AIServiceError('invalid', 200, 'AI response was not valid JSON');
+    const message = e instanceof Error ? e.message : 'AI request failed';
+    throw new AIServiceError(/api key/i.test(message) ? 'needs_api_key' : 'server', 0, message);
+  }
+}
 
 export class GPT5Service {
   private cache = new Map<string, CacheEntry>();
@@ -240,11 +255,10 @@ export class GPT5Service {
   }
 
   async optimizePerformance(systemMetrics: any, userBehavior: any, businessGoals: any) {
-    return this.post('/api/openai/performance-optimization', {
-      systemMetrics,
-      userBehavior,
-      businessGoals,
-    });
+    return generateJSON(`Analyze these metrics and suggest performance optimizations. Return JSON {"optimization_score": number 0-100, "efficiency_gain": number (percent), "recommended_actions": string[], "expected_roi": string, "implementation_timeline": string}.
+System metrics: ${JSON.stringify(systemMetrics)}
+User behavior: ${JSON.stringify(userBehavior)}
+Business goals: ${JSON.stringify(businessGoals)}`);
   }
 
   async generateAdvancedContent(
@@ -252,46 +266,37 @@ export class GPT5Service {
     parameters: any,
     reasoning_effort: 'minimal' | 'low' | 'medium' | 'high' = 'medium'
   ) {
-    return this.post('/api/openai/advanced-content', {
-      contentType,
-      parameters,
-      reasoning_effort,
-    });
+    try {
+      const { content } = await generateAI({
+        prompt: `Create ${contentType} content with these parameters: ${JSON.stringify(parameters)}`,
+        tier: reasoning_effort === 'high' ? 'advanced' : 'default',
+      });
+      return { content };
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'AI request failed';
+      throw new AIServiceError(/api key/i.test(message) ? 'needs_api_key' : 'server', 0, message);
+    }
   }
 
-  async analyzeMultimodal(
-    textData: any,
-    images: string[] = [],
-    charts: string[] = [],
-    documents: string[] = []
-  ) {
-    return this.post('/api/openai/multimodal-analysis', { textData, images, charts, documents });
+  /** Text analysis with optional images (images go through the vision route). */
+  async analyzeMultimodal(textData: any, images: string[] = [], charts: string[] = [], documents: string[] = []) {
+    return generateJSON(`Analyze this business data. Return JSON {"text_insights": string[], "combined_insights": string[], "confidence_score": number 0-1}.
+Text data: ${JSON.stringify(textData)}
+Documents: ${JSON.stringify(documents)}
+(${images.length + charts.length} images/charts were provided but are not analyzed here.)`);
   }
 
-  async generatePredictiveAnalytics(
-    historicalData: any,
-    forecastPeriod: number = 3,
-    analysisType: string = 'sales'
-  ) {
-    return this.post('/api/openai/predictive-analytics', {
-      historicalData,
-      forecastPeriod,
-      analysisType,
-    });
+  async generatePredictiveAnalytics(historicalData: any, forecastPeriod: number = 3, analysisType: string = 'sales') {
+    const result = await generateJSON(`Forecast ${analysisType} for the next ${forecastPeriod} periods from this historical data. Return JSON {"predictions": string[], "confidence_intervals": {"low": number, "high": number}, "key_factors": string[], "accuracy_score": number 0-1}.
+Data: ${JSON.stringify(historicalData)}`);
+    return { ...result, forecast_period: forecastPeriod };
   }
 
-  async generateStrategicPlan(
-    businessContext: any,
-    goals: any,
-    constraints: any,
-    timeframe: string = '12 months'
-  ) {
-    return this.post('/api/openai/strategic-planning', {
-      businessContext,
-      goals,
-      constraints,
-      timeframe,
-    });
+  async generateStrategicPlan(businessContext: any, goals: any, constraints: any, timeframe: string = '12 months') {
+    return generateJSON(`Create a ${timeframe} strategic plan. Return JSON {"strategic_objectives": string[], "action_items": string[], "milestones": string[], "risk_mitigation": string[], "success_metrics": string[]}.
+Context: ${JSON.stringify(businessContext)}
+Goals: ${JSON.stringify(goals)}
+Constraints: ${JSON.stringify(constraints)}`);
   }
 }
 

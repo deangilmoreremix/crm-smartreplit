@@ -1,5 +1,5 @@
-import { openAIService } from './openAIService';
 import { supabaseAIService, type AIModelConfig } from './supabaseAIService';
+import { generateAI, researchAI } from './aiGenerate';
 import { tierModel } from '@shared/aiModels';
 
 interface GenerateContentRequest {
@@ -24,58 +24,81 @@ interface GenerateContentResponse {
   responseTime: number;
 }
 
-/**
- * Higher-level AI helpers (insights, emails, proposals, ...) backed by OpenAI only.
- * All calls go through openAIService -> POST /api/respond (server holds the key and picks the model).
- */
 class EnhancedAIService {
+  private availableModels: AIModelConfig[] = [];
+
+  constructor() {
+    this.loadAvailableModels();
+  }
+
   /**
    * Strip markdown code blocks from AI response
    */
   private stripMarkdownCodeBlocks(content: string): string {
+    // Remove markdown code blocks (```json...``` or ```...```)
     let cleaned = content.trim();
+
+    // Remove opening code block markers
     cleaned = cleaned.replace(/^```(?:json|javascript|js)?\s*/i, '');
+
+    // Remove closing code block markers
     cleaned = cleaned.replace(/\s*```\s*$/i, '');
+
+    // Remove any remaining leading/trailing whitespace
     return cleaned.trim();
   }
 
   /**
-   * Models available for OpenAI (from Supabase config, empty if unavailable)
+   * Load available models from Supabase or fallback
    */
-  async getAvailableModels(): Promise<AIModelConfig[]> {
+  private async loadAvailableModels(): Promise<void> {
     try {
-      return await supabaseAIService.getModelsByProvider('openai');
+      // OpenAI models (the only provider used)
+      this.availableModels = await supabaseAIService.getModelsByProvider('openai');
     } catch (error) {
-      console.warn('Error loading available models:', error);
-      return [];
+      console.warn('Error loading available models, using fallback configurations:', error);
+      // Fallback OpenAI models
+      this.availableModels = supabaseAIService
+        .getAllFallbackModels()
+        .filter((model) => model.provider === 'openai');
     }
   }
 
   /**
-   * Generate content through the server-backed OpenAI path
+   * Get available OpenAI models
+   */
+  async getAvailableModels(): Promise<AIModelConfig[]> {
+    if (this.availableModels.length === 0) {
+      await this.loadAvailableModels();
+    }
+    return this.availableModels;
+  }
+
+  /**
+   * Generate content using Supabase-configured models
    */
   async generateContent(request: GenerateContentRequest): Promise<GenerateContentResponse> {
-    const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
-    if (request.systemInstruction) {
-      messages.push({ role: 'system', content: request.systemInstruction });
-    }
-    messages.push({ role: 'user', content: request.prompt });
+    const startTime = Date.now();
+    // Model hints from callers ("...pro...") map to the advanced tier; the server picks the OpenAI model
+    const tier = request.model && /pro|sol|advanced/i.test(request.model) ? 'advanced' : 'default';
 
-    const response = await openAIService.generateContent({
-      messages,
-      model: request.model || tierModel('default'),
-      temperature: request.temperature,
-      maxTokens: request.maxTokens,
-      customerId: request.customerId,
-      featureUsed: request.featureUsed || 'text-generation',
+    const result = await generateAI({
+      prompt: request.prompt,
+      system: request.systemInstruction,
+      maxTokens: request.maxTokens || 4096,
+      tier,
     });
 
     return {
-      content: this.stripMarkdownCodeBlocks(response.content),
-      model: response.model,
-      usage: response.usage,
-      finishReason: response.finishReason,
-      responseTime: response.responseTime,
+      content: this.stripMarkdownCodeBlocks(result.content),
+      model: result.model,
+      usage: {
+        promptTokens: result.usage?.input_tokens ?? result.usage?.prompt_tokens ?? 0,
+        completionTokens: result.usage?.output_tokens ?? result.usage?.completion_tokens ?? 0,
+        totalTokens: result.usage?.total_tokens || 0,
+      },
+      finishReason: 'completed',
+      responseTime: Date.now() - startTime,
     };
   }
 
@@ -144,7 +167,6 @@ class EnhancedAIService {
     customerId?: string,
     model?: string
   ): Promise<{ subject: string; body: string }> {
-
     const tone = context.tone || 'professional';
     const prompt = `
     Generate a ${tone} email for the following context:
@@ -204,7 +226,6 @@ class EnhancedAIService {
     model?: string
   ): Promise<string> {
     try {
-
       const prompt = `Create a comprehensive business proposal with the following details:
 Client: ${context.clientName}
 Company: ${context.companyName}
@@ -300,18 +321,18 @@ Provide insights on:
 
 Format the response as structured data.`;
 
-      const response = await this.generateContent({
-        prompt,
-        model: model || tierModel('deep'),
-        temperature: 0.5,
-        maxTokens: 2000,
-        customerId,
-        featureUsed: 'competitor_analysis',
+      // Live web research (OpenAI web search) with cited sources
+      void customerId;
+      void model;
+      const response = await researchAI({
+        prompt: `${prompt}\n\nUse current public information from the web and cite it.`,
+        maxTokens: 3000,
       });
 
       return {
         competitor: context.competitorName,
         analysis: this.stripMarkdownCodeBlocks(response.content),
+        sources: response.sources,
         timestamp: new Date().toISOString(),
         analysisType: context.analysisType,
       };
@@ -345,19 +366,46 @@ Provide analysis on:
 5. Competitive landscape shifts
 6. Recommendations for strategy`;
 
-      const response = await this.generateContent({
-        prompt,
-        model: model || tierModel('deep'),
-        temperature: 0.6,
-        maxTokens: 2000,
-        customerId,
-        featureUsed: 'market_analysis',
+      // Live web research (OpenAI web search) with cited sources
+      void customerId;
+      void model;
+      const list = { type: 'array', items: { type: 'string' } };
+      const response = await researchAI({
+        prompt: `${prompt}\n\nUse current public information from the web.`,
+        maxTokens: 3000,
+        schemaName: 'market_trends',
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['summary', 'keyFindings', 'growthProjections', 'opportunities', 'risks', 'recommendations', 'metrics'],
+          properties: {
+            summary: { type: 'string' },
+            keyFindings: list,
+            growthProjections: { type: 'string' },
+            opportunities: list,
+            risks: list,
+            recommendations: list,
+            metrics: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['marketGrowth', 'marketSize', 'keyPlayers'],
+              properties: {
+                marketGrowth: { type: 'string' },
+                marketSize: { type: 'string' },
+                keyPlayers: { type: 'string' },
+              },
+            },
+          },
+        },
       });
+      if (!response.data) throw new Error('The market research returned no usable result');
 
       return {
+        ...response.data,
         industry: context.industry,
         timeframe: context.timeframe,
-        analysis: this.stripMarkdownCodeBlocks(response.content),
+        analysis: response.data.summary,
+        sources: response.sources,
         timestamp: new Date().toISOString(),
         focusAreas: context.focusAreas,
       };
@@ -402,25 +450,31 @@ Customer profile: ${JSON.stringify(context.customerProfile)}
 
 Provide a churn risk score (0-100) and specific recommendations to retain the customer.`;
 
-      const response = await this.generateContent({
+      void customerId;
+      // Structured Outputs: the score comes back as a number instead of being scraped from text
+      const { data } = await generateAI({
         prompt,
-        model: model || tierModel('deep'),
-        temperature: 0.3,
+        tier: model && /luna/i.test(model) ? 'default' : 'advanced',
         maxTokens: 1000,
-        customerId,
-        featureUsed: 'churn_prediction',
+        schemaName: 'churn_risk',
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['riskScore', 'analysis', 'recommendations'],
+          properties: {
+            riskScore: { type: 'number' },
+            analysis: { type: 'string' },
+            recommendations: { type: 'array', items: { type: 'string' } },
+          },
+        },
       });
-
-      // Extract risk score from response
-      const content = this.stripMarkdownCodeBlocks(response.content);
-      const riskMatch = content.match(/risk.*?(\d+)/i);
-      const riskScore = riskMatch ? parseInt(riskMatch[1]) : 50;
+      if (!data) throw new Error('Churn prediction returned no result');
 
       return {
         customerId: context.customerId,
-        riskScore: Math.min(Math.max(riskScore, 0), 100),
-        analysis: content,
-        recommendations: content.split('recommendations:')[1] || 'Maintain regular contact',
+        riskScore: Math.min(Math.max(Math.round(Number(data.riskScore) || 0), 0), 100),
+        analysis: data.analysis,
+        recommendations: (data.recommendations || []).join('\n'),
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
@@ -443,30 +497,30 @@ Provide a churn risk score (0-100) and specific recommendations to retain the cu
 
 Text: "${text}"`;
 
-      const response = await this.generateContent({
+      void customerId;
+      void model;
+      const { data } = await generateAI({
         prompt,
-        model: model || tierModel('default'),
-        temperature: 0.3,
         maxTokens: 500,
-        customerId,
-        featureUsed: 'sentiment_analysis',
+        schemaName: 'sentiment',
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['sentiment', 'score', 'analysis'],
+          properties: {
+            sentiment: { type: 'string', enum: ['positive', 'negative', 'neutral'] },
+            score: { type: 'number' },
+            analysis: { type: 'string' },
+          },
+        },
       });
-
-      const content = this.stripMarkdownCodeBlocks(response.content);
-
-      // Extract sentiment score
-      const scoreMatch = content.match(/score.*?(-?\d*\.?\d+)/i);
-      const sentimentScore = scoreMatch ? parseFloat(scoreMatch[1]) : 0;
-
-      // Extract sentiment type
-      const sentimentMatch = content.match(/(positive|negative|neutral)/i);
-      const sentiment = sentimentMatch ? sentimentMatch[1].toLowerCase() : 'neutral';
+      if (!data) throw new Error('Sentiment analysis returned no result');
 
       return {
         text,
-        sentiment,
-        score: Math.min(Math.max(sentimentScore, -1), 1),
-        analysis: content,
+        sentiment: data.sentiment,
+        score: Math.min(Math.max(Number(data.score) || 0, -1), 1),
+        analysis: data.analysis,
         timestamp: new Date().toISOString(),
       };
     } catch (error) {

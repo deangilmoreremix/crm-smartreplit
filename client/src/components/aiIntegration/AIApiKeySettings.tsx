@@ -188,7 +188,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                     <Brain size={24} className="text-white" />
                   </div>
                   <h4 className="font-semibold text-gray-800 mb-2">OpenAI</h4>
-                  <p className="text-sm text-gray-600">GPT-4, o1, and other cutting-edge models for advanced reasoning and creativity.</p>
+                  <p className="text-sm text-gray-600">OpenAI models for everyday tasks and advanced analysis.</p>
                 </button>
                 <button
                   onClick={() => handleProviderSelect('openclaw')}
@@ -274,11 +274,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                           [provider]: { ...prev[provider], apiKey: e.target.value }
                         }))
                       }
-                      placeholder={
-                        provider === 'openai'
-                          ? 'sk-XXXXXXXXXXXXXXXXXXXX'
-                          : 'oc-skr-XXXXXXXXXXXXXXXXXXXX'
-                      }
+                      placeholder={provider === 'openai' ? 'sk-XXXXXXXXXXXXXXXXXXXX' : 'oc-skr-XXXXXXXXXXXXXXXXXXXX'}
                       className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                   </div>

@@ -33,13 +33,11 @@ const GPT5SmartKPICards: React.FC = () => {
   const base = useMemo(() => {
     const dealsArray = deals;
     const contactsCount = Object.keys(contacts || {}).length;
-    const totalPipelineValue = dealsArray.reduce(
-      (sum: number, deal) => sum + Number(deal.value || 0),
-      0
-    );
     const activeDeals = dealsArray.filter(
       (d) => d.stage.id !== 'closed-won' && d.stage.id !== 'closed-lost'
     );
+    // Pipeline value counts open deals only (closed deals are not pipeline), as the deal store does
+    const totalPipelineValue = activeDeals.reduce((sum: number, deal) => sum + Number(deal.value || 0), 0);
     const wonDeals = dealsArray.filter((d) => d.stage.id === 'closed-won');
     const winRate = dealsArray.length > 0 ? (wonDeals.length / dealsArray.length) * 100 : 0;
     const activeValue = activeDeals.reduce((sum: number, d) => sum + Number(d.value || 0), 0);
@@ -60,7 +58,7 @@ const GPT5SmartKPICards: React.FC = () => {
       title: 'Pipeline Value',
       value: `$${base.totalPipelineValue.toLocaleString()}`,
       icon: DollarSign,
-      description: 'Total pipeline value',
+      description: 'Open deals value',
     },
     {
       title: 'Win Rate',

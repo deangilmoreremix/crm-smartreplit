@@ -132,8 +132,7 @@ class PersistentAssistantService {
       const thread = await assistantThreadManager.getOrCreateThread(
         assistantType,
         entityId,
-        context,
-        assistant.id
+        context
       );
       threadId = thread.id;
       assistant.activeThreads.set(entityId, threadId);
@@ -155,7 +154,7 @@ class PersistentAssistantService {
     threadId: string;
     assistantId: string;
     persistentMemory: boolean;
-    model: string;
+    model?: string;
   }> {
     const startTime = Date.now();
 
@@ -198,7 +197,6 @@ class PersistentAssistantService {
         threadId: result.threadId,
         assistantId,
         persistentMemory: true,
-        model: result.model,
       };
     } catch (error) {
       console.error('Persistent assistant chat failed:', error);

@@ -1,7 +1,11 @@
+import './polyfills'; // must be first: Node 20 has no global WebSocket (see polyfills.ts)
 import { createClient } from '@supabase/supabase-js';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { corsConfig, securityHeaders } from './middleware/security';
 import { createJwtSession } from './middleware/jwtSession';
+import { requestContext } from './services/requestContext';
+import { healthCheckMiddleware } from './health';
+import { registerRoutes } from './routes';
 
 const log = (message: string, source = 'express') => {
   console.log(`${new Date().toLocaleTimeString('en-US')} [${source}] ${message}`);
@@ -18,6 +22,9 @@ export function buildApp() {
 
   app.use(express.json({ limit: '5mb' })); // vision uploads send base64 images
   app.use(express.urlencoded({ extended: false }));
+  // Per-request context (lets AI helpers find the signed-in user's OpenAI key).
+  // Registered after the body parsers, whose stream callbacks would lose the context.
+  app.use((_req, _res, next) => requestContext.run({}, next));
 
   // Security middleware
   app.use(securityHeaders);
@@ -109,7 +116,7 @@ export function buildApp() {
 
     try {
       const { data } = await supabaseAdmin
-        .from('user_entitlements')
+        .from('smartcrm_user_entitlements')
         .select('package')
         .eq('user_id', userId)
         .single();
@@ -136,6 +143,27 @@ export function buildApp() {
     next();
   });
 
+  // Health endpoint (public, no auth required)
+  app.get('/health', (req, res) => {
+    healthCheckMiddleware(req, res);
+  });
 
   return app;
+}
+
+/**
+ * Registers all API routes and the error handler on an app from buildApp().
+ * Shared by the long-running server (server/index.ts) and the Netlify function (server/netlify-api.ts).
+ */
+export async function registerApiRoutes(app: express.Express) {
+  await registerRoutes(app);
+  log('✅ Routes registered successfully');
+
+  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    const status = err.status || err.statusCode || 500;
+    const message = err.message || 'Internal Server Error';
+
+    log(`❌ Server error: ${status} - ${message}`);
+    res.status(status).json({ message });
+  });
 }

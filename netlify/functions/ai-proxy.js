@@ -1,3 +1,4 @@
+// OpenAI relay used by Admin Settings -> AI Provider Settings to test a user-supplied key.
 // OpenAI Responses API helpers (inlined: this function is plain JS and cannot import the TS helper).
 // Rules: instructions + input, max_output_tokens >= 16, temperature only with reasoning effort "none",
 // "minimal" -> "low", "none" -> "low" on Sol/Astra models.
@@ -138,14 +139,12 @@ export default async (request, context) => {
       );
     }
 
-    // Prefer the user-provided key, fall back to the environment variable
-    const apiKey = userApiKey || process.env.SMARTCRM_OPENAI_API_KEY;
+    // Unauthenticated relay: the caller must supply their own OpenAI key (never a server-side key).
+    const apiKey = userApiKey;
 
     if (!apiKey) {
       return new Response(
-        JSON.stringify({
-          error: "No OpenAI API key available. Please add your API key in Admin Settings → AI Provider Settings."
-        }),
+        JSON.stringify({ error: "An OpenAI API key is required." }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }

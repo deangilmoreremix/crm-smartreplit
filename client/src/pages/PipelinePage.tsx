@@ -10,6 +10,7 @@ import GTMIntegration from '../components/GTMIntegration';
 import DealKanbanBoard from '../components/DealKanbanBoard';
 import DealsTable from '../components/record-table/DealsTable';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import DealsBoard from '../components/twenty/DealsBoard';
 
 const PipelinePage: React.FC = () => {
   const { isDark } = useTheme();
@@ -77,6 +78,7 @@ const PipelinePage: React.FC = () => {
 
   const tabs = [
     { id: 'pipeline', label: 'Pipeline', icon: '📊' },
+    { id: 'board', label: 'Board', icon: '🗂️' },
     { id: 'analytics', label: 'AI Analytics', icon: '🤖' },
   ];
 
@@ -142,6 +144,8 @@ const PipelinePage: React.FC = () => {
             </div>
           </div>
         )}
+
+        {activeTab === 'board' && <DealsBoard />}
 
         {activeTab === 'analytics' && (
           <div className="h-full overflow-y-auto p-6">

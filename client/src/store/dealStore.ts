@@ -195,6 +195,7 @@ interface DealStore {
   getActivePipeline: () => Pipeline | null;
 }
 
+
 export const useDealStore = create<DealStore>((set, get) => ({
   // Initial state
   ...(() => {
@@ -225,7 +226,7 @@ export const useDealStore = create<DealStore>((set, get) => ({
       const stages = get().pipelines[get().activePipelineId]?.stages ?? defaultStages;
       set((state) => ({ ...withVisible(state, { realDeals: rows.map((r) => fromApiDeal(r, stages)) }), isLoading: false }));
     } catch (error) {
-      set({ error: 'Failed to fetch deals', isLoading: false });
+      set({ error: error instanceof Error ? error.message : 'Failed to fetch deals', isLoading: false });
     }
   },
 
@@ -473,8 +474,7 @@ export const useDealStore = create<DealStore>((set, get) => ({
 
   // Pipeline management
   fetchPipelines: async () => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Pipelines are defined locally (no pipelines API); nothing to fetch
   },
 
   addPipeline: async (pipelineData) => {

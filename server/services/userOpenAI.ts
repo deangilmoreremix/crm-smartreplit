@@ -1,0 +1,90 @@
+/**
+ * Per-user OpenAI clients. The app uses each user's own OpenAI key (user_api_keys, provider 'openai');
+ * there is no server-wide key fallback.
+ *
+ * Returned clients run on the OpenAI Responses API: chat-completion calls from older code are translated to
+ * /v1/responses (retired model IDs mapped, temperature dropped, store:false), and image requests use the
+ * image_generation tool with url filled from the base64 result.
+ */
+import OpenAI from 'openai';
+import { getUserOpenAIKey } from './openaiUserKey';
+import { mapLegacyModel, IMAGE_MODEL } from './openaiModels';
+import { currentUserId } from './requestContext';
+import {
+  chatToResponsesParams,
+  responseToChatCompletion,
+  responsesStreamAsChatChunks,
+  generateImage,
+} from './openaiResponses';
+
+export const NO_KEY_MESSAGE = 'Add your OpenAI API key in Settings → API Keys to use AI features.';
+
+/**
+ * The user's OpenAI key and saved model override, or null. Reads the canonical `user_api_keys_openai` view,
+ * which covers both shapes of public.user_api_keys (see openaiUserKey.ts).
+ */
+export async function getUserApiKey(
+  userId: string,
+  _provider: 'openai' = 'openai'
+): Promise<{ apiKey: string; model: string | null } | null> {
+  if (!userId) return null;
+  return getUserOpenAIKey(userId);
+}
+
+const GPT_IMAGE_SIZES: Record<string, string> = {
+  '1792x1024': '1536x1024',
+  '1024x1792': '1024x1536',
+  '256x256': '1024x1024',
+  '512x512': '1024x1024',
+};
+
+export function normalizeImageParams(params: any): any {
+  const { style: _style, quality, response_format: _format, size, ...rest } = params;
+  return {
+    ...rest,
+    model: rest.model ? mapLegacyModel(rest.model) : IMAGE_MODEL,
+    ...(size ? { size: GPT_IMAGE_SIZES[size] || size } : {}),
+    ...(quality && !['hd', 'standard'].includes(quality) ? { quality } : {}),
+  };
+}
+
+/**
+ * Route the SDK's chat and image calls through the Responses API so every text, vision and image request
+ * uses /v1/responses (embeddings keep their own endpoint).
+ */
+function wrapClient(client: OpenAI, defaultModel: string): OpenAI {
+  const responsesCreate = client.responses.create.bind(client.responses);
+  const createResponse = (params: any, options?: any) => {
+    const { temperature: _temperature, top_p: _topP, ...rest } = params;
+    return responsesCreate({ store: false, ...rest, model: mapLegacyModel(rest.model) }, options);
+  };
+  (client.responses as any).create = createResponse;
+
+  (client.chat.completions as any).create = async (params: any, options?: any) => {
+    const request = chatToResponsesParams(params);
+    if (request.stream) return responsesStreamAsChatChunks((await createResponse(request, options)) as any);
+    return responseToChatCompletion(await createResponse(request, options));
+  };
+
+  (client.images as any).generate = async (params: any) => {
+    const { prompt, size } = normalizeImageParams(params);
+    const { b64 } = await generateImage(client, { model: defaultModel, prompt, size });
+    return { created: Math.floor(Date.now() / 1000), data: b64.map((b) => ({ b64_json: b, url: `data:image/png;base64,${b}` })) };
+  };
+
+  return client;
+}
+
+/** OpenAI client for a user (defaults to the signed-in user of the current request), or null if they have no key. */
+export async function getUserOpenAIClient(
+  userId: string | undefined = currentUserId()
+): Promise<{ client: OpenAI; model: string; savedModel: string | null } | null> {
+  if (!userId) return null;
+  const keyData = await getUserApiKey(userId);
+  if (!keyData) return null;
+  return {
+    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey }), mapLegacyModel(keyData.model)),
+    model: mapLegacyModel(keyData.model),
+    savedModel: keyData.model,
+  };
+}

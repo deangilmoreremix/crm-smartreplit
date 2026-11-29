@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useOpenAIAssistants } from '../../services/openaiAssistantsService';
+import { createConversation, sendConversationMessage } from '../../services/aiGenerate';
 import {
   User,
   Bot,
@@ -35,6 +36,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(!propAssistantId);
+  const [runId, setRunId] = useState<string | null>(null);
 
   // Settings form state
   const [assistantName, setAssistantName] = useState('Sales Assistant');
@@ -56,11 +58,14 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
     scrollToBottom();
   }, [messages]);
 
+  // Chat runs on OpenAI Responses API conversations (the Assistants API was shut down 2026-08-26).
+  // A built-in assistant (assistantId prop) uses its own instructions; a custom one sends the settings form's
+  // instructions with each turn. History is kept in the conversation on OpenAI.
   const initializeThread = async () => {
     try {
       if (!threadId) {
-        const thread = await assistants.createThread(propAssistantId);
-        setThreadId(thread.id);
+        const conversationId = await createConversation(propAssistantId || 'ai-assistant-chat');
+        setThreadId(conversationId);
 
         // Add welcome message
         setMessages((prev) => [
@@ -74,7 +79,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
         ]);
       }
     } catch (err) {
-      setError('Error initializing chat thread');
+      setError(err instanceof Error ? err.message : 'Error initializing chat');
       console.error(err);
     }
   };
@@ -85,35 +90,19 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
       return;
     }
 
-    setIsLoading(true);
     setError(null);
-
-    try {
-      const assistant = await assistants.createAssistant(
-        assistantName,
-        assistantInstructions,
-        selectedTools
-      );
-
-      setAssistantId(assistant.id);
-      setShowSettings(false);
-
-      // Add confirmation message
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: 'assistant-created',
-          role: 'assistant',
-          content: `I've been configured as your ${assistantName}. How can I assist you with your sales tasks?`,
-          createdAt: new Date(),
-        },
-      ]);
-    } catch (err) {
-      console.error('Error creating assistant:', err);
-      setError('Error creating assistant');
-    } finally {
-      setIsLoading(false);
-    }
+    // No server object is needed: the instructions are sent with every message of the conversation
+    setAssistantId(`custom:${assistantName}`);
+    setShowSettings(false);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: 'assistant-created',
+        role: 'assistant',
+        content: `I've been configured as your ${assistantName}. How can I assist you with your sales tasks?`,
+        createdAt: new Date(),
+      },
+    ]);
   };
 
   const scrollToBottom = () => {
@@ -123,35 +112,38 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
   const handleSendMessage = async () => {
     if (!input.trim() || !threadId || !assistantId) return;
 
-    // Add user message to the local state first for immediate feedback
+    const text = input;
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
-      content: input,
+      content: text,
       createdAt: new Date(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
+    setRunId('pending');
     setError(null);
 
     try {
-      // Responses are synchronous: one call returns the assistant's reply.
-      const result = await assistants.chatWithAssistant(input, assistantId, threadId);
+      const reply = assistantId.startsWith('custom:')
+        ? (
+            await sendConversationMessage(threadId, text, {
+              system: `${assistantInstructions}${selectedTools.length ? `\nCapabilities requested: ${selectedTools.join(', ')}.` : ''}`,
+            })
+          ).content
+        : (await assistants.chatWithAssistant(text, assistantId, threadId)).response;
+
       setMessages((prev) => [
         ...prev,
-        {
-          id: result.responseId,
-          role: 'assistant',
-          content: result.response,
-          createdAt: new Date(),
-        },
+        { id: `${Date.now()}-assistant`, role: 'assistant', content: reply, createdAt: new Date() },
       ]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error sending message');
       console.error(err);
     } finally {
+      setRunId(null);
       setIsLoading(false);
     }
   };
@@ -332,7 +324,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
           ))}
           <div ref={messageEndRef} />
 
-          {isLoading && messages.length === 0 && (
+          {isLoading && !runId && messages.length === 0 && (
             <div className="flex justify-center my-6">
               <div className="flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100">
                 <RefreshCw className="h-6 w-6 text-indigo-600 animate-spin" />
@@ -340,7 +332,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
             </div>
           )}
 
-          {isLoading && messages.length > 0 && (
+          {isLoading && runId && (
             <div className="flex items-center space-x-2 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl shadow-sm border border-indigo-100">
               <div className="relative">
                 <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">

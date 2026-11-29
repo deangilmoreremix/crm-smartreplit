@@ -219,15 +219,17 @@ describe('TasksAndFunnel', () => {
 describe('RecentActivity', () => {
   it('empty when off', () => {
     renderWith(<RecentActivity />, false);
-    expect(screen.getByText('No upcoming deals.')).toBeInTheDocument();
-    expect(screen.getByText('No recent activity.')).toBeInTheDocument();
+    expect(screen.getByText('No open deals yet.')).toBeInTheDocument();
+    expect(screen.getByText('No recent activity yet.')).toBeInTheDocument();
+    expect(screen.queryByTestId('sample-badge')).toBeNull();
   });
 
   it('navigates sample deals to /deals/demo-N via the router and View All to /pipeline', () => {
     renderWith(<RecentActivity />, true);
     expect(screen.getAllByTestId('sample-badge').length).toBe(2);
     expect(screen.getByText('View All').closest('a')).toHaveAttribute('href', '/pipeline');
-    fireEvent.click(screen.getByText('TechCorp Solutions'));
+    // Sample deals come from the deal store (flagged isDemo), not from hard-coded markup.
+    fireEvent.click(screen.getByText('Enterprise Software License'));
     expect(navigate).toHaveBeenCalledWith('/deals/demo-1');
     expect(screen.queryByText(/AI Risk Score/)).toBeNull();
   });

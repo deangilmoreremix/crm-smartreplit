@@ -16,6 +16,10 @@ port = 8888
 [functions]
 node_bundler = "esbuild"
 
+# Daily: create the CRM tasks for lead automation campaign steps that are due
+[functions."lead-automation-tick"]
+schedule = "@daily"
+
 # All /api/* requests run the Express API as one Netlify Function (server/netlify-api.ts).
 # Must come BEFORE the SPA fallback: Netlify applies the first matching rule.
 [[redirects]]

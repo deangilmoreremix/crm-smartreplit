@@ -97,7 +97,7 @@ const Settings: React.FC = () => {
         throw new Error(error.error || 'Failed to add API key');
       }
 
-      toast({ title: 'Success', description: 'OpenAI API key added successfully' });
+      toast({ title: 'Success', description: 'OpenAI API key saved successfully' });
       setNewApiKey('');
       setNewKeyName('');
       setNewModel('');
@@ -217,7 +217,7 @@ const Settings: React.FC = () => {
   return (
     <PageLayout
       title="API Keys"
-      description="Add your OpenAI API keys to power all AI features in the CRM"
+      description="Add your OpenAI API key to power all AI features in the CRM"
       actions={
         <Button onClick={() => setShowAddForm(!showAddForm)} disabled={saving}>
           <Plus className="h-4 w-4 mr-2" />
@@ -234,7 +234,7 @@ const Settings: React.FC = () => {
               <div>
                 <h3 className="text-amber-800 font-medium mb-1">API Keys Required</h3>
                 <p className="text-amber-700 text-sm">
-                  You need to add at least one OpenAI API key to use AI features.
+                  You need to add your OpenAI API key to use AI features.
                   All AI functions — including contact enrichment, lead scoring, smart greetings,
                   KPI analysis, deal intelligence, and business intelligence — use your personal API keys.
                 </p>
