@@ -162,7 +162,7 @@ export async function triggerWorkflowsForEvent(event: WorkflowEvent): Promise<vo
   }
 
   const { data: workflows, error } = await supabase
-    .from('workflows')
+    .from('smartcrm_wf_workflows')
     .select('id, trigger_config')
     .eq('trigger_type', event.type)
     .eq('enabled', true)

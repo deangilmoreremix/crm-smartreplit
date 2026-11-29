@@ -16,7 +16,7 @@ export interface CommandItem {
 export interface CommandMenuProps {
   items: CommandItem[];
   placeholder?: string;
-  /** Search CRM records (contacts, deals, tasks, ...) via global_search. Default true. */
+  /** Search CRM records (contacts, deals, tasks, ...) via smartcrm_global_search. Default true. */
   searchRecords?: boolean;
 }
 

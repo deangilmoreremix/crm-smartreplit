@@ -47,7 +47,7 @@ describe('workflow scheduler', () => {
 
   it('runs due workflows once, advancing next_run_at, and skips unclaimed rows', async () => {
     const { db, calls } = fakeDb({
-      workflows: [
+      smartcrm_wf_workflows: [
         ok([]), // init query
         ok([
           { id: 'w1', user_id: 'u1', schedule_cron: '*/5 * * * *', next_run_at: '2026-11-10T10:00:00Z' },
@@ -56,7 +56,7 @@ describe('workflow scheduler', () => {
         ok([{ id: 'w1' }]), // claim w1 ok
         ok([]), // claim w2 lost the race
       ],
-      workflow_event_queue: [ok([])],
+      smartcrm_wf_event_queue: [ok([])],
     });
     const run = vi.fn().mockResolvedValue({});
     const stats = await runSchedulerTick({
@@ -74,8 +74,8 @@ describe('workflow scheduler', () => {
 
   it('initialises next_run_at for fresh schedules without running them', async () => {
     const { db } = fakeDb({
-      workflows: [ok([{ id: 'w1', schedule_cron: '0 9 * * *' }]), ok(null), ok([])],
-      workflow_event_queue: [ok([])],
+      smartcrm_wf_workflows: [ok([{ id: 'w1', schedule_cron: '0 9 * * *' }]), ok(null), ok([])],
+      smartcrm_wf_event_queue: [ok([])],
     });
     const run = vi.fn();
     const stats = await runSchedulerTick({ db, now: () => now, runWorkflow: run as any, resumeDueWaits: vi.fn().mockResolvedValue(0) as any });
@@ -85,8 +85,8 @@ describe('workflow scheduler', () => {
 
   it('drains queued events through triggerWorkflowsForEvent and records failures', async () => {
     const { db } = fakeDb({
-      workflows: [ok([]), ok([])],
-      workflow_event_queue: [
+      smartcrm_wf_workflows: [ok([]), ok([])],
+      smartcrm_wf_event_queue: [
         ok([
           { id: 'e1', user_id: 'u1', event_type: 'RECORD_CREATED', object_type: 'contacts', record_id: '5', data: { id: 5 } },
           { id: 'e2', user_id: 'u1', event_type: 'RECORD_UPDATED', object_type: 'deals', record_id: '6', data: {} },
@@ -166,17 +166,17 @@ describe('webhook delivery', () => {
 
   it('tick claims, delivers and updates the row', async () => {
     const { db, calls } = fakeDb({
-      webhook_deliveries: [
+      smartcrm_webhook_deliveries: [
         ok([{ id: 'd1', webhook_id: 'h1', event: 'deal.created', payload: {}, attempts: 0, next_attempt_at: '2026-11-10T00:00:00Z' }]),
         ok([{ id: 'd1' }]),
         ok(null),
       ],
-      webhooks: [ok({ id: 'h1', url: 'https://h.example/x', secret: 's', active: true })],
+      smartcrm_webhooks: [ok({ id: 'h1', url: 'https://h.example/x', secret: 's', active: true })],
     });
     const f = vi.fn().mockResolvedValue({ ok: true, status: 204, text: async () => '' });
     const stats = await runDeliveryTick(db, { fetch: f as any, lookup: publicLookup });
     expect(stats.delivered).toBe(1);
-    const final = calls.filter((c) => c.table === 'webhook_deliveries').pop()!;
+    const final = calls.filter((c) => c.table === 'smartcrm_webhook_deliveries').pop()!;
     expect(final.ops.find(([op]) => op === 'update')![1][0]).toMatchObject({ status: 'success', attempts: 1 });
   });
 });

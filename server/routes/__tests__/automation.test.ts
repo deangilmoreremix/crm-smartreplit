@@ -82,15 +82,15 @@ describe('inbound webhook trigger', () => {
   it('404s for malformed or unknown tokens and non-WEBHOOK workflows', async () => {
     const a = app();
     expect((await request(a).post('/api/hooks/workflows/short').send({})).status).toBe(404);
-    results.workflows = [{ data: null, error: null }];
+    results.smartcrm_wf_workflows = [{ data: null, error: null }];
     expect((await request(a).post(`/api/hooks/workflows/${TOKEN}`).send({})).status).toBe(404);
-    results.workflows = [{ data: { id: WF, user_id: 'u', enabled: true, trigger_type: 'MANUAL' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: WF, user_id: 'u', enabled: true, trigger_type: 'MANUAL' }, error: null }];
     expect((await request(a).post(`/api/hooks/workflows/${TOKEN}`).send({})).status).toBe(404);
     expect(runWorkflow).not.toHaveBeenCalled();
   });
 
   it('runs the workflow as its owner without any session', async () => {
-    results.workflows = [{ data: { id: WF, user_id: 'owner-9', enabled: true, trigger_type: 'WEBHOOK' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: WF, user_id: 'owner-9', enabled: true, trigger_type: 'WEBHOOK' }, error: null }];
     runWorkflow.mockResolvedValue({ id: 'run-1', status: 'completed' });
     const res = await request(app()).post(`/api/hooks/workflows/${TOKEN}`).send({ hello: 'world' });
     expect(res.status).toBe(202);
@@ -102,7 +102,7 @@ describe('inbound webhook trigger', () => {
     const a = app();
     const big = await request(a).post(`/api/hooks/workflows/${TOKEN}`).send({ x: 'y'.repeat(HOOK_MAX_BODY_BYTES + 10) });
     expect(big.status).toBe(413);
-    results.workflows = [{ data: { id: '22222222-2222-2222-2222-222222222222', user_id: 'o', enabled: true, trigger_type: 'WEBHOOK' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: '22222222-2222-2222-2222-222222222222', user_id: 'o', enabled: true, trigger_type: 'WEBHOOK' }, error: null }];
     rpcResult = { data: 10_000, error: null };
     const limited = await request(a).post(`/api/hooks/workflows/${TOKEN}`).send({});
     expect(limited.status).toBe(429);
@@ -112,42 +112,42 @@ describe('inbound webhook trigger', () => {
 
 describe('triggers & versions', () => {
   it('validates cron and sets next_run_at', async () => {
-    results.workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }, { data: { schedule_cron: '*/5 * * * *', next_run_at: 'x' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }, { data: { schedule_cron: '*/5 * * * *', next_run_at: 'x' }, error: null }];
     const a = app();
     const ok = await request(a).put(`/api/workflows/${WF}/triggers`).send({ scheduleCron: '*/5 * * * *' });
     expect(ok.status).toBe(200);
     const upd = calls.find((c) => c.op === 'update')!.args[0] as any;
     expect(upd.schedule_cron).toBe('*/5 * * * *');
     expect(upd.next_run_at).toBeTruthy();
-    results.workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }];
     expect((await request(a).put(`/api/workflows/${WF}/triggers`).send({ scheduleCron: 'bad cron' })).status).toBe(400);
   });
 
   it('is owner-scoped: someone elses workflow is a 404', async () => {
-    results.workflows = [{ data: null, error: null }];
+    results.smartcrm_wf_workflows = [{ data: null, error: null }];
     const res = await request(app()).get(`/api/workflows/${WF}/versions`);
     expect(res.status).toBe(404);
-    expect(calls.some((c) => c.table === 'workflows' && c.op === 'eq' && c.args[0] === 'user_id' && c.args[1] === 'user-123')).toBe(true);
+    expect(calls.some((c) => c.table === 'smartcrm_wf_workflows' && c.op === 'eq' && c.args[0] === 'user_id' && c.args[1] === 'user-123')).toBe(true);
   });
 
   it('publish snapshots steps, archives the previous active version and sets active_version_id', async () => {
-    results.workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }];
-    results.workflow_actions = [{ data: [{ id: 's1', action_type: 'DELAY', config: { duration: 1 }, order_index: 1 }], error: null }];
-    results.workflow_versions = [
+    results.smartcrm_wf_workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }];
+    results.smartcrm_wf_actions = [{ data: [{ id: 's1', action_type: 'DELAY', config: { duration: 1 }, order_index: 1 }], error: null }];
+    results.smartcrm_wf_versions = [
       { data: [{ version: 2 }], error: null },
       { data: { id: 'v3', version: 3, status: 'draft' }, error: null },
       { data: null, error: null },
     ];
     const res = await request(app()).post(`/api/workflows/${WF}/publish`).send();
     expect(res.status).toBe(201);
-    const insert = calls.find((c) => c.table === 'workflow_versions' && c.op === 'insert')!.args[0] as any;
+    const insert = calls.find((c) => c.table === 'smartcrm_wf_versions' && c.op === 'insert')!.args[0] as any;
     expect(insert.version).toBe(3);
     expect(insert.graph.steps[0]).toMatchObject({ id: 's1', actionType: 'DELAY' });
-    expect(calls.some((c) => c.table === 'workflows' && c.op === 'update' && (c.args[0] as any).active_version_id === 'v3')).toBe(true);
+    expect(calls.some((c) => c.table === 'smartcrm_wf_workflows' && c.op === 'update' && (c.args[0] as any).active_version_id === 'v3')).toBe(true);
   });
 
   it('rejects malformed steps for drafts', async () => {
-    results.workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: WF, user_id: 'user-123' }, error: null }];
     const res = await request(app()).post(`/api/workflows/${WF}/versions`).send({ steps: [{ nope: 1 }] });
     expect(res.status).toBe(400);
   });
@@ -156,9 +156,9 @@ describe('triggers & versions', () => {
 describe('resume', () => {
   const RUN = '33333333-3333-3333-3333-333333333333';
   it('resumes a form wait after validation', async () => {
-    results.workflow_runs = [{ data: { id: RUN, workflow_id: WF, status: 'waiting' }, error: null }];
-    results.workflows = [{ data: { id: WF }, error: null }];
-    results.workflow_run_waits = [{ data: { id: 'w1', kind: 'form', payload: { form: { fields: [{ name: 'email', required: true }] } } }, error: null }];
+    results.smartcrm_wf_runs = [{ data: { id: RUN, workflow_id: WF, status: 'waiting' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: { id: WF }, error: null }];
+    results.smartcrm_wf_run_waits = [{ data: { id: 'w1', kind: 'form', payload: { form: { fields: [{ name: 'email', required: true }] } } }, error: null }];
     resumeWait.mockResolvedValue({ id: RUN, status: 'completed' });
     const a = app();
     expect((await request(a).post(`/api/workflows/runs/${RUN}/resume`).send({ data: {} })).status).toBe(400);
@@ -167,8 +167,8 @@ describe('resume', () => {
     expect(resumeWait).toHaveBeenCalledWith('w1', { email: 'a@b.co' });
   });
   it('is owner-scoped', async () => {
-    results.workflow_runs = [{ data: { id: RUN, workflow_id: WF, status: 'waiting' }, error: null }];
-    results.workflows = [{ data: null, error: null }];
+    results.smartcrm_wf_runs = [{ data: { id: RUN, workflow_id: WF, status: 'waiting' }, error: null }];
+    results.smartcrm_wf_workflows = [{ data: null, error: null }];
     expect((await request(app()).post(`/api/workflows/runs/${RUN}/resume`).send({ data: { email: 'x' } })).status).toBe(404);
     expect(resumeWait).not.toHaveBeenCalled();
   });
@@ -185,12 +185,12 @@ describe('outbound webhooks', () => {
     expect((await request(a).post('/api/outbound-webhooks').send({ url: 'https://example.com/x', events: ['user.deleted'] })).status).toBe(400);
   });
   it('creates with a generated secret returned once and never listed', async () => {
-    results.webhooks = [{ count: 0, data: null, error: null }, { data: { id: 'h1', url: 'https://example.com/x', events: ['*'], active: true }, error: null }];
+    results.smartcrm_webhooks = [{ count: 0, data: null, error: null }, { data: { id: 'h1', url: 'https://example.com/x', events: ['*'], active: true }, error: null }];
     const res = await request(app()).post('/api/outbound-webhooks').send({ url: 'https://example.com/x' });
     expect(res.status).toBe(201);
     expect(res.body.secret).toMatch(/^whsec_[a-f0-9]{48}$/);
     expect(res.body.webhook.secret).toBeUndefined();
-    const sel = calls.filter((c) => c.table === 'webhooks' && c.op === 'select').map((c) => String(c.args[0]));
+    const sel = calls.filter((c) => c.table === 'smartcrm_webhooks' && c.op === 'select').map((c) => String(c.args[0]));
     expect(sel.every((s) => !s.includes('secret'))).toBe(true);
   });
 });

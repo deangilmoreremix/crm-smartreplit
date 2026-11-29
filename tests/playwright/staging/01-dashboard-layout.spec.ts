@@ -3,7 +3,7 @@ import { USER_A, gotoApp, login, missingEnv, openAs } from './helpers';
 
 /**
  * Flow 1: dashboard layout persistence.
- * Hide/show a dashboard section in the layout panel, then prove the choice is stored server-side (user_ui_preferences)
+ * Hide/show a dashboard section in the layout panel, then prove the choice is stored server-side (smartcrm_user_ui_preferences)
  * by logging in from a brand new browser context (empty localStorage) and seeing the same state.
  */
 test.describe('dashboard layout persistence', () => {

@@ -66,7 +66,7 @@ function requireUuid(value: string, what: string) {
 
 async function findOwnedWorkflow(id: string, userId: string) {
   requireUuid(id, 'workflow id');
-  const { data, error } = await db().from('workflows').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
+  const { data, error } = await db().from('smartcrm_wf_workflows').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new HttpError(404, 'Workflow not found');
   return data as any;
@@ -116,7 +116,7 @@ const toStepRow = (a: any) => ({
 
 async function nextVersionNumber(workflowId: string): Promise<number> {
   const { data } = await db()
-    .from('workflow_versions')
+    .from('smartcrm_wf_versions')
     .select('version')
     .eq('workflow_id', workflowId)
     .order('version', { ascending: false })
@@ -127,16 +127,16 @@ async function nextVersionNumber(workflowId: string): Promise<number> {
 async function activateVersion(workflowId: string, versionId: string) {
   const client = db();
   const { error: archiveError } = await client
-    .from('workflow_versions')
+    .from('smartcrm_wf_versions')
     .update({ status: 'archived' })
     .eq('workflow_id', workflowId)
     .eq('status', 'active')
     .neq('id', versionId);
   if (archiveError) throw new Error(archiveError.message);
-  const { error: activeError } = await client.from('workflow_versions').update({ status: 'active' }).eq('id', versionId);
+  const { error: activeError } = await client.from('smartcrm_wf_versions').update({ status: 'active' }).eq('id', versionId);
   if (activeError) throw new Error(activeError.message);
   const { error } = await client
-    .from('workflows')
+    .from('smartcrm_wf_workflows')
     .update({ active_version_id: versionId, updated_at: new Date().toISOString() })
     .eq('id', workflowId);
   if (error) throw new Error(error.message);
@@ -187,7 +187,7 @@ export function registerAutomationRoutes(app: Express): void {
       throw new HttpError(400, 'scheduleCron must be a valid 5-field cron expression (UTC) or null');
     }
     const { data, error } = await db()
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .update({ ...patch, updated_at: new Date().toISOString() })
       .eq('id', w.id)
       .eq('user_id', uid(req))
@@ -200,14 +200,14 @@ export function registerAutomationRoutes(app: Express): void {
   app.post('/api/workflows/:id/webhook-token', auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid(req));
     const token = newHookToken();
-    const { error } = await db().from('workflows').update({ webhook_token: token }).eq('id', w.id).eq('user_id', uid(req));
+    const { error } = await db().from('smartcrm_wf_workflows').update({ webhook_token: token }).eq('id', w.id).eq('user_id', uid(req));
     if (error) throw new Error(error.message);
     res.json({ webhookToken: token, webhookPath: `/api/hooks/workflows/${token}` });
   }));
 
   app.delete('/api/workflows/:id/webhook-token', auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid(req));
-    const { error } = await db().from('workflows').update({ webhook_token: null }).eq('id', w.id).eq('user_id', uid(req));
+    const { error } = await db().from('smartcrm_wf_workflows').update({ webhook_token: null }).eq('id', w.id).eq('user_id', uid(req));
     if (error) throw new Error(error.message);
     res.status(204).send();
   }));
@@ -216,7 +216,7 @@ export function registerAutomationRoutes(app: Express): void {
   app.get('/api/workflows/:id/versions', auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid(req));
     const { data, error } = await db()
-      .from('workflow_versions')
+      .from('smartcrm_wf_versions')
       .select('id, version, status, created_at, graph')
       .eq('workflow_id', w.id)
       .order('version', { ascending: false })
@@ -240,7 +240,7 @@ export function registerAutomationRoutes(app: Express): void {
       steps = validateSteps(bodySteps);
     } else {
       const { data: actions, error } = await db()
-        .from('workflow_actions')
+        .from('smartcrm_wf_actions')
         .select('*')
         .eq('workflow_id', workflowId)
         .order('order_index');
@@ -248,7 +248,7 @@ export function registerAutomationRoutes(app: Express): void {
       steps = (actions || []).map(toStepRow);
     }
     const { data, error } = await db()
-      .from('workflow_versions')
+      .from('smartcrm_wf_versions')
       .insert({ workflow_id: workflowId, version: await nextVersionNumber(workflowId), status: 'draft', graph: { steps } })
       .select('id, version, status, created_at')
       .single();
@@ -266,7 +266,7 @@ export function registerAutomationRoutes(app: Express): void {
     const w = await findOwnedWorkflow(req.params.id, uid(req));
     requireUuid(req.params.versionId, 'version id');
     const { data: v } = await db()
-      .from('workflow_versions')
+      .from('smartcrm_wf_versions')
       .select('id')
       .eq('id', req.params.versionId)
       .eq('workflow_id', w.id)
@@ -287,8 +287,8 @@ export function registerAutomationRoutes(app: Express): void {
   // Back to "live" mode: runs use the current builder steps again.
   app.delete('/api/workflows/:id/active-version', auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid(req));
-    await db().from('workflow_versions').update({ status: 'archived' }).eq('workflow_id', w.id).eq('status', 'active');
-    const { error } = await db().from('workflows').update({ active_version_id: null }).eq('id', w.id).eq('user_id', uid(req));
+    await db().from('smartcrm_wf_versions').update({ status: 'archived' }).eq('workflow_id', w.id).eq('status', 'active');
+    const { error } = await db().from('smartcrm_wf_workflows').update({ active_version_id: null }).eq('id', w.id).eq('user_id', uid(req));
     if (error) throw new Error(error.message);
     res.status(204).send();
   }));
@@ -296,9 +296,9 @@ export function registerAutomationRoutes(app: Express): void {
   // ------------------------------ paused runs ------------------------------
   async function ownedRun(runId: string, userId: string) {
     requireUuid(runId, 'run id');
-    const { data: run } = await db().from('workflow_runs').select('id, workflow_id, status').eq('id', runId).maybeSingle();
+    const { data: run } = await db().from('smartcrm_wf_runs').select('id, workflow_id, status').eq('id', runId).maybeSingle();
     if (!run) throw new HttpError(404, 'Run not found');
-    const { data: wf } = await db().from('workflows').select('id').eq('id', run.workflow_id).eq('user_id', userId).maybeSingle();
+    const { data: wf } = await db().from('smartcrm_wf_workflows').select('id').eq('id', run.workflow_id).eq('user_id', userId).maybeSingle();
     if (!wf) throw new HttpError(404, 'Run not found');
     return run as any;
   }
@@ -306,7 +306,7 @@ export function registerAutomationRoutes(app: Express): void {
   app.get('/api/workflows/runs/:runId/waits', auth, wrap(async (req, res) => {
     const run = await ownedRun(req.params.runId, uid(req));
     const { data, error } = await db()
-      .from('workflow_run_waits')
+      .from('smartcrm_wf_run_waits')
       .select('id, kind, step_id, resume_at, event_key, payload, resolved_at, created_at')
       .eq('run_id', run.id)
       .is('resolved_at', null);
@@ -329,7 +329,7 @@ export function registerAutomationRoutes(app: Express): void {
     const run = await ownedRun(req.params.runId, uid(req));
     if (run.status !== 'waiting') throw new HttpError(409, 'Run is not waiting');
     const { data: wait } = await db()
-      .from('workflow_run_waits')
+      .from('smartcrm_wf_run_waits')
       .select('id, kind, payload')
       .eq('run_id', run.id)
       .eq('kind', 'form')
@@ -361,7 +361,7 @@ export function registerAutomationRoutes(app: Express): void {
     if (!body.ok) return res.status(body.status).json({ error: body.error });
 
     const { data: wf, error } = await db()
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .select('id, user_id, enabled, trigger_type')
       .eq('webhook_token', token)
       .maybeSingle();
@@ -374,7 +374,7 @@ export function registerAutomationRoutes(app: Express): void {
       return res.status(429).json({ error: 'Rate limit exceeded' });
     }
     const windowStart = new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString();
-    const { data: count, error: rpcError } = await db().rpc('bump_workflow_hook_usage', {
+    const { data: count, error: rpcError } = await db().rpc('smartcrm_bump_workflow_hook_usage', {
       p_workflow_id: wf.id,
       p_window: windowStart,
     });
@@ -412,7 +412,7 @@ export function registerAutomationRoutes(app: Express): void {
   };
 
   app.get('/api/outbound-webhooks', auth, wrap(async (req, res) => {
-    const { data, error } = await db().from('webhooks').select(HOOK_COLUMNS).eq('user_id', uid(req)).order('created_at', { ascending: false });
+    const { data, error } = await db().from('smartcrm_webhooks').select(HOOK_COLUMNS).eq('user_id', uid(req)).order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
     res.json({ webhooks: data || [], events: WEBHOOK_EVENT_NAMES });
   }));
@@ -420,11 +420,11 @@ export function registerAutomationRoutes(app: Express): void {
   app.post('/api/outbound-webhooks', auth, wrap(async (req, res) => {
     const url = parseUrl(req.body?.url);
     const events = parseEvents(req.body?.events);
-    const { count } = await db().from('webhooks').select('id', { count: 'exact', head: true }).eq('user_id', uid(req));
+    const { count } = await db().from('smartcrm_webhooks').select('id', { count: 'exact', head: true }).eq('user_id', uid(req));
     if ((count ?? 0) >= MAX_WEBHOOKS_PER_USER) throw new HttpError(400, `At most ${MAX_WEBHOOKS_PER_USER} webhooks`);
     const secret = newWebhookSecret();
     const { data, error } = await db()
-      .from('webhooks')
+      .from('smartcrm_webhooks')
       .insert({ user_id: uid(req), url, events, secret, active: true })
       .select(HOOK_COLUMNS)
       .single();
@@ -444,7 +444,7 @@ export function registerAutomationRoutes(app: Express): void {
       patch.secret = secret;
     }
     const { data, error } = await db()
-      .from('webhooks')
+      .from('smartcrm_webhooks')
       .update(patch)
       .eq('id', req.params.id)
       .eq('user_id', uid(req))
@@ -457,17 +457,17 @@ export function registerAutomationRoutes(app: Express): void {
 
   app.delete('/api/outbound-webhooks/:id', auth, wrap(async (req, res) => {
     requireUuid(req.params.id, 'webhook id');
-    const { error } = await db().from('webhooks').delete().eq('id', req.params.id).eq('user_id', uid(req));
+    const { error } = await db().from('smartcrm_webhooks').delete().eq('id', req.params.id).eq('user_id', uid(req));
     if (error) throw new Error(error.message);
     res.status(204).send();
   }));
 
   app.get('/api/outbound-webhooks/:id/deliveries', auth, wrap(async (req, res) => {
     requireUuid(req.params.id, 'webhook id');
-    const { data: hook } = await db().from('webhooks').select('id').eq('id', req.params.id).eq('user_id', uid(req)).maybeSingle();
+    const { data: hook } = await db().from('smartcrm_webhooks').select('id').eq('id', req.params.id).eq('user_id', uid(req)).maybeSingle();
     if (!hook) throw new HttpError(404, 'Webhook not found');
     const { data, error } = await db()
-      .from('webhook_deliveries')
+      .from('smartcrm_webhook_deliveries')
       .select('id, event, status, attempts, next_attempt_at, response_status, response_body, created_at')
       .eq('webhook_id', hook.id)
       .order('created_at', { ascending: false })

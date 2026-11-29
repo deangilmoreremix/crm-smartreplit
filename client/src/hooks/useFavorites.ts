@@ -72,8 +72,8 @@ async function loadShared(): Promise<void> {
   inFlight = (async () => {
     try {
       const [f, d] = await Promise.all([
-        supabase.from('favorites').select('*').order('position'),
-        supabase.from('favorite_folders').select('*').order('position'),
+        supabase.from('smartcrm_favorites').select('*').order('position'),
+        supabase.from('smartcrm_favorite_folders').select('*').order('position'),
       ]);
       setState({
         favorites: ((f.data as Favorite[]) || []).map((x) => ({ ...x, position: Number(x.position) })),
@@ -119,7 +119,7 @@ export function useFavorites() {
         Number.MAX_SAFE_INTEGER
       );
       const { data } = await supabase
-        .from('favorites')
+        .from('smartcrm_favorites')
         .upsert(
           { object_type: objectType, record_id: String(recordId), folder_id: folderId, position },
           { onConflict: 'user_id,object_type,record_id', ignoreDuplicates: true }
@@ -138,7 +138,7 @@ export function useFavorites() {
         favorites: st.favorites.filter((f) => !(f.object_type === objectType && f.record_id === String(recordId))),
       }));
       await supabase
-        .from('favorites')
+        .from('smartcrm_favorites')
         .delete()
         .eq('object_type', objectType)
         .eq('record_id', String(recordId));
@@ -164,7 +164,7 @@ export function useFavorites() {
       setState((st) => ({
         favorites: st.favorites.map((f) => (f.id === favoriteId ? { ...f, folder_id: folderId, position } : f)),
       }));
-      await supabase.from('favorites').update({ folder_id: folderId, position }).eq('id', favoriteId);
+      await supabase.from('smartcrm_favorites').update({ folder_id: folderId, position }).eq('id', favoriteId);
     },
     [favorites]
   );
@@ -172,7 +172,7 @@ export function useFavorites() {
   const createFolder = useCallback(
     async (name: string) => {
       const position = positionAt([...folders].sort(byPosition), Number.MAX_SAFE_INTEGER);
-      await supabase.from('favorite_folders').insert({ name, position });
+      await supabase.from('smartcrm_favorite_folders').insert({ name, position });
       await load();
     },
     [folders, load]
@@ -181,14 +181,14 @@ export function useFavorites() {
   const renameFolder = useCallback(
     async (id: string, name: string) => {
       setState((st) => ({ folders: st.folders.map((f) => (f.id === id ? { ...f, name } : f)) }));
-      await supabase.from('favorite_folders').update({ name }).eq('id', id);
+      await supabase.from('smartcrm_favorite_folders').update({ name }).eq('id', id);
     },
     []
   );
 
   const deleteFolder = useCallback(
     async (id: string) => {
-      await supabase.from('favorite_folders').delete().eq('id', id);
+      await supabase.from('smartcrm_favorite_folders').delete().eq('id', id);
       await load();
     },
     [load]

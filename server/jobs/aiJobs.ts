@@ -1,6 +1,6 @@
 /**
  * AI jobs: long-running OpenAI work that cannot fit in a synchronous Netlify Function
- * (10s default, 26s max). The API (server/routes/aiJobs.ts) inserts a row in `ai_jobs`
+ * (10s default, 26s max). The API (server/routes/aiJobs.ts) inserts a row in `smartcrm_ai_jobs`
  * and fires the Netlify BACKGROUND function `ai-jobs-background` (15 minute limit), which
  * is built from this file (`npm run build:ai-jobs-background`) and calls `handler` below.
  *
@@ -84,7 +84,7 @@ export async function createAiJob(
 ): Promise<AiJobRow> {
   const input = validateJobInput(kind, rawInput);
   const { data, error } = await supabase
-    .from('ai_jobs')
+    .from('smartcrm_ai_jobs')
     .insert({ user_id: userId, kind, input, status: 'pending' })
     .select()
     .single();
@@ -198,7 +198,7 @@ async function runImageGenerate(job: AiJobRow, deps: JobDeps, supabase: Supabase
 
 async function update(supabase: SupabaseClient, id: string, patch: Record<string, unknown>) {
   const { error } = await supabase
-    .from('ai_jobs')
+    .from('smartcrm_ai_jobs')
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw new Error(`Failed to update job ${id}: ${error.message}`);
@@ -210,7 +210,7 @@ export async function processAiJob(
   supabase: SupabaseClient = getAdminClient(),
   deps: JobDeps = defaultDeps
 ): Promise<AiJobRow['status']> {
-  const { data: job, error } = await supabase.from('ai_jobs').select('*').eq('id', jobId).single();
+  const { data: job, error } = await supabase.from('smartcrm_ai_jobs').select('*').eq('id', jobId).single();
   if (error || !job) throw new Error(`Job ${jobId} not found`);
   const row = job as AiJobRow;
   if (row.status !== 'pending') return row.status; // already claimed; avoids double processing

@@ -33,7 +33,7 @@ export const RecordTimeline: React.FC<{
   objectType: string;
   recordId: string;
   limit?: number;
-  /** Rendered instead of the timeline when timeline_events cannot be read (e.g. migration not applied). */
+  /** Rendered instead of the timeline when smartcrm_timeline_events cannot be read (e.g. migration not applied). */
   fallback?: React.ReactNode;
 }> = ({ objectType, recordId, limit, fallback }) => {
   const { events, loading, error } = useTimeline({ objectType, recordId }, limit);

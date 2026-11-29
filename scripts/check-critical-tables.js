@@ -14,7 +14,7 @@ async function check() {
     const tables = [
       'contacts', 'contact_activities', 'deals', 'tasks', 'appointments',
       'messages', 'notes', 'documents', 'user_entitlements', 'enrichment_cache',
-      'contact_custom_fields', 'custom_field_definitions'
+      'contact_custom_fields', 'smartcrm_custom_field_definitions'
     ];
 
     console.log('Checking for critical CRM tables...\n');

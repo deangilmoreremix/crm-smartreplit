@@ -574,7 +574,7 @@ var init_actions = __esm({
     init_ssrf();
     WRITABLE = {
       contact: {
-        table: "contacts",
+        table: "smartcrm_contacts",
         owner: "profile_id",
         columns: [
           "first_name",
@@ -594,7 +594,7 @@ var init_actions = __esm({
         ]
       },
       deal: {
-        table: "deals",
+        table: "smartcrm_deals",
         owner: "profile_id",
         columns: [
           "title",
@@ -608,7 +608,7 @@ var init_actions = __esm({
         ]
       },
       task: {
-        table: "tasks",
+        table: "smartcrm_tasks",
         owner: "profile_id",
         columns: [
           "title",
@@ -622,7 +622,7 @@ var init_actions = __esm({
         ]
       },
       note: {
-        table: "notes",
+        table: "smartcrm_notes",
         owner: "profile_id",
         columns: ["title", "content", "type", "contact_id"]
       }
@@ -942,7 +942,7 @@ function ensureRegistered() {
 }
 async function loadSteps(workflowId, versionId) {
   if (versionId) {
-    const { data: version, error: error2 } = await supabase.from("workflow_versions").select("id, graph").eq("id", versionId).eq("workflow_id", workflowId).maybeSingle();
+    const { data: version, error: error2 } = await supabase.from("smartcrm_wf_versions").select("id, graph").eq("id", versionId).eq("workflow_id", workflowId).maybeSingle();
     if (error2) throw new Error(error2.message);
     if (!version) throw new Error("Workflow version not found");
     const steps = Array.isArray(version.graph?.steps) ? version.graph.steps : [];
@@ -957,7 +957,7 @@ async function loadSteps(workflowId, versionId) {
       }))
     };
   }
-  const { data: actions, error } = await supabase.from("workflow_actions").select("*").eq("workflow_id", workflowId).order("order_index");
+  const { data: actions, error } = await supabase.from("smartcrm_wf_actions").select("*").eq("workflow_id", workflowId).order("order_index");
   if (error) throw new Error(error.message);
   return { steps: rowsToSteps(actions || []), versionId: null };
 }
@@ -967,7 +967,7 @@ async function finish(runId, outcome, snapshotBase) {
   if (outcome.status === "waiting" && outcome.wait) {
     const w = outcome.wait;
     const cursor = outcome.cursor && outcome.cursor.length ? outcome.cursor : null;
-    const { error: waitError } = await supabase.from("workflow_run_waits").insert({
+    const { error: waitError } = await supabase.from("smartcrm_wf_run_waits").insert({
       run_id: runId,
       // Only set for waits nested in IF_ELSE / ITERATOR, so top-level pauses work before the migration.
       ...cursor ? { cursor } : {},
@@ -999,17 +999,17 @@ async function finish(runId, outcome, snapshotBase) {
     patch.status = "completed";
     patch.finished_at = (/* @__PURE__ */ new Date()).toISOString();
   }
-  const { data } = await supabase.from("workflow_runs").update(patch).eq("id", runId).select().single();
+  const { data } = await supabase.from("smartcrm_wf_runs").update(patch).eq("id", runId).select().single();
   return data;
 }
 async function runWorkflow(opts) {
   ensureRegistered();
   const { workflowId, userId, triggerType, triggerData = {}, recordId } = opts;
-  const { data: workflow, error: wfError } = await supabase.from("workflows").select("*").eq("id", workflowId).eq("user_id", userId).maybeSingle();
+  const { data: workflow, error: wfError } = await supabase.from("smartcrm_wf_workflows").select("*").eq("id", workflowId).eq("user_id", userId).maybeSingle();
   if (wfError) throw new Error(wfError.message);
   if (!workflow) throw new Error("Workflow not found");
   const { steps, versionId } = await loadSteps(workflowId, workflow.active_version_id);
-  const { data: run, error: runError } = await supabase.from("workflow_runs").insert({ workflow_id: workflowId, status: "running", trigger_data: triggerData }).select().single();
+  const { data: run, error: runError } = await supabase.from("smartcrm_wf_runs").insert({ workflow_id: workflowId, status: "running", trigger_data: triggerData }).select().single();
   if (runError || !run) throw new Error(runError?.message || "Failed to create run");
   let status = "failed";
   let error = null;
@@ -1035,18 +1035,18 @@ async function runWorkflow(opts) {
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
-  const { data: failed } = await supabase.from("workflow_runs").update({ status, error, finished_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", run.id).select().single();
+  const { data: failed } = await supabase.from("smartcrm_wf_runs").update({ status, error, finished_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", run.id).select().single();
   return failed || { ...run, status, error };
 }
 async function resumeWait(waitId, output) {
   ensureRegistered();
-  const { data: claimed, error: claimError } = await supabase.from("workflow_run_waits").update({ resolved_at: (/* @__PURE__ */ new Date()).toISOString(), resume_payload: output ?? null }).eq("id", waitId).is("resolved_at", null).select().maybeSingle();
+  const { data: claimed, error: claimError } = await supabase.from("smartcrm_wf_run_waits").update({ resolved_at: (/* @__PURE__ */ new Date()).toISOString(), resume_payload: output ?? null }).eq("id", waitId).is("resolved_at", null).select().maybeSingle();
   if (claimError) throw new Error(claimError.message);
   if (!claimed) return null;
   const snap = claimed.payload;
-  const { data: run } = await supabase.from("workflow_runs").select("*").eq("id", claimed.run_id).maybeSingle();
+  const { data: run } = await supabase.from("smartcrm_wf_runs").select("*").eq("id", claimed.run_id).maybeSingle();
   if (!run || run.status !== "waiting") return run ?? null;
-  await supabase.from("workflow_runs").update({ status: "running" }).eq("id", run.id);
+  await supabase.from("smartcrm_wf_runs").update({ status: "running" }).eq("id", run.id);
   try {
     const { steps } = await loadSteps(run.workflow_id, snap.versionId);
     const outcome = await workflowEngine.executeWorkflow(
@@ -1077,7 +1077,7 @@ async function resumeWait(waitId, output) {
       versionId: snap.versionId
     });
   } catch (e) {
-    const { data } = await supabase.from("workflow_runs").update({
+    const { data } = await supabase.from("smartcrm_wf_runs").update({
       status: "failed",
       error: e instanceof Error ? e.message : String(e),
       finished_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -1086,7 +1086,7 @@ async function resumeWait(waitId, output) {
   }
 }
 async function resumeDueWaits(limit = 20) {
-  const { data: due, error } = await supabase.from("workflow_run_waits").select("id, kind").is("resolved_at", null).not("resume_at", "is", null).lte("resume_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit);
+  const { data: due, error } = await supabase.from("smartcrm_wf_run_waits").select("id, kind").is("resolved_at", null).not("resume_at", "is", null).lte("resume_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit);
   if (error) throw new Error(error.message);
   let n = 0;
   for (const w of due || []) {
@@ -1104,7 +1104,7 @@ async function resumeWaitersForEvent(userId, type, objectType, data = {}) {
   return resumeWaitersForKeys(userId, keys, data);
 }
 async function resumeWaitersForKeys(userId, keys, data = {}) {
-  const { data: waits, error } = await supabase.from("workflow_run_waits").select("id, payload").is("resolved_at", null).in("event_key", keys).limit(100);
+  const { data: waits, error } = await supabase.from("smartcrm_wf_run_waits").select("id, payload").is("resolved_at", null).in("event_key", keys).limit(100);
   if (error) {
     console.error("Error loading event waits:", error.message);
     return 0;
@@ -1188,7 +1188,7 @@ async function triggerWorkflowsForEvent(event) {
       recordId: event.recordId
     }).catch((e) => console.error("Error resuming event waiters:", e));
   }
-  const { data: workflows, error } = await supabase3.from("workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
+  const { data: workflows, error } = await supabase3.from("smartcrm_wf_workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
   if (error) {
     console.error("Error fetching workflows for event:", error);
     return;
@@ -1332,9 +1332,9 @@ function computeNextRun(cron, from) {
 }
 async function failStaleRuns(db, now) {
   const cutoff = new Date(now.getTime() - STALE_RUN_MS).toISOString();
-  const { data: recent } = await db.from("workflow_run_waits").select("run_id").gte("resolved_at", cutoff).limit(500);
+  const { data: recent } = await db.from("smartcrm_wf_run_waits").select("run_id").gte("resolved_at", cutoff).limit(500);
   const active = [...new Set((recent || []).map((r) => r.run_id))];
-  let q = db.from("workflow_runs").update({ status: "failed", error: STALE_RUN_ERROR, finished_at: now.toISOString() }).eq("status", "running").lt("started_at", cutoff);
+  let q = db.from("smartcrm_wf_runs").update({ status: "failed", error: STALE_RUN_ERROR, finished_at: now.toISOString() }).eq("status", "running").lt("started_at", cutoff);
   if (active.length) q = q.not("id", "in", `(${active.join(",")})`);
   const { data, error } = await q.select("id");
   if (error) throw new Error(error.message);
@@ -1356,23 +1356,23 @@ async function runSchedulerTick(deps) {
     stats.errors.push(`stale: ${e?.message ?? e}`);
   }
   try {
-    const { data: fresh } = await db.from("workflows").select("id, schedule_cron").eq("enabled", true).not("schedule_cron", "is", null).is("next_run_at", null).limit(50);
+    const { data: fresh } = await db.from("smartcrm_wf_workflows").select("id, schedule_cron").eq("enabled", true).not("schedule_cron", "is", null).is("next_run_at", null).limit(50);
     for (const w of fresh || []) {
       const next = computeNextRun(w.schedule_cron, now);
       if (!next) continue;
-      await db.from("workflows").update({ next_run_at: next }).eq("id", w.id).is("next_run_at", null);
+      await db.from("smartcrm_wf_workflows").update({ next_run_at: next }).eq("id", w.id).is("next_run_at", null);
       stats.initialized++;
     }
   } catch (e) {
     stats.errors.push(`init: ${e?.message ?? e}`);
   }
   try {
-    const { data: due, error } = await db.from("workflows").select("id, user_id, schedule_cron, next_run_at").eq("enabled", true).not("schedule_cron", "is", null).lte("next_run_at", now.toISOString()).order("next_run_at", { ascending: true }).limit(MAX_DUE_PER_TICK);
+    const { data: due, error } = await db.from("smartcrm_wf_workflows").select("id, user_id, schedule_cron, next_run_at").eq("enabled", true).not("schedule_cron", "is", null).lte("next_run_at", now.toISOString()).order("next_run_at", { ascending: true }).limit(MAX_DUE_PER_TICK);
     if (error) throw new Error(error.message);
     for (const w of due || []) {
       if (outOfTime()) break;
       const next = computeNextRun(w.schedule_cron, now);
-      const { data: claimed } = await db.from("workflows").update({ next_run_at: next }).eq("id", w.id).eq("next_run_at", w.next_run_at).select("id");
+      const { data: claimed } = await db.from("smartcrm_wf_workflows").update({ next_run_at: next }).eq("id", w.id).eq("next_run_at", w.next_run_at).select("id");
       if (!claimed || claimed.length === 0) continue;
       if (!next) {
         stats.errors.push(`workflow ${w.id}: invalid or non-firing cron "${w.schedule_cron}"`);
@@ -1402,10 +1402,10 @@ async function runSchedulerTick(deps) {
   }
   try {
     const cutoff = new Date(now.getTime() - QUEUE_GRACE_MS).toISOString();
-    const { data: events } = await db.from("workflow_event_queue").select("id, user_id, event_type, object_type, record_id, data").eq("status", "pending").lte("created_at", cutoff).order("created_at", { ascending: true }).limit(MAX_EVENTS_PER_TICK);
+    const { data: events } = await db.from("smartcrm_wf_event_queue").select("id, user_id, event_type, object_type, record_id, data").eq("status", "pending").lte("created_at", cutoff).order("created_at", { ascending: true }).limit(MAX_EVENTS_PER_TICK);
     for (const ev of events || []) {
       if (outOfTime()) break;
-      const { data: claimed } = await db.from("workflow_event_queue").update({ status: "processing" }).eq("id", ev.id).eq("status", "pending").select("id");
+      const { data: claimed } = await db.from("smartcrm_wf_event_queue").update({ status: "processing" }).eq("id", ev.id).eq("status", "pending").select("id");
       if (!claimed || claimed.length === 0) continue;
       try {
         await trigger({
@@ -1417,10 +1417,10 @@ async function runSchedulerTick(deps) {
           data: ev.data ?? {},
           timestamp: /* @__PURE__ */ new Date()
         });
-        await db.from("workflow_event_queue").update({ status: "done", processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", ev.id);
+        await db.from("smartcrm_wf_event_queue").update({ status: "done", processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", ev.id);
         stats.drainedEvents++;
       } catch (e) {
-        await db.from("workflow_event_queue").update({ status: "failed", error: String(e?.message ?? e).slice(0, 500), processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", ev.id);
+        await db.from("smartcrm_wf_event_queue").update({ status: "failed", error: String(e?.message ?? e).slice(0, 500), processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", ev.id);
         stats.errors.push(`event ${ev.id}: ${e?.message ?? e}`);
       }
     }
@@ -1431,9 +1431,9 @@ async function runSchedulerTick(deps) {
     const day = new Date(now.getTime() - 24 * 36e5).toISOString();
     const week = new Date(now.getTime() - 7 * 24 * 36e5).toISOString();
     await Promise.allSettled([
-      db.from("workflow_hook_usage").delete().lt("window_start", day),
-      db.from("api_key_usage").delete().lt("window_start", day),
-      db.from("workflow_event_queue").delete().in("status", ["done", "skipped"]).lt("created_at", week)
+      db.from("smartcrm_wf_hook_usage").delete().lt("window_start", day),
+      db.from("smartcrm_api_key_usage").delete().lt("window_start", day),
+      db.from("smartcrm_wf_event_queue").delete().in("status", ["done", "skipped"]).lt("created_at", week)
     ]);
   }
   return stats;

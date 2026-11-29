@@ -43,24 +43,24 @@ Tip: keep the test variables in an untracked file (`.env.staging`) and `set -a; 
 1. **Supabase branch.** Create a branch of the project (Dashboard > Branches, or `supabase branches create staging`) so no production data is involved. Copy the branch's API URL, anon key and database connection string.
 2. **Apply migrations in order.** Everything in `supabase/migrations/` applies in file-name order. The migrations covered by the tests are the 2026-11 batch, in this order:
    ```
-   20261110000000_white_label_persistence.sql
-   20261111000000_ai_assistants.sql
-   20261112000000_openai_only_keys.sql
-   20261113000000_white_label_domains_rls.sql
-   20261113100000_workflows_and_views.sql
-   20261113200000_crm_attachments.sql
-   20261113300000_user_api_keys_unify.sql
-   20261113310000_ai_jobs.sql
-   20261114000000_companies_and_targets.sql
-   20261114100000_search_favorites.sql
-   20261114200000_timeline_notes.sql
-   20261114300000_data_model.sql
-   20261114310000_permissions.sql
-   20261114400000_workflow_automation.sql
-   20261114410000_webhooks_api.sql
-   20261114500000_user_ui_preferences.sql
-   20261115000000_workflow_nested_waits.sql
-   20261115100000_records_masked_view.sql
+   20261118000000_white_label_persistence.sql
+   20261118010000_ai_assistants.sql
+   20261118020000_openai_only_keys.sql
+   20261118030000_white_label_domains_rls.sql
+   20261118040000_workflows_and_views.sql
+   20261118050000_crm_attachments.sql
+   20261118060000_user_api_keys_unify.sql
+   20261118070000_ai_jobs.sql
+   20261118080000_companies_and_targets.sql
+   20261118090000_search_favorites.sql
+   20261118100000_timeline_notes.sql
+   20261118110000_data_model.sql
+   20261118120000_permissions.sql
+   20261118130000_workflow_automation.sql
+   20261118140000_webhooks_api.sql
+   20261118150000_user_ui_preferences.sql
+   20261118160000_workflow_nested_waits.sql
+   20261118170000_records_masked_view.sql
    ```
    Easiest: `supabase link --project-ref <branch-ref> && supabase db push`. Or run the files one by one in the SQL editor in that order. Each `*.REVIEW.md` next to a migration explains the security model.
 3. **Deploy the edge function** that verifies custom-domain DNS:
@@ -138,9 +138,9 @@ SKIP reasons you may see: `API_KEY_PEPPER` missing (503), AI jobs not configured
    or paste it into the Supabase SQL editor. It runs as `postgres`, inside one transaction that ends in `ROLLBACK`; nothing persists.
 3. Success: `NOTICE: RLS TESTS PASSED: N assertions` and a final `RLS TESTS PASSED` row. Failure: the first failing assertion raises `ERROR: RLS FAIL [table or function]: <what leaked>`.
 
-**API-only custom objects (migration `20261116100000`).** `records`, `custom_field_values` and `record_relations` are closed to `anon` and `authenticated` (no privileges, RLS still on) and open to `service_role` only. Sections 2d-2f of `rls.sql` assert this strictly: no table privileges for the browser roles, SELECT/INSERT/UPDATE/DELETE rejected with SQLSTATE 42501 (also for the data owner and for a member with `can_update`), no access to `records_masked` / `records_masked_rows`, `service_role` can read/insert/update/delete, and the masked view still hides restricted fields when called through the service role. The script requires the role `service_role` (present on Supabase). To run it on a plain local Postgres you need stubs for the roles `anon`, `authenticated`, `service_role` (BYPASSRLS), schema `auth` (`uid()` reading `request.jwt.claims`, `users`), `storage.buckets/objects` and extensions `pg_trgm`/`unaccent`/`pgcrypto`, then apply all migrations in filename order (the legacy 2025/early-2026 ones may error on an empty database; the 2026-11 ones apply cleanly), insert two `auth.users` rows and use the `sed | psql` one-liner. Expected on this repository: `RLS TESTS PASSED: 205 assertions`. Unit tests for the API side: `npx vitest run server/routes/__tests__/dataModel.test.ts` (restricted roles cannot find records via hidden-field values or filters; `search_text` never appears in responses).
+**API-only custom objects (migration `20261118180000`).** `smartcrm_records`, `smartcrm_custom_field_values` and `smartcrm_record_relations` are closed to `anon` and `authenticated` (no privileges, RLS still on) and open to `service_role` only. Sections 2d-2f of `rls.sql` assert this strictly: no table privileges for the browser roles, SELECT/INSERT/UPDATE/DELETE rejected with SQLSTATE 42501 (also for the data owner and for a member with `can_update`), no access to `smartcrm_records_masked` / `smartcrm_records_masked_rows`, `service_role` can read/insert/update/delete, and the masked view still hides restricted fields when called through the service role. The script requires the role `service_role` (present on Supabase). To run it on a plain local Postgres you need stubs for the roles `anon`, `authenticated`, `service_role` (BYPASSRLS), schema `auth` (`uid()` reading `request.jwt.claims`, `users`), `storage.buckets/objects` and extensions `pg_trgm`/`unaccent`/`pgcrypto`, then apply all migrations in filename order (the legacy 2025/early-2026 ones may error on an empty database; the 2026-11 ones apply cleanly), insert two `auth.users` rows and use the `sed | psql` one-liner. Expected on this repository: `RLS TESTS PASSED: 205 assertions`. Unit tests for the API side: `npx vitest run server/routes/__tests__/dataModel.test.ts` (restricted roles cannot find records via hidden-field values or filters; `search_text` never appears in responses).
 
-What it proves, for all 28 new tables (plus supporting tables): RLS is enabled and no policy is `USING (true)`; user A sees exactly its own seeded rows and none of B's; B cannot see, update or delete A's rows; anon sees nothing; inserts with another user's id are rejected; `webhooks.secret` and `api_keys.key_hash` are not selectable (also not through `SELECT *`); anon cannot execute `request_domain`, `global_search`, the permission helpers; `request_domain` normalises, rejects invalid/reserved/duplicate hosts and owners cannot insert or self-verify domains; `get_branding_for_host` answers only for `active` domains; `has_object_perm`, `has_field_perm`, `mask_record_data`, `visible_owner_ids` behave for owner, active member and disabled member; team policies grant record access per role; `records_masked` hides restricted fields (when migration `20261115100000` is applied); `pg_trgm`/`unaccent` exist; `timeline_log_*`, webhook and workflow-event triggers exist on contacts/deals/tasks/notes; storage buckets and the realtime publication are present.
+What it proves, for all 28 new tables (plus supporting tables): RLS is enabled and no policy is `USING (true)`; user A sees exactly its own seeded rows and none of B's; B cannot see, update or delete A's rows; anon sees nothing; inserts with another user's id are rejected; `smartcrm_webhooks.secret` and `smartcrm_api_keys.key_hash` are not selectable (also not through `SELECT *`); anon cannot execute `smartcrm_request_domain`, `smartcrm_global_search`, the permission helpers; `smartcrm_request_domain` normalises, rejects invalid/reserved/duplicate hosts and owners cannot insert or self-verify domains; `smartcrm_get_branding_for_host` answers only for `active` domains; `smartcrm_has_object_perm`, `smartcrm_has_field_perm`, `smartcrm_mask_record_data`, `smartcrm_visible_owner_ids` behave for owner, active member and disabled member; team policies grant record access per role; `smartcrm_records_masked` hides restricted fields (when migration `20261118170000` is applied); `pg_trgm`/`unaccent` exist; `timeline_log_*`, webhook and workflow-event triggers exist on smartcrm_contacts/smartcrm_deals/smartcrm_tasks/smartcrm_notes; storage buckets and the realtime publication are present.
 
 ### Local browser smoke (no credentials)
 Runs against the built client with Supabase and `/api` stubbed, so it works anywhere and is what the `browser-smoke` CI job runs.
@@ -227,13 +227,13 @@ Not covered by automation: real e-mail/SMS sending, payments, third-party integr
 | smoke: API key create SKIP (503) | `API_KEY_PEPPER` is not set on Netlify |
 | smoke: AI job SKIP (503) | `AI_JOBS_SECRET` or `URL` missing, or the background function is not deployed |
 | smoke: AI job stays `pending` | the background function could not be reached; check Netlify function logs for `ai-jobs-background` |
-| smoke: webhook delivery row never appears | migration `20261114410000` not applied, or the trigger skipped because the contact owner column differs |
+| smoke: webhook delivery row never appears | migration `20261118140000` not applied, or the trigger skipped because the contact owner column differs |
 | rls.sql: `RLS SETUP: replace the placeholder UUIDs` | edit the two lines at the top |
 | rls.sql: `user A (...) not found in auth.users` | create the users on this project first |
 | rls.sql: `run as a role that bypasses RLS` | connect as `postgres`, not as `authenticator`/`anon` |
 | rls.sql: `tables missing (apply migrations in order)` | run `supabase db push` on the branch |
-| rls.sql: `RLS FAIL [contacts]: ... can SEE ... rows owned by user B` | the legacy `contacts` table has a permissive policy; tighten it (the new tables are not at fault) |
-| rls.sql: `RLS FAIL [global_search]: the function itself raised an error: malformed array literal` | `parts := parts \|\| $p$...$p$` in `20261114100000_search_favorites.sql` is resolved as array-concat of two arrays; each appended SQL literal needs a `::text` cast. Fix the migration (or add a follow-up migration) and re-run |
+| rls.sql: `RLS FAIL [smartcrm_contacts]: ... can SEE ... rows owned by user B` | the legacy `smartcrm_contacts` table has a permissive policy; tighten it (the new tables are not at fault) |
+| rls.sql: `RLS FAIL [smartcrm_global_search]: the function itself raised an error: malformed array literal` | `parts := parts \|\| $p$...$p$` in `20261118090000_search_favorites.sql` is resolved as array-concat of two arrays; each appended SQL literal needs a `::text` cast. Fix the migration (or add a follow-up migration) and re-run |
 | rls.sql stops half way with an error | by design (first failure wins); nothing is committed because the session ends in rollback |
 | Supabase SQL editor shows no NOTICE | read the last result row (`RLS TESTS PASSED`), or run through psql |
 | E2E: every test skipped | `E2E_BASE_URL` / `E2E_USER_A_*` not exported |

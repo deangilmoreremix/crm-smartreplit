@@ -40,7 +40,7 @@ describe('fetchBrandingForHost', () => {
   it('lower-cases and returns branding for custom hosts', async () => {
     rpc.mockResolvedValue({ data: { companyName: 'Acme' }, error: null });
     expect(await fetchBrandingForHost('CRM.Acme.com')).toEqual({ companyName: 'Acme' });
-    expect(rpc).toHaveBeenCalledWith('get_branding_for_host', { p_host: 'crm.acme.com' });
+    expect(rpc).toHaveBeenCalledWith('smartcrm_get_branding_for_host', { p_host: 'crm.acme.com' });
   });
   it('returns null on error or empty data', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
@@ -81,7 +81,7 @@ describe('domains', () => {
   it('returns the created row', async () => {
     rpc.mockResolvedValue({ data: { id: 'd1' }, error: null });
     expect(await requestDomain('crm.acme.com')).toEqual({ id: 'd1' });
-    expect(rpc).toHaveBeenCalledWith('request_domain', { p_domain: 'crm.acme.com' });
+    expect(rpc).toHaveBeenCalledWith('smartcrm_request_domain', { p_domain: 'crm.acme.com' });
   });
   it('invokes verify-domain with the domain id', async () => {
     invoke.mockResolvedValue({ data: { verified: true, domain: { id: 'd1' } }, error: null });

@@ -31,13 +31,13 @@ function fail(res: Response, error: any, status = 500) {
 }
 
 async function getAssistant(client: NonNullable<typeof supabase>, userId: string, id: string) {
-  const { data, error } = await client.from('ai_assistants').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
+  const { data, error } = await client.from('smartcrm_ai_assistants').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
   if (error) throw error;
   return data;
 }
 
 async function getThread(client: NonNullable<typeof supabase>, userId: string, id: string) {
-  const { data, error } = await client.from('ai_threads').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
+  const { data, error } = await client.from('smartcrm_ai_threads').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -49,7 +49,7 @@ router.post('/create', async (req: Request, res: Response) => {
   if (!name) return res.status(400).json({ error: 'name is required' });
   try {
     const { data, error } = await client
-      .from('ai_assistants')
+      .from('smartcrm_ai_assistants')
       .insert({
         user_id: uid(req),
         name,
@@ -71,7 +71,7 @@ router.get('/', async (req: Request, res: Response) => {
   if (!client) return;
   try {
     const { data, error } = await client
-      .from('ai_assistants')
+      .from('smartcrm_ai_assistants')
       .select('*')
       .eq('user_id', uid(req))
       .order('created_at', { ascending: false });
@@ -92,7 +92,7 @@ router.post('/threads', async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Assistant not found' });
     }
     const { data, error } = await client
-      .from('ai_threads')
+      .from('smartcrm_ai_threads')
       .insert({ user_id: uid(req), assistant_id: assistantId ?? null, title: str(req.body?.title) ?? null })
       .select()
       .single();
@@ -111,7 +111,7 @@ router.get('/threads/:id/messages', async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Thread not found' });
     }
     const { data, error } = await client
-      .from('ai_thread_messages')
+      .from('smartcrm_ai_thread_messages')
       .select('id, thread_id, role, content, created_at')
       .eq('thread_id', req.params.id)
       .order('created_at', { ascending: true });
@@ -140,7 +140,7 @@ router.post('/chat', async (req: Request, res: Response) => {
 
     if (!thread) {
       const { data, error } = await client
-        .from('ai_threads')
+        .from('smartcrm_ai_threads')
         .insert({ user_id: userId, assistant_id: assistant.id })
         .select()
         .single();
@@ -167,13 +167,13 @@ router.post('/chat', async (req: Request, res: Response) => {
     }
 
     const now = new Date().toISOString();
-    const { error: msgError } = await client.from('ai_thread_messages').insert([
+    const { error: msgError } = await client.from('smartcrm_ai_thread_messages').insert([
       { thread_id: thread.id, role: 'user', content: message, created_at: now },
       { thread_id: thread.id, role: 'assistant', content: turn.text, created_at: new Date(Date.parse(now) + 1).toISOString() },
     ]);
     if (msgError) throw msgError;
     const { error: upError } = await client
-      .from('ai_threads')
+      .from('smartcrm_ai_threads')
       .update({
         last_response_id: turn.responseId,
         assistant_id: assistant.id,
@@ -219,7 +219,7 @@ router.put('/:id', async (req: Request, res: Response) => {
   if (!Object.keys(patch).length) return res.status(400).json({ error: 'Nothing to update' });
   try {
     const { data, error } = await client
-      .from('ai_assistants')
+      .from('smartcrm_ai_assistants')
       .update(patch)
       .eq('id', req.params.id)
       .eq('user_id', uid(req))
@@ -238,7 +238,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
   if (!client) return;
   try {
     const { data, error } = await client
-      .from('ai_assistants')
+      .from('smartcrm_ai_assistants')
       .delete()
       .eq('id', req.params.id)
       .eq('user_id', uid(req))

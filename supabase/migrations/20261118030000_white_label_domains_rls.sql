@@ -1,9 +1,9 @@
--- White-label custom domains: RLS, indexes, request_domain RPC.
+-- White-label custom domains: RLS, indexes, smartcrm_request_domain RPC.
 -- Tenant == owning auth user (domains.tenant_id = auth.uid()).
 -- Idempotent: safe to re-run.
 --
 -- Write model: owners can SELECT and DELETE their own rows. There is NO insert/update
--- policy for `authenticated`: rows are created through request_domain() (validated,
+-- policy for `authenticated`: rows are created through smartcrm_request_domain() (validated,
 -- token generated server-side) and verification results are written by the
 -- verify-domain Edge Function, so an owner cannot self-mark a domain as verified.
 
@@ -28,12 +28,12 @@ GRANT SELECT, DELETE ON public.domains TO authenticated;
 -- Indexes (idx_domains_tenant / idx_domains_status already exist from the infra migration)
 CREATE INDEX IF NOT EXISTS idx_domains_tenant ON public.domains(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_domains_status ON public.domains(status);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_domains_domain_lower ON public.domains (lower(domain));
+CREATE UNIQUE INDEX IF NOT EXISTS smartcrm_uq_domains_domain_lower ON public.domains (lower(domain));
 
 -- ---------------------------------------------------------------------------
--- request_domain: add a pending domain for the caller
+-- smartcrm_request_domain: add a pending domain for the caller
 -- ---------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.request_domain(p_domain TEXT)
+CREATE OR REPLACE FUNCTION public.smartcrm_request_domain(p_domain TEXT)
 RETURNS public.domains
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -83,8 +83,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.request_domain(TEXT) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.request_domain(TEXT) TO authenticated;
+REVOKE ALL ON FUNCTION public.smartcrm_request_domain(TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.smartcrm_request_domain(TEXT) TO authenticated;
 
 -- ---------------------------------------------------------------------------
 -- tenants.parent_partner_id, only if a public.tenants table exists
@@ -96,7 +96,7 @@ BEGIN
     WHERE table_schema = 'public' AND table_name = 'tenants'
   ) THEN
     ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS parent_partner_id UUID;
-    CREATE INDEX IF NOT EXISTS idx_tenants_parent_partner ON public.tenants(parent_partner_id);
+    CREATE INDEX IF NOT EXISTS smartcrm_idx_tenants_parent_partner ON public.tenants(parent_partner_id);
   END IF;
 END
 $$;

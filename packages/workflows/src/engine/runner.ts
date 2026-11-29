@@ -56,7 +56,7 @@ export async function loadSteps(
 ): Promise<{ steps: WorkflowStep[]; versionId: string | null }> {
   if (versionId) {
     const { data: version, error } = await supabase
-      .from('workflow_versions')
+      .from('smartcrm_wf_versions')
       .select('id, graph')
       .eq('id', versionId)
       .eq('workflow_id', workflowId)
@@ -76,7 +76,7 @@ export async function loadSteps(
     };
   }
   const { data: actions, error } = await supabase
-    .from('workflow_actions')
+    .from('smartcrm_wf_actions')
     .select('*')
     .eq('workflow_id', workflowId)
     .order('order_index');
@@ -95,7 +95,7 @@ async function finish(
   if (outcome.status === 'waiting' && outcome.wait) {
     const w = outcome.wait as WaitRequest & { stepId: string };
     const cursor = outcome.cursor && outcome.cursor.length ? outcome.cursor : null;
-    const { error: waitError } = await supabase.from('workflow_run_waits').insert({
+    const { error: waitError } = await supabase.from('smartcrm_wf_run_waits').insert({
       run_id: runId,
       // Only set for waits nested in IF_ELSE / ITERATOR, so top-level pauses work before the migration.
       ...(cursor ? { cursor } : {}),
@@ -128,7 +128,7 @@ async function finish(
     patch.finished_at = new Date().toISOString();
   }
 
-  const { data } = await supabase.from('workflow_runs').update(patch).eq('id', runId).select().single();
+  const { data } = await supabase.from('smartcrm_wf_runs').update(patch).eq('id', runId).select().single();
   return data;
 }
 
@@ -141,7 +141,7 @@ export async function runWorkflow(opts: RunWorkflowOptions) {
   const { workflowId, userId, triggerType, triggerData = {}, recordId } = opts;
 
   const { data: workflow, error: wfError } = await supabase
-    .from('workflows')
+    .from('smartcrm_wf_workflows')
     .select('*')
     .eq('id', workflowId)
     .eq('user_id', userId)
@@ -152,7 +152,7 @@ export async function runWorkflow(opts: RunWorkflowOptions) {
   const { steps, versionId } = await loadSteps(workflowId, (workflow as any).active_version_id);
 
   const { data: run, error: runError } = await supabase
-    .from('workflow_runs')
+    .from('smartcrm_wf_runs')
     .insert({ workflow_id: workflowId, status: 'running', trigger_data: triggerData })
     .select()
     .single();
@@ -184,7 +184,7 @@ export async function runWorkflow(opts: RunWorkflowOptions) {
   }
 
   const { data: failed } = await supabase
-    .from('workflow_runs')
+    .from('smartcrm_wf_runs')
     .update({ status, error, finished_at: new Date().toISOString() })
     .eq('id', run.id)
     .select()
@@ -199,7 +199,7 @@ export async function runWorkflow(opts: RunWorkflowOptions) {
 export async function resumeWait(waitId: string, output: unknown) {
   ensureRegistered();
   const { data: claimed, error: claimError } = await supabase
-    .from('workflow_run_waits')
+    .from('smartcrm_wf_run_waits')
     .update({ resolved_at: new Date().toISOString(), resume_payload: output ?? null })
     .eq('id', waitId)
     .is('resolved_at', null)
@@ -209,10 +209,10 @@ export async function resumeWait(waitId: string, output: unknown) {
   if (!claimed) return null;
 
   const snap = claimed.payload as WaitSnapshot;
-  const { data: run } = await supabase.from('workflow_runs').select('*').eq('id', claimed.run_id).maybeSingle();
+  const { data: run } = await supabase.from('smartcrm_wf_runs').select('*').eq('id', claimed.run_id).maybeSingle();
   if (!run || run.status !== 'waiting') return run ?? null;
 
-  await supabase.from('workflow_runs').update({ status: 'running' }).eq('id', run.id);
+  await supabase.from('smartcrm_wf_runs').update({ status: 'running' }).eq('id', run.id);
   try {
     const { steps } = await loadSteps(run.workflow_id, snap.versionId);
     const outcome = await workflowEngine.executeWorkflow(
@@ -244,7 +244,7 @@ export async function resumeWait(waitId: string, output: unknown) {
     });
   } catch (e) {
     const { data } = await supabase
-      .from('workflow_runs')
+      .from('smartcrm_wf_runs')
       .update({
         status: 'failed',
         error: e instanceof Error ? e.message : String(e),
@@ -260,7 +260,7 @@ export async function resumeWait(waitId: string, output: unknown) {
 /** Resume delay waits that are due and wait_for_event waits whose timeout elapsed. */
 export async function resumeDueWaits(limit = 20): Promise<number> {
   const { data: due, error } = await supabase
-    .from('workflow_run_waits')
+    .from('smartcrm_wf_run_waits')
     .select('id, kind')
     .is('resolved_at', null)
     .not('resume_at', 'is', null)
@@ -296,7 +296,7 @@ export async function resumeWaitersForKeys(
   data: Record<string, unknown> = {}
 ): Promise<number> {
   const { data: waits, error } = await supabase
-    .from('workflow_run_waits')
+    .from('smartcrm_wf_run_waits')
     .select('id, payload')
     .is('resolved_at', null)
     .in('event_key', keys)

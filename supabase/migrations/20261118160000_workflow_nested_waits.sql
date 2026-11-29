@@ -5,9 +5,9 @@
 -- Idempotent and guarded: safe to re-run, and a no-op if the table does not exist yet.
 DO $$
 BEGIN
-  IF to_regclass('public.workflow_run_waits') IS NOT NULL THEN
-    ALTER TABLE public.workflow_run_waits ADD COLUMN IF NOT EXISTS cursor JSONB;
-    COMMENT ON COLUMN public.workflow_run_waits.cursor IS
+  IF to_regclass('public.smartcrm_wf_run_waits') IS NOT NULL THEN
+    ALTER TABLE public.smartcrm_wf_run_waits ADD COLUMN IF NOT EXISTS cursor JSONB;
+    COMMENT ON COLUMN public.smartcrm_wf_run_waits.cursor IS
       'Resumable path to a wait nested in IF_ELSE/ITERATOR branches (NULL = top-level step_id)';
   END IF;
 END $$;

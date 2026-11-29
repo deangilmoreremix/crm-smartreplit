@@ -43,7 +43,7 @@ describe('shared favorites store', () => {
     const a = renderHook(() => mod.useFavorites());
     const b = renderHook(() => mod.useFavorites());
     await waitFor(() => expect(a.result.current.loading).toBe(false));
-    expect(from.mock.calls.filter(([t]) => t === 'favorites')).toHaveLength(1);
+    expect(from.mock.calls.filter(([t]) => t === 'smartcrm_favorites')).toHaveLength(1);
     expect(b.result.current.loading).toBe(false);
   });
 });

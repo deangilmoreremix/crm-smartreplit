@@ -15,7 +15,7 @@ export function useTimeline(target?: { objectType: string; recordId: string }, l
     const matches = (e: TimelineEvent) => !objectType || (e.object_type === objectType && e.record_id === String(recordId));
 
     (async () => {
-      let q = supabase.from('timeline_events').select('*').order('created_at', { ascending: false }).limit(limit);
+      let q = supabase.from('smartcrm_timeline_events').select('*').order('created_at', { ascending: false }).limit(limit);
       if (objectType) q = q.eq('object_type', objectType).eq('record_id', String(recordId));
       const { data, error: qErr } = await q;
       if (!cancelled) {
@@ -34,7 +34,7 @@ export function useTimeline(target?: { objectType: string; recordId: string }, l
       .channel(`timeline:${objectType ?? 'all'}:${recordId ?? ''}`)
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'timeline_events' },
+        { event: 'INSERT', schema: 'public', table: 'smartcrm_timeline_events' },
         (payload: { new: TimelineEvent }) => {
           const e = payload.new;
           if (!matches(e)) return;

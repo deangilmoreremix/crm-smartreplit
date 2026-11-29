@@ -11,7 +11,7 @@ export const defaultViewState = (): TableViewState => ({
   columnSizing: {},
 });
 
-/** Shape stored in the `views.columns` JSONB column (a legacy `[]` means "nothing stored"). */
+/** Shape stored in the `smartcrm_saved_views.columns` JSONB column (a legacy `[]` means "nothing stored"). */
 export interface StoredColumns {
   version: 1;
   order: string[];
@@ -26,7 +26,7 @@ export interface StoredView {
   columns?: unknown;
 }
 
-/** Splits view state into the `filters` / `sort` / `columns` columns of the `views` table. */
+/** Splits view state into the `filters` / `sort` / `columns` columns of the `smartcrm_saved_views` table. */
 export function serializeView(state: TableViewState): { filters: FilterGroup; sort: TableViewState['sorting']; columns: StoredColumns } {
   return {
     filters: state.filters,

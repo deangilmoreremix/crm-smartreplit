@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 /**
  * Dashboard layout store.
  * - Layout is a config object (order, hidden sections, sizes, widget settings, saved layouts).
- * - Cached in localStorage (offline / first paint), synced to Supabase `user_ui_preferences`
+ * - Cached in localStorage (offline / first paint), synced to Supabase `smartcrm_user_ui_preferences`
  *   (kind 'dashboard', key 'layout') with a debounced upsert and last-write-wins on updatedAt.
  * - If the table is missing, falls back to localStorage only (one console.warn).
  */
@@ -401,7 +401,7 @@ export async function fetchRemoteLayout(
 ): Promise<RemoteResult<LayoutState | null>> {
   try {
     const { data, error } = await client
-      .from('user_ui_preferences')
+      .from('smartcrm_user_ui_preferences')
       .select('value, updated_at')
       .eq('user_id', userId)
       .eq('kind', PREF_KIND)
@@ -425,7 +425,7 @@ export async function pushRemoteLayout(
   state: LayoutState
 ): Promise<RemoteResult<true>> {
   try {
-    const { error } = await client.from('user_ui_preferences').upsert(
+    const { error } = await client.from('smartcrm_user_ui_preferences').upsert(
       {
         user_id: userId,
         kind: PREF_KIND,
@@ -447,7 +447,7 @@ function warnMissingOnce() {
   if (warnedMissing) return;
   warnedMissing = true;
   console.warn(
-    'user_ui_preferences table not available; dashboard layout is saved to localStorage only.'
+    'smartcrm_user_ui_preferences table not available; dashboard layout is saved to localStorage only.'
   );
 }
 /** test helper */

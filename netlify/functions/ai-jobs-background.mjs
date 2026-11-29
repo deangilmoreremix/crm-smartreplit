@@ -240,7 +240,7 @@ function validateJobInput(kind, input) {
 }
 async function createAiJob(supabase, userId, kind, rawInput) {
   const input = validateJobInput(kind, rawInput);
-  const { data, error } = await supabase.from("ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
+  const { data, error } = await supabase.from("smartcrm_ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
   if (error || !data) throw new Error(`Failed to create job: ${error?.message ?? "no row returned"}`);
   return data;
 }
@@ -334,11 +334,11 @@ async function runImageGenerate(job, deps, supabase, client) {
   return { images: urls.map((url, i) => ({ url, mimeType: images[i].mimeType })) };
 }
 async function update(supabase, id, patch) {
-  const { error } = await supabase.from("ai_jobs").update({ ...patch, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", id);
+  const { error } = await supabase.from("smartcrm_ai_jobs").update({ ...patch, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", id);
   if (error) throw new Error(`Failed to update job ${id}: ${error.message}`);
 }
 async function processAiJob(jobId, supabase = getAdminClient(), deps = defaultDeps) {
-  const { data: job, error } = await supabase.from("ai_jobs").select("*").eq("id", jobId).single();
+  const { data: job, error } = await supabase.from("smartcrm_ai_jobs").select("*").eq("id", jobId).single();
   if (error || !job) throw new Error(`Job ${jobId} not found`);
   const row = job;
   if (row.status !== "pending") return row.status;

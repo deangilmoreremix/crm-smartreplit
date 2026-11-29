@@ -38,17 +38,17 @@ interface Resource {
 
 export const RESOURCES: Record<string, Resource> = {
   contacts: {
-    table: 'contacts', owner: 'profile_id', singular: 'contact',
+    table: 'smartcrm_contacts', owner: 'profile_id', singular: 'contact',
     fields: {
       first_name: 'string', last_name: 'string', email: 'string', phone: 'string', company: 'string',
-      position: 'string', address: 'string', city: 'string', state: 'string', zip_code: 'string',
+      position: 'integer', address: 'string', city: 'string', state: 'string', zip_code: 'string',
       country: 'string', industry: 'string', source: 'string', notes: 'string', status: 'string', tags: 'stringArray',
     },
     required: ['first_name', 'last_name'], canCreate: true, canDelete: true, hasUpdatedAt: true,
     hidden: ['profile_id', 'tenant_id'],
   },
   deals: {
-    table: 'deals', owner: 'profile_id', singular: 'deal',
+    table: 'smartcrm_deals', owner: 'profile_id', singular: 'deal',
     fields: {
       title: 'string', value: 'number', stage: 'string', probability: 'integer', description: 'string',
       status: 'string', contact_id: 'string', expected_close_date: 'string',
@@ -57,7 +57,7 @@ export const RESOURCES: Record<string, Resource> = {
     hidden: ['profile_id', 'tenant_id', 'idempotency_key'],
   },
   tasks: {
-    table: 'tasks', owner: 'profile_id', singular: 'task',
+    table: 'smartcrm_tasks', owner: 'profile_id', singular: 'task',
     fields: {
       title: 'string', description: 'string', status: 'string', priority: 'string', due_date: 'string',
       contact_id: 'string', deal_id: 'string',
@@ -65,13 +65,12 @@ export const RESOURCES: Record<string, Resource> = {
     required: ['title'], canCreate: true, canDelete: true, hasUpdatedAt: true,
     hidden: ['profile_id', 'tenant_id'],
   },
-  // `companies` is the tenant/organisation table (one per owner): readable and editable, but it
-  // cannot be created or deleted through the API.
+  // `companies` are the CRM company records (smartcrm_crm_companies), owned per user.
   companies: {
-    table: 'companies', owner: 'owner_user_id', singular: 'company',
-    fields: { name: 'string', domain: 'string', description: 'string', industry: 'string' },
-    required: [], canCreate: false, canDelete: false, hasUpdatedAt: true,
-    hidden: ['owner_user_id'],
+    table: 'smartcrm_crm_companies', owner: 'user_id', singular: 'company',
+    fields: { name: 'string', domain: 'string', industry: 'string', size: 'string', phone: 'string' },
+    required: ['name'], canCreate: true, canDelete: true, hasUpdatedAt: true,
+    hidden: ['user_id'],
   },
 };
 
@@ -278,7 +277,7 @@ async function authenticateApiKey(req: Request, res: Response, next: NextFunctio
 
     const key = m[1];
     const { data: candidates, error } = await supabase
-      .from('api_keys')
+      .from('smartcrm_api_keys')
       .select('id, user_id, key_hash, scopes, last_used_at')
       .eq('prefix', key.slice(0, KEY_LOOKUP_LENGTH))
       .is('revoked_at', null)
@@ -295,7 +294,7 @@ async function authenticateApiKey(req: Request, res: Response, next: NextFunctio
     // Rate limit: shared DB counter, falling back to a per-instance counter if the DB call fails.
     const windowMs = Math.floor(Date.now() / 60_000) * 60_000;
     let used: number;
-    const { data: count, error: rpcError } = await supabase.rpc('bump_api_key_usage', {
+    const { data: count, error: rpcError } = await supabase.rpc('smartcrm_bump_api_key_usage', {
       p_key_id: match.id,
       p_window: new Date(windowMs).toISOString(),
     });
@@ -314,7 +313,7 @@ async function authenticateApiKey(req: Request, res: Response, next: NextFunctio
 
     // Throttled last_used_at touch (at most once a minute per key); failures are irrelevant.
     if (!match.last_used_at || Date.now() - new Date(match.last_used_at).getTime() > 60_000) {
-      Promise.resolve(supabase.from('api_keys').update({ last_used_at: new Date().toISOString() }).eq('id', match.id)).catch(() => undefined);
+      Promise.resolve(supabase.from('smartcrm_api_keys').update({ last_used_at: new Date().toISOString() }).eq('id', match.id)).catch(() => undefined);
     }
 
     (req as any).apiKey = { id: match.id, userId: match.user_id, scopes: match.scopes || [] } as ApiKeyContext;
@@ -453,7 +452,7 @@ export function registerPublicApiRoutes(app: Express): void {
   };
 
   app.get('/api/public-api-keys', auth, manage(async (req, res, userId) => {
-    const { data, error } = await sb().from('api_keys').select(KEY_COLUMNS).eq('user_id', userId).order('created_at', { ascending: false });
+    const { data, error } = await sb().from('smartcrm_api_keys').select(KEY_COLUMNS).eq('user_id', userId).order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
     res.json({ keys: data || [], scopes: ALL_SCOPES });
   }));
@@ -466,12 +465,12 @@ export function registerPublicApiRoutes(app: Express): void {
     if (!Array.isArray(scopes) || scopes.length === 0 || scopes.some((s) => !ALL_SCOPES.includes(s))) {
       return res.status(400).json({ error: `scopes must be a non-empty subset of: ${ALL_SCOPES.join(', ')}` });
     }
-    const { count } = await sb().from('api_keys').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('revoked_at', null);
+    const { count } = await sb().from('smartcrm_api_keys').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('revoked_at', null);
     if ((count ?? 0) >= MAX_KEYS_PER_USER) return res.status(400).json({ error: `At most ${MAX_KEYS_PER_USER} active keys` });
 
     const { key, prefix } = generateApiKey();
     const { data, error } = await sb()
-      .from('api_keys')
+      .from('smartcrm_api_keys')
       .insert({ user_id: userId, name, key_hash: hashApiKey(key, process.env.API_KEY_PEPPER), prefix, scopes: Array.from(new Set(scopes)) })
       .select(KEY_COLUMNS)
       .single();
@@ -482,7 +481,7 @@ export function registerPublicApiRoutes(app: Express): void {
   app.delete('/api/public-api-keys/:id', auth, manage(async (req, res, userId) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: 'Invalid key id' });
     const { data, error } = await sb()
-      .from('api_keys')
+      .from('smartcrm_api_keys')
       .update({ revoked_at: new Date().toISOString() })
       .eq('id', req.params.id)
       .eq('user_id', userId)

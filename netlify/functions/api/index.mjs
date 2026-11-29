@@ -1510,7 +1510,7 @@ var init_actions = __esm({
     init_ssrf();
     WRITABLE = {
       contact: {
-        table: "contacts",
+        table: "smartcrm_contacts",
         owner: "profile_id",
         columns: [
           "first_name",
@@ -1530,7 +1530,7 @@ var init_actions = __esm({
         ]
       },
       deal: {
-        table: "deals",
+        table: "smartcrm_deals",
         owner: "profile_id",
         columns: [
           "title",
@@ -1544,7 +1544,7 @@ var init_actions = __esm({
         ]
       },
       task: {
-        table: "tasks",
+        table: "smartcrm_tasks",
         owner: "profile_id",
         columns: [
           "title",
@@ -1558,7 +1558,7 @@ var init_actions = __esm({
         ]
       },
       note: {
-        table: "notes",
+        table: "smartcrm_notes",
         owner: "profile_id",
         columns: ["title", "content", "type", "contact_id"]
       }
@@ -1878,7 +1878,7 @@ function ensureRegistered() {
 }
 async function loadSteps(workflowId, versionId) {
   if (versionId) {
-    const { data: version, error: error2 } = await supabase2.from("workflow_versions").select("id, graph").eq("id", versionId).eq("workflow_id", workflowId).maybeSingle();
+    const { data: version, error: error2 } = await supabase2.from("smartcrm_wf_versions").select("id, graph").eq("id", versionId).eq("workflow_id", workflowId).maybeSingle();
     if (error2) throw new Error(error2.message);
     if (!version) throw new Error("Workflow version not found");
     const steps = Array.isArray(version.graph?.steps) ? version.graph.steps : [];
@@ -1893,7 +1893,7 @@ async function loadSteps(workflowId, versionId) {
       }))
     };
   }
-  const { data: actions, error } = await supabase2.from("workflow_actions").select("*").eq("workflow_id", workflowId).order("order_index");
+  const { data: actions, error } = await supabase2.from("smartcrm_wf_actions").select("*").eq("workflow_id", workflowId).order("order_index");
   if (error) throw new Error(error.message);
   return { steps: rowsToSteps(actions || []), versionId: null };
 }
@@ -1903,7 +1903,7 @@ async function finish(runId, outcome, snapshotBase) {
   if (outcome.status === "waiting" && outcome.wait) {
     const w = outcome.wait;
     const cursor = outcome.cursor && outcome.cursor.length ? outcome.cursor : null;
-    const { error: waitError } = await supabase2.from("workflow_run_waits").insert({
+    const { error: waitError } = await supabase2.from("smartcrm_wf_run_waits").insert({
       run_id: runId,
       // Only set for waits nested in IF_ELSE / ITERATOR, so top-level pauses work before the migration.
       ...cursor ? { cursor } : {},
@@ -1935,17 +1935,17 @@ async function finish(runId, outcome, snapshotBase) {
     patch.status = "completed";
     patch.finished_at = (/* @__PURE__ */ new Date()).toISOString();
   }
-  const { data } = await supabase2.from("workflow_runs").update(patch).eq("id", runId).select().single();
+  const { data } = await supabase2.from("smartcrm_wf_runs").update(patch).eq("id", runId).select().single();
   return data;
 }
 async function runWorkflow(opts) {
   ensureRegistered();
   const { workflowId, userId, triggerType, triggerData = {}, recordId } = opts;
-  const { data: workflow, error: wfError } = await supabase2.from("workflows").select("*").eq("id", workflowId).eq("user_id", userId).maybeSingle();
+  const { data: workflow, error: wfError } = await supabase2.from("smartcrm_wf_workflows").select("*").eq("id", workflowId).eq("user_id", userId).maybeSingle();
   if (wfError) throw new Error(wfError.message);
   if (!workflow) throw new Error("Workflow not found");
   const { steps, versionId } = await loadSteps(workflowId, workflow.active_version_id);
-  const { data: run, error: runError } = await supabase2.from("workflow_runs").insert({ workflow_id: workflowId, status: "running", trigger_data: triggerData }).select().single();
+  const { data: run, error: runError } = await supabase2.from("smartcrm_wf_runs").insert({ workflow_id: workflowId, status: "running", trigger_data: triggerData }).select().single();
   if (runError || !run) throw new Error(runError?.message || "Failed to create run");
   let status = "failed";
   let error = null;
@@ -1971,18 +1971,18 @@ async function runWorkflow(opts) {
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
-  const { data: failed } = await supabase2.from("workflow_runs").update({ status, error, finished_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", run.id).select().single();
+  const { data: failed } = await supabase2.from("smartcrm_wf_runs").update({ status, error, finished_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", run.id).select().single();
   return failed || { ...run, status, error };
 }
 async function resumeWait(waitId, output) {
   ensureRegistered();
-  const { data: claimed, error: claimError } = await supabase2.from("workflow_run_waits").update({ resolved_at: (/* @__PURE__ */ new Date()).toISOString(), resume_payload: output ?? null }).eq("id", waitId).is("resolved_at", null).select().maybeSingle();
+  const { data: claimed, error: claimError } = await supabase2.from("smartcrm_wf_run_waits").update({ resolved_at: (/* @__PURE__ */ new Date()).toISOString(), resume_payload: output ?? null }).eq("id", waitId).is("resolved_at", null).select().maybeSingle();
   if (claimError) throw new Error(claimError.message);
   if (!claimed) return null;
   const snap = claimed.payload;
-  const { data: run } = await supabase2.from("workflow_runs").select("*").eq("id", claimed.run_id).maybeSingle();
+  const { data: run } = await supabase2.from("smartcrm_wf_runs").select("*").eq("id", claimed.run_id).maybeSingle();
   if (!run || run.status !== "waiting") return run ?? null;
-  await supabase2.from("workflow_runs").update({ status: "running" }).eq("id", run.id);
+  await supabase2.from("smartcrm_wf_runs").update({ status: "running" }).eq("id", run.id);
   try {
     const { steps } = await loadSteps(run.workflow_id, snap.versionId);
     const outcome = await workflowEngine.executeWorkflow(
@@ -2013,7 +2013,7 @@ async function resumeWait(waitId, output) {
       versionId: snap.versionId
     });
   } catch (e) {
-    const { data } = await supabase2.from("workflow_runs").update({
+    const { data } = await supabase2.from("smartcrm_wf_runs").update({
       status: "failed",
       error: e instanceof Error ? e.message : String(e),
       finished_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -2022,7 +2022,7 @@ async function resumeWait(waitId, output) {
   }
 }
 async function resumeDueWaits(limit = 20) {
-  const { data: due, error } = await supabase2.from("workflow_run_waits").select("id, kind").is("resolved_at", null).not("resume_at", "is", null).lte("resume_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit);
+  const { data: due, error } = await supabase2.from("smartcrm_wf_run_waits").select("id, kind").is("resolved_at", null).not("resume_at", "is", null).lte("resume_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit);
   if (error) throw new Error(error.message);
   let n = 0;
   for (const w of due || []) {
@@ -2040,7 +2040,7 @@ async function resumeWaitersForEvent(userId, type, objectType, data = {}) {
   return resumeWaitersForKeys(userId, keys, data);
 }
 async function resumeWaitersForKeys(userId, keys, data = {}) {
-  const { data: waits, error } = await supabase2.from("workflow_run_waits").select("id, payload").is("resolved_at", null).in("event_key", keys).limit(100);
+  const { data: waits, error } = await supabase2.from("smartcrm_wf_run_waits").select("id, payload").is("resolved_at", null).in("event_key", keys).limit(100);
   if (error) {
     console.error("Error loading event waits:", error.message);
     return 0;
@@ -3573,7 +3573,7 @@ async function triggerWorkflowsForEvent(event) {
       recordId: event.recordId
     }).catch((e) => console.error("Error resuming event waiters:", e));
   }
-  const { data: workflows2, error } = await supabase5.from("workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
+  const { data: workflows2, error } = await supabase5.from("smartcrm_wf_workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
   if (error) {
     console.error("Error fetching workflows for event:", error);
     return;
@@ -3712,7 +3712,7 @@ function emitCrmEvent(type, objectType, userId, record) {
 function skipQueuedDuplicate(type, objectType, recordId) {
   if (!supabase) return;
   Promise.resolve(
-    supabase.from("workflow_event_queue").update({ status: "skipped", processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("status", "pending").eq("event_type", type).eq("object_type", objectType).eq("record_id", recordId)
+    supabase.from("smartcrm_wf_event_queue").update({ status: "skipped", processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("status", "pending").eq("event_type", type).eq("object_type", objectType).eq("record_id", recordId)
   ).catch(() => void 0);
 }
 
@@ -6065,13 +6065,13 @@ var toRun = (r) => ({
   completedAt: r.finished_at || void 0
 });
 async function findOwned(id, userId) {
-  const { data, error } = await supabase.from("workflows").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  const { data, error } = await supabase.from("smartcrm_wf_workflows").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (error) throw error;
   return data;
 }
 router2.get("/", async (req, res) => {
   try {
-    const { data, error } = await supabase.from("workflows").select("*").eq("user_id", uid(req)).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("smartcrm_wf_workflows").select("*").eq("user_id", uid(req)).order("created_at", { ascending: false });
     if (error) throw error;
     return res.json({ workflows: (data || []).map((w) => toWorkflow(w)) });
   } catch (error) {
@@ -6083,7 +6083,7 @@ router2.get("/:id", async (req, res) => {
   try {
     const workflow = await findOwned(req.params.id, uid(req));
     if (!workflow) return res.status(404).json({ error: "Workflow not found" });
-    const { data: steps } = await supabase.from("workflow_actions").select("*").eq("workflow_id", req.params.id).order("order_index");
+    const { data: steps } = await supabase.from("smartcrm_wf_actions").select("*").eq("workflow_id", req.params.id).order("order_index");
     return res.json({ workflow: toWorkflow(workflow, steps || []) });
   } catch (error) {
     console.error("Error fetching workflow:", error);
@@ -6096,7 +6096,7 @@ router2.post("/", async (req, res) => {
     if (!name || !TRIGGER_TYPES.includes(triggerType)) {
       return res.status(400).json({ error: "name and a valid triggerType are required" });
     }
-    const { data: workflow, error: workflowError } = await supabase.from("workflows").insert({
+    const { data: workflow, error: workflowError } = await supabase.from("smartcrm_wf_workflows").insert({
       user_id: uid(req),
       name,
       description: description || null,
@@ -6106,7 +6106,7 @@ router2.post("/", async (req, res) => {
     }).select().single();
     if (workflowError) throw workflowError;
     if (Array.isArray(steps) && steps.length > 0) {
-      const { error: actionsError } = await supabase.from("workflow_actions").insert(toActionRows(workflow.id, steps));
+      const { error: actionsError } = await supabase.from("smartcrm_wf_actions").insert(toActionRows(workflow.id, steps));
       if (actionsError) throw actionsError;
     }
     return res.status(201).json({ workflow: toWorkflow(workflow) });
@@ -6131,12 +6131,12 @@ router2.put("/:id", async (req, res) => {
     if (triggerType !== void 0) patch.trigger_type = triggerType;
     if (enabled !== void 0) patch.enabled = enabled;
     if (appSlug !== void 0) patch.trigger_config = { appSlug, objectType: appSlug };
-    const { data: workflow, error: workflowError } = await supabase.from("workflows").update(patch).eq("id", id).eq("user_id", uid(req)).select().single();
+    const { data: workflow, error: workflowError } = await supabase.from("smartcrm_wf_workflows").update(patch).eq("id", id).eq("user_id", uid(req)).select().single();
     if (workflowError) throw workflowError;
     if (Array.isArray(steps)) {
-      await supabase.from("workflow_actions").delete().eq("workflow_id", id);
+      await supabase.from("smartcrm_wf_actions").delete().eq("workflow_id", id);
       if (steps.length > 0) {
-        const { error: actionsError } = await supabase.from("workflow_actions").insert(toActionRows(id, steps));
+        const { error: actionsError } = await supabase.from("smartcrm_wf_actions").insert(toActionRows(id, steps));
         if (actionsError) throw actionsError;
       }
     }
@@ -6148,7 +6148,7 @@ router2.put("/:id", async (req, res) => {
 });
 router2.delete("/:id", async (req, res) => {
   try {
-    const { error } = await supabase.from("workflows").delete().eq("id", req.params.id).eq("user_id", uid(req));
+    const { error } = await supabase.from("smartcrm_wf_workflows").delete().eq("id", req.params.id).eq("user_id", uid(req));
     if (error) throw error;
     return res.status(204).send();
   } catch (error) {
@@ -6161,7 +6161,7 @@ router2.get("/:id/runs", async (req, res) => {
     if (!await findOwned(req.params.id, uid(req))) {
       return res.status(404).json({ error: "Workflow not found" });
     }
-    const { data: runs, error } = await supabase.from("workflow_runs").select("*").eq("workflow_id", req.params.id).order("started_at", { ascending: false }).limit(50);
+    const { data: runs, error } = await supabase.from("smartcrm_wf_runs").select("*").eq("workflow_id", req.params.id).order("started_at", { ascending: false }).limit(50);
     if (error) throw error;
     return res.json({ runs: (runs || []).map(toRun) });
   } catch (error) {
@@ -6230,7 +6230,7 @@ function requireUuid(value, what) {
 }
 async function findOwnedWorkflow(id, userId) {
   requireUuid(id, "workflow id");
-  const { data, error } = await db2().from("workflows").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  const { data, error } = await db2().from("smartcrm_wf_workflows").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new HttpError(404, "Workflow not found");
   return data;
@@ -6269,16 +6269,16 @@ var toStepRow = (a) => ({
   condition: a.condition || void 0
 });
 async function nextVersionNumber(workflowId) {
-  const { data } = await db2().from("workflow_versions").select("version").eq("workflow_id", workflowId).order("version", { ascending: false }).limit(1);
+  const { data } = await db2().from("smartcrm_wf_versions").select("version").eq("workflow_id", workflowId).order("version", { ascending: false }).limit(1);
   return (data && data[0]?.version || 0) + 1;
 }
 async function activateVersion(workflowId, versionId) {
   const client = db2();
-  const { error: archiveError } = await client.from("workflow_versions").update({ status: "archived" }).eq("workflow_id", workflowId).eq("status", "active").neq("id", versionId);
+  const { error: archiveError } = await client.from("smartcrm_wf_versions").update({ status: "archived" }).eq("workflow_id", workflowId).eq("status", "active").neq("id", versionId);
   if (archiveError) throw new Error(archiveError.message);
-  const { error: activeError } = await client.from("workflow_versions").update({ status: "active" }).eq("id", versionId);
+  const { error: activeError } = await client.from("smartcrm_wf_versions").update({ status: "active" }).eq("id", versionId);
   if (activeError) throw new Error(activeError.message);
-  const { error } = await client.from("workflows").update({ active_version_id: versionId, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", workflowId);
+  const { error } = await client.from("smartcrm_wf_workflows").update({ active_version_id: versionId, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", workflowId);
   if (error) throw new Error(error.message);
 }
 function validateSteps(steps) {
@@ -6322,26 +6322,26 @@ function registerAutomationRoutes(app) {
     } else {
       throw new HttpError(400, "scheduleCron must be a valid 5-field cron expression (UTC) or null");
     }
-    const { data, error } = await db2().from("workflows").update({ ...patch, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", w.id).eq("user_id", uid2(req)).select().single();
+    const { data, error } = await db2().from("smartcrm_wf_workflows").update({ ...patch, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", w.id).eq("user_id", uid2(req)).select().single();
     if (error) throw new Error(error.message);
     res.json({ scheduleCron: data.schedule_cron, nextRunAt: data.next_run_at });
   }));
   app.post("/api/workflows/:id/webhook-token", auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid2(req));
     const token = newHookToken();
-    const { error } = await db2().from("workflows").update({ webhook_token: token }).eq("id", w.id).eq("user_id", uid2(req));
+    const { error } = await db2().from("smartcrm_wf_workflows").update({ webhook_token: token }).eq("id", w.id).eq("user_id", uid2(req));
     if (error) throw new Error(error.message);
     res.json({ webhookToken: token, webhookPath: `/api/hooks/workflows/${token}` });
   }));
   app.delete("/api/workflows/:id/webhook-token", auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid2(req));
-    const { error } = await db2().from("workflows").update({ webhook_token: null }).eq("id", w.id).eq("user_id", uid2(req));
+    const { error } = await db2().from("smartcrm_wf_workflows").update({ webhook_token: null }).eq("id", w.id).eq("user_id", uid2(req));
     if (error) throw new Error(error.message);
     res.status(204).send();
   }));
   app.get("/api/workflows/:id/versions", auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid2(req));
-    const { data, error } = await db2().from("workflow_versions").select("id, version, status, created_at, graph").eq("workflow_id", w.id).order("version", { ascending: false }).limit(100);
+    const { data, error } = await db2().from("smartcrm_wf_versions").select("id, version, status, created_at, graph").eq("workflow_id", w.id).order("version", { ascending: false }).limit(100);
     if (error) throw new Error(error.message);
     res.json({
       activeVersionId: w.active_version_id ?? null,
@@ -6359,11 +6359,11 @@ function registerAutomationRoutes(app) {
     if (bodySteps !== void 0) {
       steps = validateSteps(bodySteps);
     } else {
-      const { data: actions, error: error2 } = await db2().from("workflow_actions").select("*").eq("workflow_id", workflowId).order("order_index");
+      const { data: actions, error: error2 } = await db2().from("smartcrm_wf_actions").select("*").eq("workflow_id", workflowId).order("order_index");
       if (error2) throw new Error(error2.message);
       steps = (actions || []).map(toStepRow);
     }
-    const { data, error } = await db2().from("workflow_versions").insert({ workflow_id: workflowId, version: await nextVersionNumber(workflowId), status: "draft", graph: { steps } }).select("id, version, status, created_at").single();
+    const { data, error } = await db2().from("smartcrm_wf_versions").insert({ workflow_id: workflowId, version: await nextVersionNumber(workflowId), status: "draft", graph: { steps } }).select("id, version, status, created_at").single();
     if (error || !data) throw new Error(error?.message || "Failed to create version");
     return data;
   }
@@ -6374,7 +6374,7 @@ function registerAutomationRoutes(app) {
   app.post("/api/workflows/:id/versions/:versionId/activate", auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid2(req));
     requireUuid(req.params.versionId, "version id");
-    const { data: v } = await db2().from("workflow_versions").select("id").eq("id", req.params.versionId).eq("workflow_id", w.id).maybeSingle();
+    const { data: v } = await db2().from("smartcrm_wf_versions").select("id").eq("id", req.params.versionId).eq("workflow_id", w.id).maybeSingle();
     if (!v) throw new HttpError(404, "Version not found");
     await activateVersion(w.id, v.id);
     res.json({ activeVersionId: v.id });
@@ -6387,22 +6387,22 @@ function registerAutomationRoutes(app) {
   }));
   app.delete("/api/workflows/:id/active-version", auth, wrap(async (req, res) => {
     const w = await findOwnedWorkflow(req.params.id, uid2(req));
-    await db2().from("workflow_versions").update({ status: "archived" }).eq("workflow_id", w.id).eq("status", "active");
-    const { error } = await db2().from("workflows").update({ active_version_id: null }).eq("id", w.id).eq("user_id", uid2(req));
+    await db2().from("smartcrm_wf_versions").update({ status: "archived" }).eq("workflow_id", w.id).eq("status", "active");
+    const { error } = await db2().from("smartcrm_wf_workflows").update({ active_version_id: null }).eq("id", w.id).eq("user_id", uid2(req));
     if (error) throw new Error(error.message);
     res.status(204).send();
   }));
   async function ownedRun(runId, userId) {
     requireUuid(runId, "run id");
-    const { data: run } = await db2().from("workflow_runs").select("id, workflow_id, status").eq("id", runId).maybeSingle();
+    const { data: run } = await db2().from("smartcrm_wf_runs").select("id, workflow_id, status").eq("id", runId).maybeSingle();
     if (!run) throw new HttpError(404, "Run not found");
-    const { data: wf } = await db2().from("workflows").select("id").eq("id", run.workflow_id).eq("user_id", userId).maybeSingle();
+    const { data: wf } = await db2().from("smartcrm_wf_workflows").select("id").eq("id", run.workflow_id).eq("user_id", userId).maybeSingle();
     if (!wf) throw new HttpError(404, "Run not found");
     return run;
   }
   app.get("/api/workflows/runs/:runId/waits", auth, wrap(async (req, res) => {
     const run = await ownedRun(req.params.runId, uid2(req));
-    const { data, error } = await db2().from("workflow_run_waits").select("id, kind, step_id, resume_at, event_key, payload, resolved_at, created_at").eq("run_id", run.id).is("resolved_at", null);
+    const { data, error } = await db2().from("smartcrm_wf_run_waits").select("id, kind, step_id, resume_at, event_key, payload, resolved_at, created_at").eq("run_id", run.id).is("resolved_at", null);
     if (error) throw new Error(error.message);
     res.json({
       status: run.status,
@@ -6420,7 +6420,7 @@ function registerAutomationRoutes(app) {
   app.post("/api/workflows/runs/:runId/resume", auth, wrap(async (req, res) => {
     const run = await ownedRun(req.params.runId, uid2(req));
     if (run.status !== "waiting") throw new HttpError(409, "Run is not waiting");
-    const { data: wait } = await db2().from("workflow_run_waits").select("id, kind, payload").eq("run_id", run.id).eq("kind", "form").is("resolved_at", null).maybeSingle();
+    const { data: wait } = await db2().from("smartcrm_wf_run_waits").select("id, kind, payload").eq("run_id", run.id).eq("kind", "form").is("resolved_at", null).maybeSingle();
     if (!wait) throw new HttpError(409, "Run is not waiting for a form");
     const checked = validateFormSubmission(wait.payload?.form || { fields: [] }, req.body?.data);
     if (!checked.ok) throw new HttpError(400, checked.error);
@@ -6441,7 +6441,7 @@ function registerAutomationRoutes(app) {
     if (!HOOK_TOKEN.test(token)) return res.status(404).json({ error: "Not found" });
     const body = checkHookBody(req.headers["content-length"], req.body);
     if (!body.ok) return res.status(body.status).json({ error: body.error });
-    const { data: wf, error } = await db2().from("workflows").select("id, user_id, enabled, trigger_type").eq("webhook_token", token).maybeSingle();
+    const { data: wf, error } = await db2().from("smartcrm_wf_workflows").select("id, user_id, enabled, trigger_type").eq("webhook_token", token).maybeSingle();
     if (error) throw new Error(error.message);
     if (!wf || !wf.enabled || wf.trigger_type !== "WEBHOOK") return res.status(404).json({ error: "Not found" });
     if (!memoryRateLimit(`hook:${wf.id}`, HOOK_RATE_PER_MINUTE)) {
@@ -6449,7 +6449,7 @@ function registerAutomationRoutes(app) {
       return res.status(429).json({ error: "Rate limit exceeded" });
     }
     const windowStart = new Date(Math.floor(Date.now() / 6e4) * 6e4).toISOString();
-    const { data: count2, error: rpcError } = await db2().rpc("bump_workflow_hook_usage", {
+    const { data: count2, error: rpcError } = await db2().rpc("smartcrm_bump_workflow_hook_usage", {
       p_workflow_id: wf.id,
       p_window: windowStart
     });
@@ -6482,17 +6482,17 @@ function registerAutomationRoutes(app) {
     }
   };
   app.get("/api/outbound-webhooks", auth, wrap(async (req, res) => {
-    const { data, error } = await db2().from("webhooks").select(HOOK_COLUMNS).eq("user_id", uid2(req)).order("created_at", { ascending: false });
+    const { data, error } = await db2().from("smartcrm_webhooks").select(HOOK_COLUMNS).eq("user_id", uid2(req)).order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     res.json({ webhooks: data || [], events: WEBHOOK_EVENT_NAMES });
   }));
   app.post("/api/outbound-webhooks", auth, wrap(async (req, res) => {
     const url2 = parseUrl(req.body?.url);
     const events = parseEvents(req.body?.events);
-    const { count: count2 } = await db2().from("webhooks").select("id", { count: "exact", head: true }).eq("user_id", uid2(req));
+    const { count: count2 } = await db2().from("smartcrm_webhooks").select("id", { count: "exact", head: true }).eq("user_id", uid2(req));
     if ((count2 ?? 0) >= MAX_WEBHOOKS_PER_USER) throw new HttpError(400, `At most ${MAX_WEBHOOKS_PER_USER} webhooks`);
     const secret = newWebhookSecret();
-    const { data, error } = await db2().from("webhooks").insert({ user_id: uid2(req), url: url2, events, secret, active: true }).select(HOOK_COLUMNS).single();
+    const { data, error } = await db2().from("smartcrm_webhooks").insert({ user_id: uid2(req), url: url2, events, secret, active: true }).select(HOOK_COLUMNS).single();
     if (error) throw new Error(error.message);
     res.status(201).json({ webhook: data, secret });
   }));
@@ -6507,22 +6507,22 @@ function registerAutomationRoutes(app) {
       secret = newWebhookSecret();
       patch.secret = secret;
     }
-    const { data, error } = await db2().from("webhooks").update(patch).eq("id", req.params.id).eq("user_id", uid2(req)).select(HOOK_COLUMNS).maybeSingle();
+    const { data, error } = await db2().from("smartcrm_webhooks").update(patch).eq("id", req.params.id).eq("user_id", uid2(req)).select(HOOK_COLUMNS).maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) throw new HttpError(404, "Webhook not found");
     res.json({ webhook: data, ...secret ? { secret } : {} });
   }));
   app.delete("/api/outbound-webhooks/:id", auth, wrap(async (req, res) => {
     requireUuid(req.params.id, "webhook id");
-    const { error } = await db2().from("webhooks").delete().eq("id", req.params.id).eq("user_id", uid2(req));
+    const { error } = await db2().from("smartcrm_webhooks").delete().eq("id", req.params.id).eq("user_id", uid2(req));
     if (error) throw new Error(error.message);
     res.status(204).send();
   }));
   app.get("/api/outbound-webhooks/:id/deliveries", auth, wrap(async (req, res) => {
     requireUuid(req.params.id, "webhook id");
-    const { data: hook } = await db2().from("webhooks").select("id").eq("id", req.params.id).eq("user_id", uid2(req)).maybeSingle();
+    const { data: hook } = await db2().from("smartcrm_webhooks").select("id").eq("id", req.params.id).eq("user_id", uid2(req)).maybeSingle();
     if (!hook) throw new HttpError(404, "Webhook not found");
-    const { data, error } = await db2().from("webhook_deliveries").select("id, event, status, attempts, next_attempt_at, response_status, response_body, created_at").eq("webhook_id", hook.id).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await db2().from("smartcrm_webhook_deliveries").select("id, event, status, attempts, next_attempt_at, response_status, response_body, created_at").eq("webhook_id", hook.id).order("created_at", { ascending: false }).limit(50);
     if (error) throw new Error(error.message);
     res.json({ deliveries: data || [] });
   }));
@@ -6538,7 +6538,7 @@ var DEFAULT_PAGE_SIZE = 25;
 var MAX_KEYS_PER_USER = 25;
 var RESOURCES = {
   contacts: {
-    table: "contacts",
+    table: "smartcrm_contacts",
     owner: "profile_id",
     singular: "contact",
     fields: {
@@ -6547,7 +6547,7 @@ var RESOURCES = {
       email: "string",
       phone: "string",
       company: "string",
-      position: "string",
+      position: "integer",
       address: "string",
       city: "string",
       state: "string",
@@ -6566,7 +6566,7 @@ var RESOURCES = {
     hidden: ["profile_id", "tenant_id"]
   },
   deals: {
-    table: "deals",
+    table: "smartcrm_deals",
     owner: "profile_id",
     singular: "deal",
     fields: {
@@ -6587,7 +6587,7 @@ var RESOURCES = {
     hidden: ["profile_id", "tenant_id", "idempotency_key"]
   },
   tasks: {
-    table: "tasks",
+    table: "smartcrm_tasks",
     owner: "profile_id",
     singular: "task",
     fields: {
@@ -6605,18 +6605,17 @@ var RESOURCES = {
     hasUpdatedAt: true,
     hidden: ["profile_id", "tenant_id"]
   },
-  // `companies` is the tenant/organisation table (one per owner): readable and editable, but it
-  // cannot be created or deleted through the API.
+  // `companies` are the CRM company records (smartcrm_crm_companies), owned per user.
   companies: {
-    table: "companies",
-    owner: "owner_user_id",
+    table: "smartcrm_crm_companies",
+    owner: "user_id",
     singular: "company",
-    fields: { name: "string", domain: "string", description: "string", industry: "string" },
-    required: [],
-    canCreate: false,
-    canDelete: false,
+    fields: { name: "string", domain: "string", industry: "string", size: "string", phone: "string" },
+    required: ["name"],
+    canCreate: true,
+    canDelete: true,
     hasUpdatedAt: true,
-    hidden: ["owner_user_id"]
+    hidden: ["user_id"]
   }
 };
 var ALL_SCOPES = Object.keys(RESOURCES).flatMap((r) => [`read:${r}`, `write:${r}`]);
@@ -6780,7 +6779,7 @@ async function authenticateApiKey(req, res, next) {
     const pepper = process.env.API_KEY_PEPPER;
     if (!pepper || !supabase) return apiError(res, 503, "not_configured", "The public API is not configured");
     const key2 = m[1];
-    const { data: candidates, error } = await supabase.from("api_keys").select("id, user_id, key_hash, scopes, last_used_at").eq("prefix", key2.slice(0, KEY_LOOKUP_LENGTH)).is("revoked_at", null).limit(5);
+    const { data: candidates, error } = await supabase.from("smartcrm_api_keys").select("id, user_id, key_hash, scopes, last_used_at").eq("prefix", key2.slice(0, KEY_LOOKUP_LENGTH)).is("revoked_at", null).limit(5);
     if (error) throw new Error(error.message);
     const hash = hashApiKey(key2, pepper);
     let match = null;
@@ -6790,7 +6789,7 @@ async function authenticateApiKey(req, res, next) {
     if (!match) return apiError(res, 401, "invalid_api_key", "Invalid, revoked or unknown API key");
     const windowMs = Math.floor(Date.now() / 6e4) * 6e4;
     let used;
-    const { data: count2, error: rpcError } = await supabase.rpc("bump_api_key_usage", {
+    const { data: count2, error: rpcError } = await supabase.rpc("smartcrm_bump_api_key_usage", {
       p_key_id: match.id,
       p_window: new Date(windowMs).toISOString()
     });
@@ -6807,7 +6806,7 @@ async function authenticateApiKey(req, res, next) {
       return apiError(res, 429, "rate_limited", `Rate limit of ${RATE_LIMIT_PER_MINUTE} requests per minute exceeded`);
     }
     if (!match.last_used_at || Date.now() - new Date(match.last_used_at).getTime() > 6e4) {
-      Promise.resolve(supabase.from("api_keys").update({ last_used_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", match.id)).catch(() => void 0);
+      Promise.resolve(supabase.from("smartcrm_api_keys").update({ last_used_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", match.id)).catch(() => void 0);
     }
     req.apiKey = { id: match.id, userId: match.user_id, scopes: match.scopes || [] };
     next();
@@ -6923,7 +6922,7 @@ function registerPublicApiRoutes(app) {
     }
   };
   app.get("/api/public-api-keys", auth2, manage(async (req, res, userId) => {
-    const { data, error } = await sb().from("api_keys").select(KEY_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false });
+    const { data, error } = await sb().from("smartcrm_api_keys").select(KEY_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     res.json({ keys: data || [], scopes: ALL_SCOPES });
   }));
@@ -6935,16 +6934,16 @@ function registerPublicApiRoutes(app) {
     if (!Array.isArray(scopes) || scopes.length === 0 || scopes.some((s) => !ALL_SCOPES.includes(s))) {
       return res.status(400).json({ error: `scopes must be a non-empty subset of: ${ALL_SCOPES.join(", ")}` });
     }
-    const { count: count2 } = await sb().from("api_keys").select("id", { count: "exact", head: true }).eq("user_id", userId).is("revoked_at", null);
+    const { count: count2 } = await sb().from("smartcrm_api_keys").select("id", { count: "exact", head: true }).eq("user_id", userId).is("revoked_at", null);
     if ((count2 ?? 0) >= MAX_KEYS_PER_USER) return res.status(400).json({ error: `At most ${MAX_KEYS_PER_USER} active keys` });
     const { key: key2, prefix } = generateApiKey();
-    const { data, error } = await sb().from("api_keys").insert({ user_id: userId, name, key_hash: hashApiKey(key2, process.env.API_KEY_PEPPER), prefix, scopes: Array.from(new Set(scopes)) }).select(KEY_COLUMNS).single();
+    const { data, error } = await sb().from("smartcrm_api_keys").insert({ user_id: userId, name, key_hash: hashApiKey(key2, process.env.API_KEY_PEPPER), prefix, scopes: Array.from(new Set(scopes)) }).select(KEY_COLUMNS).single();
     if (error) throw new Error(error.message);
     res.status(201).json({ key: data, secret: key2 });
   }));
   app.delete("/api/public-api-keys/:id", auth2, manage(async (req, res, userId) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid key id" });
-    const { data, error } = await sb().from("api_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", req.params.id).eq("user_id", userId).is("revoked_at", null).select("id");
+    const { data, error } = await sb().from("smartcrm_api_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", req.params.id).eq("user_id", userId).is("revoked_at", null).select("id");
     if (error) throw new Error(error.message);
     if (!data || data.length === 0) return res.status(404).json({ error: "Key not found" });
     res.status(204).send();
@@ -7247,7 +7246,7 @@ var dbError = (res, error) => {
   return res.status(500).json({ error: "Database error" });
 };
 async function loadAccess(db4, userId) {
-  const { data } = await db4.from("team_members").select("owner_id, role_id").eq("member_id", userId).eq("status", "active");
+  const { data } = await db4.from("smartcrm_team_members").select("owner_id, role_id").eq("member_id", userId).eq("status", "active");
   const roleByOwner = /* @__PURE__ */ new Map();
   for (const r of data ?? []) roleByOwner.set(r.owner_id, r.role_id);
   return { owners: [userId, ...roleByOwner.keys()], roleByOwner };
@@ -7257,14 +7256,14 @@ async function loadPerms(db4, userId, ownerId, access) {
   const roleId = access.roleByOwner.get(ownerId);
   if (!roleId) return { perms: [], fperms: [] };
   const [p, f] = await Promise.all([
-    db4.from("role_object_permissions").select("object_type, can_read, can_create, can_update, can_delete").eq("role_id", roleId),
-    db4.from("role_field_permissions").select("object_type, field, can_read, can_write").eq("role_id", roleId)
+    db4.from("smartcrm_role_object_permissions").select("object_type, can_read, can_create, can_update, can_delete").eq("role_id", roleId),
+    db4.from("smartcrm_role_field_permissions").select("object_type, field, can_read, can_write").eq("role_id", roleId)
   ]);
   return { perms: p.data ?? [], fperms: f.data ?? [] };
 }
 async function findObject(db4, access, ref) {
   if (typeof ref !== "string" || !ref) return null;
-  let q = db4.from("object_metadata").select("*").in("user_id", access.owners);
+  let q = db4.from("smartcrm_data_objects").select("*").in("user_id", access.owners);
   q = isUuid(ref) ? q.eq("id", ref) : q.eq("name_plural", ref);
   const { data } = await q;
   const rows = data ?? [];
@@ -7273,7 +7272,7 @@ async function findObject(db4, access, ref) {
 router3.get("/objects", handler(async (req, res, db4) => {
   const userId = uid3(req);
   const access = await loadAccess(db4, userId);
-  const { data, error } = await db4.from("object_metadata").select("*").in("user_id", access.owners).order("created_at");
+  const { data, error } = await db4.from("smartcrm_data_objects").select("*").in("user_id", access.owners).order("created_at");
   if (error) return dbError(res, error);
   const visible = [];
   for (const o of data ?? []) {
@@ -7289,7 +7288,7 @@ router3.get("/objects", handler(async (req, res, db4) => {
 router3.post("/objects", handler(async (req, res, db4) => {
   const v = validateObjectInput(req.body);
   if (!v.ok) return res.status(400).json({ error: v.error });
-  const { data, error } = await db4.from("object_metadata").insert({ ...v.value, user_id: uid3(req), is_system: false }).select().single();
+  const { data, error } = await db4.from("smartcrm_data_objects").insert({ ...v.value, user_id: uid3(req), is_system: false }).select().single();
   if (error) return dbError(res, error);
   res.status(201).json({ object: data });
 }));
@@ -7298,14 +7297,14 @@ router3.put("/objects/:id", handler(async (req, res, db4) => {
   const v = validateObjectInput(req.body, true);
   if (!v.ok) return res.status(400).json({ error: v.error });
   if (Object.keys(v.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
-  const { data, error } = await db4.from("object_metadata").update(v.value).eq("id", req.params.id).eq("user_id", uid3(req)).select().maybeSingle();
+  const { data, error } = await db4.from("smartcrm_data_objects").update(v.value).eq("id", req.params.id).eq("user_id", uid3(req)).select().maybeSingle();
   if (error) return dbError(res, error);
   if (!data) return res.status(404).json({ error: "Object not found" });
   res.json({ object: data });
 }));
 router3.delete("/objects/:id", handler(async (req, res, db4) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
-  const { data, error } = await db4.from("object_metadata").delete().eq("id", req.params.id).eq("user_id", uid3(req)).eq("is_system", false).select("id");
+  const { data, error } = await db4.from("smartcrm_data_objects").delete().eq("id", req.params.id).eq("user_id", uid3(req)).eq("is_system", false).select("id");
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: "Object not found" });
   res.json({ deleted: true });
@@ -7326,7 +7325,7 @@ router3.get("/fields", handler(async (req, res, db4) => {
   const userId = uid3(req);
   const ref = req.query.object;
   if (isStandard(ref)) {
-    const { data: data2, error: error2 } = await db4.from("custom_field_definitions").select("*").eq("user_id", userId).eq("object_type", ref).order("position");
+    const { data: data2, error: error2 } = await db4.from("smartcrm_custom_field_definitions").select("*").eq("user_id", userId).eq("object_type", ref).order("position");
     if (error2) return dbError(res, error2);
     return res.json({ fields: (data2 ?? []).map(toStdField) });
   }
@@ -7335,7 +7334,7 @@ router3.get("/fields", handler(async (req, res, db4) => {
   if (!obj) return res.status(404).json({ error: "Object not found" });
   const { perms, fperms } = await loadPerms(db4, userId, obj.user_id, access);
   if (!canDo(perms, obj.id, "read")) return res.status(403).json({ error: "Forbidden" });
-  const { data, error } = await db4.from("field_metadata").select("*").eq("object_id", obj.id).eq("user_id", obj.user_id).order("position");
+  const { data, error } = await db4.from("smartcrm_data_fields").select("*").eq("object_id", obj.id).eq("user_id", obj.user_id).order("position");
   if (error) return dbError(res, error);
   res.json({ fields: (data ?? []).filter((f) => fieldAllowed(fperms, obj.id, f.name, "read")) });
 }));
@@ -7346,8 +7345,8 @@ router3.post("/fields", handler(async (req, res, db4) => {
   const f = v.value;
   const ref = req.body.object;
   if (isStandard(ref)) {
-    const { count: count3 } = await db4.from("custom_field_definitions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("object_type", ref);
-    const { data: data2, error: error2 } = await db4.from("custom_field_definitions").insert({
+    const { count: count3 } = await db4.from("smartcrm_custom_field_definitions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("object_type", ref);
+    const { data: data2, error: error2 } = await db4.from("smartcrm_custom_field_definitions").insert({
       user_id: userId,
       object_type: ref,
       key: f.name,
@@ -7360,10 +7359,10 @@ router3.post("/fields", handler(async (req, res, db4) => {
     if (error2) return dbError(res, error2);
     return res.status(201).json({ field: toStdField(data2) });
   }
-  const obj = isUuid(ref) ? (await db4.from("object_metadata").select("id").eq("id", ref).eq("user_id", userId).maybeSingle()).data : null;
+  const obj = isUuid(ref) ? (await db4.from("smartcrm_data_objects").select("id").eq("id", ref).eq("user_id", userId).maybeSingle()).data : null;
   if (!obj) return res.status(404).json({ error: "Object not found" });
-  const { count: count2 } = await db4.from("field_metadata").select("id", { count: "exact", head: true }).eq("object_id", obj.id);
-  const { data, error } = await db4.from("field_metadata").insert({ ...f, object_id: obj.id, user_id: userId, position: f.position ?? count2 ?? 0 }).select().single();
+  const { count: count2 } = await db4.from("smartcrm_data_fields").select("id", { count: "exact", head: true }).eq("object_id", obj.id);
+  const { data, error } = await db4.from("smartcrm_data_fields").insert({ ...f, object_id: obj.id, user_id: userId, position: f.position ?? count2 ?? 0 }).select().single();
   if (error) return dbError(res, error);
   res.status(201).json({ field: data });
 }));
@@ -7371,7 +7370,7 @@ router3.post("/fields/reorder", handler(async (req, res, db4) => {
   const userId = uid3(req);
   const { object: ref, ids } = req.body ?? {};
   if (!Array.isArray(ids) || ids.length > 500 || !ids.every(isUuid)) return res.status(400).json({ error: "ids must be an array of uuids" });
-  const table = isStandard(ref) ? "custom_field_definitions" : "field_metadata";
+  const table = isStandard(ref) ? "smartcrm_custom_field_definitions" : "smartcrm_data_fields";
   const scope = isStandard(ref) ? { col: "object_type", val: ref } : { col: "object_id", val: ref };
   if (!isStandard(ref) && !isUuid(ref)) return res.status(400).json({ error: "Invalid object" });
   for (let i = 0; i < ids.length; i++) {
@@ -7384,7 +7383,7 @@ router3.put("/fields/:id", handler(async (req, res, db4) => {
   const userId = uid3(req);
   if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
   const std = req.body?.object && isStandard(req.body.object);
-  const existing = std ? (await db4.from("custom_field_definitions").select("field_type").eq("id", req.params.id).eq("user_id", userId).maybeSingle()).data : (await db4.from("field_metadata").select("field_type, is_system").eq("id", req.params.id).eq("user_id", userId).maybeSingle()).data;
+  const existing = std ? (await db4.from("smartcrm_custom_field_definitions").select("field_type").eq("id", req.params.id).eq("user_id", userId).maybeSingle()).data : (await db4.from("smartcrm_data_fields").select("field_type, is_system").eq("id", req.params.id).eq("user_id", userId).maybeSingle()).data;
   if (!existing) return res.status(404).json({ error: "Field not found" });
   if (existing.is_system) return res.status(403).json({ error: "System fields cannot be edited" });
   const body = { ...req.body, field_type: existing.field_type };
@@ -7395,20 +7394,20 @@ router3.put("/fields/:id", handler(async (req, res, db4) => {
   if (Object.keys(changes).length === 0) return res.status(400).json({ error: "Nothing to update" });
   if (std) {
     const { settings: _s, ...rest } = changes;
-    const { data: data2, error: error2 } = await db4.from("custom_field_definitions").update(rest).eq("id", req.params.id).eq("user_id", userId).select().single();
+    const { data: data2, error: error2 } = await db4.from("smartcrm_custom_field_definitions").update(rest).eq("id", req.params.id).eq("user_id", userId).select().single();
     if (error2) return dbError(res, error2);
     return res.json({ field: toStdField(data2) });
   }
-  const { data, error } = await db4.from("field_metadata").update(changes).eq("id", req.params.id).eq("user_id", userId).select().single();
+  const { data, error } = await db4.from("smartcrm_data_fields").update(changes).eq("id", req.params.id).eq("user_id", userId).select().single();
   if (error) return dbError(res, error);
   res.json({ field: data });
 }));
 router3.delete("/fields/:id", handler(async (req, res, db4) => {
   const userId = uid3(req);
   if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
-  const table = isStandard(req.query.object) ? "custom_field_definitions" : "field_metadata";
+  const table = isStandard(req.query.object) ? "smartcrm_custom_field_definitions" : "smartcrm_data_fields";
   let q = db4.from(table).delete().eq("id", req.params.id).eq("user_id", userId);
-  if (table === "field_metadata") q = q.eq("is_system", false);
+  if (table === "smartcrm_data_fields") q = q.eq("is_system", false);
   const { data, error } = await q.select("id");
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: "Field not found" });
@@ -7427,7 +7426,7 @@ async function recordContext(req, res, db4, ref, action) {
     res.status(403).json({ error: "Forbidden" });
     return null;
   }
-  const { data: fields } = await db4.from("field_metadata").select("name, field_type, options, is_required").eq("object_id", obj.id).eq("user_id", obj.user_id);
+  const { data: fields } = await db4.from("smartcrm_data_fields").select("name, field_type, options, is_required").eq("object_id", obj.id).eq("user_id", obj.user_id);
   return { userId, obj, ownerId: obj.user_id, perms, fperms, fields: fields ?? [] };
 }
 var writableOrError = (ctx, data) => Object.keys(data).find((k) => !fieldAllowed(ctx.fperms, ctx.obj.id, k, "write"));
@@ -7461,7 +7460,7 @@ router3.get("/records", handler(async (req, res, db4) => {
     if (!cur) return res.status(400).json({ error: "Invalid cursor" });
   }
   const fetchPage = (after2, size, useSearchText) => {
-    let q = db4.from("records").select("*").eq("object_id", ctx.obj.id).eq("user_id", ctx.ownerId).is("deleted_at", null);
+    let q = db4.from("smartcrm_records").select("*").eq("object_id", ctx.obj.id).eq("user_id", ctx.ownerId).is("deleted_at", null);
     for (const c of filters.value) {
       q = c.operator === "not.is" ? q.not(c.column, "is", null) : q.filter(c.column, c.operator, c.value);
     }
@@ -7511,12 +7510,12 @@ router3.post("/records", handler(async (req, res, db4) => {
   if (!v.ok) return res.status(400).json({ error: v.error });
   const denied = writableOrError(ctx, v.value);
   if (denied) return res.status(403).json({ error: `No write permission on field ${denied}` });
-  const { data, error } = await db4.from("records").insert({ object_id: ctx.obj.id, user_id: ctx.ownerId, data: v.value }).select().single();
+  const { data, error } = await db4.from("smartcrm_records").insert({ object_id: ctx.obj.id, user_id: ctx.ownerId, data: v.value }).select().single();
   if (error) return dbError(res, error);
   res.status(201).json({ record: publicRecord(ctx, data) });
 }));
 async function loadRecord(db4, access, id) {
-  const { data } = await db4.from("records").select("*").eq("id", id).in("user_id", access.owners).is("deleted_at", null).maybeSingle();
+  const { data } = await db4.from("smartcrm_records").select("*").eq("id", id).in("user_id", access.owners).is("deleted_at", null).maybeSingle();
   return data;
 }
 router3.put("/records/:id", handler(async (req, res, db4) => {
@@ -7532,7 +7531,7 @@ router3.put("/records/:id", handler(async (req, res, db4) => {
   if (denied) return res.status(403).json({ error: `No write permission on field ${denied}` });
   const merged = { ...rec.data, ...v.value };
   for (const [k, val] of Object.entries(merged)) if (val === null) delete merged[k];
-  const { data, error } = await db4.from("records").update({ data: merged }).eq("id", rec.id).eq("user_id", ctx.ownerId).select().single();
+  const { data, error } = await db4.from("smartcrm_records").update({ data: merged }).eq("id", rec.id).eq("user_id", ctx.ownerId).select().single();
   if (error) return dbError(res, error);
   res.json({ record: publicRecord(ctx, data) });
 }));
@@ -7543,13 +7542,13 @@ router3.delete("/records/:id", handler(async (req, res, db4) => {
   if (!rec) return res.status(404).json({ error: "Record not found" });
   const ctx = await recordContext(req, res, db4, rec.object_id, "delete");
   if (!ctx) return;
-  const { error } = await db4.from("records").update({ deleted_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", rec.id).eq("user_id", ctx.ownerId);
+  const { error } = await db4.from("smartcrm_records").update({ deleted_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", rec.id).eq("user_id", ctx.ownerId);
   if (error) return dbError(res, error);
   res.json({ deleted: true });
 }));
 router3.get("/custom-values/:objectType/:recordId", handler(async (req, res, db4) => {
   if (!isStandard(req.params.objectType)) return res.status(400).json({ error: "Unknown object type" });
-  const { data, error } = await db4.from("custom_field_values").select("field_id, value").eq("user_id", uid3(req)).eq("object_type", req.params.objectType).eq("record_id", req.params.recordId);
+  const { data, error } = await db4.from("smartcrm_custom_field_values").select("field_id, value").eq("user_id", uid3(req)).eq("object_type", req.params.objectType).eq("record_id", req.params.recordId);
   if (error) return dbError(res, error);
   res.json({ values: data ?? [] });
 }));
@@ -7562,7 +7561,7 @@ router3.put("/custom-values/:objectType/:recordId", handler(async (req, res, db4
   if (!values || typeof values !== "object" || Array.isArray(values)) return res.status(400).json({ error: "values must be an object keyed by field key" });
   const owned = await db4.from(objectType).select("id").eq("id", recordId).eq("profile_id", userId).maybeSingle();
   if (owned.error || !owned.data) return res.status(404).json({ error: "Record not found" });
-  const { data: defs, error: defErr } = await db4.from("custom_field_definitions").select("id, key, field_type, options").eq("user_id", userId).eq("object_type", objectType);
+  const { data: defs, error: defErr } = await db4.from("smartcrm_custom_field_definitions").select("id, key, field_type, options").eq("user_id", userId).eq("object_type", objectType);
   if (defErr) return dbError(res, defErr);
   const byKey = new Map((defs ?? []).map((d) => [d.key, d]));
   const rows = [];
@@ -7573,7 +7572,7 @@ router3.put("/custom-values/:objectType/:recordId", handler(async (req, res, db4
     rows.push({ user_id: userId, object_type: objectType, record_id: recordId, field_id: byKey.get(k).id, value: val });
   }
   if (rows.length) {
-    const { error } = await db4.from("custom_field_values").upsert(rows, { onConflict: "object_type,record_id,field_id" });
+    const { error } = await db4.from("smartcrm_custom_field_values").upsert(rows, { onConflict: "object_type,record_id,field_id" });
     if (error) return dbError(res, error);
   }
   res.json({ updated: rows.length });
@@ -7581,12 +7580,12 @@ router3.put("/custom-values/:objectType/:recordId", handler(async (req, res, db4
 var roleName = (v) => typeof v === "string" && v.trim() && v.length <= 100 ? v.trim() : null;
 router3.get("/roles", handler(async (req, res, db4) => {
   const userId = uid3(req);
-  const { data: roles2, error } = await db4.from("roles").select("*").eq("owner_id", userId).order("created_at");
+  const { data: roles2, error } = await db4.from("smartcrm_roles").select("*").eq("owner_id", userId).order("created_at");
   if (error) return dbError(res, error);
   const ids = (roles2 ?? []).map((r) => r.id);
   const [p, f] = ids.length ? await Promise.all([
-    db4.from("role_object_permissions").select("*").in("role_id", ids),
-    db4.from("role_field_permissions").select("*").in("role_id", ids)
+    db4.from("smartcrm_role_object_permissions").select("*").in("role_id", ids),
+    db4.from("smartcrm_role_field_permissions").select("*").in("role_id", ids)
   ]) : [{ data: [] }, { data: [] }];
   res.json({
     roles: (roles2 ?? []).map((r) => ({
@@ -7597,7 +7596,7 @@ router3.get("/roles", handler(async (req, res, db4) => {
   });
 }));
 async function parsePermissions(db4, userId, body) {
-  const { data: objs } = await db4.from("object_metadata").select("id").eq("user_id", userId);
+  const { data: objs } = await db4.from("smartcrm_data_objects").select("id").eq("user_id", userId);
   const allowed = /* @__PURE__ */ new Set([...STANDARD_OBJECTS, ...(objs ?? []).map((o) => o.id)]);
   const bool = (v) => v === true;
   const op = Array.isArray(body.objectPermissions) ? body.objectPermissions : [];
@@ -7616,10 +7615,10 @@ async function parsePermissions(db4, userId, body) {
   return { objectPermissions, fieldPermissions };
 }
 async function savePermissions(db4, roleId, perms) {
-  await db4.from("role_object_permissions").delete().eq("role_id", roleId);
-  await db4.from("role_field_permissions").delete().eq("role_id", roleId);
-  if (perms.objectPermissions.length) await db4.from("role_object_permissions").insert(perms.objectPermissions.map((p) => ({ ...p, role_id: roleId })));
-  if (perms.fieldPermissions.length) await db4.from("role_field_permissions").insert(perms.fieldPermissions.map((p) => ({ ...p, role_id: roleId })));
+  await db4.from("smartcrm_role_object_permissions").delete().eq("role_id", roleId);
+  await db4.from("smartcrm_role_field_permissions").delete().eq("role_id", roleId);
+  if (perms.objectPermissions.length) await db4.from("smartcrm_role_object_permissions").insert(perms.objectPermissions.map((p) => ({ ...p, role_id: roleId })));
+  if (perms.fieldPermissions.length) await db4.from("smartcrm_role_field_permissions").insert(perms.fieldPermissions.map((p) => ({ ...p, role_id: roleId })));
 }
 router3.post("/roles", handler(async (req, res, db4) => {
   const userId = uid3(req);
@@ -7627,7 +7626,7 @@ router3.post("/roles", handler(async (req, res, db4) => {
   if (!name) return res.status(400).json({ error: "name is required" });
   const perms = await parsePermissions(db4, userId, req.body);
   if ("error" in perms) return res.status(400).json({ error: perms.error });
-  const { data, error } = await db4.from("roles").insert({
+  const { data, error } = await db4.from("smartcrm_roles").insert({
     owner_id: userId,
     name,
     description: typeof req.body.description === "string" ? req.body.description.slice(0, 500) : null,
@@ -7648,7 +7647,7 @@ router3.put("/roles/:id", handler(async (req, res, db4) => {
   }
   if (req.body?.description !== void 0) update.description = typeof req.body.description === "string" ? req.body.description.slice(0, 500) : null;
   if (req.body?.is_default !== void 0) update.is_default = req.body.is_default === true;
-  const { data: role, error } = Object.keys(update).length ? await db4.from("roles").update(update).eq("id", req.params.id).eq("owner_id", userId).select().maybeSingle() : await db4.from("roles").select().eq("id", req.params.id).eq("owner_id", userId).maybeSingle();
+  const { data: role, error } = Object.keys(update).length ? await db4.from("smartcrm_roles").update(update).eq("id", req.params.id).eq("owner_id", userId).select().maybeSingle() : await db4.from("smartcrm_roles").select().eq("id", req.params.id).eq("owner_id", userId).maybeSingle();
   if (error) return dbError(res, error);
   if (!role) return res.status(404).json({ error: "Role not found" });
   if (req.body?.objectPermissions !== void 0 || req.body?.fieldPermissions !== void 0) {
@@ -7660,7 +7659,7 @@ router3.put("/roles/:id", handler(async (req, res, db4) => {
 }));
 router3.delete("/roles/:id", handler(async (req, res, db4) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
-  const { data, error } = await db4.from("roles").delete().eq("id", req.params.id).eq("owner_id", uid3(req)).select("id");
+  const { data, error } = await db4.from("smartcrm_roles").delete().eq("id", req.params.id).eq("owner_id", uid3(req)).select("id");
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: "Role not found" });
   res.json({ deleted: true });
@@ -7669,11 +7668,11 @@ var MEMBER_STATUSES = ["active", "disabled"];
 async function ownRole(db4, userId, roleId) {
   if (roleId === void 0 || roleId === null) return { ok: true, roleId: null };
   if (!isUuid(roleId)) return { ok: false };
-  const { data } = await db4.from("roles").select("id").eq("id", roleId).eq("owner_id", userId).maybeSingle();
+  const { data } = await db4.from("smartcrm_roles").select("id").eq("id", roleId).eq("owner_id", userId).maybeSingle();
   return data ? { ok: true, roleId } : { ok: false };
 }
 router3.get("/team", handler(async (req, res, db4) => {
-  const { data, error } = await db4.from("team_members").select("*, roles(name)").eq("owner_id", uid3(req)).order("created_at");
+  const { data, error } = await db4.from("smartcrm_team_members").select("*, roles:smartcrm_roles(name)").eq("owner_id", uid3(req)).order("created_at");
   if (error) return dbError(res, error);
   res.json({ members: data ?? [] });
 }));
@@ -7693,7 +7692,7 @@ router3.post("/team/invite", handler(async (req, res, db4) => {
     memberId = invited.data.user?.id ?? null;
   }
   if (memberId === userId) return res.status(400).json({ error: "You cannot invite yourself" });
-  const { data, error } = await db4.from("team_members").upsert(
+  const { data, error } = await db4.from("smartcrm_team_members").upsert(
     { owner_id: userId, member_id: memberId, email, role_id: role.roleId, status: "active" },
     { onConflict: "owner_id,email" }
   ).select().single();
@@ -7714,14 +7713,14 @@ router3.put("/team/:id", handler(async (req, res, db4) => {
     update.status = req.body.status;
   }
   if (!Object.keys(update).length) return res.status(400).json({ error: "Nothing to update" });
-  const { data, error } = await db4.from("team_members").update(update).eq("id", req.params.id).eq("owner_id", userId).select().maybeSingle();
+  const { data, error } = await db4.from("smartcrm_team_members").update(update).eq("id", req.params.id).eq("owner_id", userId).select().maybeSingle();
   if (error) return dbError(res, error);
   if (!data) return res.status(404).json({ error: "Member not found" });
   res.json({ member: data });
 }));
 router3.delete("/team/:id", handler(async (req, res, db4) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
-  const { data, error } = await db4.from("team_members").delete().eq("id", req.params.id).eq("owner_id", uid3(req)).select("id");
+  const { data, error } = await db4.from("smartcrm_team_members").delete().eq("id", req.params.id).eq("owner_id", uid3(req)).select("id");
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: "Member not found" });
   res.json({ deleted: true });
@@ -7782,14 +7781,14 @@ function registerCompaniesCrmRoutes(app) {
   };
   const ownsCompany = async (client, userId, id) => {
     if (!UUID2.test(id)) return false;
-    const { data } = await client.from("crm_companies").select("id").eq("id", id).eq("user_id", userId).maybeSingle();
+    const { data } = await client.from("smartcrm_crm_companies").select("id").eq("id", id).eq("user_id", userId).maybeSingle();
     return !!data;
   };
   app.get("/api/crm/companies", guard, async (req, res) => {
     const client = db4(res);
     if (!client) return;
     try {
-      let query = client.from("crm_companies").select("*").eq("user_id", uid4(req)).order("name");
+      let query = client.from("smartcrm_crm_companies").select("*").eq("user_id", uid4(req)).order("name");
       const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
       if (search) query = query.ilike("name", `%${search.replace(/[%_,()]/g, " ")}%`);
       const { data, error } = await query;
@@ -7797,7 +7796,7 @@ function registerCompaniesCrmRoutes(app) {
       const rows = data ?? [];
       const counts = /* @__PURE__ */ new Map();
       if (rows.length) {
-        const { data: linked } = await client.from("contacts").select("company_id").eq("profile_id", uid4(req)).in("company_id", rows.map((r) => r.id));
+        const { data: linked } = await client.from("smartcrm_contacts").select("company_id").eq("profile_id", uid4(req)).in("company_id", rows.map((r) => r.id));
         for (const c of linked ?? []) counts.set(c.company_id, (counts.get(c.company_id) ?? 0) + 1);
       }
       res.json(rows.map((r) => ({ ...toApi(r), contactCount: counts.get(r.id) ?? 0 })));
@@ -7812,7 +7811,7 @@ function registerCompaniesCrmRoutes(app) {
     const fields = pickCompanyFields(req.body);
     if (!fields.name) return fail2(res, 400, "name is required");
     try {
-      const { data, error } = await client.from("crm_companies").insert({ ...fields, user_id: uid4(req) }).select().single();
+      const { data, error } = await client.from("smartcrm_crm_companies").insert({ ...fields, user_id: uid4(req) }).select().single();
       if (error) throw error;
       res.status(201).json(toApi(data));
     } catch (e) {
@@ -7825,7 +7824,7 @@ function registerCompaniesCrmRoutes(app) {
     if (!client) return;
     if (!UUID2.test(req.params.id)) return fail2(res, 404, "Company not found");
     try {
-      const { data, error } = await client.from("crm_companies").select("*").eq("id", req.params.id).eq("user_id", uid4(req)).maybeSingle();
+      const { data, error } = await client.from("smartcrm_crm_companies").select("*").eq("id", req.params.id).eq("user_id", uid4(req)).maybeSingle();
       if (error) throw error;
       if (!data) return fail2(res, 404, "Company not found");
       res.json(toApi(data));
@@ -7841,7 +7840,7 @@ function registerCompaniesCrmRoutes(app) {
     const fields = pickCompanyFields(req.body);
     if ("name" in fields && !fields.name) return fail2(res, 400, "name cannot be empty");
     try {
-      const { data, error } = await client.from("crm_companies").update({ ...fields, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", req.params.id).eq("user_id", uid4(req)).select().maybeSingle();
+      const { data, error } = await client.from("smartcrm_crm_companies").update({ ...fields, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", req.params.id).eq("user_id", uid4(req)).select().maybeSingle();
       if (error) throw error;
       if (!data) return fail2(res, 404, "Company not found");
       res.json(toApi(data));
@@ -7855,11 +7854,11 @@ function registerCompaniesCrmRoutes(app) {
     if (!client) return;
     if (!UUID2.test(req.params.id)) return fail2(res, 404, "Company not found");
     try {
-      const { data, error } = await client.from("crm_companies").delete().eq("id", req.params.id).eq("user_id", uid4(req)).select("id");
+      const { data, error } = await client.from("smartcrm_crm_companies").delete().eq("id", req.params.id).eq("user_id", uid4(req)).select("id");
       if (error) throw error;
       if (!data?.length) return fail2(res, 404, "Company not found");
-      await client.from("note_targets").delete().eq("user_id", uid4(req)).eq("object_type", "company").eq("record_id", req.params.id);
-      await client.from("task_targets").delete().eq("user_id", uid4(req)).eq("object_type", "company").eq("record_id", req.params.id);
+      await client.from("smartcrm_note_targets").delete().eq("user_id", uid4(req)).eq("object_type", "company").eq("record_id", req.params.id);
+      await client.from("smartcrm_task_targets").delete().eq("user_id", uid4(req)).eq("object_type", "company").eq("record_id", req.params.id);
       res.json({ success: true });
     } catch (e) {
       console.error("Error deleting company:", e);
@@ -7871,7 +7870,7 @@ function registerCompaniesCrmRoutes(app) {
     if (!client) return;
     try {
       if (!await ownsCompany(client, uid4(req), req.params.id)) return fail2(res, 404, "Company not found");
-      const { data, error } = await client.from("contacts").select("id, first_name, last_name, email, phone, company, status").eq("company_id", req.params.id).eq("profile_id", uid4(req));
+      const { data, error } = await client.from("smartcrm_contacts").select("id, first_name, last_name, email, phone, company, status").eq("company_id", req.params.id).eq("profile_id", uid4(req));
       if (error) throw error;
       res.json((data ?? []).map(contactToApi));
     } catch (e) {
@@ -7886,7 +7885,7 @@ function registerCompaniesCrmRoutes(app) {
     if (!Number.isInteger(contactId)) return fail2(res, 400, "contactId is required");
     try {
       if (!await ownsCompany(client, uid4(req), req.params.id)) return fail2(res, 404, "Company not found");
-      const { data, error } = await client.from("contacts").update({ company_id: req.params.id }).eq("id", contactId).eq("profile_id", uid4(req)).select("id");
+      const { data, error } = await client.from("smartcrm_contacts").update({ company_id: req.params.id }).eq("id", contactId).eq("profile_id", uid4(req)).select("id");
       if (error) throw error;
       if (!data?.length) return fail2(res, 404, "Contact not found");
       res.json({ success: true });
@@ -7901,7 +7900,7 @@ function registerCompaniesCrmRoutes(app) {
     const contactId = Number(req.params.contactId);
     if (!Number.isInteger(contactId)) return fail2(res, 400, "Invalid contact id");
     try {
-      const { error } = await client.from("contacts").update({ company_id: null }).eq("id", contactId).eq("company_id", req.params.id).eq("profile_id", uid4(req));
+      const { error } = await client.from("smartcrm_contacts").update({ company_id: null }).eq("id", contactId).eq("company_id", req.params.id).eq("profile_id", uid4(req));
       if (error) throw error;
       res.json({ success: true });
     } catch (e) {
@@ -7915,10 +7914,10 @@ function registerCompaniesCrmRoutes(app) {
     const contactId = Number(req.params.contactId);
     if (!Number.isInteger(contactId)) return fail2(res, 400, "Invalid contact id");
     try {
-      const { data: contact, error } = await client.from("contacts").select("company_id").eq("id", contactId).eq("profile_id", uid4(req)).maybeSingle();
+      const { data: contact, error } = await client.from("smartcrm_contacts").select("company_id").eq("id", contactId).eq("profile_id", uid4(req)).maybeSingle();
       if (error) throw error;
       if (!contact?.company_id) return res.json(null);
-      const { data: company } = await client.from("crm_companies").select("*").eq("id", contact.company_id).eq("user_id", uid4(req)).maybeSingle();
+      const { data: company } = await client.from("smartcrm_crm_companies").select("*").eq("id", contact.company_id).eq("user_id", uid4(req)).maybeSingle();
       res.json(company ? toApi(company) : null);
     } catch (e) {
       console.error("Error fetching contact company:", e);
@@ -7943,11 +7942,11 @@ function registerCompaniesCrmRoutes(app) {
     const t = targetParams(req, res);
     if (!client || !t) return;
     try {
-      const { data: links, error } = await client.from("note_targets").select("note_id").eq("user_id", uid4(req)).eq("object_type", t.type).eq("record_id", t.recordId);
+      const { data: links, error } = await client.from("smartcrm_note_targets").select("note_id").eq("user_id", uid4(req)).eq("object_type", t.type).eq("record_id", t.recordId);
       if (error) throw error;
       const ids = (links ?? []).map((l) => l.note_id);
       if (!ids.length) return res.json([]);
-      const { data: notes2, error: nErr } = await client.from("notes").select("*").in("id", ids).eq("profile_id", uid4(req)).order("created_at", { ascending: false });
+      const { data: notes2, error: nErr } = await client.from("smartcrm_notes").select("*").in("id", ids).eq("profile_id", uid4(req)).order("created_at", { ascending: false });
       if (nErr) throw nErr;
       res.json(
         (notes2 ?? []).map((n) => ({
@@ -7972,9 +7971,9 @@ function registerCompaniesCrmRoutes(app) {
     const noteId = req.body?.noteId;
     if (typeof noteId !== "string" || !UUID2.test(noteId)) return fail2(res, 400, "noteId is required");
     try {
-      const { data: note } = await client.from("notes").select("id").eq("id", noteId).eq("profile_id", uid4(req)).maybeSingle();
+      const { data: note } = await client.from("smartcrm_notes").select("id").eq("id", noteId).eq("profile_id", uid4(req)).maybeSingle();
       if (!note) return fail2(res, 404, "Note not found");
-      const { error } = await client.from("note_targets").upsert(
+      const { error } = await client.from("smartcrm_note_targets").upsert(
         { user_id: uid4(req), note_id: noteId, object_type: t.type, record_id: t.recordId },
         { onConflict: "note_id,object_type,record_id" }
       );
@@ -7990,7 +7989,7 @@ function registerCompaniesCrmRoutes(app) {
     const t = targetParams(req, res);
     if (!client || !t) return;
     try {
-      const { error } = await client.from("note_targets").delete().eq("user_id", uid4(req)).eq("note_id", req.params.noteId).eq("object_type", t.type).eq("record_id", t.recordId);
+      const { error } = await client.from("smartcrm_note_targets").delete().eq("user_id", uid4(req)).eq("note_id", req.params.noteId).eq("object_type", t.type).eq("record_id", t.recordId);
       if (error) throw error;
       res.json({ success: true });
     } catch (e) {
@@ -8003,11 +8002,11 @@ function registerCompaniesCrmRoutes(app) {
     const t = targetParams(req, res);
     if (!client || !t) return;
     try {
-      const { data: links, error } = await client.from("task_targets").select("task_id").eq("user_id", uid4(req)).eq("object_type", t.type).eq("record_id", t.recordId);
+      const { data: links, error } = await client.from("smartcrm_task_targets").select("task_id").eq("user_id", uid4(req)).eq("object_type", t.type).eq("record_id", t.recordId);
       if (error) throw error;
       const ids = (links ?? []).map((l) => l.task_id);
       if (!ids.length) return res.json([]);
-      const { data: tasks2, error: tErr } = await client.from("tasks").select("*").in("id", ids).eq("profile_id", uid4(req)).order("created_at", { ascending: false });
+      const { data: tasks2, error: tErr } = await client.from("smartcrm_tasks").select("*").in("id", ids).eq("profile_id", uid4(req)).order("created_at", { ascending: false });
       if (tErr) throw tErr;
       res.json(
         (tasks2 ?? []).map((k) => ({
@@ -8032,9 +8031,9 @@ function registerCompaniesCrmRoutes(app) {
     const taskId = Number(req.body?.taskId);
     if (!Number.isInteger(taskId)) return fail2(res, 400, "taskId is required");
     try {
-      const { data: task } = await client.from("tasks").select("id").eq("id", taskId).eq("profile_id", uid4(req)).maybeSingle();
+      const { data: task } = await client.from("smartcrm_tasks").select("id").eq("id", taskId).eq("profile_id", uid4(req)).maybeSingle();
       if (!task) return fail2(res, 404, "Task not found");
-      const { error } = await client.from("task_targets").upsert(
+      const { error } = await client.from("smartcrm_task_targets").upsert(
         { user_id: uid4(req), task_id: taskId, object_type: t.type, record_id: t.recordId },
         { onConflict: "task_id,object_type,record_id" }
       );
@@ -8052,7 +8051,7 @@ function registerCompaniesCrmRoutes(app) {
     const taskId = Number(req.params.taskId);
     if (!Number.isInteger(taskId)) return fail2(res, 400, "Invalid task id");
     try {
-      const { error } = await client.from("task_targets").delete().eq("user_id", uid4(req)).eq("task_id", taskId).eq("object_type", t.type).eq("record_id", t.recordId);
+      const { error } = await client.from("smartcrm_task_targets").delete().eq("user_id", uid4(req)).eq("task_id", taskId).eq("object_type", t.type).eq("record_id", t.recordId);
       if (error) throw error;
       res.json({ success: true });
     } catch (e) {
@@ -13198,12 +13197,12 @@ function fail3(res, error, status = 500) {
   res.status(status).json({ error: error?.message ?? "Request failed" });
 }
 async function getAssistant(client, userId, id) {
-  const { data, error } = await client.from("ai_assistants").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  const { data, error } = await client.from("smartcrm_ai_assistants").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (error) throw error;
   return data;
 }
 async function getThread(client, userId, id) {
-  const { data, error } = await client.from("ai_threads").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  const { data, error } = await client.from("smartcrm_ai_threads").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -13213,7 +13212,7 @@ router10.post("/create", async (req, res) => {
   const name = str2(req.body?.name);
   if (!name) return res.status(400).json({ error: "name is required" });
   try {
-    const { data, error } = await client.from("ai_assistants").insert({
+    const { data, error } = await client.from("smartcrm_ai_assistants").insert({
       user_id: uid5(req),
       name,
       instructions: typeof req.body?.instructions === "string" ? req.body.instructions : "",
@@ -13230,7 +13229,7 @@ router10.get("/", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
-    const { data, error } = await client.from("ai_assistants").select("*").eq("user_id", uid5(req)).order("created_at", { ascending: false });
+    const { data, error } = await client.from("smartcrm_ai_assistants").select("*").eq("user_id", uid5(req)).order("created_at", { ascending: false });
     if (error) throw error;
     res.json({ assistants: data ?? [] });
   } catch (e) {
@@ -13245,7 +13244,7 @@ router10.post("/threads", async (req, res) => {
     if (assistantId && !await getAssistant(client, uid5(req), assistantId)) {
       return res.status(404).json({ error: "Assistant not found" });
     }
-    const { data, error } = await client.from("ai_threads").insert({ user_id: uid5(req), assistant_id: assistantId ?? null, title: str2(req.body?.title) ?? null }).select().single();
+    const { data, error } = await client.from("smartcrm_ai_threads").insert({ user_id: uid5(req), assistant_id: assistantId ?? null, title: str2(req.body?.title) ?? null }).select().single();
     if (error) throw error;
     res.json({ thread: data });
   } catch (e) {
@@ -13259,7 +13258,7 @@ router10.get("/threads/:id/messages", async (req, res) => {
     if (!await getThread(client, uid5(req), req.params.id)) {
       return res.status(404).json({ error: "Thread not found" });
     }
-    const { data, error } = await client.from("ai_thread_messages").select("id, thread_id, role, content, created_at").eq("thread_id", req.params.id).order("created_at", { ascending: true });
+    const { data, error } = await client.from("smartcrm_ai_thread_messages").select("id, thread_id, role, content, created_at").eq("thread_id", req.params.id).order("created_at", { ascending: true });
     if (error) throw error;
     res.json({ messages: data ?? [] });
   } catch (e) {
@@ -13280,7 +13279,7 @@ router10.post("/chat", async (req, res) => {
     const assistant = await getAssistant(client, userId, assistantId);
     if (!assistant) return res.status(404).json({ error: "Assistant not found" });
     if (!thread) {
-      const { data, error } = await client.from("ai_threads").insert({ user_id: userId, assistant_id: assistant.id }).select().single();
+      const { data, error } = await client.from("smartcrm_ai_threads").insert({ user_id: userId, assistant_id: assistant.id }).select().single();
       if (error) throw error;
       thread = data;
     }
@@ -13301,12 +13300,12 @@ router10.post("/chat", async (req, res) => {
       return fail3(res, e, e?.status && e.status >= 400 && e.status < 600 ? e.status : 502);
     }
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const { error: msgError } = await client.from("ai_thread_messages").insert([
+    const { error: msgError } = await client.from("smartcrm_ai_thread_messages").insert([
       { thread_id: thread.id, role: "user", content: message, created_at: now },
       { thread_id: thread.id, role: "assistant", content: turn.text, created_at: new Date(Date.parse(now) + 1).toISOString() }
     ]);
     if (msgError) throw msgError;
-    const { error: upError } = await client.from("ai_threads").update({
+    const { error: upError } = await client.from("smartcrm_ai_threads").update({
       last_response_id: turn.responseId,
       assistant_id: assistant.id,
       title: thread.title ?? message.slice(0, 80),
@@ -13345,7 +13344,7 @@ router10.put("/:id", async (req, res) => {
   if (req.body?.tools !== void 0) patch.tools = sanitizeTools(req.body.tools);
   if (!Object.keys(patch).length) return res.status(400).json({ error: "Nothing to update" });
   try {
-    const { data, error } = await client.from("ai_assistants").update(patch).eq("id", req.params.id).eq("user_id", uid5(req)).select().maybeSingle();
+    const { data, error } = await client.from("smartcrm_ai_assistants").update(patch).eq("id", req.params.id).eq("user_id", uid5(req)).select().maybeSingle();
     if (error) throw error;
     if (!data) return res.status(404).json({ error: "Assistant not found" });
     res.json({ assistant: data });
@@ -13357,7 +13356,7 @@ router10.delete("/:id", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
-    const { data, error } = await client.from("ai_assistants").delete().eq("id", req.params.id).eq("user_id", uid5(req)).select("id");
+    const { data, error } = await client.from("smartcrm_ai_assistants").delete().eq("id", req.params.id).eq("user_id", uid5(req)).select("id");
     if (error) throw error;
     if (!data?.length) return res.status(404).json({ error: "Assistant not found" });
     res.json({ deleted: true, id: req.params.id });
@@ -13391,10 +13390,10 @@ function getChildTenants(parentTenantId) {
   return supabase4.from("tenants").select("id, name, subdomain, status").eq("parent_partner_id", parentTenantId);
 }
 function insertHistoryEntry(entry) {
-  return supabase4.from("whitelabel_settings_history").insert(entry);
+  return supabase4.from("smartcrm_whitelabel_settings_history").insert(entry);
 }
 function listHistory(tenantId, limit = 50) {
-  return supabase4.from("whitelabel_settings_history").select("*").eq("tenant_id", tenantId).order("changed_at", { ascending: false }).limit(limit);
+  return supabase4.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).order("changed_at", { ascending: false }).limit(limit);
 }
 router11.use(requireAuth());
 router11.use(requireEntitlement(FeatureKey.WHITE_LABEL_MANAGEMENT));
@@ -13739,7 +13738,7 @@ router11.get("/stream/:tenantId", async (req, res) => {
     let lastTimestamp = (/* @__PURE__ */ new Date()).toISOString();
     const interval = setInterval(async () => {
       try {
-        const { data: newEntries, error } = await supabase4.from("whitelabel_settings_history").select("*").eq("tenant_id", tenantId).gt("changed_at", lastTimestamp).order("changed_at", { ascending: true });
+        const { data: newEntries, error } = await supabase4.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).gt("changed_at", lastTimestamp).order("changed_at", { ascending: true });
         if (error) {
           res.write(`data: ${JSON.stringify({ type: "error", message: error.message })}
 
@@ -17408,7 +17407,7 @@ function validateJobInput(kind, input) {
 }
 async function createAiJob(supabase5, userId, kind, rawInput) {
   const input = validateJobInput(kind, rawInput);
-  const { data, error } = await supabase5.from("ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
+  const { data, error } = await supabase5.from("smartcrm_ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
   if (error || !data) throw new Error(`Failed to create job: ${error?.message ?? "no row returned"}`);
   return data;
 }
@@ -17444,7 +17443,7 @@ function registerAIJobRoutes(app) {
       });
       if (!resp.ok && resp.status !== 202) throw new Error(`background function responded ${resp.status}`);
     } catch (e) {
-      await supabase5.from("ai_jobs").update({ status: "failed", error: `Could not start job: ${e.message}`, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", job.id);
+      await supabase5.from("smartcrm_ai_jobs").update({ status: "failed", error: `Could not start job: ${e.message}`, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", job.id);
       return res.status(502).json({ error: `Could not start job: ${e.message}`, id: job.id });
     }
     res.status(202).json({ id: job.id, status: job.status });
@@ -17453,7 +17452,7 @@ function registerAIJobRoutes(app) {
     const userId = req.userId;
     if (!UUID3.test(req.params.id)) return res.status(400).json({ error: "Invalid job id" });
     try {
-      const { data, error } = await getAdminClient().from("ai_jobs").select("id, kind, status, result, error, created_at, updated_at").eq("id", req.params.id).eq("user_id", userId).maybeSingle();
+      const { data, error } = await getAdminClient().from("smartcrm_ai_jobs").select("id, kind, status, result, error, created_at, updated_at").eq("id", req.params.id).eq("user_id", userId).maybeSingle();
       if (error) throw new Error(error.message);
       if (!data) return res.status(404).json({ error: "Job not found" });
       res.json(data);

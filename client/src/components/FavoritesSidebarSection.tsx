@@ -7,10 +7,10 @@ import { useFavorites, type Favorite } from '../hooks/useFavorites';
 import { recordPath } from '../hooks/useGlobalSearch';
 
 const SOURCES: Record<string, { table: string; label: (r: any) => string }> = {
-  contact: { table: 'contacts', label: (r) => `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim() },
-  deal: { table: 'deals', label: (r) => r.title },
-  task: { table: 'tasks', label: (r) => r.title },
-  company: { table: 'companies', label: (r) => r.name },
+  contact: { table: 'smartcrm_contacts', label: (r) => `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim() },
+  deal: { table: 'smartcrm_deals', label: (r) => r.title },
+  task: { table: 'smartcrm_tasks', label: (r) => r.title },
+  company: { table: 'smartcrm_crm_companies', label: (r) => r.name },
 };
 
 const ROOT = 'root';

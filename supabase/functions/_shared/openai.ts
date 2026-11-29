@@ -162,7 +162,7 @@ export async function embed(input: string, model = 'text-embedding-3-small', api
 
 /**
  * Per-user key from the canonical `user_api_keys_openai` view (user_id, api_key, model;
- * see supabase/migrations/20261113300000_user_api_keys_unify.sql), falling back to the
+ * see supabase/migrations/20261118060000_user_api_keys_unify.sql), falling back to the
  * OPENAI_API_KEY env var. `supabase` is a supabase-js client.
  */
 export async function getUserOpenAIKey(

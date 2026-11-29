@@ -38,7 +38,7 @@ export async function json<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** Notes and tasks attached to a record through note_targets / task_targets. */
+/** Notes and tasks attached to a record through smartcrm_note_targets / smartcrm_task_targets. */
 export function useRecordTargets(objectType: RecordObjectType, recordId: string) {
   const [notes, setNotes] = useState<TargetNote[]>([]);
   const [tasks, setTasks] = useState<TargetTask[]>([]);

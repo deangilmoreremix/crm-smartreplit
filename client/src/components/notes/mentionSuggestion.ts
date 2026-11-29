@@ -8,7 +8,7 @@ export interface MentionItem {
 export async function fetchMentionItems(query: string): Promise<MentionItem[]> {
   if (!query.trim()) return [];
   try {
-    const { data } = await supabase.rpc('global_search', { q: query, lim: 8 });
+    const { data } = await supabase.rpc('smartcrm_global_search', { q: query, lim: 8 });
     return ((data as Array<{ object_type: string; record_id: string; title: string }>) ?? [])
       .filter((r) => r.object_type === 'contact')
       .map((r) => ({ id: r.record_id, label: r.title }));

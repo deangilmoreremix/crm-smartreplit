@@ -60,17 +60,17 @@ describe('Workflow Routes', () => {
   });
 
   it('lists only the caller\'s workflows', async () => {
-    results.workflows = [{ data: [{ id: 'wf-1', trigger_type: 'MANUAL', trigger_config: {} }], error: null }];
+    results.smartcrm_wf_workflows = [{ data: [{ id: 'wf-1', trigger_type: 'MANUAL', trigger_config: {} }], error: null }];
     const response = await request(app).get('/api/workflows');
     expect(response.status).toBe(200);
     expect(response.body.workflows[0].triggerType).toBe('MANUAL');
-    expect(ownerFilter('workflows')).toBe(true);
+    expect(ownerFilter('smartcrm_wf_workflows')).toBe(true);
   });
 
   describe('POST /api/workflows', () => {
     it('creates a workflow owned by the caller with ordered steps', async () => {
-      results.workflows = [{ data: { id: 'wf-123', trigger_type: 'MANUAL', trigger_config: {} }, error: null }];
-      results.workflow_actions = [{ data: null, error: null }];
+      results.smartcrm_wf_workflows = [{ data: { id: 'wf-123', trigger_type: 'MANUAL', trigger_config: {} }, error: null }];
+      results.smartcrm_wf_actions = [{ data: null, error: null }];
 
       const response = await request(app)
         .post('/api/workflows')
@@ -82,9 +82,9 @@ describe('Workflow Routes', () => {
         });
 
       expect(response.status).toBe(201);
-      const insert = calls.find((c) => c.table === 'workflows' && c.op === 'insert')!;
+      const insert = calls.find((c) => c.table === 'smartcrm_wf_workflows' && c.op === 'insert')!;
       expect((insert.args[0] as any).user_id).toBe('user-123');
-      const actions = calls.find((c) => c.table === 'workflow_actions' && c.op === 'insert')!;
+      const actions = calls.find((c) => c.table === 'smartcrm_wf_actions' && c.op === 'insert')!;
       expect((actions.args[0] as any[])[0]).toMatchObject({
         workflow_id: 'wf-123',
         action_type: 'CREATE_TASK',
@@ -101,18 +101,18 @@ describe('Workflow Routes', () => {
 
   describe('GET /api/workflows/:id', () => {
     it('returns workflow with steps', async () => {
-      results.workflows = [{ data: { id: 'wf-123', trigger_type: 'MANUAL', trigger_config: {} }, error: null }];
-      results.workflow_actions = [
+      results.smartcrm_wf_workflows = [{ data: { id: 'wf-123', trigger_type: 'MANUAL', trigger_config: {} }, error: null }];
+      results.smartcrm_wf_actions = [
         { data: [{ id: 's1', action_type: 'SEND_EMAIL', config: {}, order_index: 1 }], error: null },
       ];
       const response = await request(app).get('/api/workflows/wf-123');
       expect(response.status).toBe(200);
       expect(response.body.workflow.steps[0]).toMatchObject({ id: 's1', actionType: 'SEND_EMAIL', order: 1 });
-      expect(ownerFilter('workflows')).toBe(true);
+      expect(ownerFilter('smartcrm_wf_workflows')).toBe(true);
     });
 
     it('returns 404 for a workflow the caller does not own', async () => {
-      results.workflows = [{ data: null, error: null }];
+      results.smartcrm_wf_workflows = [{ data: null, error: null }];
       const response = await request(app).get('/api/workflows/other');
       expect(response.status).toBe(404);
     });
@@ -120,17 +120,17 @@ describe('Workflow Routes', () => {
 
   describe('DELETE /api/workflows/:id', () => {
     it('deletes scoped by owner', async () => {
-      results.workflows = [{ data: null, error: null }];
+      results.smartcrm_wf_workflows = [{ data: null, error: null }];
       const response = await request(app).delete('/api/workflows/wf-123');
       expect(response.status).toBe(204);
-      expect(ownerFilter('workflows')).toBe(true);
+      expect(ownerFilter('smartcrm_wf_workflows')).toBe(true);
     });
   });
 
   describe('GET /api/workflows/:id/runs', () => {
     it('returns runs in monitor shape', async () => {
-      results.workflows = [{ data: { id: 'wf-123' }, error: null }];
-      results.workflow_runs = [
+      results.smartcrm_wf_workflows = [{ data: { id: 'wf-123' }, error: null }];
+      results.smartcrm_wf_runs = [
         {
           data: [{ id: 'r1', workflow_id: 'wf-123', status: 'failed', error: 'boom', started_at: 't' }],
           error: null,
@@ -142,7 +142,7 @@ describe('Workflow Routes', () => {
     });
 
     it('404s when the workflow is not owned', async () => {
-      results.workflows = [{ data: null, error: null }];
+      results.smartcrm_wf_workflows = [{ data: null, error: null }];
       const response = await request(app).get('/api/workflows/x/runs');
       expect(response.status).toBe(404);
     });

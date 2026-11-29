@@ -78,7 +78,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
 
   const ownsCompany = async (client: NonNullable<typeof supabase>, userId: string, id: string) => {
     if (!UUID.test(id)) return false;
-    const { data } = await client.from('crm_companies').select('id').eq('id', id).eq('user_id', userId).maybeSingle();
+    const { data } = await client.from('smartcrm_crm_companies').select('id').eq('id', id).eq('user_id', userId).maybeSingle();
     return !!data;
   };
 
@@ -87,7 +87,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     const client = db(res);
     if (!client) return;
     try {
-      let query = client.from('crm_companies').select('*').eq('user_id', uid(req)).order('name');
+      let query = client.from('smartcrm_crm_companies').select('*').eq('user_id', uid(req)).order('name');
       const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
       if (search) query = query.ilike('name', `%${search.replace(/[%_,()]/g, ' ')}%`);
       const { data, error } = await query;
@@ -96,7 +96,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
       const counts = new Map<string, number>();
       if (rows.length) {
         const { data: linked } = await client
-          .from('contacts')
+          .from('smartcrm_contacts')
           .select('company_id')
           .eq('profile_id', uid(req))
           .in('company_id', rows.map((r: any) => r.id));
@@ -116,7 +116,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!fields.name) return fail(res, 400, 'name is required');
     try {
       const { data, error } = await client
-        .from('crm_companies')
+        .from('smartcrm_crm_companies')
         .insert({ ...fields, user_id: uid(req) })
         .select()
         .single();
@@ -134,7 +134,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!UUID.test(req.params.id)) return fail(res, 404, 'Company not found');
     try {
       const { data, error } = await client
-        .from('crm_companies')
+        .from('smartcrm_crm_companies')
         .select('*')
         .eq('id', req.params.id)
         .eq('user_id', uid(req))
@@ -156,7 +156,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if ('name' in fields && !fields.name) return fail(res, 400, 'name cannot be empty');
     try {
       const { data, error } = await client
-        .from('crm_companies')
+        .from('smartcrm_crm_companies')
         .update({ ...fields, updated_at: new Date().toISOString() })
         .eq('id', req.params.id)
         .eq('user_id', uid(req))
@@ -177,7 +177,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!UUID.test(req.params.id)) return fail(res, 404, 'Company not found');
     try {
       const { data, error } = await client
-        .from('crm_companies')
+        .from('smartcrm_crm_companies')
         .delete()
         .eq('id', req.params.id)
         .eq('user_id', uid(req))
@@ -185,8 +185,8 @@ export function registerCompaniesCrmRoutes(app: Express): void {
       if (error) throw error;
       if (!data?.length) return fail(res, 404, 'Company not found');
       // contacts.company_id is ON DELETE SET NULL; remove dangling targets too.
-      await client.from('note_targets').delete().eq('user_id', uid(req)).eq('object_type', 'company').eq('record_id', req.params.id);
-      await client.from('task_targets').delete().eq('user_id', uid(req)).eq('object_type', 'company').eq('record_id', req.params.id);
+      await client.from('smartcrm_note_targets').delete().eq('user_id', uid(req)).eq('object_type', 'company').eq('record_id', req.params.id);
+      await client.from('smartcrm_task_targets').delete().eq('user_id', uid(req)).eq('object_type', 'company').eq('record_id', req.params.id);
       res.json({ success: true });
     } catch (e) {
       console.error('Error deleting company:', e);
@@ -201,7 +201,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     try {
       if (!(await ownsCompany(client, uid(req), req.params.id))) return fail(res, 404, 'Company not found');
       const { data, error } = await client
-        .from('contacts')
+        .from('smartcrm_contacts')
         .select('id, first_name, last_name, email, phone, company, status')
         .eq('company_id', req.params.id)
         .eq('profile_id', uid(req));
@@ -221,7 +221,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     try {
       if (!(await ownsCompany(client, uid(req), req.params.id))) return fail(res, 404, 'Company not found');
       const { data, error } = await client
-        .from('contacts')
+        .from('smartcrm_contacts')
         .update({ company_id: req.params.id })
         .eq('id', contactId)
         .eq('profile_id', uid(req))
@@ -242,7 +242,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!Number.isInteger(contactId)) return fail(res, 400, 'Invalid contact id');
     try {
       const { error } = await client
-        .from('contacts')
+        .from('smartcrm_contacts')
         .update({ company_id: null })
         .eq('id', contactId)
         .eq('company_id', req.params.id)
@@ -262,7 +262,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!Number.isInteger(contactId)) return fail(res, 400, 'Invalid contact id');
     try {
       const { data: contact, error } = await client
-        .from('contacts')
+        .from('smartcrm_contacts')
         .select('company_id')
         .eq('id', contactId)
         .eq('profile_id', uid(req))
@@ -270,7 +270,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
       if (error) throw error;
       if (!contact?.company_id) return res.json(null);
       const { data: company } = await client
-        .from('crm_companies')
+        .from('smartcrm_crm_companies')
         .select('*')
         .eq('id', contact.company_id)
         .eq('user_id', uid(req))
@@ -303,7 +303,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!client || !t) return;
     try {
       const { data: links, error } = await client
-        .from('note_targets')
+        .from('smartcrm_note_targets')
         .select('note_id')
         .eq('user_id', uid(req))
         .eq('object_type', t.type)
@@ -312,7 +312,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
       const ids = (links ?? []).map((l: any) => l.note_id);
       if (!ids.length) return res.json([]);
       const { data: notes, error: nErr } = await client
-        .from('notes')
+        .from('smartcrm_notes')
         .select('*')
         .in('id', ids)
         .eq('profile_id', uid(req))
@@ -342,10 +342,10 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     const noteId = req.body?.noteId;
     if (typeof noteId !== 'string' || !UUID.test(noteId)) return fail(res, 400, 'noteId is required');
     try {
-      const { data: note } = await client.from('notes').select('id').eq('id', noteId).eq('profile_id', uid(req)).maybeSingle();
+      const { data: note } = await client.from('smartcrm_notes').select('id').eq('id', noteId).eq('profile_id', uid(req)).maybeSingle();
       if (!note) return fail(res, 404, 'Note not found');
       const { error } = await client
-        .from('note_targets')
+        .from('smartcrm_note_targets')
         .upsert(
           { user_id: uid(req), note_id: noteId, object_type: t.type, record_id: t.recordId },
           { onConflict: 'note_id,object_type,record_id' }
@@ -364,7 +364,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!client || !t) return;
     try {
       const { error } = await client
-        .from('note_targets')
+        .from('smartcrm_note_targets')
         .delete()
         .eq('user_id', uid(req))
         .eq('note_id', req.params.noteId)
@@ -384,7 +384,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!client || !t) return;
     try {
       const { data: links, error } = await client
-        .from('task_targets')
+        .from('smartcrm_task_targets')
         .select('task_id')
         .eq('user_id', uid(req))
         .eq('object_type', t.type)
@@ -393,7 +393,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
       const ids = (links ?? []).map((l: any) => l.task_id);
       if (!ids.length) return res.json([]);
       const { data: tasks, error: tErr } = await client
-        .from('tasks')
+        .from('smartcrm_tasks')
         .select('*')
         .in('id', ids)
         .eq('profile_id', uid(req))
@@ -423,10 +423,10 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     const taskId = Number(req.body?.taskId);
     if (!Number.isInteger(taskId)) return fail(res, 400, 'taskId is required');
     try {
-      const { data: task } = await client.from('tasks').select('id').eq('id', taskId).eq('profile_id', uid(req)).maybeSingle();
+      const { data: task } = await client.from('smartcrm_tasks').select('id').eq('id', taskId).eq('profile_id', uid(req)).maybeSingle();
       if (!task) return fail(res, 404, 'Task not found');
       const { error } = await client
-        .from('task_targets')
+        .from('smartcrm_task_targets')
         .upsert(
           { user_id: uid(req), task_id: taskId, object_type: t.type, record_id: t.recordId },
           { onConflict: 'task_id,object_type,record_id' }
@@ -447,7 +447,7 @@ export function registerCompaniesCrmRoutes(app: Express): void {
     if (!Number.isInteger(taskId)) return fail(res, 400, 'Invalid task id');
     try {
       const { error } = await client
-        .from('task_targets')
+        .from('smartcrm_task_targets')
         .delete()
         .eq('user_id', uid(req))
         .eq('task_id', taskId)

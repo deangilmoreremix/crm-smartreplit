@@ -579,23 +579,23 @@ async function runDeliveryTick(db, deps = {}) {
   const now = (deps.now ?? (() => /* @__PURE__ */ new Date()))();
   const started = Date.now();
   const stats = { claimed: 0, delivered: 0, failed: 0, retrying: 0 };
-  const { data: due, error } = await db.from("webhook_deliveries").select("id, webhook_id, event, payload, attempts, next_attempt_at").eq("status", "pending").lte("next_attempt_at", now.toISOString()).order("next_attempt_at", { ascending: true }).limit(BATCH_SIZE);
+  const { data: due, error } = await db.from("smartcrm_webhook_deliveries").select("id, webhook_id, event, payload, attempts, next_attempt_at").eq("status", "pending").lte("next_attempt_at", now.toISOString()).order("next_attempt_at", { ascending: true }).limit(BATCH_SIZE);
   if (error) throw new Error(error.message);
   for (const d of due || []) {
     if (Date.now() - started > TICK_BUDGET_MS) break;
-    const { data: claimed } = await db.from("webhook_deliveries").update({ next_attempt_at: new Date(now.getTime() + LEASE_MS).toISOString() }).eq("id", d.id).eq("status", "pending").eq("next_attempt_at", d.next_attempt_at).select("id");
+    const { data: claimed } = await db.from("smartcrm_webhook_deliveries").update({ next_attempt_at: new Date(now.getTime() + LEASE_MS).toISOString() }).eq("id", d.id).eq("status", "pending").eq("next_attempt_at", d.next_attempt_at).select("id");
     if (!claimed || claimed.length === 0) continue;
     stats.claimed++;
-    const { data: hook } = await db.from("webhooks").select("id, url, secret, active").eq("id", d.webhook_id).maybeSingle();
+    const { data: hook } = await db.from("smartcrm_webhooks").select("id, url, secret, active").eq("id", d.webhook_id).maybeSingle();
     const attempts = d.attempts + 1;
     if (!hook || !hook.active) {
-      await db.from("webhook_deliveries").update({ status: "failed", attempts, response_body: "Webhook missing or disabled" }).eq("id", d.id);
+      await db.from("smartcrm_webhook_deliveries").update({ status: "failed", attempts, response_body: "Webhook missing or disabled" }).eq("id", d.id);
       stats.failed++;
       continue;
     }
     const outcome = await attemptDelivery(d, hook, deps);
     const patch = nextState(outcome, attempts, now);
-    await db.from("webhook_deliveries").update(patch).eq("id", d.id);
+    await db.from("smartcrm_webhook_deliveries").update(patch).eq("id", d.id);
     if (patch.status === "success") stats.delivered++;
     else if (patch.status === "failed") stats.failed++;
     else stats.retrying++;
@@ -605,7 +605,7 @@ async function runDeliveryTick(db, deps = {}) {
 async function pruneWebhookDeliveries(db, now = /* @__PURE__ */ new Date()) {
   const before = (days) => new Date(now.getTime() - days * 864e5).toISOString();
   const prune = async (status, days) => {
-    const { data, error } = await db.from("webhook_deliveries").delete().eq("status", status).lt("created_at", before(days)).select("id");
+    const { data, error } = await db.from("smartcrm_webhook_deliveries").delete().eq("status", status).lt("created_at", before(days)).select("id");
     if (error) throw new Error(error.message);
     return data?.length ?? 0;
   };

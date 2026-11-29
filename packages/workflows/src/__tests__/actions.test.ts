@@ -98,8 +98,8 @@ describe('Actions', () => {
       });
       expect(result.success).toBe(true);
       expect(result.output).toMatchObject({ field: 'status', newValue: 'active' });
-      expect(dbCalls).toContainEqual({ table: 'contacts', op: 'update', args: [{ status: 'active' }] });
-      expect(dbCalls).toContainEqual({ table: 'contacts', op: 'eq', args: ['profile_id', 'user-1'] });
+      expect(dbCalls).toContainEqual({ table: 'smartcrm_contacts', op: 'update', args: [{ status: 'active' }] });
+      expect(dbCalls).toContainEqual({ table: 'smartcrm_contacts', op: 'eq', args: ['profile_id', 'user-1'] });
     });
 
     it('rejects non-whitelisted fields and tables', async () => {
@@ -132,7 +132,7 @@ describe('Actions', () => {
       expect(result.success).toBe(true);
       expect(result.output).toMatchObject({ taskId: 42, title: 'Follow up' });
       expect(dbCalls[0]).toEqual({
-        table: 'tasks',
+        table: 'smartcrm_tasks',
         op: 'insert',
         args: [{ title: 'Follow up', profile_id: 'user-1' }],
       });

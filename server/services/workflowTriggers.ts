@@ -25,7 +25,7 @@ export function emitCrmEvent(
 }
 
 /**
- * DB triggers also enqueue every record change into workflow_event_queue (for changes made
+ * DB triggers also enqueue every record change into smartcrm_wf_event_queue (for changes made
  * outside the API). This API-originated event already fires workflows directly, so mark the
  * matching pending queue row 'skipped' to avoid running them twice. The scheduler only drains
  * rows older than 10s, which leaves time for this to land. Best effort: errors are ignored.
@@ -34,7 +34,7 @@ function skipQueuedDuplicate(type: string, objectType: string, recordId: string)
   if (!supabase) return;
   Promise.resolve(
     supabase
-      .from('workflow_event_queue')
+      .from('smartcrm_wf_event_queue')
       .update({ status: 'skipped', processed_at: new Date().toISOString() })
       .eq('status', 'pending')
       .eq('event_type', type)

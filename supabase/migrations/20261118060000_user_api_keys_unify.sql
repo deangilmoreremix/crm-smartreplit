@@ -43,7 +43,7 @@ UPDATE public.user_api_keys
  WHERE provider = 'openai' AND api_key IS NOT NULL AND openai_api_key IS NULL;
 
 -- 4. Keep both shapes in sync on future writes.
-CREATE OR REPLACE FUNCTION public.user_api_keys_sync_openai()
+CREATE OR REPLACE FUNCTION public.smartcrm_user_api_keys_sync_openai()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.provider = 'openai' AND NEW.api_key IS NOT NULL
@@ -62,10 +62,10 @@ BEGIN
   RETURN NEW;
 END $$;
 
-DROP TRIGGER IF EXISTS user_api_keys_sync_openai ON public.user_api_keys;
-CREATE TRIGGER user_api_keys_sync_openai
+DROP TRIGGER IF EXISTS smartcrm_user_api_keys_sync_openai ON public.user_api_keys;
+CREATE TRIGGER smartcrm_user_api_keys_sync_openai
   BEFORE INSERT OR UPDATE ON public.user_api_keys
-  FOR EACH ROW EXECUTE FUNCTION public.user_api_keys_sync_openai();
+  FOR EACH ROW EXECUTE FUNCTION public.smartcrm_user_api_keys_sync_openai();
 
 -- 5. Canonical read path. security_invoker => RLS of the caller still applies.
 CREATE OR REPLACE VIEW public.user_api_keys_openai

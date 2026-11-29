@@ -115,7 +115,7 @@ export async function runDeliveryTick(db: SupabaseClient, deps: DeliveryDeps = {
   const stats = { claimed: 0, delivered: 0, failed: 0, retrying: 0 };
 
   const { data: due, error } = await db
-    .from('webhook_deliveries')
+    .from('smartcrm_webhook_deliveries')
     .select('id, webhook_id, event, payload, attempts, next_attempt_at')
     .eq('status', 'pending')
     .lte('next_attempt_at', now.toISOString())
@@ -127,7 +127,7 @@ export async function runDeliveryTick(db: SupabaseClient, deps: DeliveryDeps = {
     if (Date.now() - started > TICK_BUDGET_MS) break;
     // Claim with a lease so concurrent ticks never double-send; a crash retries after LEASE_MS.
     const { data: claimed } = await db
-      .from('webhook_deliveries')
+      .from('smartcrm_webhook_deliveries')
       .update({ next_attempt_at: new Date(now.getTime() + LEASE_MS).toISOString() })
       .eq('id', d.id)
       .eq('status', 'pending')
@@ -136,16 +136,16 @@ export async function runDeliveryTick(db: SupabaseClient, deps: DeliveryDeps = {
     if (!claimed || claimed.length === 0) continue;
     stats.claimed++;
 
-    const { data: hook } = await db.from('webhooks').select('id, url, secret, active').eq('id', d.webhook_id).maybeSingle();
+    const { data: hook } = await db.from('smartcrm_webhooks').select('id, url, secret, active').eq('id', d.webhook_id).maybeSingle();
     const attempts = d.attempts + 1;
     if (!hook || !hook.active) {
-      await db.from('webhook_deliveries').update({ status: 'failed', attempts, response_body: 'Webhook missing or disabled' }).eq('id', d.id);
+      await db.from('smartcrm_webhook_deliveries').update({ status: 'failed', attempts, response_body: 'Webhook missing or disabled' }).eq('id', d.id);
       stats.failed++;
       continue;
     }
     const outcome = await attemptDelivery(d, hook, deps);
     const patch = nextState(outcome, attempts, now);
-    await db.from('webhook_deliveries').update(patch).eq('id', d.id);
+    await db.from('smartcrm_webhook_deliveries').update(patch).eq('id', d.id);
     if (patch.status === 'success') stats.delivered++;
     else if (patch.status === 'failed') stats.failed++;
     else stats.retrying++;
@@ -158,7 +158,7 @@ export async function pruneWebhookDeliveries(db: SupabaseClient, now: Date = new
   const before = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
   const prune = async (status: string, days: number) => {
     const { data, error } = await db
-      .from('webhook_deliveries')
+      .from('smartcrm_webhook_deliveries')
       .delete()
       .eq('status', status)
       .lt('created_at', before(days))

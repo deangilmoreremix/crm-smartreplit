@@ -131,7 +131,7 @@ export async function fetchUnifiedItems(
   const timeline = async (): Promise<any[]> => {
     if (!deps.supabase) throw new Error('no client');
     const { data, error } = await deps.supabase
-      .from('timeline_events')
+      .from('smartcrm_timeline_events')
       .select('id, object_type, record_id, event_type, summary, created_at')
       .order('created_at', { ascending: false })
       .limit(50);

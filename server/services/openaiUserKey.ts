@@ -1,6 +1,6 @@
 /**
  * Canonical per-user OpenAI key lookup. Reads the `user_api_keys_openai` view
- * (user_id, api_key, model) defined in supabase/migrations/20261113300000_user_api_keys_unify.sql,
+ * (user_id, api_key, model) defined in supabase/migrations/20261118060000_user_api_keys_unify.sql,
  * which covers both shapes of public.user_api_keys.
  */
 import { pool } from '../db';

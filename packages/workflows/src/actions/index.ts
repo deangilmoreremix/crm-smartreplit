@@ -9,7 +9,7 @@ import { assertPublicHttps } from '../security/ssrf';
 /** Tables workflows may write to, the owner column, and the columns they may set. */
 const WRITABLE: Record<string, { table: string; owner: string; columns: string[] }> = {
   contact: {
-    table: 'contacts',
+    table: 'smartcrm_contacts',
     owner: 'profile_id',
     columns: [
       'first_name', 'last_name', 'email', 'phone', 'company', 'status', 'source', 'notes',
@@ -17,7 +17,7 @@ const WRITABLE: Record<string, { table: string; owner: string; columns: string[]
     ],
   },
   deal: {
-    table: 'deals',
+    table: 'smartcrm_deals',
     owner: 'profile_id',
     columns: [
       'title', 'value', 'stage', 'probability', 'description', 'status', 'contact_id',
@@ -25,7 +25,7 @@ const WRITABLE: Record<string, { table: string; owner: string; columns: string[]
     ],
   },
   task: {
-    table: 'tasks',
+    table: 'smartcrm_tasks',
     owner: 'profile_id',
     columns: [
       'title', 'description', 'status', 'priority', 'due_date', 'contact_id', 'deal_id',
@@ -33,7 +33,7 @@ const WRITABLE: Record<string, { table: string; owner: string; columns: string[]
     ],
   },
   note: {
-    table: 'notes',
+    table: 'smartcrm_notes',
     owner: 'profile_id',
     columns: ['title', 'content', 'type', 'contact_id'],
   },

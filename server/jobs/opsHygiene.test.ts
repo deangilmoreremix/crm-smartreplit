@@ -40,7 +40,7 @@ describe('webhook delivery retention', () => {
   const now = new Date('2026-11-10T10:00:00Z');
 
   it('deletes success rows older than 30d and failed rows older than 90d', async () => {
-    const { db, calls } = fakeDb({ webhook_deliveries: [ok([{ id: 'a' }, { id: 'b' }]), ok([{ id: 'c' }])] });
+    const { db, calls } = fakeDb({ smartcrm_webhook_deliveries: [ok([{ id: 'a' }, { id: 'b' }]), ok([{ id: 'c' }])] });
     expect(await pruneWebhookDeliveries(db, now)).toEqual({ success: 2, failed: 1 });
     const [s, f] = calls;
     expect(op(s, 'delete')).toHaveLength(1);
@@ -51,7 +51,7 @@ describe('webhook delivery retention', () => {
   });
 
   it('never touches pending rows and surfaces errors', async () => {
-    const { db, calls } = fakeDb({ webhook_deliveries: [{ data: null, error: { message: 'nope' } }] });
+    const { db, calls } = fakeDb({ smartcrm_webhook_deliveries: [{ data: null, error: { message: 'nope' } }] });
     await expect(pruneWebhookDeliveries(db, now)).rejects.toThrow('nope');
     expect(calls.flatMap((c) => op(c, 'eq')).some(([, v]) => v === 'pending')).toBe(false);
   });
@@ -61,9 +61,9 @@ describe('stale workflow run guard', () => {
   const now = new Date('2026-11-10T10:00:30Z');
 
   it("fails runs 'running' for more than 10 minutes", async () => {
-    const { db, calls } = fakeDb({ workflow_run_waits: [ok([])], workflow_runs: [ok([{ id: 'r1' }, { id: 'r2' }])] });
+    const { db, calls } = fakeDb({ smartcrm_wf_run_waits: [ok([])], smartcrm_wf_runs: [ok([{ id: 'r1' }, { id: 'r2' }])] });
     expect(await failStaleRuns(db, now)).toBe(2);
-    const upd = calls.find((c) => c.table === 'workflow_runs')!;
+    const upd = calls.find((c) => c.table === 'smartcrm_wf_runs')!;
     expect(op(upd, 'update')[0][0]).toEqual({
       status: 'failed',
       error: 'timed out (function limit)',
@@ -77,20 +77,20 @@ describe('stale workflow run guard', () => {
 
   it('skips runs that were resumed from a wait within the window', async () => {
     const { db, calls } = fakeDb({
-      workflow_run_waits: [ok([{ run_id: 'live' }, { run_id: 'live' }])],
-      workflow_runs: [ok([])],
+      smartcrm_wf_run_waits: [ok([{ run_id: 'live' }, { run_id: 'live' }])],
+      smartcrm_wf_runs: [ok([])],
     });
     await failStaleRuns(db, now);
-    const upd = calls.find((c) => c.table === 'workflow_runs')!;
+    const upd = calls.find((c) => c.table === 'smartcrm_wf_runs')!;
     expect(op(upd, 'not')).toEqual([['id', 'in', '(live)']]);
   });
 
   it('runs every scheduler tick and reports the count without breaking the tick', async () => {
-    const { db } = fakeDb({ workflow_run_waits: [ok([])], workflow_runs: [ok([{ id: 'r1' }])] });
+    const { db } = fakeDb({ smartcrm_wf_run_waits: [ok([])], smartcrm_wf_runs: [ok([{ id: 'r1' }])] });
     const stats = await runSchedulerTick({ db, now: () => now, resumeDueWaits: vi.fn().mockResolvedValue(0) as any });
     expect(stats.staleRuns).toBe(1);
 
-    const failing = fakeDb({ workflow_runs: [{ data: null, error: { message: 'db down' } }] });
+    const failing = fakeDb({ smartcrm_wf_runs: [{ data: null, error: { message: 'db down' } }] });
     const s2 = await runSchedulerTick({ db: failing.db, now: () => now, resumeDueWaits: vi.fn().mockResolvedValue(0) as any });
     expect(s2.errors.join()).toContain('db down');
   });

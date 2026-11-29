@@ -46,7 +46,7 @@ export function registerAIJobRoutes(app: Express): void {
       if (!resp.ok && resp.status !== 202) throw new Error(`background function responded ${resp.status}`);
     } catch (e: any) {
       await supabase
-        .from('ai_jobs')
+        .from('smartcrm_ai_jobs')
         .update({ status: 'failed', error: `Could not start job: ${e.message}`, updated_at: new Date().toISOString() })
         .eq('id', job.id);
       return res.status(502).json({ error: `Could not start job: ${e.message}`, id: job.id });
@@ -59,7 +59,7 @@ export function registerAIJobRoutes(app: Express): void {
     if (!UUID.test(req.params.id)) return res.status(400).json({ error: 'Invalid job id' });
     try {
       const { data, error } = await getAdminClient()
-        .from('ai_jobs')
+        .from('smartcrm_ai_jobs')
         .select('id, kind, status, result, error, created_at, updated_at')
         .eq('id', req.params.id)
         .eq('user_id', userId)

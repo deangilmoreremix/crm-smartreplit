@@ -4,7 +4,7 @@ import { USER_A, gotoApp, login, missingEnv, openAs, uniq } from './helpers';
 /**
  * Flow 9: white-label. Branding saved by user A is read back from the server in a different browser context
  * (no localStorage), and the domains page can request and remove a domain.
- * The domain is only ever 'pending' (DNS verification needs real DNS); get_branding_for_host for ACTIVE domains is covered by supabase/tests/rls.sql.
+ * The domain is only ever 'pending' (DNS verification needs real DNS); smartcrm_get_branding_for_host for ACTIVE domains is covered by supabase/tests/rls.sql.
  */
 test.describe('white label', () => {
   test.skip(!!missingEnv(), missingEnv());

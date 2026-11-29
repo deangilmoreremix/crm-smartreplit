@@ -51,12 +51,12 @@ function getChildTenants(parentTenantId: string) {
 }
 
 function insertHistoryEntry(entry: any) {
-  return supabase.from('whitelabel_settings_history').insert(entry);
+  return supabase.from('smartcrm_whitelabel_settings_history').insert(entry);
 }
 
 function listHistory(tenantId: string, limit = 50) {
   return supabase
-    .from('whitelabel_settings_history')
+    .from('smartcrm_whitelabel_settings_history')
     .select('*')
     .eq('tenant_id', tenantId)
     .order('changed_at', { ascending: false })
@@ -501,7 +501,7 @@ router.get('/stream/:tenantId', async (req: Request, res: Response) => {
     const interval = setInterval(async () => {
       try {
         const { data: newEntries, error } = await supabase!
-          .from('whitelabel_settings_history')
+          .from('smartcrm_whitelabel_settings_history')
           .select('*')
           .eq('tenant_id', tenantId)
           .gt('changed_at', lastTimestamp)

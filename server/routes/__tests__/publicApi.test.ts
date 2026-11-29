@@ -100,7 +100,7 @@ describe('helpers', () => {
       expect(doc.paths[`/${n}`].get).toBeTruthy();
       expect(doc.paths[`/${n}/{id}`].get).toBeTruthy();
     }
-    expect(doc.paths['/companies'].post).toBeUndefined();
+    expect(doc.paths['/companies'].post).toBeTruthy();
     expect(doc.components.securitySchemes.bearerAuth.scheme).toBe('bearer');
   });
 });
@@ -119,26 +119,26 @@ describe('public API', () => {
     expect(res.body.error.code).toBe('invalid_api_key');
     res = await request(a).get('/api/v1/contacts').set('Authorization', 'Bearer not-a-key');
     expect(res.status).toBe(401);
-    results.api_keys = [{ data: [], error: null }];
+    results.smartcrm_api_keys = [{ data: [], error: null }];
     res = await request(a).get('/api/v1/contacts').set('Authorization', `Bearer ${KEY}`);
     expect(res.status).toBe(401);
   });
 
   it('rejects a key whose hash does not match (wrong pepper)', async () => {
-    results.api_keys = [{ data: [{ id: 'k1', user_id: 'owner-1', key_hash: hashApiKey(KEY, 'different'), scopes: ['read:contacts'] }], error: null }];
+    results.smartcrm_api_keys = [{ data: [{ id: 'k1', user_id: 'owner-1', key_hash: hashApiKey(KEY, 'different'), scopes: ['read:contacts'] }], error: null }];
     const res = await request(app()).get('/api/v1/contacts').set('Authorization', `Bearer ${KEY}`);
     expect(res.status).toBe(401);
   });
 
   it('enforces scopes', async () => {
-    results.api_keys = [keyRow(['read:contacts'])];
+    results.smartcrm_api_keys = [keyRow(['read:contacts'])];
     const res = await request(app()).post('/api/v1/contacts').set('Authorization', `Bearer ${KEY}`).send({ first_name: 'A', last_name: 'B' });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('insufficient_scope');
   });
 
   it('rate limits at 120/min per key', async () => {
-    results.api_keys = [keyRow(['read:contacts'])];
+    results.smartcrm_api_keys = [keyRow(['read:contacts'])];
     rpcResult = { data: 121, error: null };
     const res = await request(app()).get('/api/v1/contacts').set('Authorization', `Bearer ${KEY}`);
     expect(res.status).toBe(429);
@@ -146,58 +146,64 @@ describe('public API', () => {
   });
 
   it('lists with cursor pagination scoped to the key owner and hides owner columns', async () => {
-    results.api_keys = [keyRow(['read:contacts'])];
-    results.contacts = [{ data: [{ id: 1, first_name: 'A', profile_id: 'owner-1' }, { id: 2, first_name: 'B', profile_id: 'owner-1' }, { id: 3, first_name: 'C', profile_id: 'owner-1' }], error: null }];
+    results.smartcrm_api_keys = [keyRow(['read:contacts'])];
+    results.smartcrm_contacts = [{ data: [{ id: 1, first_name: 'A', profile_id: 'owner-1' }, { id: 2, first_name: 'B', profile_id: 'owner-1' }, { id: 3, first_name: 'C', profile_id: 'owner-1' }], error: null }];
     const res = await request(app()).get('/api/v1/contacts?limit=2').set('Authorization', `Bearer ${KEY}`);
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(2);
     expect(res.body.data[0].profile_id).toBeUndefined();
     expect(res.body.has_more).toBe(true);
     expect(decodeCursor(res.body.next_cursor)).toBe('2');
-    expect(owned('contacts')).toBe(true);
+    expect(owned('smartcrm_contacts')).toBe(true);
     expect(res.headers['x-ratelimit-limit']).toBe('120');
   });
 
   it('validates limit and cursor', async () => {
-    results.api_keys = [keyRow(['read:deals'])];
+    results.smartcrm_api_keys = [keyRow(['read:deals'])];
     const a = app();
     expect((await request(a).get('/api/v1/deals?limit=500').set('Authorization', `Bearer ${KEY}`)).status).toBe(400);
     expect((await request(a).get('/api/v1/deals?cursor=@@').set('Authorization', `Bearer ${KEY}`)).status).toBe(400);
   });
 
   it('creates with the owner forced from the key, ignoring any client-supplied owner', async () => {
-    results.api_keys = [keyRow(['write:deals'])];
-    results.deals = [{ data: { id: 9, title: 'T', profile_id: 'owner-1' }, error: null }];
+    results.smartcrm_api_keys = [keyRow(['write:deals'])];
+    results.smartcrm_deals = [{ data: { id: 9, title: 'T', profile_id: 'owner-1' }, error: null }];
     const a = app();
     const bad = await request(a).post('/api/v1/deals').set('Authorization', `Bearer ${KEY}`).send({ title: 'T', profile_id: 'victim' });
     expect(bad.status).toBe(400);
     const ok = await request(a).post('/api/v1/deals').set('Authorization', `Bearer ${KEY}`).send({ title: 'T' });
     expect(ok.status).toBe(201);
-    const insert = calls.find((c) => c.table === 'deals' && c.op === 'insert')!;
+    const insert = calls.find((c) => c.table === 'smartcrm_deals' && c.op === 'insert')!;
     expect(insert.args[0]).toMatchObject({ title: 'T', stage: 'lead', profile_id: 'owner-1' });
   });
 
   it('404s on records of other owners (owner filter applied to get/update/delete)', async () => {
-    results.api_keys = [keyRow(['read:tasks', 'write:tasks'])];
-    results.tasks = [{ data: null, error: null }];
+    results.smartcrm_api_keys = [keyRow(['read:tasks', 'write:tasks'])];
+    results.smartcrm_tasks = [{ data: null, error: null }];
     const a = app();
     expect((await request(a).get('/api/v1/tasks/5').set('Authorization', `Bearer ${KEY}`)).status).toBe(404);
     expect((await request(a).patch('/api/v1/tasks/5').set('Authorization', `Bearer ${KEY}`).send({ title: 'x' })).status).toBe(404);
-    results.tasks = [{ data: [], error: null }];
+    results.smartcrm_tasks = [{ data: [], error: null }];
     expect((await request(a).delete('/api/v1/tasks/5').set('Authorization', `Bearer ${KEY}`)).status).toBe(404);
-    expect(calls.filter((c) => c.table === 'tasks' && c.op === 'eq' && c.args[0] === 'profile_id' && c.args[1] === 'owner-1').length).toBeGreaterThanOrEqual(3);
+    expect(calls.filter((c) => c.table === 'smartcrm_tasks' && c.op === 'eq' && c.args[0] === 'profile_id' && c.args[1] === 'owner-1').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('companies cannot be created or deleted', async () => {
-    results.api_keys = [keyRow(['write:companies'])];
+  it('companies are served from smartcrm_crm_companies with the owner forced from the key', async () => {
+    results.smartcrm_api_keys = [keyRow(['write:companies'])];
+    results.smartcrm_crm_companies = [{ data: { id: 'c1', name: 'Acme', user_id: 'owner-1' }, error: null }];
     const a = app();
-    expect((await request(a).post('/api/v1/companies').set('Authorization', `Bearer ${KEY}`).send({ name: 'x' })).status).toBe(405);
-    expect((await request(a).delete('/api/v1/companies/1').set('Authorization', `Bearer ${KEY}`)).status).toBe(405);
+    const created = await request(a).post('/api/v1/companies').set('Authorization', `Bearer ${KEY}`).send({ name: 'Acme' });
+    expect(created.status).toBe(201);
+    const insert = calls.find((c) => c.table === 'smartcrm_crm_companies' && c.op === 'insert')!;
+    expect(insert.args[0]).toMatchObject({ name: 'Acme', user_id: 'owner-1' });
+    // the owner column is never accepted from the client
+    const bad = await request(a).post('/api/v1/companies').set('Authorization', `Bearer ${KEY}`).send({ name: 'x', user_id: 'victim' });
+    expect(bad.status).toBe(400);
   });
 
   it('maps FK violations on delete to 409', async () => {
-    results.api_keys = [keyRow(['write:contacts'])];
-    results.contacts = [{ data: null, error: { code: '23503', message: 'fk' } }];
+    results.smartcrm_api_keys = [keyRow(['write:contacts'])];
+    results.smartcrm_contacts = [{ data: null, error: { code: '23503', message: 'fk' } }];
     const res = await request(app()).delete('/api/v1/contacts/1').set('Authorization', `Bearer ${KEY}`);
     expect(res.status).toBe(409);
   });
@@ -209,12 +215,12 @@ describe('API key management', () => {
   });
 
   it('creates a key, returns the secret once and stores only the hash', async () => {
-    results.api_keys = [{ count: 0, data: null, error: null }, { data: { id: 'k9', name: 'ci', prefix: 'sk_live_abcdefgh', scopes: ['read:contacts'] }, error: null }];
+    results.smartcrm_api_keys = [{ count: 0, data: null, error: null }, { data: { id: 'k9', name: 'ci', prefix: 'sk_live_abcdefgh', scopes: ['read:contacts'] }, error: null }];
     const res = await request(app()).post('/api/public-api-keys').send({ name: 'ci', scopes: ['read:contacts'] });
     expect(res.status).toBe(201);
     expect(res.body.secret).toMatch(/^sk_live_/);
     expect(res.body.key.key_hash).toBeUndefined();
-    const insert = calls.find((c) => c.table === 'api_keys' && c.op === 'insert')!;
+    const insert = calls.find((c) => c.table === 'smartcrm_api_keys' && c.op === 'insert')!;
     const row: any = insert.args[0];
     expect(row.user_id).toBe('user-123');
     expect(row.key_hash).toBe(hashApiKey(res.body.secret, PEPPER));
@@ -229,7 +235,7 @@ describe('API key management', () => {
   });
 
   it('revokes owner-scoped', async () => {
-    results.api_keys = [{ data: [{ id: 'k1' }], error: null }];
+    results.smartcrm_api_keys = [{ data: [{ id: 'k1' }], error: null }];
     const res = await request(app()).delete('/api/public-api-keys/11111111-1111-1111-1111-111111111111');
     expect(res.status).toBe(204);
     expect(calls.some((c) => c.op === 'eq' && c.args[0] === 'user_id' && c.args[1] === 'user-123')).toBe(true);

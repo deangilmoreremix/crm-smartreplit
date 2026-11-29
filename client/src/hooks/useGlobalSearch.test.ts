@@ -32,7 +32,7 @@ describe('useGlobalSearch debounce', () => {
     expect(rpc).not.toHaveBeenCalled();
     await act(async () => { await vi.advanceTimersByTimeAsync(250); });
     expect(rpc).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith('global_search', { q: 'joh', lim: 20 });
+    expect(rpc).toHaveBeenCalledWith('smartcrm_global_search', { q: 'joh', lim: 20 });
     expect(result.current.groups[0].objectType).toBe('contact');
     vi.useRealTimers();
   });

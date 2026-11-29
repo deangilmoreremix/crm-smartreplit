@@ -54,7 +54,7 @@ describe('Data model routes', () => {
   });
 
   it('creates objects owned by the caller, ignoring client user_id', async () => {
-    results.object_metadata = [{ data: { id: OBJ }, error: null }];
+    results.smartcrm_data_objects = [{ data: { id: OBJ }, error: null }];
     const r = await request(app).post('/api/data-model/objects').send({
       name_singular: 'project', name_plural: 'projects', label_singular: 'P', label_plural: 'Ps', user_id: 'attacker',
     });
@@ -64,28 +64,28 @@ describe('Data model routes', () => {
   });
 
   it('records: rejects a bad filter with 400 and scopes by owner', async () => {
-    results.team_members = [{ data: [], error: null }];
-    results.object_metadata = [{ data: [{ id: OBJ, user_id: 'user-123' }], error: null }];
-    results.field_metadata = [{ data: [{ name: 'title', field_type: 'text' }], error: null }];
+    results.smartcrm_team_members = [{ data: [], error: null }];
+    results.smartcrm_data_objects = [{ data: [{ id: OBJ, user_id: 'user-123' }], error: null }];
+    results.smartcrm_data_fields = [{ data: [{ name: 'title', field_type: 'text' }], error: null }];
     const bad = await request(app).get('/api/data-model/records').query({ object: OBJ, filter: JSON.stringify([{ field: 'user_id', op: 'eq', value: 'x' }]) });
     expect(bad.status).toBe(400);
-    results.records = [{ data: [], error: null }];
+    results.smartcrm_records = [{ data: [], error: null }];
     const ok = await request(app).get('/api/data-model/records').query({ object: OBJ, filter: JSON.stringify([{ field: 'title', op: 'eq', value: 'a' }]) });
     expect(ok.status).toBe(200);
-    expect(calls.some((c) => c.table === 'records' && c.op === 'eq' && c.args[0] === 'user_id' && c.args[1] === 'user-123')).toBe(true);
+    expect(calls.some((c) => c.table === 'smartcrm_records' && c.op === 'eq' && c.args[0] === 'user_id' && c.args[1] === 'user-123')).toBe(true);
   });
 
   it('records: member without read permission gets 403', async () => {
-    results.team_members = [{ data: [{ owner_id: 'owner-9', role_id: 'r1' }], error: null }];
-    results.object_metadata = [{ data: [{ id: OBJ, user_id: 'owner-9' }], error: null }];
-    results.role_object_permissions = [{ data: [], error: null }];
-    results.role_field_permissions = [{ data: [], error: null }];
+    results.smartcrm_team_members = [{ data: [{ owner_id: 'owner-9', role_id: 'r1' }], error: null }];
+    results.smartcrm_data_objects = [{ data: [{ id: OBJ, user_id: 'owner-9' }], error: null }];
+    results.smartcrm_role_object_permissions = [{ data: [], error: null }];
+    results.smartcrm_role_field_permissions = [{ data: [], error: null }];
     const r = await request(app).get('/api/data-model/records').query({ object: OBJ });
     expect(r.status).toBe(403);
   });
 
   it('roles: rejects permission rows for unknown objects', async () => {
-    results.object_metadata = [{ data: [], error: null }];
+    results.smartcrm_data_objects = [{ data: [], error: null }];
     const r = await request(app).post('/api/data-model/roles').send({ name: 'Rep', objectPermissions: [{ object_type: 'nope', can_read: true }] });
     expect(r.status).toBe(400);
   });
@@ -97,12 +97,12 @@ describe('Data model routes', () => {
     });
     const rows = [rec('r1', { title: 'Alpha', salary: 'topsecret99' }), rec('r2', { title: 'Beta', salary: 'zzz' })];
     const asMember = (hideSalary: boolean) => {
-      results.team_members = [{ data: [{ owner_id: 'owner-9', role_id: 'r1' }], error: null }];
-      results.object_metadata = [{ data: [{ id: OBJ, user_id: 'owner-9' }], error: null }];
-      results.role_object_permissions = [{ data: [{ object_type: OBJ, can_read: true, can_create: false, can_update: false, can_delete: false }], error: null }];
-      results.role_field_permissions = [{ data: hideSalary ? [{ object_type: OBJ, field: 'salary', can_read: false, can_write: false }] : [], error: null }];
-      results.field_metadata = [{ data: [{ name: 'title', field_type: 'text' }, { name: 'salary', field_type: 'text' }], error: null }];
-      results.records = [{ data: rows, error: null }];
+      results.smartcrm_team_members = [{ data: [{ owner_id: 'owner-9', role_id: 'r1' }], error: null }];
+      results.smartcrm_data_objects = [{ data: [{ id: OBJ, user_id: 'owner-9' }], error: null }];
+      results.smartcrm_role_object_permissions = [{ data: [{ object_type: OBJ, can_read: true, can_create: false, can_update: false, can_delete: false }], error: null }];
+      results.smartcrm_role_field_permissions = [{ data: hideSalary ? [{ object_type: OBJ, field: 'salary', can_read: false, can_write: false }] : [], error: null }];
+      results.smartcrm_data_fields = [{ data: [{ name: 'title', field_type: 'text' }, { name: 'salary', field_type: 'text' }], error: null }];
+      results.smartcrm_records = [{ data: rows, error: null }];
     };
     const search = (q: string) => request(app).get('/api/data-model/records').query({ object: OBJ, q });
 
@@ -132,15 +132,15 @@ describe('Data model routes', () => {
       asMember(false);
       const r = await search('topsecret');
       expect(r.status).toBe(200);
-      expect(calls.some((c) => c.table === 'records' && c.op === 'ilike' && c.args[0] === 'search_text')).toBe(true);
+      expect(calls.some((c) => c.table === 'smartcrm_records' && c.op === 'ilike' && c.args[0] === 'search_text')).toBe(true);
       expect(JSON.stringify(r.body)).not.toContain('search_text');
       expect(r.body.records[0].data.salary).toBe('topsecret99');
     });
 
     it('create and update responses never contain search_text or hidden fields', async () => {
       asMember(true);
-      results.role_object_permissions = [{ data: [{ object_type: OBJ, can_read: true, can_create: true, can_update: true, can_delete: false }], error: null }];
-      results.records = [{ data: rows[0], error: null }];
+      results.smartcrm_role_object_permissions = [{ data: [{ object_type: OBJ, can_read: true, can_create: true, can_update: true, can_delete: false }], error: null }];
+      results.smartcrm_records = [{ data: rows[0], error: null }];
       const c = await request(app).post('/api/data-model/records').send({ object: OBJ, data: { title: 'Alpha' } });
       expect(c.status).toBe(201);
       expect(JSON.stringify(c.body)).not.toMatch(/topsecret|search_text/);

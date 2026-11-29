@@ -14,7 +14,7 @@ export const fetchBrandingForHost = async (
 ): Promise<Partial<WhitelabelConfig> | null> => {
   const normalized = host.toLowerCase();
   if (isOwnHost(normalized)) return null;
-  const { data, error } = await supabase.rpc('get_branding_for_host', { p_host: normalized });
+  const { data, error } = await supabase.rpc('smartcrm_get_branding_for_host', { p_host: normalized });
   if (error) {
     console.warn('[whitelabelService] host lookup failed:', error.message);
     return null;
@@ -32,7 +32,7 @@ export const fetchOwnBranding = async (): Promise<Partial<WhitelabelConfig> | nu
   const ownerId = await currentUserId();
   if (!ownerId) return null;
   const { data, error } = await supabase
-    .from('whitelabel_branding')
+    .from('smartcrm_whitelabel_branding')
     .select('config')
     .eq('owner_id', ownerId)
     .maybeSingle();
@@ -48,7 +48,7 @@ export const saveOwnBranding = async (config: WhitelabelConfig): Promise<boolean
   const ownerId = await currentUserId();
   if (!ownerId) return false;
   const { error } = await supabase
-    .from('whitelabel_branding')
+    .from('smartcrm_whitelabel_branding')
     .upsert({ owner_id: ownerId, config }, { onConflict: 'owner_id' });
   if (error) {
     console.warn('[whitelabelService] save failed:', error.message);
@@ -58,7 +58,7 @@ export const saveOwnBranding = async (config: WhitelabelConfig): Promise<boolean
 };
 
 // ---------------------------------------------------------------------------
-// Custom domains (RLS: owner-only; creation via request_domain RPC; verification
+// Custom domains (RLS: owner-only; creation via smartcrm_request_domain RPC; verification
 // via the verify-domain Edge Function)
 // ---------------------------------------------------------------------------
 
@@ -95,7 +95,7 @@ export const DOMAIN_ERRORS: Record<string, string> = {
 
 /** Add a pending domain; throws Error with a user-readable message. */
 export const requestDomain = async (domain: string): Promise<DomainRow> => {
-  const { data, error } = await supabase.rpc('request_domain', { p_domain: domain });
+  const { data, error } = await supabase.rpc('smartcrm_request_domain', { p_domain: domain });
   if (error) {
     const key = Object.keys(DOMAIN_ERRORS).find((k) => error.message.includes(k));
     throw new Error(key ? DOMAIN_ERRORS[key] : error.message);
@@ -131,7 +131,7 @@ export interface BrandingVersion {
 
 export const listBrandingHistory = async (limit = 20): Promise<BrandingVersion[]> => {
   const { data, error } = await supabase
-    .from('whitelabel_settings_history')
+    .from('smartcrm_whitelabel_settings_history')
     .select('id, config, created_at')
     .order('created_at', { ascending: false })
     .limit(limit);

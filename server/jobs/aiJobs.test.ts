@@ -12,7 +12,7 @@ function fakeSupabase(initial: any[] = []) {
       if (table === 'user_api_keys_openai') {
         return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) };
       }
-      expect(table).toBe('ai_jobs');
+      expect(table).toBe('smartcrm_ai_jobs');
       return {
         insert(values: any) {
           const row = { id: `job-${rows.size + 1}`, result: null, error: null, ...values };

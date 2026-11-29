@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-const TABLE = 'user_ui_preferences';
+const TABLE = 'smartcrm_user_ui_preferences';
 const DEBOUNCE_MS = 600;
 
 const cacheKey = (kind: string, key: string) => `ui-pref:${kind}:${key}`;
@@ -25,7 +25,7 @@ function writeCache(kind: string, key: string, value: unknown) {
 
 /**
  * Per-user UI state (record layouts, dashboard layouts, ...) stored as JSON in
- * `user_ui_preferences (user_id, kind, key, value)`.
+ * `smartcrm_user_ui_preferences (user_id, kind, key, value)`.
  * localStorage is an offline cache (read synchronously for the first render); writes are
  * debounced upserts. Signed-out users keep the cached value only.
  */

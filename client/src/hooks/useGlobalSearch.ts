@@ -83,7 +83,7 @@ export function useGlobalSearch(query: string, { delay = 200, limit = 20 } = {})
     }
     let cancelled = false;
     setLoading(true);
-    Promise.resolve(supabase.rpc('global_search', { q: debounced, lim: limit }))
+    Promise.resolve(supabase.rpc('smartcrm_global_search', { q: debounced, lim: limit }))
       .then(({ data, error }) => {
         if (cancelled) return;
         setResults(error ? [] : ((data as SearchResult[]) ?? []));

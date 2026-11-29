@@ -61,7 +61,7 @@ interface Access {
 
 async function loadAccess(db: Db, userId: string): Promise<Access> {
   const { data } = await db
-    .from('team_members')
+    .from('smartcrm_team_members')
     .select('owner_id, role_id')
     .eq('member_id', userId)
     .eq('status', 'active');
@@ -76,15 +76,15 @@ async function loadPerms(db: Db, userId: string, ownerId: string, access: Access
   const roleId = access.roleByOwner.get(ownerId);
   if (!roleId) return { perms: [] as ObjectPermRow[], fperms: [] as FieldPermRow[] };
   const [p, f] = await Promise.all([
-    db.from('role_object_permissions').select('object_type, can_read, can_create, can_update, can_delete').eq('role_id', roleId),
-    db.from('role_field_permissions').select('object_type, field, can_read, can_write').eq('role_id', roleId),
+    db.from('smartcrm_role_object_permissions').select('object_type, can_read, can_create, can_update, can_delete').eq('role_id', roleId),
+    db.from('smartcrm_role_field_permissions').select('object_type, field, can_read, can_write').eq('role_id', roleId),
   ]);
   return { perms: (p.data ?? []) as ObjectPermRow[], fperms: (f.data ?? []) as FieldPermRow[] };
 }
 
 async function findObject(db: Db, access: Access, ref: unknown) {
   if (typeof ref !== 'string' || !ref) return null;
-  let q = db.from('object_metadata').select('*').in('user_id', access.owners);
+  let q = db.from('smartcrm_data_objects').select('*').in('user_id', access.owners);
   q = isUuid(ref) ? q.eq('id', ref) : q.eq('name_plural', ref);
   const { data } = await q;
   const rows = (data ?? []) as any[];
@@ -95,7 +95,7 @@ async function findObject(db: Db, access: Access, ref: unknown) {
 router.get('/objects', handler(async (req, res, db) => {
   const userId = uid(req);
   const access = await loadAccess(db, userId);
-  const { data, error } = await db.from('object_metadata').select('*').in('user_id', access.owners).order('created_at');
+  const { data, error } = await db.from('smartcrm_data_objects').select('*').in('user_id', access.owners).order('created_at');
   if (error) return dbError(res, error);
   const visible: any[] = [];
   for (const o of data ?? []) {
@@ -109,7 +109,7 @@ router.get('/objects', handler(async (req, res, db) => {
 router.post('/objects', handler(async (req, res, db) => {
   const v = validateObjectInput(req.body);
   if (!v.ok) return res.status(400).json({ error: v.error });
-  const { data, error } = await db.from('object_metadata').insert({ ...v.value, user_id: uid(req), is_system: false }).select().single();
+  const { data, error } = await db.from('smartcrm_data_objects').insert({ ...v.value, user_id: uid(req), is_system: false }).select().single();
   if (error) return dbError(res, error);
   res.status(201).json({ object: data });
 }));
@@ -119,7 +119,7 @@ router.put('/objects/:id', handler(async (req, res, db) => {
   const v = validateObjectInput(req.body, true);
   if (!v.ok) return res.status(400).json({ error: v.error });
   if (Object.keys(v.value).length === 0) return res.status(400).json({ error: 'Nothing to update' });
-  const { data, error } = await db.from('object_metadata').update(v.value).eq('id', req.params.id).eq('user_id', uid(req)).select().maybeSingle();
+  const { data, error } = await db.from('smartcrm_data_objects').update(v.value).eq('id', req.params.id).eq('user_id', uid(req)).select().maybeSingle();
   if (error) return dbError(res, error);
   if (!data) return res.status(404).json({ error: 'Object not found' });
   res.json({ object: data });
@@ -127,7 +127,7 @@ router.put('/objects/:id', handler(async (req, res, db) => {
 
 router.delete('/objects/:id', handler(async (req, res, db) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
-  const { data, error } = await db.from('object_metadata').delete().eq('id', req.params.id).eq('user_id', uid(req)).eq('is_system', false).select('id');
+  const { data, error } = await db.from('smartcrm_data_objects').delete().eq('id', req.params.id).eq('user_id', uid(req)).eq('is_system', false).select('id');
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: 'Object not found' });
   res.json({ deleted: true });
@@ -144,7 +144,7 @@ router.get('/fields', handler(async (req, res, db) => {
   const userId = uid(req);
   const ref = req.query.object;
   if (isStandard(ref)) {
-    const { data, error } = await db.from('custom_field_definitions').select('*').eq('user_id', userId).eq('object_type', ref).order('position');
+    const { data, error } = await db.from('smartcrm_custom_field_definitions').select('*').eq('user_id', userId).eq('object_type', ref).order('position');
     if (error) return dbError(res, error);
     return res.json({ fields: (data ?? []).map(toStdField) });
   }
@@ -153,7 +153,7 @@ router.get('/fields', handler(async (req, res, db) => {
   if (!obj) return res.status(404).json({ error: 'Object not found' });
   const { perms, fperms } = await loadPerms(db, userId, obj.user_id, access);
   if (!canDo(perms, obj.id, 'read')) return res.status(403).json({ error: 'Forbidden' });
-  const { data, error } = await db.from('field_metadata').select('*').eq('object_id', obj.id).eq('user_id', obj.user_id).order('position');
+  const { data, error } = await db.from('smartcrm_data_fields').select('*').eq('object_id', obj.id).eq('user_id', obj.user_id).order('position');
   if (error) return dbError(res, error);
   res.json({ fields: (data ?? []).filter((f) => fieldAllowed(fperms, obj.id, f.name, 'read')) });
 }));
@@ -165,18 +165,18 @@ router.post('/fields', handler(async (req, res, db) => {
   const f = v.value;
   const ref = req.body.object;
   if (isStandard(ref)) {
-    const { count } = await db.from('custom_field_definitions').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('object_type', ref);
-    const { data, error } = await db.from('custom_field_definitions').insert({
+    const { count } = await db.from('smartcrm_custom_field_definitions').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('object_type', ref);
+    const { data, error } = await db.from('smartcrm_custom_field_definitions').insert({
       user_id: userId, object_type: ref, key: f.name, label: f.label, field_type: f.field_type,
       options: f.options, is_required: f.is_required, position: f.position ?? count ?? 0,
     }).select().single();
     if (error) return dbError(res, error);
     return res.status(201).json({ field: toStdField(data) });
   }
-  const obj = isUuid(ref) ? (await db.from('object_metadata').select('id').eq('id', ref).eq('user_id', userId).maybeSingle()).data : null;
+  const obj = isUuid(ref) ? (await db.from('smartcrm_data_objects').select('id').eq('id', ref).eq('user_id', userId).maybeSingle()).data : null;
   if (!obj) return res.status(404).json({ error: 'Object not found' });
-  const { count } = await db.from('field_metadata').select('id', { count: 'exact', head: true }).eq('object_id', obj.id);
-  const { data, error } = await db.from('field_metadata').insert({ ...f, object_id: obj.id, user_id: userId, position: f.position ?? count ?? 0 }).select().single();
+  const { count } = await db.from('smartcrm_data_fields').select('id', { count: 'exact', head: true }).eq('object_id', obj.id);
+  const { data, error } = await db.from('smartcrm_data_fields').insert({ ...f, object_id: obj.id, user_id: userId, position: f.position ?? count ?? 0 }).select().single();
   if (error) return dbError(res, error);
   res.status(201).json({ field: data });
 }));
@@ -185,7 +185,7 @@ router.post('/fields/reorder', handler(async (req, res, db) => {
   const userId = uid(req);
   const { object: ref, ids } = req.body ?? {};
   if (!Array.isArray(ids) || ids.length > 500 || !ids.every(isUuid)) return res.status(400).json({ error: 'ids must be an array of uuids' });
-  const table = isStandard(ref) ? 'custom_field_definitions' : 'field_metadata';
+  const table = isStandard(ref) ? 'smartcrm_custom_field_definitions' : 'smartcrm_data_fields';
   const scope = isStandard(ref) ? { col: 'object_type', val: ref } : { col: 'object_id', val: ref };
   if (!isStandard(ref) && !isUuid(ref)) return res.status(400).json({ error: 'Invalid object' });
   for (let i = 0; i < ids.length; i++) {
@@ -200,8 +200,8 @@ router.put('/fields/:id', handler(async (req, res, db) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
   const std = req.body?.object && isStandard(req.body.object);
   const existing = std
-    ? (await db.from('custom_field_definitions').select('field_type').eq('id', req.params.id).eq('user_id', userId).maybeSingle()).data
-    : (await db.from('field_metadata').select('field_type, is_system').eq('id', req.params.id).eq('user_id', userId).maybeSingle()).data;
+    ? (await db.from('smartcrm_custom_field_definitions').select('field_type').eq('id', req.params.id).eq('user_id', userId).maybeSingle()).data
+    : (await db.from('smartcrm_data_fields').select('field_type, is_system').eq('id', req.params.id).eq('user_id', userId).maybeSingle()).data;
   if (!existing) return res.status(404).json({ error: 'Field not found' });
   if ((existing as any).is_system) return res.status(403).json({ error: 'System fields cannot be edited' });
   // Field type and name are immutable (stored values depend on them).
@@ -213,11 +213,11 @@ router.put('/fields/:id', handler(async (req, res, db) => {
   if (Object.keys(changes).length === 0) return res.status(400).json({ error: 'Nothing to update' });
   if (std) {
     const { settings: _s, ...rest } = changes as any;
-    const { data, error } = await db.from('custom_field_definitions').update(rest).eq('id', req.params.id).eq('user_id', userId).select().single();
+    const { data, error } = await db.from('smartcrm_custom_field_definitions').update(rest).eq('id', req.params.id).eq('user_id', userId).select().single();
     if (error) return dbError(res, error);
     return res.json({ field: toStdField(data) });
   }
-  const { data, error } = await db.from('field_metadata').update(changes).eq('id', req.params.id).eq('user_id', userId).select().single();
+  const { data, error } = await db.from('smartcrm_data_fields').update(changes).eq('id', req.params.id).eq('user_id', userId).select().single();
   if (error) return dbError(res, error);
   res.json({ field: data });
 }));
@@ -225,9 +225,9 @@ router.put('/fields/:id', handler(async (req, res, db) => {
 router.delete('/fields/:id', handler(async (req, res, db) => {
   const userId = uid(req);
   if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
-  const table = isStandard(req.query.object) ? 'custom_field_definitions' : 'field_metadata';
+  const table = isStandard(req.query.object) ? 'smartcrm_custom_field_definitions' : 'smartcrm_data_fields';
   let q = db.from(table).delete().eq('id', req.params.id).eq('user_id', userId);
-  if (table === 'field_metadata') q = q.eq('is_system', false);
+  if (table === 'smartcrm_data_fields') q = q.eq('is_system', false);
   const { data, error } = await q.select('id');
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: 'Field not found' });
@@ -242,7 +242,7 @@ async function recordContext(req: Request, res: Response, db: Db, ref: unknown, 
   if (!obj) { res.status(404).json({ error: 'Object not found' }); return null; }
   const { perms, fperms } = await loadPerms(db, userId, obj.user_id, access);
   if (!canDo(perms, obj.id, action)) { res.status(403).json({ error: 'Forbidden' }); return null; }
-  const { data: fields } = await db.from('field_metadata').select('name, field_type, options, is_required').eq('object_id', obj.id).eq('user_id', obj.user_id);
+  const { data: fields } = await db.from('smartcrm_data_fields').select('name, field_type, options, is_required').eq('object_id', obj.id).eq('user_id', obj.user_id);
   return { userId, obj, ownerId: obj.user_id as string, perms, fperms, fields: (fields ?? []) as FieldDef[] };
 }
 
@@ -289,7 +289,7 @@ router.get('/records', handler(async (req, res, db) => {
     if (!cur) return res.status(400).json({ error: 'Invalid cursor' });
   }
   const fetchPage = (after: { created_at: string; id: string } | null, size: number, useSearchText: boolean) => {
-    let q: any = db.from('records').select('*').eq('object_id', ctx.obj.id).eq('user_id', ctx.ownerId).is('deleted_at', null);
+    let q: any = db.from('smartcrm_records').select('*').eq('object_id', ctx.obj.id).eq('user_id', ctx.ownerId).is('deleted_at', null);
     for (const c of filters.value) {
       q = c.operator === 'not.is' ? q.not(c.column, 'is', null) : q.filter(c.column, c.operator, c.value);
     }
@@ -341,13 +341,13 @@ router.post('/records', handler(async (req, res, db) => {
   if (!v.ok) return res.status(400).json({ error: v.error });
   const denied = writableOrError(ctx, v.value);
   if (denied) return res.status(403).json({ error: `No write permission on field ${denied}` });
-  const { data, error } = await db.from('records').insert({ object_id: ctx.obj.id, user_id: ctx.ownerId, data: v.value }).select().single();
+  const { data, error } = await db.from('smartcrm_records').insert({ object_id: ctx.obj.id, user_id: ctx.ownerId, data: v.value }).select().single();
   if (error) return dbError(res, error);
   res.status(201).json({ record: publicRecord(ctx, data) });
 }));
 
 async function loadRecord(db: Db, access: Access, id: string) {
-  const { data } = await db.from('records').select('*').eq('id', id).in('user_id', access.owners).is('deleted_at', null).maybeSingle();
+  const { data } = await db.from('smartcrm_records').select('*').eq('id', id).in('user_id', access.owners).is('deleted_at', null).maybeSingle();
   return data as any;
 }
 
@@ -364,7 +364,7 @@ router.put('/records/:id', handler(async (req, res, db) => {
   if (denied) return res.status(403).json({ error: `No write permission on field ${denied}` });
   const merged = { ...rec.data, ...v.value };
   for (const [k, val] of Object.entries(merged)) if (val === null) delete merged[k];
-  const { data, error } = await db.from('records').update({ data: merged }).eq('id', rec.id).eq('user_id', ctx.ownerId).select().single();
+  const { data, error } = await db.from('smartcrm_records').update({ data: merged }).eq('id', rec.id).eq('user_id', ctx.ownerId).select().single();
   if (error) return dbError(res, error);
   res.json({ record: publicRecord(ctx, data) });
 }));
@@ -376,7 +376,7 @@ router.delete('/records/:id', handler(async (req, res, db) => {
   if (!rec) return res.status(404).json({ error: 'Record not found' });
   const ctx = await recordContext(req, res, db, rec.object_id, 'delete');
   if (!ctx) return;
-  const { error } = await db.from('records').update({ deleted_at: new Date().toISOString() }).eq('id', rec.id).eq('user_id', ctx.ownerId);
+  const { error } = await db.from('smartcrm_records').update({ deleted_at: new Date().toISOString() }).eq('id', rec.id).eq('user_id', ctx.ownerId);
   if (error) return dbError(res, error);
   res.json({ deleted: true });
 }));
@@ -384,7 +384,7 @@ router.delete('/records/:id', handler(async (req, res, db) => {
 // ---------------------------------------------------------------- custom values on standard objects
 router.get('/custom-values/:objectType/:recordId', handler(async (req, res, db) => {
   if (!isStandard(req.params.objectType)) return res.status(400).json({ error: 'Unknown object type' });
-  const { data, error } = await db.from('custom_field_values').select('field_id, value')
+  const { data, error } = await db.from('smartcrm_custom_field_values').select('field_id, value')
     .eq('user_id', uid(req)).eq('object_type', req.params.objectType).eq('record_id', req.params.recordId);
   if (error) return dbError(res, error);
   res.json({ values: data ?? [] });
@@ -400,7 +400,7 @@ router.put('/custom-values/:objectType/:recordId', handler(async (req, res, db) 
   // The record must belong to the caller (legacy tables key ownership on profile_id).
   const owned = await db.from(objectType).select('id').eq('id', recordId).eq('profile_id', userId).maybeSingle();
   if (owned.error || !owned.data) return res.status(404).json({ error: 'Record not found' });
-  const { data: defs, error: defErr } = await db.from('custom_field_definitions').select('id, key, field_type, options').eq('user_id', userId).eq('object_type', objectType);
+  const { data: defs, error: defErr } = await db.from('smartcrm_custom_field_definitions').select('id, key, field_type, options').eq('user_id', userId).eq('object_type', objectType);
   if (defErr) return dbError(res, defErr);
   const byKey = new Map((defs ?? []).map((d: any) => [d.key, d]));
   const rows: any[] = [];
@@ -411,7 +411,7 @@ router.put('/custom-values/:objectType/:recordId', handler(async (req, res, db) 
     rows.push({ user_id: userId, object_type: objectType, record_id: recordId, field_id: (byKey.get(k) as any).id, value: val });
   }
   if (rows.length) {
-    const { error } = await db.from('custom_field_values').upsert(rows, { onConflict: 'object_type,record_id,field_id' });
+    const { error } = await db.from('smartcrm_custom_field_values').upsert(rows, { onConflict: 'object_type,record_id,field_id' });
     if (error) return dbError(res, error);
   }
   res.json({ updated: rows.length });
@@ -422,13 +422,13 @@ const roleName = (v: unknown) => (typeof v === 'string' && v.trim() && v.length 
 
 router.get('/roles', handler(async (req, res, db) => {
   const userId = uid(req);
-  const { data: roles, error } = await db.from('roles').select('*').eq('owner_id', userId).order('created_at');
+  const { data: roles, error } = await db.from('smartcrm_roles').select('*').eq('owner_id', userId).order('created_at');
   if (error) return dbError(res, error);
   const ids = (roles ?? []).map((r) => r.id);
   const [p, f] = ids.length
     ? await Promise.all([
-        db.from('role_object_permissions').select('*').in('role_id', ids),
-        db.from('role_field_permissions').select('*').in('role_id', ids),
+        db.from('smartcrm_role_object_permissions').select('*').in('role_id', ids),
+        db.from('smartcrm_role_field_permissions').select('*').in('role_id', ids),
       ])
     : [{ data: [] }, { data: [] }];
   res.json({
@@ -442,7 +442,7 @@ router.get('/roles', handler(async (req, res, db) => {
 
 /** Validates and normalises the permission arrays; object types must be standard objects or the owner's object ids. */
 async function parsePermissions(db: Db, userId: string, body: any) {
-  const { data: objs } = await db.from('object_metadata').select('id').eq('user_id', userId);
+  const { data: objs } = await db.from('smartcrm_data_objects').select('id').eq('user_id', userId);
   const allowed = new Set<string>([...STANDARD_OBJECTS, ...(objs ?? []).map((o: any) => o.id)]);
   const bool = (v: unknown) => v === true;
   const op = Array.isArray(body.objectPermissions) ? body.objectPermissions : [];
@@ -462,10 +462,10 @@ async function parsePermissions(db: Db, userId: string, body: any) {
 }
 
 async function savePermissions(db: Db, roleId: string, perms: { objectPermissions: ObjectPermRow[]; fieldPermissions: FieldPermRow[] }) {
-  await db.from('role_object_permissions').delete().eq('role_id', roleId);
-  await db.from('role_field_permissions').delete().eq('role_id', roleId);
-  if (perms.objectPermissions.length) await db.from('role_object_permissions').insert(perms.objectPermissions.map((p) => ({ ...p, role_id: roleId })));
-  if (perms.fieldPermissions.length) await db.from('role_field_permissions').insert(perms.fieldPermissions.map((p) => ({ ...p, role_id: roleId })));
+  await db.from('smartcrm_role_object_permissions').delete().eq('role_id', roleId);
+  await db.from('smartcrm_role_field_permissions').delete().eq('role_id', roleId);
+  if (perms.objectPermissions.length) await db.from('smartcrm_role_object_permissions').insert(perms.objectPermissions.map((p) => ({ ...p, role_id: roleId })));
+  if (perms.fieldPermissions.length) await db.from('smartcrm_role_field_permissions').insert(perms.fieldPermissions.map((p) => ({ ...p, role_id: roleId })));
 }
 
 router.post('/roles', handler(async (req, res, db) => {
@@ -474,7 +474,7 @@ router.post('/roles', handler(async (req, res, db) => {
   if (!name) return res.status(400).json({ error: 'name is required' });
   const perms = await parsePermissions(db, userId, req.body);
   if ('error' in perms) return res.status(400).json({ error: perms.error });
-  const { data, error } = await db.from('roles').insert({
+  const { data, error } = await db.from('smartcrm_roles').insert({
     owner_id: userId, name, description: typeof req.body.description === 'string' ? req.body.description.slice(0, 500) : null,
     is_default: req.body.is_default === true,
   }).select().single();
@@ -491,8 +491,8 @@ router.put('/roles/:id', handler(async (req, res, db) => {
   if (req.body?.description !== undefined) update.description = typeof req.body.description === 'string' ? req.body.description.slice(0, 500) : null;
   if (req.body?.is_default !== undefined) update.is_default = req.body.is_default === true;
   const { data: role, error } = Object.keys(update).length
-    ? await db.from('roles').update(update).eq('id', req.params.id).eq('owner_id', userId).select().maybeSingle()
-    : await db.from('roles').select().eq('id', req.params.id).eq('owner_id', userId).maybeSingle();
+    ? await db.from('smartcrm_roles').update(update).eq('id', req.params.id).eq('owner_id', userId).select().maybeSingle()
+    : await db.from('smartcrm_roles').select().eq('id', req.params.id).eq('owner_id', userId).maybeSingle();
   if (error) return dbError(res, error);
   if (!role) return res.status(404).json({ error: 'Role not found' });
   if (req.body?.objectPermissions !== undefined || req.body?.fieldPermissions !== undefined) {
@@ -505,7 +505,7 @@ router.put('/roles/:id', handler(async (req, res, db) => {
 
 router.delete('/roles/:id', handler(async (req, res, db) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
-  const { data, error } = await db.from('roles').delete().eq('id', req.params.id).eq('owner_id', uid(req)).select('id');
+  const { data, error } = await db.from('smartcrm_roles').delete().eq('id', req.params.id).eq('owner_id', uid(req)).select('id');
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: 'Role not found' });
   res.json({ deleted: true });
@@ -517,12 +517,12 @@ const MEMBER_STATUSES = ['active', 'disabled'];
 async function ownRole(db: Db, userId: string, roleId: unknown) {
   if (roleId === undefined || roleId === null) return { ok: true as const, roleId: null };
   if (!isUuid(roleId)) return { ok: false as const };
-  const { data } = await db.from('roles').select('id').eq('id', roleId).eq('owner_id', userId).maybeSingle();
+  const { data } = await db.from('smartcrm_roles').select('id').eq('id', roleId).eq('owner_id', userId).maybeSingle();
   return data ? { ok: true as const, roleId } : { ok: false as const };
 }
 
 router.get('/team', handler(async (req, res, db) => {
-  const { data, error } = await db.from('team_members').select('*, roles(name)').eq('owner_id', uid(req)).order('created_at');
+  const { data, error } = await db.from('smartcrm_team_members').select('*, roles:smartcrm_roles(name)').eq('owner_id', uid(req)).order('created_at');
   if (error) return dbError(res, error);
   res.json({ members: data ?? [] });
 }));
@@ -546,7 +546,7 @@ router.post('/team/invite', handler(async (req, res, db) => {
     memberId = invited.data.user?.id ?? null;
   }
   if (memberId === userId) return res.status(400).json({ error: 'You cannot invite yourself' });
-  const { data, error } = await db.from('team_members').upsert(
+  const { data, error } = await db.from('smartcrm_team_members').upsert(
     { owner_id: userId, member_id: memberId, email, role_id: role.roleId, status: 'active' },
     { onConflict: 'owner_id,email' }
   ).select().single();
@@ -568,7 +568,7 @@ router.put('/team/:id', handler(async (req, res, db) => {
     update.status = req.body.status;
   }
   if (!Object.keys(update).length) return res.status(400).json({ error: 'Nothing to update' });
-  const { data, error } = await db.from('team_members').update(update).eq('id', req.params.id).eq('owner_id', userId).select().maybeSingle();
+  const { data, error } = await db.from('smartcrm_team_members').update(update).eq('id', req.params.id).eq('owner_id', userId).select().maybeSingle();
   if (error) return dbError(res, error);
   if (!data) return res.status(404).json({ error: 'Member not found' });
   res.json({ member: data });
@@ -576,7 +576,7 @@ router.put('/team/:id', handler(async (req, res, db) => {
 
 router.delete('/team/:id', handler(async (req, res, db) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
-  const { data, error } = await db.from('team_members').delete().eq('id', req.params.id).eq('owner_id', uid(req)).select('id');
+  const { data, error } = await db.from('smartcrm_team_members').delete().eq('id', req.params.id).eq('owner_id', uid(req)).select('id');
   if (error) return dbError(res, error);
   if (!data?.length) return res.status(404).json({ error: 'Member not found' });
   res.json({ deleted: true });

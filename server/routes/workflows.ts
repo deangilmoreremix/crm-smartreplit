@@ -63,7 +63,7 @@ const toRun = (r: any) => ({
 /** Owner-scoped workflow lookup; null when missing or not owned. */
 async function findOwned(id: string, userId: string) {
   const { data, error } = await supabase
-    .from('workflows')
+    .from('smartcrm_wf_workflows')
     .select('*')
     .eq('id', id)
     .eq('user_id', userId)
@@ -75,7 +75,7 @@ async function findOwned(id: string, userId: string) {
 router.get('/', async (req: Request, res: Response) => {
   try {
     const { data, error } = await supabase
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .select('*')
       .eq('user_id', uid(req))
       .order('created_at', { ascending: false });
@@ -93,7 +93,7 @@ router.get('/:id', async (req: Request, res: Response) => {
     if (!workflow) return res.status(404).json({ error: 'Workflow not found' });
 
     const { data: steps } = await supabase
-      .from('workflow_actions')
+      .from('smartcrm_wf_actions')
       .select('*')
       .eq('workflow_id', req.params.id)
       .order('order_index');
@@ -112,7 +112,7 @@ router.post('/', async (req: Request, res: Response) => {
     }
 
     const { data: workflow, error: workflowError } = await supabase
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .insert({
         user_id: uid(req),
         name,
@@ -127,7 +127,7 @@ router.post('/', async (req: Request, res: Response) => {
 
     if (Array.isArray(steps) && steps.length > 0) {
       const { error: actionsError } = await supabase
-        .from('workflow_actions')
+        .from('smartcrm_wf_actions')
         .insert(toActionRows(workflow.id, steps));
       if (actionsError) throw actionsError;
     }
@@ -158,7 +158,7 @@ router.put('/:id', async (req: Request, res: Response) => {
     if (appSlug !== undefined) patch.trigger_config = { appSlug, objectType: appSlug };
 
     const { data: workflow, error: workflowError } = await supabase
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .update(patch)
       .eq('id', id)
       .eq('user_id', uid(req))
@@ -167,10 +167,10 @@ router.put('/:id', async (req: Request, res: Response) => {
     if (workflowError) throw workflowError;
 
     if (Array.isArray(steps)) {
-      await supabase.from('workflow_actions').delete().eq('workflow_id', id);
+      await supabase.from('smartcrm_wf_actions').delete().eq('workflow_id', id);
       if (steps.length > 0) {
         const { error: actionsError } = await supabase
-          .from('workflow_actions')
+          .from('smartcrm_wf_actions')
           .insert(toActionRows(id, steps));
         if (actionsError) throw actionsError;
       }
@@ -187,7 +187,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
   try {
     // workflow_actions / workflow_runs cascade on delete
     const { error } = await supabase
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .delete()
       .eq('id', req.params.id)
       .eq('user_id', uid(req));
@@ -205,7 +205,7 @@ router.get('/:id/runs', async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Workflow not found' });
     }
     const { data: runs, error } = await supabase
-      .from('workflow_runs')
+      .from('smartcrm_wf_runs')
       .select('*')
       .eq('workflow_id', req.params.id)
       .order('started_at', { ascending: false })

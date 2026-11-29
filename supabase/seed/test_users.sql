@@ -27,8 +27,8 @@
 --   or your entitlements table); the smoke test reports a SKIP when a route answers 403 for entitlement reasons.
 --
 -- CLEAN UP  delete from the seeded markers, e.g.
---   DELETE FROM public.contacts WHERE email LIKE 'seed-%@smartcrm-test.invalid';
---   DELETE FROM public.deals    WHERE title LIKE '[seed]%';   (same for tasks.title, notes.content, crm_companies.name)
+--   DELETE FROM public.smartcrm_contacts WHERE email LIKE 'seed-%@smartcrm-test.invalid';
+--   DELETE FROM public.smartcrm_deals    WHERE title LIKE '[seed]%';   (same for smartcrm_tasks.title, smartcrm_notes.content, smartcrm_crm_companies.name)
 -- =====================================================================================
 
 BEGIN;
@@ -97,31 +97,31 @@ BEGIN
     END IF;
 
     FOR n IN 1 .. 5 LOOP
-      IF pg_temp.seed_row('contacts', 'email', format('seed-%s-%s@smartcrm-test.invalid', tag, n), jsonb_build_object(
+      IF pg_temp.seed_row('smartcrm_contacts', 'email', format('seed-%s-%s@smartcrm-test.invalid', tag, n), jsonb_build_object(
           'first_name', format('Seed%s', n), 'last_name', format('Contact-%s', upper(tag)),
           'email', format('seed-%s-%s@smartcrm-test.invalid', tag, n),
           'phone', format('+1555010%s0%s', i, n), 'company', format('Seed Company %s', n),
           'status', 'active', 'source', 'seed', 'profile_id', uid)) THEN made := made + 1; END IF;
 
-      IF pg_temp.seed_row('deals', 'title', format('[seed] Deal %s-%s', upper(tag), n), jsonb_build_object(
+      IF pg_temp.seed_row('smartcrm_deals', 'title', format('[seed] Deal %s-%s', upper(tag), n), jsonb_build_object(
           'title', format('[seed] Deal %s-%s', upper(tag), n), 'value', n * 1500, 'stage', stages[n],
           'probability', n * 15, 'status', 'open', 'profile_id', uid)) THEN made := made + 1; END IF;
 
-      IF pg_temp.seed_row('tasks', 'title', format('[seed] Task %s-%s', upper(tag), n), jsonb_build_object(
+      IF pg_temp.seed_row('smartcrm_tasks', 'title', format('[seed] Task %s-%s', upper(tag), n), jsonb_build_object(
           'title', format('[seed] Task %s-%s', upper(tag), n), 'description', 'Seeded by supabase/seed/test_users.sql',
           'status', CASE WHEN n % 2 = 0 THEN 'completed' ELSE 'pending' END,
           'priority', (ARRAY['low', 'medium', 'high'])[1 + n % 3], 'profile_id', uid)) THEN made := made + 1; END IF;
     END LOOP;
 
     FOR n IN 1 .. 3 LOOP
-      IF pg_temp.seed_row('notes', 'content', format('[seed] Note %s-%s', upper(tag), n), jsonb_build_object(
+      IF pg_temp.seed_row('smartcrm_notes', 'content', format('[seed] Note %s-%s', upper(tag), n), jsonb_build_object(
           'title', format('Seed note %s', n), 'content', format('[seed] Note %s-%s', upper(tag), n),
           'body_text', format('[seed] Note %s-%s', upper(tag), n),
           'body_json', jsonb_build_object('type', 'doc', 'content', jsonb_build_array(jsonb_build_object(
               'type', 'paragraph', 'content', jsonb_build_array(jsonb_build_object('type', 'text', 'text', format('[seed] Note %s-%s', upper(tag), n)))))),
           'type', 'general', 'profile_id', uid)) THEN made := made + 1; END IF;
 
-      IF pg_temp.seed_row('crm_companies', 'name', format('[seed] Acme %s-%s', upper(tag), n), jsonb_build_object(
+      IF pg_temp.seed_row('smartcrm_crm_companies', 'name', format('[seed] Acme %s-%s', upper(tag), n), jsonb_build_object(
           'name', format('[seed] Acme %s-%s', upper(tag), n), 'domain', format('seed-%s-%s.example.com', tag, n),
           'industry', 'Software', 'user_id', uid)) THEN made := made + 1; END IF;
     END LOOP;

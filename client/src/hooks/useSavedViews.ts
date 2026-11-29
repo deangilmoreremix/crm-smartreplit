@@ -37,7 +37,7 @@ export function useSavedViews<F = Record<string, unknown>>(
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
-    let query = supabase.from('views').select('*').eq('object_type', objectType);
+    let query = supabase.from('smartcrm_saved_views').select('*').eq('object_type', objectType);
     if (viewType) query = query.eq('view_type', viewType);
     const { data, error: err } = await query.order('name');
     if (err) setError(err.message);
@@ -58,7 +58,7 @@ export function useSavedViews<F = Record<string, unknown>>(
         return null;
       }
       const { data, error: err } = await supabase
-        .from('views')
+        .from('smartcrm_saved_views')
         .insert({
           user_id: auth.user.id,
           object_type: objectType,
@@ -85,7 +85,7 @@ export function useSavedViews<F = Record<string, unknown>>(
   /** Overwrites the stored state (filters/sort/columns) of an existing view. */
   const updateView = useCallback(async (id: string, patch: Partial<SavedViewInput<F>>) => {
     setError(null);
-    const { data, error: err } = await supabase.from('views').update(patch).eq('id', id).select().single();
+    const { data, error: err } = await supabase.from('smartcrm_saved_views').update(patch).eq('id', id).select().single();
     if (err) {
       setError(err.message);
       return null;
@@ -97,7 +97,7 @@ export function useSavedViews<F = Record<string, unknown>>(
 
   const deleteView = useCallback(async (id: string) => {
     setError(null);
-    const { error: err } = await supabase.from('views').delete().eq('id', id);
+    const { error: err } = await supabase.from('smartcrm_saved_views').delete().eq('id', id);
     if (err) setError(err.message);
     else setViews((prev) => prev.filter((v) => v.id !== id));
   }, []);

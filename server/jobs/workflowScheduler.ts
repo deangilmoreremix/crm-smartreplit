@@ -57,10 +57,10 @@ export function computeNextRun(cron: string, from: Date): string | null {
  */
 export async function failStaleRuns(db: SupabaseClient, now: Date): Promise<number> {
   const cutoff = new Date(now.getTime() - STALE_RUN_MS).toISOString();
-  const { data: recent } = await db.from('workflow_run_waits').select('run_id').gte('resolved_at', cutoff).limit(500);
+  const { data: recent } = await db.from('smartcrm_wf_run_waits').select('run_id').gte('resolved_at', cutoff).limit(500);
   const active = [...new Set((recent || []).map((r: { run_id: string }) => r.run_id))];
   let q = db
-    .from('workflow_runs')
+    .from('smartcrm_wf_runs')
     .update({ status: 'failed', error: STALE_RUN_ERROR, finished_at: now.toISOString() })
     .eq('status', 'running')
     .lt('started_at', cutoff);
@@ -91,7 +91,7 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
   // 1. Workflows whose cron was set but next_run_at was never computed: initialise, do not run.
   try {
     const { data: fresh } = await db
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .select('id, schedule_cron')
       .eq('enabled', true)
       .not('schedule_cron', 'is', null)
@@ -100,7 +100,7 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
     for (const w of fresh || []) {
       const next = computeNextRun(w.schedule_cron, now);
       if (!next) continue;
-      await db.from('workflows').update({ next_run_at: next }).eq('id', w.id).is('next_run_at', null);
+      await db.from('smartcrm_wf_workflows').update({ next_run_at: next }).eq('id', w.id).is('next_run_at', null);
       stats.initialized++;
     }
   } catch (e: any) {
@@ -111,7 +111,7 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
   //    concurrent scheduler instance gets the row back, so a workflow never runs twice.
   try {
     const { data: due, error } = await db
-      .from('workflows')
+      .from('smartcrm_wf_workflows')
       .select('id, user_id, schedule_cron, next_run_at')
       .eq('enabled', true)
       .not('schedule_cron', 'is', null)
@@ -124,7 +124,7 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
       if (outOfTime()) break;
       const next = computeNextRun(w.schedule_cron, now);
       const { data: claimed } = await db
-        .from('workflows')
+        .from('smartcrm_wf_workflows')
         .update({ next_run_at: next })
         .eq('id', w.id)
         .eq('next_run_at', w.next_run_at)
@@ -163,7 +163,7 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
   try {
     const cutoff = new Date(now.getTime() - QUEUE_GRACE_MS).toISOString();
     const { data: events } = await db
-      .from('workflow_event_queue')
+      .from('smartcrm_wf_event_queue')
       .select('id, user_id, event_type, object_type, record_id, data')
       .eq('status', 'pending')
       .lte('created_at', cutoff)
@@ -172,7 +172,7 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
     for (const ev of events || []) {
       if (outOfTime()) break;
       const { data: claimed } = await db
-        .from('workflow_event_queue')
+        .from('smartcrm_wf_event_queue')
         .update({ status: 'processing' })
         .eq('id', ev.id)
         .eq('status', 'pending')
@@ -189,13 +189,13 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
           timestamp: new Date(),
         });
         await db
-          .from('workflow_event_queue')
+          .from('smartcrm_wf_event_queue')
           .update({ status: 'done', processed_at: new Date().toISOString() })
           .eq('id', ev.id);
         stats.drainedEvents++;
       } catch (e: any) {
         await db
-          .from('workflow_event_queue')
+          .from('smartcrm_wf_event_queue')
           .update({ status: 'failed', error: String(e?.message ?? e).slice(0, 500), processed_at: new Date().toISOString() })
           .eq('id', ev.id);
         stats.errors.push(`event ${ev.id}: ${e?.message ?? e}`);
@@ -210,9 +210,9 @@ export async function runSchedulerTick(deps: SchedulerDeps): Promise<TickStats> 
     const day = new Date(now.getTime() - 24 * 3600_000).toISOString();
     const week = new Date(now.getTime() - 7 * 24 * 3600_000).toISOString();
     await Promise.allSettled([
-      db.from('workflow_hook_usage').delete().lt('window_start', day),
-      db.from('api_key_usage').delete().lt('window_start', day),
-      db.from('workflow_event_queue').delete().in('status', ['done', 'skipped']).lt('created_at', week),
+      db.from('smartcrm_wf_hook_usage').delete().lt('window_start', day),
+      db.from('smartcrm_api_key_usage').delete().lt('window_start', day),
+      db.from('smartcrm_wf_event_queue').delete().in('status', ['done', 'skipped']).lt('created_at', week),
     ]);
   }
 
