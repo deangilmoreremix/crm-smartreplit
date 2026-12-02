@@ -47,9 +47,9 @@ const CATEGORIES = [
 ];
 
 const PRODUCT_TIERS = [
-  { value: 'smartcrm', label: 'SmartCRM (Base)' },
-  { value: 'sales_maximizer', label: 'Sales Maximizer' },
-  { value: 'ai_boost_unlimited', label: 'AI Boost Unlimited' },
+  { value: 'regular', label: 'Regular' },
+  { value: 'smartmarketer', label: 'Smart Marketer' },
+  { value: 'whitelabel', label: 'White Label' },
 ];
 
 export default function FeatureManagement() {
@@ -460,7 +460,7 @@ export default function FeatureManagement() {
 }
 
 function TierFeatureConfig({ features }: { features: Feature[] }) {
-  const [selectedTier, setSelectedTier] = useState('smartcrm');
+  const [selectedTier, setSelectedTier] = useState('regular');
   const { data: tierFeatures = [], isLoading } = useTierFeatures(selectedTier);
   const setTierFeatures = useSetTierFeatures();
   const { toast } = useToast();

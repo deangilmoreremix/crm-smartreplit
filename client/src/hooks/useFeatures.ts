@@ -56,9 +56,13 @@ export interface TierFeature {
 
 // Get all features (admin only)
 export function useFeatures(filters?: { category?: string; isEnabled?: boolean }) {
+  const params = new URLSearchParams();
+  if (filters?.category) params.set('category', filters.category);
+  if (filters?.isEnabled !== undefined) params.set('isEnabled', String(filters.isEnabled));
+  const qs = params.toString();
   return useQuery<Feature[]>({
     queryKey: ['/api/admin/features', filters],
-    enabled: true,
+    queryFn: () => apiRequest(`/api/admin/features${qs ? `?${qs}` : ''}`),
   });
 }
 
@@ -66,6 +70,7 @@ export function useFeatures(filters?: { category?: string; isEnabled?: boolean }
 export function useFeature(id: number) {
   return useQuery<Feature>({
     queryKey: ['/api/admin/features', id],
+    queryFn: () => apiRequest(`/api/admin/features/${id}`),
     enabled: !!id,
   });
 }
@@ -118,6 +123,7 @@ export function useDeleteFeature() {
 export function useTierFeatures(tier: string) {
   return useQuery<TierFeature[]>({
     queryKey: ['/api/admin/tier-features', tier],
+    queryFn: () => apiRequest(`/api/admin/tier-features/${encodeURIComponent(tier)}`),
     enabled: !!tier,
   });
 }
@@ -141,6 +147,7 @@ export function useSetTierFeatures() {
 export function useUserFeatures(userId: string) {
   return useQuery<UserFeatureOverride[]>({
     queryKey: ['/api/admin/users', userId, 'features'],
+    queryFn: () => apiRequest(`/api/admin/users/${userId}/features`),
     enabled: !!userId,
   });
 }
@@ -149,6 +156,7 @@ export function useUserFeatures(userId: string) {
 export function useEffectiveFeatures(userId: string) {
   return useQuery<EffectiveFeature[]>({
     queryKey: ['/api/admin/users', userId, 'features', 'effective'],
+    queryFn: () => apiRequest(`/api/admin/users/${userId}/features/effective`),
     enabled: !!userId,
   });
 }
@@ -206,6 +214,7 @@ export function useRemoveUserFeature() {
 export function useFeatureAccess(featureKey: string) {
   return useQuery<{ hasAccess: boolean; feature: EffectiveFeature | null }>({
     queryKey: ['/api/features/check', featureKey],
+    queryFn: () => apiRequest(`/api/features/check/${encodeURIComponent(featureKey)}`),
     enabled: !!featureKey,
   });
 }
@@ -214,6 +223,6 @@ export function useFeatureAccess(featureKey: string) {
 export function useFeatureUsage(filters?: { userId?: string; featureId?: number }) {
   return useQuery({
     queryKey: ['/api/admin/features/usage', filters],
-    enabled: true,
+    queryFn: () => apiRequest('/api/admin/features/usage'),
   });
 }
