@@ -924,3 +924,33 @@ export const insertDocumentSchema = createInsertSchema(documents).omit({
   id: true,
   createdAt: true,
 });
+
+// ---- Circle Prospecting ----
+export const prospectStatuses = ['prospect', 'contacted', 'engaged', 'qualified', 'converted'] as const;
+
+export const prospectCircles = pgTable('smartcrm_prospect_circles', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  name: text('name').notNull(),
+  industries: text('industries').array().notNull().default(sql`'{}'::text[]`),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const prospects = pgTable('smartcrm_prospects', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  circleId: uuid('circle_id').references(() => prospectCircles.id, { onDelete: 'set null' }),
+  name: text('name').notNull(),
+  company: text('company').notNull().default(''),
+  title: text('title').notNull().default(''),
+  location: text('location').notNull().default(''),
+  industry: text('industry').notNull().default(''),
+  connections: integer('connections').notNull().default(0),
+  engagement: decimal('engagement', { precision: 4, scale: 3 }).notNull().default('0'),
+  status: text('status').notNull().default('prospect'),
+  socialProfiles: jsonb('social_profiles').notNull().default({}),
+  lastActivityAt: timestamp('last_activity_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
