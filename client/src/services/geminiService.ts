@@ -165,7 +165,13 @@ export const useGemini = () => {
           prompt: `Analyze this sales deal and return JSON {"riskLevel": "low"|"medium"|"high", "keyInsights": string[], "recommendedActions": string[], "winProbability": number 0-100, "potentialBlockers": string[]}.
 Deal: ${JSON.stringify(dealData)}`,
         });
-        if (!data) throw new Error('The AI returned an unreadable response');
+        if (
+          !data ||
+          !['low', 'medium', 'high'].includes(data.riskLevel) ||
+          typeof data.winProbability !== 'number'
+        ) {
+          throw new Error('The AI returned an incomplete deal analysis');
+        }
         return {
           content: {
             riskLevel: data.riskLevel,
@@ -198,7 +204,9 @@ Deal: ${JSON.stringify(dealData)}`,
           prompt: `Analyze the health of this sales pipeline and return JSON {"healthScore": number 0-100, "keyInsights": string[], "bottlenecks": string[], "opportunities": string[], "forecastAccuracy": number 0-100}.
 Pipeline: ${JSON.stringify(pipelineData)}`,
         });
-        if (!data) throw new Error('The AI returned an unreadable response');
+        if (!data || typeof data.healthScore !== 'number') {
+          throw new Error('The AI returned an incomplete pipeline analysis');
+        }
         return {
           content: {
             healthScore: data.healthScore,

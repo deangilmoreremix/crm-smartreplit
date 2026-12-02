@@ -54,7 +54,7 @@ const ImageGeneratorContent: React.FC = () => {
         complexity,
         background,
         output_format: outputFormat,
-        ...(outputFormat === 'gif' ? { frame_count: frameCount } : {}),
+        ...(outputFormat === 'gif' ? { frame_count: Math.min(16, Math.max(2, Math.round(frameCount) || 9)) } : {}),
       });
 
       setGeneratedImageUrl(result.url);
@@ -71,7 +71,9 @@ const ImageGeneratorContent: React.FC = () => {
     if (generatedImageUrl) {
       const link = document.createElement('a');
       link.href = generatedImageUrl;
-      link.download = `generated-image-${Date.now()}.${outputFormat === 'jpeg' ? 'jpg' : outputFormat}`;
+      // Name the file from the image actually shown, not the current format setting
+      const type = /^data:image\/([a-z]+)/i.exec(generatedImageUrl)?.[1]?.toLowerCase() || 'png';
+      link.download = `generated-image-${Date.now()}.${type === 'jpeg' ? 'jpg' : type}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

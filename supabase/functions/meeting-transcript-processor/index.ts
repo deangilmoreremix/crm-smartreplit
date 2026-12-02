@@ -43,7 +43,7 @@ async function getUserFromToken(token: string) {
 }
 
 async function getOpenAIApiKey(supabase: ReturnType<typeof createClient>, userId: string): Promise<string> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('user_api_keys')
     .select('api_key')
     .eq('user_id', userId)
@@ -53,6 +53,7 @@ async function getOpenAIApiKey(supabase: ReturnType<typeof createClient>, userId
     .limit(1)
     .maybeSingle();
 
+  if (error) throw new Error(`Could not read the OpenAI API key: ${error.message}`);
   if (!data) throw new Error('OpenAI API key not configured');
   return data.api_key;
 }
@@ -114,9 +115,8 @@ Provide a JSON response with the following structure:
       outputText = result.choices[0].message?.content || '';
     }
 
-    if (!outputText) {
-      outputText = result.response || JSON.stringify(result);
-    }
+    // No text (for example a refusal): fail rather than parse the response envelope as an empty analysis
+    if (!outputText) throw new Error('The AI returned no analysis');
 
     let parsed: any;
     try {

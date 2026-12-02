@@ -41,6 +41,13 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
     setTimeout(() => setSaveSuccess(false), 2000);
   };
 
+  // AI results are usually Markdown, so Download keeps them as a .md file (Save writes plain .txt)
+  const handleDownload = () => {
+    if (!result) return;
+    const filename = generateFilename(resultTitle.toLowerCase().replace(/\s+/g, '-'), 'md');
+    saveToFile(result, filename, 'text/markdown');
+  };
+
   const handlePreview = () => {
     if (!result) return;
     const preview = window.open('', '_blank', 'width=800,height=600');
@@ -149,9 +156,9 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   {saveSuccess ? 'Saved!' : 'Save'}
                 </button>
                 <button
-                  onClick={handleSave}
+                  onClick={handleDownload}
                   className="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors ring-1 ring-gray-200"
-                  title="Download as text file"
+                  title="Download as Markdown file"
                 >
                   <Download className="h-4 w-4 mr-1" />
                   Download

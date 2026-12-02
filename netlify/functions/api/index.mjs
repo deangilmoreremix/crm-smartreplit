@@ -6067,6 +6067,9 @@ router4.post("/execute", async (req, res) => {
       return res.status(429).json({ error: "Rate limit exceeded for AI tools" });
     }
     const result = await executeCRMFunction(tool, parameters, userId);
+    if (result?.error) {
+      return res.status(422).json({ success: false, tool, error: result.error });
+    }
     res.json({ success: true, tool, result });
   } catch (error) {
     console.error("Tool execution error:", error);
@@ -6280,7 +6283,7 @@ async function executeCRMFunction(toolName, params, userId) {
             );
             results.push({
               action: action.type || action.tool,
-              success: true,
+              success: !actionResult?.error,
               result: actionResult
             });
           } catch (actionError) {

@@ -36,6 +36,38 @@ interface ContactStore {
   scoreContact: (id: string) => Promise<number>;
 }
 
+/**
+ * POST /api/contacts/:id/enrich. Enrichment runs as a background job (web search): repeat the request
+ * with the returned responseId every 2 s until it finishes. A 3-minute deadline aborts any request
+ * still in flight.
+ */
+export async function fetchContactEnrichment(id: string): Promise<{ response: Response; result: any }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 180_000);
+  try {
+    let responseId: string | undefined;
+    for (;;) {
+      const response = await fetch(`/api/contacts/${id}/enrich`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        signal: controller.signal,
+        ...(responseId ? { body: JSON.stringify({ responseId }) } : {}),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.status !== 202 || !result.pending) return { response, result };
+      responseId = result.responseId;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (controller.signal.aborted) throw new Error('Enrichment timed out. Please try again.');
+    }
+  } catch (error: any) {
+    if (error?.name === 'AbortError') throw new Error('Enrichment timed out. Please try again.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const useContactStore = create<ContactStore>((set, get) => ({
   // Contacts are loaded from the server (GET /api/contacts); no sample records are seeded
   contacts: {},
@@ -382,25 +414,7 @@ export const useContactStore = create<ContactStore>((set, get) => ({
 
   enrichContact: async (id: string) => {
     try {
-      // Enrichment runs as a background job (web search): repeat the request with the returned
-      // responseId every 2 s until it finishes (up to 3 minutes).
-      const deadline = Date.now() + 180_000;
-      let response: Response;
-      let result: any;
-      let responseId: string | undefined;
-      for (;;) {
-        response = await fetch(`/api/contacts/${id}/enrich`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          ...(responseId ? { body: JSON.stringify({ responseId }) } : {}),
-        });
-        result = await response.json().catch(() => ({}));
-        if (response.status !== 202 || !result.pending) break;
-        if (Date.now() > deadline) throw new Error('Enrichment timed out. Please try again.');
-        responseId = result.responseId;
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-      }
+      const { response, result } = await fetchContactEnrichment(id);
       if (!response.ok || !result.data) {
         throw new Error(result.message || result.error || `Enrichment failed (${response.status})`);
       }

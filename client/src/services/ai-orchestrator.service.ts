@@ -440,7 +440,7 @@ class AIOrchestrator {
   }
 
   private getCacheKey(request: AIRequest): string {
-    return `${request.type}_${JSON.stringify(request.data)}_${request.options?.provider || 'auto'}`;
+    return `${request.type}_${JSON.stringify(request.data)}_${JSON.stringify(request.context?.businessContext ?? null)}_${request.options?.provider || 'auto'}`;
   }
 
   private getCacheTTL(requestType: string): number {

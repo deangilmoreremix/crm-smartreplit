@@ -44,6 +44,14 @@ describe('aiToolsService on the Responses API', () => {
     expect(second.pending).toBeUndefined();
   });
 
+  it('a request with an unknown responseId only looks it up and never starts new AI work', async () => {
+    // Follow-up checks skip the rate limit, so a forged responseId must not be able to generate anything
+    retrieve.mockRejectedValue(new Error('No response found with id x'));
+    const result = await generateSalesForecast([{ value: 1 }], 'quarter', 'x');
+    expect(create).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ success: false, error: 'No response found with id x' });
+  });
+
   it('reports a failed background job as an error', async () => {
     retrieve.mockResolvedValue({ id: 'resp_2', status: 'failed', output: [] });
     const result = await generateSalesForecast([], 'quarter', 'resp_2');

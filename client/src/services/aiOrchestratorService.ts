@@ -1,5 +1,6 @@
 import { enhancedGeminiService } from './enhancedGeminiService';
 import { openAIService } from './openAIService';
+import { getModelById } from './aiModels';
 
 // Feature types for orchestration
 export type AIFeature =
@@ -786,12 +787,11 @@ class AIOrchestratorService {
    * Estimate cost based on model and tokens
    */
   private estimateCost(modelId: string, tokens: number): number {
-    const pricing: Record<string, number> = {
-      'gpt-6.2-sol': 0.0000001, // per input token
-      'gpt-6.2-astra': 0.000002, // per input token
-    };
-
-    return tokens * (pricing[modelId] || 0.0000015);
+    // Only the total token count is known, so price it at the average of the catalog's input and
+    // output rates (dollars per 1M tokens).
+    const pricing = getModelById(modelId)?.pricing;
+    if (!pricing) return 0;
+    return (tokens * (pricing.input + pricing.output)) / 2 / 1_000_000;
   }
 
   /**

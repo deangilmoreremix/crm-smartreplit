@@ -828,6 +828,10 @@ router.post('/execute', async (req, res) => {
     // Execute the tool by calling the appropriate CRM API
     const result = await executeCRMFunction(tool, parameters, userId);
 
+    // Tools report failures (including unreadable AI output) as { error } rather than throwing
+    if (result?.error) {
+      return res.status(422).json({ success: false, tool, error: result.error });
+    }
     res.json({ success: true, tool, result });
   } catch (error: any) {
     console.error('Tool execution error:', error);
@@ -1139,9 +1143,10 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
               { ...action.params, ...action.parameters, ...params.context },
               userId
             );
+            // Tools report failures as { error } rather than throwing
             results.push({
               action: action.type || action.tool,
-              success: true,
+              success: !actionResult?.error,
               result: actionResult,
             });
           } catch (actionError: any) {

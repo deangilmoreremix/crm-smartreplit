@@ -103,6 +103,13 @@ export async function waitForResponse(
   throw new Error('AI request timed out');
 }
 
+/**
+ * Maps a model ID or hint to the server tier. Astra (and older "advanced" IDs: gpt-6.1-sol, gpt-4o,
+ * gpt-4, gpt-4.1, o3, "pro") is the advanced tier; Sol and everything else uses the default tier.
+ */
+export const tierForModel = (model?: string): 'default' | 'advanced' =>
+  model && /astra|advanced|pro|6\.1-sol|^gpt-4o$|^gpt-4$|^gpt-4\.1$|^o3$/i.test(model) ? 'advanced' : 'default';
+
 export async function generateAI(options: GenerateOptions): Promise<GenerateResult> {
   const result = toResult(await postJSON('/api/ai/generate', options));
   if (options.background && result.responseId && result.status !== 'completed') {

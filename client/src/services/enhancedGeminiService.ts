@@ -1,5 +1,5 @@
 import { supabaseAIService, type AIModelConfig } from './supabaseAIService';
-import { generateAI, researchAI } from './aiGenerate';
+import { generateAI, researchAI, tierForModel } from './aiGenerate';
 
 interface GenerateContentRequest {
   prompt: string;
@@ -86,7 +86,7 @@ class EnhancedGeminiService {
   async generateContent(request: GenerateContentRequest): Promise<GenerateContentResponse> {
     const startTime = Date.now();
     // Model hints from callers ("...pro...") map to the advanced tier; the server picks the OpenAI model
-    const tier = request.model && /pro|sol|advanced/i.test(request.model) ? 'advanced' : 'default';
+    const tier = tierForModel(request.model);
 
     const result = await generateAI({
       prompt: request.prompt,
@@ -508,7 +508,7 @@ Provide a churn risk score (0-100) and specific recommendations to retain the cu
       // Structured Outputs: the score comes back as a number instead of being scraped from text
       const { data } = await generateAI({
         prompt,
-        tier: model && /luna/i.test(model) ? 'default' : 'advanced',
+        tier: model ? tierForModel(model) : 'advanced',
         maxTokens: 1000,
         schemaName: 'churn_risk',
         schema: {

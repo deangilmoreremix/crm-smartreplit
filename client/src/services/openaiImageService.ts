@@ -49,7 +49,7 @@ class OpenAIImageService {
         size,
         model,
         quality: options.quality,
-        n: options.n,
+        n: 1, // this method returns one image
         background: options.background,
         output_format: options.output_format,
         complexity: options.complexity,
