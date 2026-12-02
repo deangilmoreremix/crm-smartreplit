@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, pgEnum, unique } from 'drizzle-orm/pg-core';
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, pgEnum, unique, date } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import { createInsertSchema } from 'drizzle-zod';
 
@@ -992,4 +992,32 @@ export const formResponses = pgTable('smartcrm_form_responses', {
   answers: jsonb('answers').notNull().default({}),
   completed: boolean('completed').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---- Invoicing ----
+export const invoices = pgTable('smartcrm_invoices', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  invoiceNumber: text('invoice_number').notNull(),
+  clientName: text('client_name').notNull(),
+  clientEmail: text('client_email').notNull().default(''),
+  currency: text('currency').notNull().default('usd'),
+  status: text('status').notNull().default('draft'),
+  dueDate: date('due_date').notNull(),
+  notes: text('notes').notNull().default(''),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  paidAt: timestamp('paid_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({
+  numberUnique: unique('smartcrm_invoices_profile_id_invoice_number_key').on(t.profileId, t.invoiceNumber),
+}));
+
+export const invoiceItems = pgTable('smartcrm_invoice_items', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: uuid('invoice_id').references(() => invoices.id, { onDelete: 'cascade' }).notNull(),
+  description: text('description').notNull(),
+  quantity: decimal('quantity', { precision: 12, scale: 2 }).notNull().default('1'),
+  rateCents: integer('rate_cents').notNull().default(0),
+  position: integer('position').notNull().default(0),
 });

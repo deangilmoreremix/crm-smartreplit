@@ -36,6 +36,7 @@ import { registerFeatureManagementRoutes } from './featureManagement';
 import { registerProspectingRoutes } from './prospecting';
 import { registerVoiceProfileRoutes } from './voiceProfiles';
 import { registerFormRoutes } from './forms';
+import { registerInvoiceRoutes } from './invoices';
 
 export async function registerRoutes(app: Express): Promise<void> {
   // Register authentication routes
@@ -160,4 +161,5 @@ export async function registerRoutes(app: Express): Promise<void> {
   registerProspectingRoutes(app);
   registerVoiceProfileRoutes(app);
   registerFormRoutes(app);
+  registerInvoiceRoutes(app);
 }
