@@ -61,6 +61,9 @@ __export(schema_exports, {
   permissions: () => permissions,
   productTiers: () => productTiers,
   profiles: () => profiles,
+  prospectCircles: () => prospectCircles,
+  prospectStatuses: () => prospectStatuses,
+  prospects: () => prospects,
   relationMetadata: () => relationMetadata,
   resellerCreditTransactions: () => resellerCreditTransactions,
   resellerCredits: () => resellerCredits,
@@ -96,7 +99,7 @@ __export(schema_exports, {
 import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -893,6 +896,32 @@ var init_schema = __esm({
     insertDocumentSchema = createInsertSchema(documents).omit({
       id: true,
       createdAt: true
+    });
+    prospectStatuses = ["prospect", "contacted", "engaged", "qualified", "converted"];
+    prospectCircles = pgTable("smartcrm_prospect_circles", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      name: text("name").notNull(),
+      industries: text("industries").array().notNull().default(sql`'{}'::text[]`),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    prospects = pgTable("smartcrm_prospects", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      circleId: uuid("circle_id").references(() => prospectCircles.id, { onDelete: "set null" }),
+      name: text("name").notNull(),
+      company: text("company").notNull().default(""),
+      title: text("title").notNull().default(""),
+      location: text("location").notNull().default(""),
+      industry: text("industry").notNull().default(""),
+      connections: integer("connections").notNull().default(0),
+      engagement: decimal("engagement", { precision: 4, scale: 3 }).notNull().default("0"),
+      status: text("status").notNull().default("prospect"),
+      socialProfiles: jsonb("social_profiles").notNull().default({}),
+      lastActivityAt: timestamp("last_activity_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
     });
   }
 });
@@ -3659,9 +3688,9 @@ var validateSearchQuery = validate(
   })
 );
 var sanitizeInput = (req, res, next) => {
-  const sanitizeString = (str) => {
-    if (typeof str !== "string") return str;
-    return str.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/javascript:/gi, "").replace(/on\w+\s*=/gi, "").trim();
+  const sanitizeString = (str2) => {
+    if (typeof str2 !== "string") return str2;
+    return str2.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/javascript:/gi, "").replace(/on\w+\s*=/gi, "").trim();
   };
   const sanitizeObject = (obj) => {
     if (typeof obj === "string") {
@@ -15422,7 +15451,7 @@ function registerApiKeyRoutes(app2) {
       }
       const keys = await db.query.userApiKeys.findMany({
         where: eq10(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc13 }) => [desc13(userApiKeys2.createdAt)]
+        orderBy: (userApiKeys2, { desc: desc14 }) => [desc14(userApiKeys2.createdAt)]
       });
       const maskedKeys = keys.map((key) => ({
         ...key,
@@ -18510,6 +18539,218 @@ function registerFeatureManagementRoutes(app2) {
   }));
 }
 
+// server/routes/prospecting.ts
+import { and as and16, desc as desc13, eq as eq17 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/prospecting.ts
+var STATUSES = ["prospect", "contacted", "engaged", "qualified", "converted"];
+var str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var SOCIAL = ["linkedin", "twitter", "website"];
+var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function parseProspect(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = str(b.name, 120);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  for (const [key, max] of [["company", 120], ["title", 120], ["location", 120], ["industry", 80]]) {
+    if (b[key] !== void 0) {
+      const v = str(b[key], max);
+      if (v === void 0) return { error: `${key} must be text` };
+      out[key] = v;
+    }
+  }
+  if (b.connections !== void 0) {
+    if (!Number.isInteger(b.connections) || b.connections < 0 || b.connections > 1e6) {
+      return { error: "connections must be a whole number of 0 or more" };
+    }
+    out.connections = b.connections;
+  }
+  if (b.engagement !== void 0) {
+    const n = Number(b.engagement);
+    if (!Number.isFinite(n) || n < 0 || n > 1) return { error: "engagement must be between 0 and 1" };
+    out.engagement = n.toFixed(3);
+  }
+  if (b.status !== void 0) {
+    if (!STATUSES.includes(b.status)) return { error: `status must be one of ${STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.socialProfiles !== void 0) {
+    if (!b.socialProfiles || typeof b.socialProfiles !== "object" || Array.isArray(b.socialProfiles)) {
+      return { error: "socialProfiles must be an object" };
+    }
+    const social = {};
+    for (const k of SOCIAL) {
+      const v = str(b.socialProfiles[k], 300);
+      if (v) social[k] = v;
+    }
+    out.socialProfiles = social;
+  }
+  if (b.circleId !== void 0) {
+    if (b.circleId !== null && !(typeof b.circleId === "string" && UUID2.test(b.circleId))) {
+      return { error: "circleId must be a circle id or null" };
+    }
+    out.circleId = b.circleId;
+  }
+  return { value: out };
+}
+function parseCircle(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = str(b.name, 120);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  if (b.industries !== void 0) {
+    if (!Array.isArray(b.industries) || b.industries.length > 30 || !b.industries.every((i) => typeof i === "string")) {
+      return { error: "industries must be a list of text" };
+    }
+    out.industries = Array.from(new Set(b.industries.map((i) => i.trim().slice(0, 80)).filter(Boolean)));
+  }
+  return { value: out };
+}
+var DAY = 24 * 60 * 60 * 1e3;
+var avg = (rows) => rows.length ? rows.reduce((s, r) => s + Number(r.engagement), 0) / rows.length : 0;
+function growth(rows, now = /* @__PURE__ */ new Date()) {
+  const t = now.getTime();
+  const recent = rows.filter((r) => t - r.createdAt.getTime() < 30 * DAY).length;
+  const before = rows.filter((r) => t - r.createdAt.getTime() >= 30 * DAY && t - r.createdAt.getTime() < 60 * DAY).length;
+  return before === 0 ? null : (recent - before) / before;
+}
+function prospectStats(rows, circleCount, now = /* @__PURE__ */ new Date()) {
+  const total = rows.length;
+  return {
+    totalProspects: total,
+    activeCircles: circleCount,
+    conversionRate: total ? rows.filter((r) => r.status === "converted").length / total : 0,
+    engagementRate: avg(rows),
+    monthlyGrowth: growth(rows, now)
+  };
+}
+function circleSummary(circle, rows, now = /* @__PURE__ */ new Date()) {
+  const members = rows.filter((r) => r.circleId === circle.id);
+  return {
+    id: circle.id,
+    name: circle.name,
+    industries: circle.industries,
+    members: members.length,
+    connections: members.reduce((s, r) => s + r.connections, 0),
+    engagement: avg(members),
+    growth: growth(members, now)
+  };
+}
+
+// server/routes/prospecting.ts
+var noDb5 = (res) => res.status(503).json({ error: "Database not configured" });
+var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var toApiProspect = (p) => ({
+  id: p.id,
+  name: p.name,
+  company: p.company,
+  title: p.title,
+  location: p.location,
+  industry: p.industry,
+  connections: p.connections,
+  engagement: Number(p.engagement),
+  lastActivity: (p.lastActivityAt ?? p.createdAt).toISOString(),
+  status: p.status,
+  socialProfiles: p.socialProfiles ?? {},
+  circleId: p.circleId
+});
+function registerProspectingRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return noDb5(res);
+      await h(req, res);
+    } catch (error) {
+      console.error("Prospecting error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idParam = (req, res) => {
+    if (!UUID3.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return null;
+    }
+    return req.params.id;
+  };
+  const ownCircle = async (profileId, circleId) => (await db.select({ id: prospectCircles.id }).from(prospectCircles).where(and16(eq17(prospectCircles.id, circleId), eq17(prospectCircles.profileId, profileId)))).length > 0;
+  app2.get("/api/prospects", auth, guard(async (req, res) => {
+    const rows = await db.select().from(prospects).where(eq17(prospects.profileId, req.userId)).orderBy(desc13(prospects.createdAt));
+    res.json(rows.map(toApiProspect));
+  }));
+  app2.post("/api/prospects", auth, guard(async (req, res) => {
+    const parsed = parseProspect(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (parsed.value.circleId && !await ownCircle(req.userId, parsed.value.circleId)) {
+      return res.status(404).json({ error: "Circle not found" });
+    }
+    const [row] = await db.insert(prospects).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(toApiProspect(row));
+  }));
+  app2.patch("/api/prospects/:id", auth, guard(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const parsed = parseProspect(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    if (parsed.value.circleId && !await ownCircle(req.userId, parsed.value.circleId)) {
+      return res.status(404).json({ error: "Circle not found" });
+    }
+    const touchedActivity = parsed.value.status !== void 0 ? { lastActivityAt: /* @__PURE__ */ new Date() } : {};
+    const [row] = await db.update(prospects).set({ ...parsed.value, ...touchedActivity, updatedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(prospects.id, id), eq17(prospects.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Prospect not found" });
+    res.json(toApiProspect(row));
+  }));
+  app2.delete("/api/prospects/:id", auth, guard(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const removed = await db.delete(prospects).where(and16(eq17(prospects.id, id), eq17(prospects.profileId, req.userId))).returning({ id: prospects.id });
+    if (!removed.length) return res.status(404).json({ error: "Prospect not found" });
+    res.json({ success: true });
+  }));
+  app2.get("/api/circles", auth, guard(async (req, res) => {
+    const circles = await db.select().from(prospectCircles).where(eq17(prospectCircles.profileId, req.userId)).orderBy(desc13(prospectCircles.createdAt));
+    const rows = await db.select().from(prospects).where(eq17(prospects.profileId, req.userId));
+    res.json(circles.map((c) => circleSummary(c, rows)));
+  }));
+  app2.post("/api/circles", auth, guard(async (req, res) => {
+    const parsed = parseCircle(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(prospectCircles).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(circleSummary(row, []));
+  }));
+  app2.patch("/api/circles/:id", auth, guard(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const parsed = parseCircle(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(prospectCircles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(prospectCircles.id, id), eq17(prospectCircles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Circle not found" });
+    const members = await db.select().from(prospects).where(and16(eq17(prospects.profileId, req.userId), eq17(prospects.circleId, id)));
+    res.json(circleSummary(row, members));
+  }));
+  app2.delete("/api/circles/:id", auth, guard(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const removed = await db.delete(prospectCircles).where(and16(eq17(prospectCircles.id, id), eq17(prospectCircles.profileId, req.userId))).returning({ id: prospectCircles.id });
+    if (!removed.length) return res.status(404).json({ error: "Circle not found" });
+    res.json({ success: true });
+  }));
+  app2.get("/api/prospecting/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(prospects).where(eq17(prospects.profileId, req.userId));
+    const circles = await db.select({ id: prospectCircles.id }).from(prospectCircles).where(eq17(prospectCircles.profileId, req.userId));
+    res.json(prospectStats(rows, circles.length));
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app2) {
   console.log("Registering auth routes at /api/auth");
@@ -18570,6 +18811,7 @@ async function registerRoutes(app2) {
   console.log("Registering lead automation routes");
   registerLeadAutomationRoutes(app2);
   registerFeatureManagementRoutes(app2);
+  registerProspectingRoutes(app2);
 }
 
 // server/log.ts
