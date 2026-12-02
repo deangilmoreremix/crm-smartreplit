@@ -1,10 +1,8 @@
-import { generateAI } from './aiGenerate';
+import { generateAI, tierForModel } from './aiGenerate';
 
 // Chat goes through the server (POST /api/ai/generate) with the user's own OpenAI key. It previously
 // streamed from api.openai.com in the browser with a key nothing ever set. The server response is not
 // streamed: the full reply is delivered as a single chunk/token.
-const tierFor = (model: string): 'default' | 'advanced' =>
-  /sol|^gpt-4o$|^gpt-4$|^gpt-4\.1$|^o3$/.test(model) ? 'advanced' : 'default';
 
 export const useOpenAIStream = () => {
   const streamChat = async (
@@ -12,7 +10,7 @@ export const useOpenAIStream = () => {
     onChunk: (chunk: string) => void,
     onComplete: () => void,
     onError: (error: Error) => void,
-    model: string = 'gpt-6-luna'
+    model: string = 'gpt-6.2-sol'
   ) => {
     try {
       const system = messages
@@ -23,7 +21,7 @@ export const useOpenAIStream = () => {
         .filter((m) => m.role !== 'system')
         .map((m) => `${m.role}: ${m.content}`)
         .join('\n\n');
-      const { content } = await generateAI({ prompt, system: system || undefined, tier: tierFor(model), maxTokens: 1000 });
+      const { content } = await generateAI({ prompt, system: system || undefined, tier: tierForModel(model), maxTokens: 1000 });
       if (content) onChunk(content);
       onComplete();
     } catch (error) {
@@ -35,12 +33,12 @@ export const useOpenAIStream = () => {
     userMessage: string,
     systemPrompt: string,
     onToken: (token: string) => void,
-    model: string = 'gpt-6-luna'
+    model: string = 'gpt-6.2-sol'
   ): Promise<string> => {
     const { content } = await generateAI({
       prompt: userMessage,
       system: systemPrompt,
-      tier: tierFor(model),
+      tier: tierForModel(model),
       maxTokens: 2000,
     });
     if (content) onToken(content);
