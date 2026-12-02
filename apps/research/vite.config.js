@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import federation from '@originjs/vite-plugin-federation'
+import { federation } from '@module-federation/vite'
 
 export default defineConfig({
   plugins: [
@@ -25,7 +25,6 @@ export default defineConfig({
     rollupOptions: {
       external: [],
       output: {
-        format: 'systemjs',
         entryFileNames: 'assets/remoteEntry.js',
         minifyInternalExports: false,
         assetFileNames: 'assets/[name].[hash][extname]',
