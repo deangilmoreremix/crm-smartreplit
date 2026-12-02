@@ -4,19 +4,20 @@ import {
   useSharedModuleState,
 } from '../utils/moduleFederationOrchestrator';
 import { useRemoteComponent } from '../utils/dynamicModuleFederation';
+import ContactsBoard from './twenty/ContactsBoard';
 
 const ENABLE_MFE = import.meta.env.VITE_ENABLE_MFE === 'true';
-const USE_IFRAME_FALLBACK = import.meta.env.VITE_USE_IFRAME_FALLBACK !== 'false'; // Allow iframe fallback
+const USE_IFRAME_FALLBACK = import.meta.env.VITE_USE_IFRAME_FALLBACK !== 'false'; // Allow local fallback
 
 // Remote configuration - Note: contacts.smartcrm.vip exposes 'ContactsApp'
 const CONTACTS_REMOTE_URL = 'https://contacts.smartcrm.vip';
 const CONTACTS_SCOPE = 'ContactsApp';
 const CONTACTS_MODULE = './ContactsApp'; // Actual exposed module name
 
-// Iframe fallback component - loads the contacts app directly
-const ContactsIframeFallback: React.FC<{ showHeader?: boolean }> = ({ showHeader = false }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-
+// Local fallback - the host's own contacts board. The remote can't be embedded in an
+// iframe (contacts.smartcrm.vip sends X-Frame-Options: DENY), so render the local
+// implementation whenever the module can't be loaded.
+const ContactsLocalFallback: React.FC<{ showHeader?: boolean }> = ({ showHeader = false }) => {
   return (
     <div className="h-full w-full flex flex-col">
       {showHeader && (
@@ -24,23 +25,8 @@ const ContactsIframeFallback: React.FC<{ showHeader?: boolean }> = ({ showHeader
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Contacts</h2>
         </div>
       )}
-      <div className="flex-1 relative">
-        {!isLoaded && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-gray-900 z-10">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-gray-600 dark:text-gray-400">Loading Contacts...</p>
-            </div>
-          </div>
-        )}
-        <iframe
-          src={`${CONTACTS_REMOTE_URL}?embedded=true`}
-          className={`w-full h-full border-0 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
-          onLoad={() => setIsLoaded(true)}
-          title="Remote Contacts Application"
-          // Note: CSP on remote may block this - check headers
-          style={{ minHeight: '500px' }}
-        />
+      <div className="flex-1 overflow-auto">
+        <ContactsBoard />
       </div>
     </div>
   );
@@ -114,14 +100,14 @@ const ModuleFederationContactsContainer: React.FC<ModuleFederationContactsProps>
   // If MFE is disabled, try iframe fallback or show local fallback
   if (!ENABLE_MFE) {
     if (USE_IFRAME_FALLBACK) {
-      return <ContactsIframeFallback showHeader={showHeader} />;
+      return <ContactsLocalFallback showHeader={showHeader} />;
     }
     return <LocalContactsFallback />;
   }
 
   // If MFE failed but we have iframe fallback enabled, use it
   if (error && USE_IFRAME_FALLBACK) {
-    return <ContactsIframeFallback showHeader={showHeader} />;
+    return <ContactsLocalFallback showHeader={showHeader} />;
   }
 
   if (error) {
