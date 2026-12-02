@@ -5,6 +5,7 @@ import { productTiers } from '../../shared/schema';
 import { requireAuth } from './auth';
 import { requireEntitlement } from '../middleware/entitlements';
 import { FeatureKey } from '../types/entitlements';
+import { CreditService, bonusFor } from '../services/creditService';
 
 const requireEnv = (name: string): string => {
   const value = process.env[name];
@@ -235,6 +236,86 @@ router.get('/plans', async (req: Request, res: Response) => {
     res.json({ plans });
   } catch (error: any) {
     res.status(500).json({ error: 'Failed to get plans' });
+  }
+});
+
+/**
+ * GET /api/billing/credit-packages
+ * Credit packages the owner has set up (active pay-per-use plans), each with its bonus credits
+ */
+router.get('/credit-packages', async (_req: Request, res: Response) => {
+  try {
+    res.json({ packages: await CreditService.getCreditPackages() });
+  } catch (error: any) {
+    console.error('Error loading credit packages:', error);
+    res.status(500).json({ error: 'Failed to load credit packages' });
+  }
+});
+
+/**
+ * POST /api/billing/purchase-credits  { planId, stripePaymentMethodId }
+ * Charges the card for the package and adds its credits plus bonus. A payment that was already
+ * credited is never credited twice.
+ */
+router.post('/purchase-credits', async (req: Request, res: Response) => {
+  const userId = (req as any).userId as string;
+  const { planId, stripePaymentMethodId } = req.body ?? {};
+  if (typeof planId !== 'string' || typeof stripePaymentMethodId !== 'string' || !planId || !stripePaymentMethodId) {
+    return res.status(400).json({ error: 'planId and stripePaymentMethodId are required' });
+  }
+
+  try {
+    const pkg = (await CreditService.getCreditPackages()).find((p) => p.id === planId);
+    if (!pkg || !pkg.basePriceCents || !pkg.credits) {
+      return res.status(404).json({ error: 'That credit package is not available' });
+    }
+
+    const stripeClient = await getStripe();
+    if (!stripeClient) {
+      return res.status(503).json({ error: 'Payments are not configured yet, so nothing was charged' });
+    }
+
+    let intent;
+    try {
+      intent = await stripeClient.paymentIntents.create(
+        {
+          amount: pkg.basePriceCents,
+          currency: 'usd',
+          payment_method: stripePaymentMethodId,
+          confirm: true,
+          automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
+          description: `${pkg.displayName} credit package`,
+          metadata: { userId, planId },
+        },
+        { idempotencyKey: `credits-${userId}-${planId}-${stripePaymentMethodId}` }
+      );
+    } catch (error: any) {
+      return res.status(402).json({ error: error?.message || 'The card was declined' });
+    }
+    if (intent.status !== 'succeeded') {
+      return res.status(402).json({ error: 'The payment could not be completed. Try another card.' });
+    }
+
+    const already = await CreditService.findPurchaseByStripeId(intent.id);
+    if (already) return res.json({ success: true, alreadyCredited: true, transactionId: already.id });
+
+    try {
+      const result = await CreditService.purchaseCredits({
+        userId,
+        planId,
+        stripeTransactionId: intent.id,
+        bonusCredits: bonusFor(pkg.credits),
+      });
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      console.error(`Payment ${intent.id} succeeded but crediting failed:`, error);
+      return res.status(500).json({
+        error: `Your card was charged but the credits could not be added. Contact support with reference ${intent.id}.`,
+      });
+    }
+  } catch (error: any) {
+    console.error('Error purchasing credits:', error);
+    res.status(500).json({ error: 'Failed to purchase credits' });
   }
 });
 

@@ -398,3 +398,16 @@ Every AI route file (`ai`, `aiSalesTools`, `aiCommunication`, `aiContent`, `aiPr
 
 ### Known, not fixed
 * `/api/workflows` writes columns the live `smartcrm_workflows` table does not have.
+
+## Backends built for the six pages (2026-12-02), every page kept whole and only wired up
+| Page | Routes | Tables (labelled, RLS) | Notes |
+|---|---|---|---|
+| Feature Management | `/api/admin/features*`, `/api/admin/tier-features/:tier`, `/api/admin/users/:id/features*`, `/api/features/check/:key` | `smartcrm_features`, `smartcrm_user_features` (new columns), `smartcrm_package_features` | Super admin only, except the check. Catalog seeded from the 41 feature keys the packages already use. The client hooks only fetched `queryKey[0]`; they now pass full URLs. |
+| Circle Prospecting | `/api/prospects`, `/api/circles`, `/api/prospecting/stats` | `smartcrm_prospects`, `smartcrm_prospect_circles` | AI accuracy shows a dash (not measured). |
+| Voice Profiles | `/api/voice/profiles*`, `/api/voice/stats` | `smartcrm_voice_profiles` | Test speaks with the browser's voices; Voice Studio records and measures a take. Quality scores show a dash. |
+| Forms | `/api/forms*`, public `/api/public/forms/:id[/responses]`, page `/f/:formId` | `smartcrm_forms`, `smartcrm_form_responses` | Public submit is rate limited and checks answers against the form. |
+| Invoicing | `/api/invoices*` | `smartcrm_invoices`, `smartcrm_invoice_items` | Cents, totals from items, overdue derived. Nothing emails the client or takes payment. |
+| Billing credits | `/api/billing/credit-packages`, `/api/billing/purchase-credits` | existing `usage_plans`, `user_credits`, `credit_transactions` | Stripe PaymentIntent from the saved payment method; plan credits plus the advertised 25% bonus are added once per payment. |
+
+Owner items: `STRIPE_SECRET_KEY` in Netlify and at least one active `usage_plans` row (billing_type `pay_per_use`, `limits.credits`, `base_price_cents`) before packages appear; `DATABASE_URL`; a Netlify deploy of `main`.
+Still without handlers (kept as they were): the AI Tools and Settings tab controls on Forms, Invoicing, Voice Profiles and Circle Prospecting.
