@@ -11,7 +11,7 @@ import RemoteAIGoalsLoader, { AGENCY_REMOTE_URL } from '../RemoteAIGoalsLoader';
 import { EntitlementContext } from '../../contexts/EntitlementContext';
 import { buildRefreshUrl, remoteAppManager } from '../../utils/remoteAppManager';
 
-const WL_ORIGIN = 'https://white-label.smartcrm.vip';
+const WL_ORIGIN = 'https://whitelabelplatformmanagement.netlify.app';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -35,7 +35,7 @@ describe('RemoteWhiteLabelLoader', () => {
     expect(screen.getByTestId('remote-embed-fallback')).toBeTruthy();
     expect(screen.getByText('Retry')).toBeTruthy();
     const link = screen.getByText('Open in new tab') as HTMLAnchorElement;
-    expect(link.href).toContain('white-label.smartcrm.vip');
+    expect(link.href).toContain('whitelabelplatformmanagement.netlify.app');
     // Retry goes back to loading and remounts the iframe
     fireEvent.click(screen.getByText('Retry'));
     expect(screen.queryByTestId('remote-embed-fallback')).toBeNull();

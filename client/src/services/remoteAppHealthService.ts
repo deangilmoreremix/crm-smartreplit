@@ -18,7 +18,7 @@ class RemoteAppHealthService {
     { name: 'Remote Contacts', url: 'https://contacts.smartcrm.vip' },
     { name: 'FunnelCraft AI', url: 'https://agency.smartcrm.vip' },
     { name: 'ContentAI', url: 'https://calendar.smartcrm.vip' },
-    { name: 'White Label Platform', url: 'https://white-label.smartcrm.vip' },
+    { name: 'White Label Platform', url: 'https://whitelabelplatformmanagement.netlify.app' },
     { name: 'SmartCRM Closer', url: 'https://analytics.smartcrm.vip' },
   ];
 

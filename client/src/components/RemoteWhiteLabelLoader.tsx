@@ -7,8 +7,9 @@ import { useTheme } from '../contexts/ThemeContext';
 import { EntitlementContext } from '../contexts/EntitlementContext';
 import { canAccessFeature, FeatureKey } from '../types/entitlements';
 
+// white-label.smartcrm.vip has no DNS record; default to the Netlify site until it does.
 export const WHITE_LABEL_REMOTE_URL: string =
-  import.meta.env.VITE_WHITE_LABEL_REMOTE_URL || 'https://white-label.smartcrm.vip';
+  import.meta.env.VITE_WHITE_LABEL_REMOTE_URL || 'https://whitelabelplatformmanagement.netlify.app';
 const REMOTE_URL = WHITE_LABEL_REMOTE_URL;
 const IFRAME_ID = 'wl-remote-iframe';
 const IFRAME_ORIGIN = getOrigin(REMOTE_URL);

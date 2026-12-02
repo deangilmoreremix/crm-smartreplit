@@ -2204,15 +2204,19 @@ var init_runner = __esm({
 // server/services/creditService.ts
 var creditService_exports = {};
 __export(creditService_exports, {
-  CreditService: () => CreditService
+  CREDIT_BONUS_RATE: () => CREDIT_BONUS_RATE,
+  CreditService: () => CreditService,
+  bonusFor: () => bonusFor
 });
-import { eq as eq6, and as and5, desc as desc5 } from "drizzle-orm";
-var CreditService;
+import { eq as eq3, and as and2, desc as desc2 } from "drizzle-orm";
+var CREDIT_BONUS_RATE, bonusFor, CreditService;
 var init_creditService = __esm({
   "server/services/creditService.ts"() {
     "use strict";
     init_db();
     init_schema();
+    CREDIT_BONUS_RATE = 0.25;
+    bonusFor = (credits) => Math.floor(credits * CREDIT_BONUS_RATE);
     CreditService = class {
       /**
        * Get user's credit balance
@@ -2220,7 +2224,7 @@ var init_creditService = __esm({
       static async getCreditBalance(userId, tx) {
         const dbClient = tx || db;
         try {
-          const credits = await dbClient.select().from(userCredits).where(eq6(userCredits.userId, userId)).limit(1);
+          const credits = await dbClient.select().from(userCredits).where(eq3(userCredits.userId, userId)).limit(1);
           if (credits.length === 0) {
             const newCredits = {
               userId,
@@ -2253,16 +2257,18 @@ var init_creditService = __esm({
        */
       static async purchaseCredits(data) {
         return await db.transaction(async (tx) => {
-          const plan = await tx.select().from(usagePlans).where(eq6(usagePlans.id, data.planId)).limit(1);
+          const plan = await tx.select().from(usagePlans).where(eq3(usagePlans.id, data.planId)).limit(1);
           if (plan.length === 0) {
             throw new Error(`Plan ${data.planId} not found`);
           }
           const planData = plan[0];
           const limits = planData.limits;
-          const creditAmount = limits?.credits || 0;
-          if (!creditAmount || typeof creditAmount !== "number") {
+          const baseCredits = limits?.credits || 0;
+          if (!baseCredits || typeof baseCredits !== "number") {
             throw new Error(`Plan ${data.planId} does not define credit amount`);
           }
+          const bonus = data.bonusCredits && data.bonusCredits > 0 ? Math.floor(data.bonusCredits) : 0;
+          const creditAmount = baseCredits + bonus;
           const currentBalance = await this.getCreditBalance(data.userId, tx);
           const newTotalCredits = currentBalance.totalCredits + creditAmount;
           const newAvailableCredits = currentBalance.availableCredits + creditAmount;
@@ -2285,7 +2291,7 @@ var init_creditService = __esm({
             userId: data.userId,
             type: "purchase",
             amount: creditAmount.toString(),
-            description: `Purchased ${creditAmount} credits (${planData.displayName})`,
+            description: `Purchased ${baseCredits} credits${bonus ? ` + ${bonus} bonus` : ""} (${planData.displayName})`,
             balanceBefore: currentBalance.availableCredits.toString(),
             balanceAfter: newAvailableCredits.toString(),
             stripeTransactionId: data.stripeTransactionId
@@ -2316,7 +2322,7 @@ var init_creditService = __esm({
             usedCredits: newUsedCredits.toString(),
             availableCredits: newAvailableCredits.toString(),
             updatedAt: /* @__PURE__ */ new Date()
-          }).where(eq6(userCredits.userId, data.userId));
+          }).where(eq3(userCredits.userId, data.userId));
           const transaction = {
             userId: data.userId,
             type: "usage",
@@ -2353,7 +2359,7 @@ var init_creditService = __esm({
        */
       static async getCreditTransactionHistory(userId, limit = 50) {
         try {
-          const transactions = await db.select().from(creditTransactions).where(eq6(creditTransactions.userId, userId)).orderBy(desc5(creditTransactions.createdAt)).limit(limit);
+          const transactions = await db.select().from(creditTransactions).where(eq3(creditTransactions.userId, userId)).orderBy(desc2(creditTransactions.createdAt)).limit(limit);
           return transactions.map((transaction) => ({
             id: transaction.id,
             type: transaction.type,
@@ -2372,9 +2378,14 @@ var init_creditService = __esm({
       /**
        * Get available credit packages/plans
        */
+      /** The purchase already recorded for a Stripe payment, if any (so a retry cannot credit twice) */
+      static async findPurchaseByStripeId(stripeTransactionId) {
+        const rows = await db.select({ id: creditTransactions.id }).from(creditTransactions).where(eq3(creditTransactions.stripeTransactionId, stripeTransactionId)).limit(1);
+        return rows[0] ?? null;
+      }
       static async getCreditPackages() {
         try {
-          const packages = await db.select().from(usagePlans).where(and5(eq6(usagePlans.billingType, "pay_per_use"), eq6(usagePlans.isActive, true)));
+          const packages = await db.select().from(usagePlans).where(and2(eq3(usagePlans.billingType, "pay_per_use"), eq3(usagePlans.isActive, true)));
           return packages.map((pkg) => {
             const limits = pkg.limits;
             return {
@@ -2384,6 +2395,7 @@ var init_creditService = __esm({
               description: pkg.description,
               basePriceCents: pkg.basePriceCents,
               credits: limits?.credits || 0,
+              bonusCredits: bonusFor(Number(limits?.credits) || 0),
               features: pkg.features
             };
           });
@@ -2442,7 +2454,7 @@ var init_creditService = __esm({
             usedCredits: newUsedCredits.toString(),
             availableCredits: newAvailableCredits.toString(),
             updatedAt: /* @__PURE__ */ new Date()
-          }).where(eq6(userCredits.userId, userId));
+          }).where(eq3(userCredits.userId, userId));
           const transaction = {
             userId,
             type: "refund",
@@ -8109,6 +8121,7 @@ var FeatureKey = {
 };
 
 // server/routes/billing.ts
+init_creditService();
 var requireEnv = (name) => {
   const value = process.env[name];
   if (!value) {
@@ -8275,12 +8288,76 @@ router4.get("/plans", async (req, res) => {
     res.status(500).json({ error: "Failed to get plans" });
   }
 });
+router4.get("/credit-packages", async (_req, res) => {
+  try {
+    res.json({ packages: await CreditService.getCreditPackages() });
+  } catch (error) {
+    console.error("Error loading credit packages:", error);
+    res.status(500).json({ error: "Failed to load credit packages" });
+  }
+});
+router4.post("/purchase-credits", async (req, res) => {
+  const userId = req.userId;
+  const { planId, stripePaymentMethodId } = req.body ?? {};
+  if (typeof planId !== "string" || typeof stripePaymentMethodId !== "string" || !planId || !stripePaymentMethodId) {
+    return res.status(400).json({ error: "planId and stripePaymentMethodId are required" });
+  }
+  try {
+    const pkg = (await CreditService.getCreditPackages()).find((p) => p.id === planId);
+    if (!pkg || !pkg.basePriceCents || !pkg.credits) {
+      return res.status(404).json({ error: "That credit package is not available" });
+    }
+    const stripeClient = await getStripe();
+    if (!stripeClient) {
+      return res.status(503).json({ error: "Payments are not configured yet, so nothing was charged" });
+    }
+    let intent;
+    try {
+      intent = await stripeClient.paymentIntents.create(
+        {
+          amount: pkg.basePriceCents,
+          currency: "usd",
+          payment_method: stripePaymentMethodId,
+          confirm: true,
+          automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+          description: `${pkg.displayName} credit package`,
+          metadata: { userId, planId }
+        },
+        { idempotencyKey: `credits-${userId}-${planId}-${stripePaymentMethodId}` }
+      );
+    } catch (error) {
+      return res.status(402).json({ error: error?.message || "The card was declined" });
+    }
+    if (intent.status !== "succeeded") {
+      return res.status(402).json({ error: "The payment could not be completed. Try another card." });
+    }
+    const already = await CreditService.findPurchaseByStripeId(intent.id);
+    if (already) return res.json({ success: true, alreadyCredited: true, transactionId: already.id });
+    try {
+      const result = await CreditService.purchaseCredits({
+        userId,
+        planId,
+        stripeTransactionId: intent.id,
+        bonusCredits: bonusFor(pkg.credits)
+      });
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      console.error(`Payment ${intent.id} succeeded but crediting failed:`, error);
+      return res.status(500).json({
+        error: `Your card was charged but the credits could not be added. Contact support with reference ${intent.id}.`
+      });
+    }
+  } catch (error) {
+    console.error("Error purchasing credits:", error);
+    res.status(500).json({ error: "Failed to purchase credits" });
+  }
+});
 
 // server/routes/openclaw.ts
 import { Router as Router5 } from "express";
 init_db();
 init_schema();
-import { eq as eq3, and as and2, or, like, desc as desc2 } from "drizzle-orm";
+import { eq as eq4, and as and3, or, like, desc as desc3 } from "drizzle-orm";
 
 // server/routes/videos.ts
 var videoEmails = [];
@@ -9248,21 +9325,21 @@ async function executeCRMFunction(toolName, params, userId) {
         const query = params.query || "";
         const limit = params.limit || 10;
         const results = await db.select().from(contacts).where(
-          query ? and2(
-            eq3(contacts.profileId, userId),
+          query ? and3(
+            eq4(contacts.profileId, userId),
             or(
               like(contacts.firstName, `%${query}%`),
               like(contacts.lastName, `%${query}%`),
               like(contacts.email, `%${query}%`),
               like(contacts.company, `%${query}%`)
             )
-          ) : eq3(contacts.profileId, userId)
+          ) : eq4(contacts.profileId, userId)
         ).limit(limit);
         return { contacts: results, count: results.length };
       }
       case "get_contact_details": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         return contact || { error: "Contact not found" };
       }
       case "create_contact": {
@@ -9272,20 +9349,20 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "update_contact": {
         const contactId = parseInt(params.contactId);
-        const [updated] = await db.update(contacts).set({ ...params.data, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ ...params.data, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return updated || { error: "Contact not found" };
       }
       case "delete_contact": {
         const contactId = parseInt(params.contactId);
-        await db.delete(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        await db.delete(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         return { success: true, message: "Contact deleted" };
       }
       case "list_deals": {
         const limit = params.limit || 20;
         const stage = params.stage;
         const status = params.status;
-        let whereClause = eq3(deals.profileId, userId);
-        let results = await db.select().from(deals).where(eq3(deals.profileId, userId)).limit(limit);
+        let whereClause = eq4(deals.profileId, userId);
+        let results = await db.select().from(deals).where(eq4(deals.profileId, userId)).limit(limit);
         if (stage) results = results.filter((d) => d.stage === stage);
         if (status) results = results.filter((d) => d.status === status);
         return { deals: results, count: results.length };
@@ -9297,20 +9374,20 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "update_deal_stage": {
         const dealId = parseInt(params.dealId);
-        const [updated] = await db.update(deals).set({ stage: params.stage, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(deals.id, dealId), eq3(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ stage: params.stage, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
         return updated || { error: "Deal not found" };
       }
       case "close_deal": {
         const dealId = parseInt(params.dealId);
         const status = params.status === "closed-won" ? "won" : "lost";
-        const [updated] = await db.update(deals).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(deals.id, dealId), eq3(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
         return updated || { error: "Deal not found" };
       }
       case "list_tasks": {
         const limit = params.limit || 20;
         const status = params.status;
         const dueDate = params.dueDate;
-        let results = await db.select().from(tasks).where(eq3(tasks.profileId, userId)).limit(limit);
+        let results = await db.select().from(tasks).where(eq4(tasks.profileId, userId)).limit(limit);
         if (status) results = results.filter((t) => t.status === status);
         if (dueDate)
           results = results.filter(
@@ -9325,12 +9402,12 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "complete_task": {
         const taskId = parseInt(params.taskId);
-        const [updated] = await db.update(tasks).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(tasks.id, taskId), eq3(tasks.profileId, userId))).returning();
+        const [updated] = await db.update(tasks).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(tasks.id, taskId), eq4(tasks.profileId, userId))).returning();
         return updated || { error: "Task not found" };
       }
       case "delete_task": {
         const taskId = parseInt(params.taskId);
-        await db.delete(tasks).where(and2(eq3(tasks.id, taskId), eq3(tasks.profileId, userId)));
+        await db.delete(tasks).where(and3(eq4(tasks.id, taskId), eq4(tasks.profileId, userId)));
         return { success: true, message: "Task deleted" };
       }
       case "search_companies": {
@@ -9358,7 +9435,7 @@ async function executeCRMFunction(toolName, params, userId) {
       case "list_appointments": {
         const limit = params.limit || 20;
         const date2 = params.date;
-        let results = await db.select().from(appointments).where(eq3(appointments.profileId, userId)).limit(limit);
+        let results = await db.select().from(appointments).where(eq4(appointments.profileId, userId)).limit(limit);
         if (date2) {
           results = results.filter(
             (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date2
@@ -9377,7 +9454,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "cancel_appointment": {
         const appointmentId = String(params.appointmentId);
-        await db.delete(appointments).where(and2(eq3(appointments.id, appointmentId), eq3(appointments.profileId, userId)));
+        await db.delete(appointments).where(and3(eq4(appointments.id, appointmentId), eq4(appointments.profileId, userId)));
         return { success: true, message: "Appointment cancelled" };
       }
       case "send_email": {
@@ -9386,7 +9463,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let emailContactId = params.contactId ? parseInt(params.contactId) : null;
         if (!emailContactId) {
-          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and2(eq3(contacts.email, params.to), eq3(contacts.profileId, userId))).limit(1);
+          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and3(eq4(contacts.email, params.to), eq4(contacts.profileId, userId))).limit(1);
           if (existing) emailContactId = existing.id;
         }
         const [newComm] = await db.insert(communications).values({
@@ -9407,7 +9484,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let smsContactId = params.contactId ? parseInt(params.contactId) : null;
         if (!smsContactId) {
-          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and2(eq3(contacts.phone, params.to), eq3(contacts.profileId, userId))).limit(1);
+          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and3(eq4(contacts.phone, params.to), eq4(contacts.profileId, userId))).limit(1);
           if (existing) smsContactId = existing.id;
         }
         const [newComm] = await db.insert(communications).values({
@@ -9427,7 +9504,7 @@ async function executeCRMFunction(toolName, params, userId) {
           return { error: "workflowId is required" };
         }
         const ruleId = parseInt(params.workflowId);
-        const [rule] = await db.select().from(automationRules).where(and2(eq3(automationRules.id, ruleId), eq3(automationRules.profileId, userId)));
+        const [rule] = await db.select().from(automationRules).where(and3(eq4(automationRules.id, ruleId), eq4(automationRules.profileId, userId)));
         if (!rule) return { error: "Automation rule not found" };
         if (!rule.isActive) return { error: "Automation rule is inactive" };
         const actions = rule.actions || [];
@@ -9460,10 +9537,10 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let entity = null;
         if (params.entityType === "deal") {
-          const [deal] = await db.select().from(deals).where(and2(eq3(deals.id, parseInt(params.entityId)), eq3(deals.profileId, userId)));
+          const [deal] = await db.select().from(deals).where(and3(eq4(deals.id, parseInt(params.entityId)), eq4(deals.profileId, userId)));
           entity = deal;
         } else if (params.entityType === "contact") {
-          const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, parseInt(params.entityId)), eq3(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(params.entityId)), eq4(contacts.profileId, userId)));
           entity = contact;
         } else if (params.entityType === "company") {
           const { data } = await supabase.from("companies").select("*").eq("id", params.entityId).eq("owner_user_id", userId).single();
@@ -9492,7 +9569,7 @@ async function executeCRMFunction(toolName, params, userId) {
         return { entityType: params.entityType, entityId: params.entityId, ...insights };
       }
       case "get_pipeline_summary": {
-        const allDeals = await db.select().from(deals).where(eq3(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const totalValue = allDeals.reduce((sum, d) => sum + (d.value || 0), 0);
         const wonDeals = allDeals.filter((d) => d.status === "won");
         const wonValue = wonDeals.reduce((sum, d) => sum + (d.value || 0), 0);
@@ -9511,7 +9588,7 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "get_sales_forecast": {
-        const allDeals = await db.select().from(deals).where(eq3(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const openDeals = allDeals.filter((d) => d.status === "open");
         const totalPipeline = openDeals.reduce((sum, d) => sum + (d.value || 0), 0);
         const avgDealSize = openDeals.length > 0 ? totalPipeline / openDeals.length : 0;
@@ -9667,7 +9744,7 @@ async function executeCRMFunction(toolName, params, userId) {
         const contactId = parseInt(params.contactId);
         const limit = params.limit || 50;
         const type = params.type;
-        let results = await db.select().from(communications).where(and2(eq3(communications.contactId, contactId), eq3(communications.profileId, userId))).limit(limit);
+        let results = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(limit);
         if (type) results = results.filter((c) => c.type === type);
         return { communications: results, count: results.length };
       }
@@ -9686,10 +9763,10 @@ async function executeCRMFunction(toolName, params, userId) {
         const limit = params.limit || 50;
         const contactId = params.contactId ? parseInt(params.contactId) : null;
         const dealId = params.dealId ? parseInt(params.dealId) : null;
-        const conditions = [eq3(notes.profileId, userId)];
-        if (contactId) conditions.push(eq3(notes.contactId, contactId));
-        if (dealId) conditions.push(eq3(notes.dealId, dealId));
-        const results = await db.select().from(notes).where(and2(...conditions)).limit(limit).orderBy(desc2(notes.createdAt));
+        const conditions = [eq4(notes.profileId, userId)];
+        if (contactId) conditions.push(eq4(notes.contactId, contactId));
+        if (dealId) conditions.push(eq4(notes.dealId, dealId));
+        const results = await db.select().from(notes).where(and3(...conditions)).limit(limit).orderBy(desc3(notes.createdAt));
         return { notes: results, count: results.length };
       }
       case "create_note": {
@@ -9704,33 +9781,33 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "delete_note": {
         const noteId = parseInt(params.noteId);
-        await db.delete(notes).where(and2(eq3(notes.id, noteId), eq3(notes.profileId, userId)));
+        await db.delete(notes).where(and3(eq4(notes.id, noteId), eq4(notes.profileId, userId)));
         return { success: true, message: "Note deleted" };
       }
       // Tags
       case "add_contact_tag": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentTags = contact.tags || [];
         const newTags = [.../* @__PURE__ */ new Set([...currentTags, params.tag])];
-        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, tags: newTags };
       }
       case "remove_contact_tag": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentTags = contact.tags || [];
         const newTags = currentTags.filter((t) => t !== params.tag);
-        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, tags: newTags };
       }
       // Engagement & Interaction History
       case "get_contact_engagement": {
         const contactId = parseInt(params.contactId);
         const comms = await db.select().from(communications).where(
-          and2(eq3(communications.contactId, contactId), eq3(communications.profileId, userId))
+          and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))
         );
         const emails = comms.filter((c) => c.type === "email");
         const calls = comms.filter((c) => c.type === "call");
@@ -9760,8 +9837,8 @@ async function executeCRMFunction(toolName, params, userId) {
       case "get_interaction_history": {
         const contactId = parseInt(params.contactId);
         const limit = params.limit || 50;
-        const comms = await db.select().from(communications).where(and2(eq3(communications.contactId, contactId), eq3(communications.profileId, userId))).limit(limit).orderBy(desc2(communications.sentAt), desc2(communications.createdAt));
-        const contactNotes = await db.select().from(notes).where(and2(eq3(notes.contactId, contactId), eq3(notes.profileId, userId))).limit(limit).orderBy(desc2(notes.createdAt));
+        const comms = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(limit).orderBy(desc3(communications.sentAt), desc3(communications.createdAt));
+        const contactNotes = await db.select().from(notes).where(and3(eq4(notes.contactId, contactId), eq4(notes.profileId, userId))).limit(limit).orderBy(desc3(notes.createdAt));
         const interactions = [
           ...comms.map((c) => ({
             type: "communication",
@@ -9783,7 +9860,7 @@ async function executeCRMFunction(toolName, params, userId) {
       // AI Features
       case "analyze_lead_score": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -9854,7 +9931,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "generate_personalization": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -9865,7 +9942,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Contact not found" };
         }
-        const comms = await db.select().from(communications).where(and2(eq3(communications.contactId, contactId), eq3(communications.profileId, userId))).limit(10);
+        const comms = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(10);
         const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
@@ -9927,7 +10004,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "enrich_contact": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(userId, "error", `enrich_contact: Contact ${contactId} not found`, {
             tool: "enrich_contact",
@@ -9986,7 +10063,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "social_media_research": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -10114,7 +10191,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "generate_email_draft": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -10220,7 +10297,7 @@ async function executeCRMFunction(toolName, params, userId) {
         let errorCount = 0;
         for (const contactId of contactIds) {
           try {
-            const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+            const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
             if (contact) {
               try {
                 const response = await client.chat.completions.create({
@@ -10278,15 +10355,15 @@ async function executeCRMFunction(toolName, params, userId) {
         let contactList;
         if (params.contactIds) {
           const ids = params.contactIds.split(",").map((id) => parseInt(id.trim())).filter((id) => !isNaN(id));
-          contactList = await db.select().from(contacts).where(and2(eq3(contacts.profileId, userId), ...ids.map((id) => eq3(contacts.id, id))));
+          contactList = await db.select().from(contacts).where(and3(eq4(contacts.profileId, userId), ...ids.map((id) => eq4(contacts.id, id))));
         } else if (params.filters) {
-          const conditions = [eq3(contacts.profileId, userId)];
-          if (params.filters.status) conditions.push(eq3(contacts.status, params.filters.status));
+          const conditions = [eq4(contacts.profileId, userId)];
+          if (params.filters.status) conditions.push(eq4(contacts.status, params.filters.status));
           if (params.filters.industry)
-            conditions.push(eq3(contacts.industry, params.filters.industry));
-          contactList = await db.select().from(contacts).where(and2(...conditions)).limit(1e3);
+            conditions.push(eq4(contacts.industry, params.filters.industry));
+          contactList = await db.select().from(contacts).where(and3(...conditions)).limit(1e3);
         } else {
-          contactList = await db.select().from(contacts).where(eq3(contacts.profileId, userId)).limit(1e3);
+          contactList = await db.select().from(contacts).where(eq4(contacts.profileId, userId)).limit(1e3);
         }
         const csvHeader = "Name,Email,Phone,Company,Position,Status,Industry,Score,Location,Last Contact\n";
         const csvRows = contactList.map(
@@ -10299,10 +10376,10 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "search_contacts_advanced": {
-        const conditions = [eq3(contacts.profileId, userId)];
-        if (params.status) conditions.push(eq3(contacts.status, params.status));
-        if (params.industry) conditions.push(eq3(contacts.industry, params.industry));
-        if (params.source) conditions.push(eq3(contacts.source, params.source));
+        const conditions = [eq4(contacts.profileId, userId)];
+        if (params.status) conditions.push(eq4(contacts.status, params.status));
+        if (params.industry) conditions.push(eq4(contacts.industry, params.industry));
+        if (params.source) conditions.push(eq4(contacts.source, params.source));
         if (params.location) conditions.push(like(contacts.location, `%${params.location}%`));
         if (params.query) {
           conditions.push(
@@ -10314,7 +10391,7 @@ async function executeCRMFunction(toolName, params, userId) {
           );
         }
         const limit = params.limit || 50;
-        let results = await db.select().from(contacts).where(and2(...conditions)).limit(limit);
+        let results = await db.select().from(contacts).where(and3(...conditions)).limit(limit);
         if (params.interestLevel) {
           results = results.filter((c) => c.interestLevel === params.interestLevel);
         }
@@ -10338,7 +10415,7 @@ async function executeCRMFunction(toolName, params, userId) {
       // Deal AI
       case "analyze_deal": {
         const dealId = parseInt(params.dealId);
-        const [deal] = await db.select().from(deals).where(and2(eq3(deals.id, dealId), eq3(deals.profileId, userId)));
+        const [deal] = await db.select().from(deals).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId)));
         if (!deal) {
           memoryService.recordObservation(userId, "error", `analyze_deal: Deal ${dealId} not found`, {
             tool: "analyze_deal",
@@ -10349,7 +10426,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let contact = null;
         if (deal.contactId) {
-          const [found] = await db.select().from(contacts).where(eq3(contacts.id, deal.contactId));
+          const [found] = await db.select().from(contacts).where(eq4(contacts.id, deal.contactId));
           contact = found;
         }
         const client = await getOpenAIClient();
@@ -10413,7 +10490,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       // Deal Analytics
       case "get_deal_analytics": {
-        const allDeals = await db.select().from(deals).where(eq3(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const wonDeals = allDeals.filter((d) => d.status === "won");
         const lostDeals = allDeals.filter((d) => d.status === "lost");
         const openDeals = allDeals.filter((d) => d.status === "open");
@@ -10448,7 +10525,7 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "get_deal_risks": {
-        const allDeals = await db.select().from(deals).where(eq3(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const now = /* @__PURE__ */ new Date();
         const highRisk = allDeals.filter((d) => {
           if (d.status !== "open") return false;
@@ -10483,36 +10560,36 @@ async function executeCRMFunction(toolName, params, userId) {
       // Contact Customization
       case "toggle_favorite": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFav = contact.isFavorite || false;
-        const [updated] = await db.update(contacts).set({ isFavorite: !currentFav, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ isFavorite: !currentFav, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, isFavorite: !currentFav };
       }
       case "add_custom_field": {
         const contactId = parseInt(params.contactId);
         if (!params.key || !params.value) return { error: "Key and value are required" };
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFields = contact.customFields || {};
         const updatedFields = { ...currentFields, [params.key]: params.value };
-        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, customFields: updatedFields };
       }
       case "remove_custom_field": {
         const contactId = parseInt(params.contactId);
         if (!params.key) return { error: "Key is required" };
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFields = contact.customFields || {};
         const { [params.key]: _, ...updatedFields } = currentFields;
-        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, customFields: updatedFields };
       }
       // Social Monitoring
       case "setup_social_monitoring": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const platforms = params.platforms ? params.platforms.split(",").map((p) => p.trim()) : ["LinkedIn", "Twitter"];
         const alertTypes = params.alertTypes ? params.alertTypes.split(",").map((a) => a.trim()) : ["job_change", "new_content", "engagement"];
@@ -10527,7 +10604,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "get_social_alerts": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, contactId), eq3(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         return {
           contactId,
@@ -10673,7 +10750,7 @@ async function executeCRMFunction(toolName, params, userId) {
         const dealId = parseInt(params.dealId);
         const stage = params.stage;
         if (!stage) return { error: "Stage is required" };
-        const [updated] = await db.update(deals).set({ stage, updatedAt: /* @__PURE__ */ new Date() }).where(and2(eq3(deals.id, dealId), eq3(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ stage, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
         return updated ? { deal: updated, message: `Deal moved to ${stage}` } : { error: "Deal not found" };
       }
       // Shared State Sync
@@ -10799,7 +10876,7 @@ Input data: ${JSON.stringify(input)}`;
         if (!client) return { error: NO_KEY_MESSAGE };
         let contactInfo = "";
         if (contactId) {
-          const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, parseInt(contactId)), eq3(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(contactId)), eq4(contacts.profileId, userId)));
           if (contact) {
             contactInfo = `Contact: ${contact.firstName} ${contact.lastName} (${contact.email})`;
           }
@@ -10837,7 +10914,7 @@ Provide meeting scheduling suggestions.`
         if (!client) return { error: NO_KEY_MESSAGE };
         const contactInfo = [];
         for (const cid of contactIds.slice(0, 5)) {
-          const [contact] = await db.select().from(contacts).where(and2(eq3(contacts.id, parseInt(cid)), eq3(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(cid)), eq4(contacts.profileId, userId)));
           if (contact) {
             contactInfo.push({
               name: `${contact.firstName} ${contact.lastName}`,
@@ -10887,12 +10964,12 @@ Preparation: ${scheduling.preparation_notes || ""}`
         const appointmentId = params.appointmentId;
         if (!appointmentId) return { error: "Appointment ID is required" };
         const [appointment] = await db.select().from(appointments).where(
-          and2(eq3(appointments.id, String(appointmentId)), eq3(appointments.profileId, userId))
+          and3(eq4(appointments.id, String(appointmentId)), eq4(appointments.profileId, userId))
         );
         if (!appointment) return { error: "Appointment not found" };
         const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
-        const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and2(eq3(notes.contactId, appointment.contactId), eq3(notes.profileId, userId))) : [];
+        const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and3(eq4(notes.contactId, appointment.contactId), eq4(notes.profileId, userId))) : [];
         const response = await client.chat.completions.create({
           model: ADVANCED_MODEL,
           messages: [
@@ -18103,7 +18180,7 @@ router15.get("/stream/:tenantId", async (req, res) => {
 var whitelabel_default = router15;
 
 // server/routes/messaging.ts
-import { and as and3, desc as desc3, eq as eq4 } from "drizzle-orm";
+import { and as and4, desc as desc4, eq as eq5 } from "drizzle-orm";
 init_db();
 init_schema();
 
@@ -18167,7 +18244,7 @@ var toMessage = (row) => ({
 });
 var noDb = (res) => res.status(503).json({ error: "Database not configured" });
 async function userMessages(userId) {
-  return db.select().from(communications).where(and3(eq4(communications.profileId, userId), eq4(communications.type, "sms"))).orderBy(desc3(communications.createdAt));
+  return db.select().from(communications).where(and4(eq5(communications.profileId, userId), eq5(communications.type, "sms"))).orderBy(desc4(communications.createdAt));
 }
 function registerMessagingRoutes(app) {
   app.use("/api/messaging", requireAuth(), requireEntitlement(FeatureKey.TEXT_MESSAGES));
@@ -18267,10 +18344,10 @@ function registerMessagingRoutes(app) {
     try {
       if (!db) return noDb(res);
       const [row] = await db.select().from(communications).where(
-        and3(
-          eq4(communications.id, req.params.id),
-          eq4(communications.profileId, req.userId),
-          eq4(communications.type, "sms")
+        and4(
+          eq5(communications.id, req.params.id),
+          eq5(communications.profileId, req.userId),
+          eq5(communications.type, "sms")
         )
       );
       if (!row) return res.status(404).json({ error: "Message not found" });
@@ -18288,10 +18365,10 @@ function registerMessagingRoutes(app) {
         return res.status(400).json({ error: "Invalid status" });
       }
       const [row] = await db.update(communications).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(
-        and3(
-          eq4(communications.id, req.params.id),
-          eq4(communications.profileId, req.userId),
-          eq4(communications.type, "sms")
+        and4(
+          eq5(communications.id, req.params.id),
+          eq5(communications.profileId, req.userId),
+          eq5(communications.type, "sms")
         )
       ).returning();
       if (!row) return res.status(404).json({ error: "Message not found" });
@@ -18304,7 +18381,7 @@ function registerMessagingRoutes(app) {
 }
 
 // server/routes/phone.ts
-import { and as and4, desc as desc4, eq as eq5 } from "drizzle-orm";
+import { and as and5, desc as desc5, eq as eq6 } from "drizzle-orm";
 init_db();
 init_schema();
 var CALL_FIELDS = ["caller", "duration", "status", "sentiment", "transcript", "recording", "gpt5Analysis"];
@@ -18316,7 +18393,7 @@ var toCall = (row) => ({
 });
 var noDb2 = (res) => res.status(503).json({ error: "Database not configured" });
 async function findCall(userId, id) {
-  const [row] = await db.select().from(communications).where(and4(eq5(communications.id, id), eq5(communications.profileId, userId), eq5(communications.type, "call")));
+  const [row] = await db.select().from(communications).where(and5(eq6(communications.id, id), eq6(communications.profileId, userId), eq6(communications.type, "call")));
   return row;
 }
 var ANALYSIS_SCHEMA = {
@@ -18336,7 +18413,7 @@ function registerPhoneRoutes(app) {
   app.get("/api/phone/calls", async (req, res) => {
     try {
       if (!db) return noDb2(res);
-      const rows = await db.select().from(communications).where(and4(eq5(communications.profileId, req.userId), eq5(communications.type, "call"))).orderBy(desc4(communications.createdAt));
+      const rows = await db.select().from(communications).where(and5(eq6(communications.profileId, req.userId), eq6(communications.type, "call"))).orderBy(desc5(communications.createdAt));
       res.json(rows.map(toCall));
     } catch (error) {
       console.error("Error fetching calls:", error);
@@ -18346,7 +18423,7 @@ function registerPhoneRoutes(app) {
   app.get("/api/phone/stats", async (req, res) => {
     try {
       if (!db) return noDb2(res);
-      const rows = await db.select().from(communications).where(and4(eq5(communications.profileId, req.userId), eq5(communications.type, "call")));
+      const rows = await db.select().from(communications).where(and5(eq6(communications.profileId, req.userId), eq6(communications.type, "call")));
       const calls = rows.map(toCall);
       const answered = calls.filter((c) => c.status === "completed");
       res.json({
@@ -18406,7 +18483,7 @@ function registerPhoneRoutes(app) {
         ..."transcript" in updates ? { content: String(updates.transcript ?? "") } : {},
         ..."status" in updates ? { status: String(updates.status) } : {},
         updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq5(communications.id, row.id)).returning();
+      }).where(eq6(communications.id, row.id)).returning();
       res.json(toCall(updated));
     } catch (error) {
       console.error("Error updating call:", error);
@@ -18437,7 +18514,7 @@ ${call.transcript}`,
       });
       if (!result.data) return res.status(502).json({ error: "The AI response was not valid JSON" });
       const { sentiment, ...analysis } = result.data;
-      await db.update(communications).set({ metadata: { ...row.metadata, sentiment, gpt5Analysis: analysis }, updatedAt: /* @__PURE__ */ new Date() }).where(eq5(communications.id, row.id));
+      await db.update(communications).set({ metadata: { ...row.metadata, sentiment, gpt5Analysis: analysis }, updatedAt: /* @__PURE__ */ new Date() }).where(eq6(communications.id, row.id));
       res.json(analysis);
     } catch (error) {
       console.error("Error analyzing call:", error);
