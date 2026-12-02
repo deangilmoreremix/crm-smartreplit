@@ -32,6 +32,7 @@ import { registerAIAdvancedRoutes } from './aiAdvanced';
 import { registerAIAutomationRoutes } from './aiAutomation';
 import { registerPartnersRoutes } from './partners';
 import { registerLeadAutomationRoutes } from './leadAutomation';
+import { registerFeatureManagementRoutes } from './featureManagement';
 
 export async function registerRoutes(app: Express): Promise<void> {
   // Register authentication routes
@@ -151,4 +152,5 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register lead automation routes (settings, scoring, campaigns)
   console.log('Registering lead automation routes');
   registerLeadAutomationRoutes(app);
+  registerFeatureManagementRoutes(app);
 }

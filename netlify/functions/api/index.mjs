@@ -51,6 +51,7 @@ __export(schema_exports, {
   leadAutomationSettings: () => leadAutomationSettings,
   notes: () => notes,
   objectMetadata: () => objectMetadata,
+  packageFeatures: () => packageFeatures,
   partnerCustomers: () => partnerCustomers,
   partnerMetrics: () => partnerMetrics,
   partnerTiers: () => partnerTiers,
@@ -73,6 +74,7 @@ __export(schema_exports, {
   userAiTokens: () => userAiTokens,
   userApiKeys: () => userApiKeys,
   userCredits: () => userCredits,
+  userEntitlements: () => userEntitlements,
   userFeatures: () => userFeatures,
   userGeneratedImages: () => userGeneratedImages,
   userRoles: () => userRoles,
@@ -94,7 +96,7 @@ __export(schema_exports, {
 import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -410,6 +412,8 @@ var init_schema = __esm({
     });
     features = pgTable("smartcrm_features", {
       id: serial("id").primaryKey(),
+      featureKey: text("feature_key").unique(),
+      dependsOn: text("depends_on").array().notNull().default(sql`'{}'::text[]`),
       name: text("name").notNull().unique(),
       description: text("description"),
       category: text("category"),
@@ -424,8 +428,26 @@ var init_schema = __esm({
       featureId: integer("feature_id").references(() => features.id).notNull(),
       isEnabled: boolean("is_enabled").default(false),
       metadata: jsonb("metadata").default({}),
+      expiresAt: timestamp("expires_at", { withTimezone: true }),
+      grantedBy: uuid("granted_by"),
+      grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow(),
       createdAt: timestamp("created_at").defaultNow(),
       updatedAt: timestamp("updated_at").defaultNow()
+    }, (t) => ({
+      userFeatureUnique: unique("smartcrm_user_features_user_feature_uidx").on(t.userId, t.featureId)
+    }));
+    packageFeatures = pgTable("smartcrm_package_features", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      package: text("package").notNull(),
+      featureKey: text("feature_key").notNull(),
+      enabled: boolean("enabled").notNull().default(true),
+      createdAt: timestamp("created_at", { withTimezone: true }).defaultNow()
+    });
+    userEntitlements = pgTable("smartcrm_user_entitlements", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      userId: uuid("user_id"),
+      email: text("email").notNull(),
+      package: text("package").notNull().default("regular")
     });
     aiFeatureDefinitions = pgTable("smartcrm_ai_feature_definitions", {
       id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -18215,6 +18237,279 @@ function registerLeadAutomationRoutes(app2) {
   });
 }
 
+// server/routes/featureManagement.ts
+import { and as and15, asc as asc2, eq as eq16, inArray as inArray2, ne, sql as sql11 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/featureManagement.ts
+var KEY = /^[a-z0-9][a-z0-9_]{0,63}$/;
+function parseFeature(body, partial) {
+  const out = {};
+  const b = body && typeof body === "object" ? body : {};
+  if (b.featureKey !== void 0 || !partial) {
+    if (typeof b.featureKey !== "string" || !KEY.test(b.featureKey)) {
+      return { error: "featureKey must be lowercase letters, numbers and underscores (max 64)" };
+    }
+    out.featureKey = b.featureKey;
+  }
+  if (b.name !== void 0 || !partial) {
+    if (typeof b.name !== "string" || !b.name.trim() || b.name.length > 120) {
+      return { error: "name is required (max 120 characters)" };
+    }
+    out.name = b.name.trim();
+  }
+  if (b.description !== void 0) out.description = b.description ? String(b.description).slice(0, 1e3) : null;
+  if (b.category !== void 0) out.category = b.category ? String(b.category).slice(0, 60) : null;
+  if (b.isEnabled !== void 0) {
+    if (typeof b.isEnabled !== "boolean") return { error: "isEnabled must be true or false" };
+    out.isEnabled = b.isEnabled;
+  }
+  if (b.dependsOn !== void 0) {
+    if (!Array.isArray(b.dependsOn) || !b.dependsOn.every((k) => typeof k === "string" && KEY.test(k))) {
+      return { error: "dependsOn must be a list of feature keys" };
+    }
+    out.dependsOn = b.dependsOn;
+  }
+  if (b.metadata !== void 0) {
+    if (b.metadata === null || typeof b.metadata !== "object" || Array.isArray(b.metadata)) {
+      return { error: "metadata must be an object" };
+    }
+    out.config = b.metadata;
+  }
+  return { value: out };
+}
+function effectiveFeatures(args) {
+  const now = args.now ?? /* @__PURE__ */ new Date();
+  const everything = args.packageKeys.includes("*");
+  const keys = new Set(args.packageKeys);
+  const live = /* @__PURE__ */ new Map();
+  for (const o of args.overrides) {
+    if (o.expiresAt && o.expiresAt.getTime() <= now.getTime()) continue;
+    live.set(o.featureId, o);
+  }
+  return args.catalog.map((f) => {
+    const o = live.get(f.id);
+    const base = {
+      featureId: f.id,
+      featureKey: f.featureKey,
+      name: f.name,
+      description: f.description,
+      category: f.category,
+      enabled: false,
+      source: "tier"
+    };
+    if (f.isEnabled === false) return base;
+    if (o) {
+      return {
+        ...base,
+        overrideId: o.id,
+        enabled: o.enabled,
+        source: "override",
+        expiresAt: o.expiresAt,
+        grantedBy: o.grantedBy,
+        grantedAt: o.grantedAt
+      };
+    }
+    return { ...base, enabled: everything || f.featureKey !== null && keys.has(f.featureKey) };
+  });
+}
+
+// server/routes/featureManagement.ts
+var noDb4 = (res) => res.status(503).json({ error: "Database not configured" });
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var PACKAGE = /^[a-z0-9_]{1,40}$/;
+var asId = (v) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+var toApiFeature = (f) => ({
+  id: f.id,
+  featureKey: f.featureKey,
+  name: f.name,
+  description: f.description,
+  category: f.category,
+  isEnabled: f.isEnabled,
+  dependsOn: f.dependsOn,
+  metadata: f.config,
+  createdAt: f.createdAt,
+  updatedAt: f.updatedAt
+});
+var isUniqueViolation = (e) => e?.code === "23505" || /duplicate key|unique/i.test(e?.message || "");
+async function loadEffective(userId) {
+  const catalog = await db.select().from(features).orderBy(asc2(features.name));
+  const [ent] = await db.select({ package: userEntitlements.package }).from(userEntitlements).where(eq16(userEntitlements.userId, userId)).limit(1);
+  const packageKeys = ent?.package ? (await db.select({ key: packageFeatures.featureKey }).from(packageFeatures).where(and15(eq16(packageFeatures.package, ent.package), eq16(packageFeatures.enabled, true)))).map((r) => r.key) : [];
+  const overrides = await db.select().from(userFeatures).where(eq16(userFeatures.userId, userId));
+  return effectiveFeatures({
+    catalog,
+    packageKeys,
+    overrides: overrides.map((o) => ({
+      id: o.id,
+      featureId: o.featureId,
+      enabled: o.isEnabled ?? false,
+      expiresAt: o.expiresAt,
+      grantedBy: o.grantedBy,
+      grantedAt: o.grantedAt
+    }))
+  });
+}
+function registerFeatureManagementRoutes(app2) {
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return noDb4(res);
+      await h(req, res);
+    } catch (error) {
+      console.error("Feature management error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  app2.get("/api/admin/features", requireAdmin, guard(async (req, res) => {
+    const conditions = [];
+    if (typeof req.query.category === "string") conditions.push(eq16(features.category, req.query.category));
+    if (req.query.isEnabled === "true" || req.query.isEnabled === "false") {
+      conditions.push(eq16(features.isEnabled, req.query.isEnabled === "true"));
+    }
+    const rows = await db.select().from(features).where(conditions.length ? and15(...conditions) : void 0).orderBy(asc2(features.name));
+    res.json(rows.map(toApiFeature));
+  }));
+  app2.get("/api/admin/features/usage", requireAdmin, guard(async (_req, res) => {
+    const rows = await db.select({ featureId: userFeatures.featureId, users: sql11`count(*)::int` }).from(userFeatures).groupBy(userFeatures.featureId);
+    res.json(rows);
+  }));
+  app2.get("/api/admin/features/:id", requireAdmin, guard(async (req, res) => {
+    const id = asId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid feature id" });
+    const [row] = await db.select().from(features).where(eq16(features.id, id));
+    if (!row) return res.status(404).json({ error: "Feature not found" });
+    res.json(toApiFeature(row));
+  }));
+  app2.post("/api/admin/features", requireAdmin, guard(async (req, res) => {
+    const parsed = parseFeature(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    try {
+      const [row] = await db.insert(features).values(parsed.value).returning();
+      res.status(201).json(toApiFeature(row));
+    } catch (e) {
+      if (isUniqueViolation(e)) return res.status(409).json({ error: "A feature with that key or name already exists" });
+      throw e;
+    }
+  }));
+  app2.patch("/api/admin/features/:id", requireAdmin, guard(async (req, res) => {
+    const id = asId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid feature id" });
+    const parsed = parseFeature(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    try {
+      const [row] = await db.update(features).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(eq16(features.id, id)).returning();
+      if (!row) return res.status(404).json({ error: "Feature not found" });
+      res.json(toApiFeature(row));
+    } catch (e) {
+      if (isUniqueViolation(e)) return res.status(409).json({ error: "A feature with that key or name already exists" });
+      throw e;
+    }
+  }));
+  app2.delete("/api/admin/features/:id", requireAdmin, guard(async (req, res) => {
+    const id = asId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid feature id" });
+    const [row] = await db.select().from(features).where(eq16(features.id, id));
+    if (!row) return res.status(404).json({ error: "Feature not found" });
+    await db.delete(userFeatures).where(eq16(userFeatures.featureId, id));
+    if (row.featureKey) await db.delete(packageFeatures).where(and15(eq16(packageFeatures.featureKey, row.featureKey), ne(packageFeatures.featureKey, "*")));
+    await db.delete(features).where(eq16(features.id, id));
+    res.json({ success: true });
+  }));
+  app2.get("/api/admin/tier-features/:tier", requireAdmin, guard(async (req, res) => {
+    const tier = req.params.tier;
+    if (!PACKAGE.test(tier)) return res.status(400).json({ error: "Invalid package" });
+    const rows = await db.select({ id: packageFeatures.id, featureKey: packageFeatures.featureKey, featureId: features.id, name: features.name, description: features.description, category: features.category, isEnabled: features.isEnabled }).from(packageFeatures).innerJoin(features, eq16(features.featureKey, packageFeatures.featureKey)).where(and15(eq16(packageFeatures.package, tier), eq16(packageFeatures.enabled, true)));
+    res.json(rows.map((r) => ({ ...r, productTier: tier, includedByDefault: true })));
+  }));
+  app2.post("/api/admin/tier-features/:tier", requireAdmin, guard(async (req, res) => {
+    const tier = req.params.tier;
+    if (!PACKAGE.test(tier)) return res.status(400).json({ error: "Invalid package" });
+    const ids = req.body?.featureIds;
+    if (!Array.isArray(ids) || !ids.every((i) => asId(i))) {
+      return res.status(400).json({ error: "featureIds must be a list of feature ids" });
+    }
+    const wanted = ids.length ? await db.select({ key: features.featureKey }).from(features).where(inArray2(features.id, ids.map(Number))) : [];
+    const keys = wanted.map((w) => w.key).filter((k) => !!k);
+    await db.transaction(async (tx) => {
+      await tx.delete(packageFeatures).where(and15(eq16(packageFeatures.package, tier), ne(packageFeatures.featureKey, "*")));
+      if (keys.length) await tx.insert(packageFeatures).values(keys.map((featureKey) => ({ package: tier, featureKey })));
+    });
+    res.json({ package: tier, featureIds: ids.map(Number) });
+  }));
+  const userId = (req, res) => {
+    const id = req.params.userId;
+    if (!UUID.test(id)) {
+      res.status(400).json({ error: "Invalid user id" });
+      return null;
+    }
+    return id;
+  };
+  app2.get("/api/admin/users/:userId/features/effective", requireAdmin, guard(async (req, res) => {
+    const id = userId(req, res);
+    if (!id) return;
+    res.json(await loadEffective(id));
+  }));
+  app2.get("/api/admin/users/:userId/features", requireAdmin, guard(async (req, res) => {
+    const id = userId(req, res);
+    if (!id) return;
+    const rows = await db.select({ o: userFeatures, f: features }).from(userFeatures).innerJoin(features, eq16(features.id, userFeatures.featureId)).where(eq16(userFeatures.userId, id));
+    res.json(rows.map(({ o, f }) => ({
+      id: o.id,
+      profileId: o.userId,
+      featureId: o.featureId,
+      enabled: o.isEnabled,
+      expiresAt: o.expiresAt,
+      grantedBy: o.grantedBy,
+      grantedAt: o.grantedAt,
+      featureKey: f.featureKey,
+      name: f.name,
+      description: f.description,
+      category: f.category
+    })));
+  }));
+  app2.post("/api/admin/users/:userId/features", requireAdmin, guard(async (req, res) => {
+    const id = userId(req, res);
+    if (!id) return;
+    const featureId = asId(req.body?.featureId);
+    if (!featureId) return res.status(400).json({ error: "featureId is required" });
+    if (typeof req.body?.enabled !== "boolean") return res.status(400).json({ error: "enabled must be true or false" });
+    let expiresAt = null;
+    if (req.body.expiresAt) {
+      expiresAt = new Date(req.body.expiresAt);
+      if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
+        return res.status(400).json({ error: "expiresAt must be a date in the future" });
+      }
+    }
+    const [target] = await db.select({ id: profiles.id }).from(profiles).where(eq16(profiles.id, id));
+    if (!target) return res.status(404).json({ error: "User not found" });
+    const [feature] = await db.select({ id: features.id }).from(features).where(eq16(features.id, featureId));
+    if (!feature) return res.status(404).json({ error: "Feature not found" });
+    const values = { userId: id, featureId, isEnabled: req.body.enabled, expiresAt, grantedBy: req.userId ?? null, grantedAt: /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date() };
+    const [row] = await db.insert(userFeatures).values(values).onConflictDoUpdate({ target: [userFeatures.userId, userFeatures.featureId], set: values }).returning();
+    res.status(201).json(row);
+  }));
+  app2.delete("/api/admin/users/:userId/features/:featureId", requireAdmin, guard(async (req, res) => {
+    const id = userId(req, res);
+    const featureId = asId(req.params.featureId);
+    if (!id) return;
+    if (!featureId) return res.status(400).json({ error: "Invalid feature id" });
+    const removed = await db.delete(userFeatures).where(and15(eq16(userFeatures.userId, id), eq16(userFeatures.featureId, featureId))).returning({ id: userFeatures.id });
+    if (!removed.length) return res.status(404).json({ error: "Override not found" });
+    res.json({ success: true });
+  }));
+  app2.get("/api/features/check/:featureKey", requireAuth({ checkEntitlement: false }), guard(async (req, res) => {
+    const featureKey = req.params.featureKey;
+    const effective = await loadEffective(req.userId);
+    const feature = effective.find((f) => f.featureKey === featureKey) ?? null;
+    res.json({ hasAccess: !!feature?.enabled, feature });
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app2) {
   console.log("Registering auth routes at /api/auth");
@@ -18274,6 +18569,7 @@ async function registerRoutes(app2) {
   registerPartnersRoutes(app2);
   console.log("Registering lead automation routes");
   registerLeadAutomationRoutes(app2);
+  registerFeatureManagementRoutes(app2);
 }
 
 // server/log.ts

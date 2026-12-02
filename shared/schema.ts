@@ -352,6 +352,8 @@ export const userGeneratedImages = pgTable('smartcrm_user_generated_images', {
 
 export const features = pgTable('smartcrm_features', {
   id: serial('id').primaryKey(),
+  featureKey: text('feature_key').unique(),
+  dependsOn: text('depends_on').array().notNull().default(sql`'{}'::text[]`),
   name: text('name').notNull().unique(),
   description: text('description'),
   category: text('category'),
@@ -367,8 +369,28 @@ export const userFeatures = pgTable('smartcrm_user_features', {
   featureId: integer('feature_id').references(() => features.id).notNull(),
   isEnabled: boolean('is_enabled').default(false),
   metadata: jsonb('metadata').default({}),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  grantedBy: uuid('granted_by'),
+  grantedAt: timestamp('granted_at', { withTimezone: true }).defaultNow(),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
+}, (t) => ({
+  userFeatureUnique: unique('smartcrm_user_features_user_feature_uidx').on(t.userId, t.featureId),
+}));
+
+export const packageFeatures = pgTable('smartcrm_package_features', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  package: text('package').notNull(),
+  featureKey: text('feature_key').notNull(),
+  enabled: boolean('enabled').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
+
+export const userEntitlements = pgTable('smartcrm_user_entitlements', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid('user_id'),
+  email: text('email').notNull(),
+  package: text('package').notNull().default('regular'),
 });
 
 export const aiFeatureDefinitions = pgTable('smartcrm_ai_feature_definitions', {
