@@ -17,9 +17,10 @@ const RemoteWhiteLabelLoader: React.FC<RemoteWhiteLabelLoaderProps> = ({
   const { isDark, toggleTheme } = useTheme(); // Use global theme context
   const currentTheme = isDark ? 'dark' : 'light';
 
-  const REMOTE_URL = 'https://white-label.smartcrm.vip';
+  // white-label.smartcrm.vip has no DNS record; serve from the Netlify site until it does.
+  const REMOTE_URL = 'https://whitelabelplatformmanagement.netlify.app';
   const IFRAME_ID = 'wl-remote-iframe';
-  const IFRAME_ORIGIN = 'https://white-label.smartcrm.vip';
+  const IFRAME_ORIGIN = 'https://whitelabelplatformmanagement.netlify.app';
 
   const { manualRefresh, checkForUpdates, isChecking } = useRemoteAppUpdates(
     IFRAME_ID,
