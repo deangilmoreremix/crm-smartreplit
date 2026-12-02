@@ -22,19 +22,21 @@ const prospect = {
   id: 'p1', name: 'Ann Lee', company: 'Acme', title: 'CTO', location: 'Austin', industry: 'Technology',
   connections: 12, engagement: 0.5, lastActivity: '2026-12-01T00:00:00Z', status: 'prospect', socialProfiles: {},
 };
-const stats = { totalProspects: 1, activeCircles: 1, conversionRate: 0, engagementRate: 0.5, monthlyGrowth: null };
+const stats = { totalProspects: 1, activeCircles: 1, conversionRate: 0, engagementRate: 0.5, monthlyGrowth: null, aiAccuracy: null };
 
 let calls: { url: string; method: string; body?: string }[];
+let circles: unknown[];
 
 beforeEach(() => {
   calls = [];
+  circles = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, method: init?.method ?? 'GET', body: init?.body as string | undefined });
       const json = (data: unknown) => ({ ok: true, json: async () => data });
       if (url === '/api/prospects' && (!init?.method || init.method === 'GET')) return json([prospect]);
-      if (url === '/api/circles' && (!init?.method || init.method === 'GET')) return json([]);
+      if (url === '/api/circles' && (!init?.method || init.method === 'GET')) return json(circles);
       if (url === '/api/prospecting/stats') return json(stats);
       return json({});
     })
@@ -49,10 +51,9 @@ const renderPage = () =>
   );
 
 describe('CircleProspectingDashboard', () => {
-  it('shows the prospects and stats from the server, with no accuracy figure', async () => {
+  it('shows the prospects from the server', async () => {
     renderPage();
     expect(await screen.findByText('Ann Lee')).toBeInTheDocument();
-    expect(screen.queryByText(/AI Prediction Accuracy/i)).not.toBeInTheDocument();
   });
 
   it('creates a circle through the API', async () => {
@@ -80,5 +81,26 @@ describe('CircleProspectingDashboard', () => {
       const post = calls.find((c) => c.url === '/api/prospects' && c.method === 'POST');
       expect(JSON.parse(post!.body!)).toMatchObject({ name: 'Bo Chan' });
     });
+  });
+
+  it('edits and deletes a circle, and keeps the view and edit controls', async () => {
+    circles = [{ id: 'c1', name: 'Founders', members: 1, connections: 12, engagement: 0.5, growth: null, industries: ['Technology'] }];
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Ann Lee');
+    await user.click(screen.getByText('Circles'));
+    expect(await screen.findByText('Founders')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View Founders members' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit Founders' }));
+    const name = await screen.findByLabelText('Name');
+    await user.clear(name);
+    await user.type(name, 'Builders');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      const patch = calls.find((c) => c.url === '/api/circles/c1' && c.method === 'PATCH');
+      expect(JSON.parse(patch!.body!)).toMatchObject({ name: 'Builders', industries: ['Technology'] });
+    });
+    await user.click(screen.getByRole('button', { name: 'Delete Founders' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/circles/c1' && c.method === 'DELETE')).toBe(true));
   });
 });

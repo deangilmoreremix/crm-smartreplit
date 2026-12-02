@@ -108,6 +108,7 @@ export function prospectStats(rows: Row[], circleCount: number, now: Date = new 
     conversionRate: total ? rows.filter((r) => r.status === 'converted').length / total : 0,
     engagementRate: avg(rows),
     monthlyGrowth: growth(rows, now),
+    aiAccuracy: null as number | null, // nothing measures prediction accuracy, so it is reported as unknown
   };
 }
 

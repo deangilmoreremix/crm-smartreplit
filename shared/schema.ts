@@ -954,3 +954,22 @@ export const prospects = pgTable('smartcrm_prospects', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---- Voice Profiles ----
+export const voiceProfiles = pgTable('smartcrm_voice_profiles', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  name: text('name').notNull(),
+  description: text('description').notNull().default(''),
+  voiceType: text('voice_type').notNull().default('neutral'),
+  language: text('language').notNull().default('english'),
+  accent: text('accent').notNull().default('neutral'),
+  age: text('age').notNull().default('adult'),
+  personality: text('personality').notNull().default('professional'),
+  useCase: text('use_case').notNull().default('business'),
+  status: text('status').notNull().default('active'),
+  usageCount: integer('usage_count').notNull().default(0),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

@@ -116,7 +116,7 @@ describe('prospecting routes', () => {
     queue.push([row({ status: 'converted' }), row({ status: 'prospect' })], [{ id: CIRCLE }]);
     const stats = await authed(request(app()).get('/api/prospecting/stats'));
     expect(stats.body).toMatchObject({ totalProspects: 2, activeCircles: 1, conversionRate: 0.5 });
-    expect(stats.body).not.toHaveProperty('aiAccuracy');
+    expect(stats.body.aiAccuracy).toBeNull();
   });
 });
 
@@ -134,7 +134,7 @@ describe('prospecting service', () => {
   });
 
   it('gives zeroes for no data', () => {
-    expect(prospectStats([], 0, now)).toEqual({ totalProspects: 0, activeCircles: 0, conversionRate: 0, engagementRate: 0, monthlyGrowth: null });
+    expect(prospectStats([], 0, now)).toEqual({ totalProspects: 0, activeCircles: 0, conversionRate: 0, engagementRate: 0, monthlyGrowth: null, aiAccuracy: null });
   });
 
   it('summarises only a circle\'s own members', () => {

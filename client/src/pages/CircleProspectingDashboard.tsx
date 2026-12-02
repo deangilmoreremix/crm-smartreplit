@@ -56,6 +56,7 @@ interface Prospect {
   engagement: number;
   lastActivity: string;
   status: 'prospect' | 'contacted' | 'engaged' | 'qualified' | 'converted';
+  circleId?: string | null;
   socialProfiles: {
     linkedin?: string;
     twitter?: string;
@@ -85,6 +86,7 @@ interface ProspectingStats {
   conversionRate: number;
   engagementRate: number;
   monthlyGrowth: number | null;
+  aiAccuracy: number | null; // nothing measures prediction accuracy yet, so the server sends null
 }
 
 export default function CircleProspectingDashboard() {
@@ -127,6 +129,8 @@ export default function CircleProspectingDashboard() {
   };
   const [formError, setFormError] = useState<string | null>(null);
   const [showProspectModal, setShowProspectModal] = useState(false);
+  const [editingCircle, setEditingCircle] = useState<CircleNetwork | null>(null);
+  const [circleFilter, setCircleFilter] = useState<string | null>(null);
   const [circleForm, setCircleForm] = useState({ name: '', industries: '' });
   const [prospectForm, setProspectForm] = useState({ name: '', company: '', title: '', location: '', industry: '', linkedin: '' });
 
@@ -136,12 +140,13 @@ export default function CircleProspectingDashboard() {
 
   const createCircle = useMutation({
     mutationFn: () =>
-      send('/api/circles', 'POST', {
+      send(editingCircle ? `/api/circles/${editingCircle.id}` : '/api/circles', editingCircle ? 'PATCH' : 'POST', {
         name: circleForm.name,
         industries: circleForm.industries.split(',').map((i) => i.trim()).filter(Boolean),
       }),
     onSuccess: () => {
       setShowCircleModal(false);
+      setEditingCircle(null);
       setCircleForm({ name: '', industries: '' });
       setFormError(null);
       refresh();
@@ -217,7 +222,11 @@ export default function CircleProspectingDashboard() {
   const actionButtons = [
     <Button
       key="create-circle"
-      onClick={() => setShowCircleModal(true)}
+      onClick={() => {
+        setEditingCircle(null);
+        setCircleForm({ name: '', industries: '' });
+        setShowCircleModal(true);
+      }}
       className="bg-green-600 hover:bg-green-700"
     >
       <Plus className="h-4 w-4 mr-2" />
@@ -274,6 +283,7 @@ export default function CircleProspectingDashboard() {
       !prospect.company.toLowerCase().includes(searchQuery.toLowerCase())
     )
       return false;
+    if (circleFilter && prospect.circleId !== circleFilter) return false;
     if (filterIndustry !== 'all' && prospect.industry !== filterIndustry) return false;
     if (filterLocation !== 'all' && !prospect.location.includes(filterLocation)) return false;
     return true;
@@ -345,6 +355,11 @@ export default function CircleProspectingDashboard() {
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
                 Prospects ({filteredProspects.length})
+                {circleFilter && (
+                  <Button variant="outline" size="sm" onClick={() => setCircleFilter(null)}>
+                    Showing one circle · Clear
+                  </Button>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="px-0 pb-0">
@@ -459,6 +474,29 @@ export default function CircleProspectingDashboard() {
                         <Button
                           variant="outline"
                           size="sm"
+                          aria-label={`View ${circle.name} members`}
+                          onClick={() => {
+                            setCircleFilter(circle.id);
+                            setActiveTab('prospects');
+                          }}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          aria-label={`Edit ${circle.name}`}
+                          onClick={() => {
+                            setEditingCircle(circle);
+                            setCircleForm({ name: circle.name, industries: circle.industries.join(', ') });
+                            setShowCircleModal(true);
+                          }}
+                        >
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           aria-label={`Delete ${circle.name}`}
                           onClick={() => removeCircle.mutate(circle.id)}
                         >
@@ -491,6 +529,14 @@ export default function CircleProspectingDashboard() {
                     </span>
                   </div>
                   <Progress value={Math.max(0, (stats?.monthlyGrowth ?? 0) * 100)} className="h-2" />
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">AI Prediction Accuracy</span>
+                    <span className="font-semibold">
+                      {stats?.aiAccuracy == null ? '—' : `${Math.round(stats.aiAccuracy * 100)}%`}
+                    </span>
+                  </div>
+                  <Progress value={(stats?.aiAccuracy ?? 0) * 100} className="h-2" />
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Network Engagement Rate</span>
@@ -847,10 +893,10 @@ export default function CircleProspectingDashboard() {
         </Dialog>
       )}
 
-      <Dialog open={showCircleModal} onOpenChange={(o) => { setShowCircleModal(o); setFormError(null); }}>
+      <Dialog open={showCircleModal} onOpenChange={(o) => { setShowCircleModal(o); setFormError(null); if (!o) setEditingCircle(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create Circle</DialogTitle>
+            <DialogTitle>{editingCircle ? 'Edit Circle' : 'Create Circle'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
@@ -865,7 +911,7 @@ export default function CircleProspectingDashboard() {
           </div>
           <DialogFooter>
             <Button onClick={() => createCircle.mutate()} disabled={!circleForm.name.trim() || createCircle.isPending}>
-              Create
+              {editingCircle ? 'Save' : 'Create'}
             </Button>
           </DialogFooter>
         </DialogContent>

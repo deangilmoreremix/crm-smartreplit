@@ -86,6 +86,7 @@ __export(schema_exports, {
   userWLSettings: () => userWLSettings,
   viewTypes: () => viewTypes,
   views: () => views,
+  voiceProfiles: () => voiceProfiles,
   whiteLabelPackages: () => whiteLabelPackages,
   workflowActions: () => workflowActions,
   workflowCredits: () => workflowCredits,
@@ -99,7 +100,7 @@ __export(schema_exports, {
 import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -923,6 +924,23 @@ var init_schema = __esm({
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
     });
+    voiceProfiles = pgTable("smartcrm_voice_profiles", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      name: text("name").notNull(),
+      description: text("description").notNull().default(""),
+      voiceType: text("voice_type").notNull().default("neutral"),
+      language: text("language").notNull().default("english"),
+      accent: text("accent").notNull().default("neutral"),
+      age: text("age").notNull().default("adult"),
+      personality: text("personality").notNull().default("professional"),
+      useCase: text("use_case").notNull().default("business"),
+      status: text("status").notNull().default("active"),
+      usageCount: integer("usage_count").notNull().default(0),
+      lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
   }
 });
 
@@ -1335,13 +1353,13 @@ function textFormat(json2) {
   return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
 }
 function toResult(response, wantJson) {
-  const text2 = outputText(response);
+  const text3 = outputText(response);
   let data;
-  if (wantJson && text2) {
+  if (wantJson && text3) {
     try {
-      data = JSON.parse(text2);
+      data = JSON.parse(text3);
     } catch {
-      const match = text2.match(/\{[\s\S]*\}/);
+      const match = text3.match(/\{[\s\S]*\}/);
       if (match) {
         try {
           data = JSON.parse(match[0]);
@@ -1353,7 +1371,7 @@ function toResult(response, wantJson) {
   return {
     id: response.id,
     status: response.status,
-    text: text2,
+    text: text3,
     data,
     sources: extractSources(response),
     images: extractImages(response),
@@ -1438,19 +1456,19 @@ function chatToResponsesParams(params) {
   const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
     (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
   );
-  let text2;
-  if (response_format?.type === "json_object") text2 = { format: { type: "json_object" } };
+  let text3;
+  if (response_format?.type === "json_object") text3 = { format: { type: "json_object" } };
   if (response_format?.type === "json_schema") {
     const s = response_format.json_schema || {};
-    text2 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
+    text3 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
   }
-  const needsJsonHint = text2?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint = text3?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : "",
     ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
-    ...text2 ? { text: text2 } : {},
+    ...text3 ? { text: text3 } : {},
     ...maxTokens ? { max_output_tokens: maxTokens } : {},
     ...tools?.length ? {
       tools: tools.map(
@@ -5416,9 +5434,9 @@ async function fetchWithTimeout(url, options, timeoutMs = 1e4) {
     clearTimeout(timeout);
   }
 }
-function safeJsonParse(text2, fallback = {}) {
+function safeJsonParse(text3, fallback = {}) {
   try {
-    return JSON.parse(text2);
+    return JSON.parse(text3);
   } catch {
     return fallback;
   }
@@ -6889,8 +6907,8 @@ async function executeCRMFunction(toolName, params, userId) {
         }
       }
       case "analyze_sentiment": {
-        const text2 = params.text;
-        if (!text2) {
+        const text3 = params.text;
+        if (!text3) {
           memoryService.recordObservation(userId, "error", "analyze_sentiment: missing text parameter", {
             tool: "analyze_sentiment"
           }).catch(() => {
@@ -6915,7 +6933,7 @@ async function executeCRMFunction(toolName, params, userId) {
               },
               {
                 role: "user",
-                content: `Analyze the sentiment of: "${text2}"`
+                content: `Analyze the sentiment of: "${text3}"`
               }
             ],
             response_format: { type: "json_object" },
@@ -6932,7 +6950,7 @@ async function executeCRMFunction(toolName, params, userId) {
               sentiment: result.sentiment,
               score: result.score,
               confidence: result.confidence,
-              textLength: text2.length,
+              textLength: text3.length,
               keyPhrasesCount: result.keyPhrases?.length || 0
             }
           ).catch(() => {
@@ -6943,7 +6961,7 @@ async function executeCRMFunction(toolName, params, userId) {
             userId,
             "error",
             `analyze_sentiment failed: ${error instanceof Error ? error.message : String(error)}`,
-            { tool: "analyze_sentiment", textLength: text2.length }
+            { tool: "analyze_sentiment", textLength: text3.length }
           ).catch(() => {
           });
           return {
@@ -15133,8 +15151,8 @@ function registerAIRoutes(app2) {
     async (req, res) => {
       const userId = req.userId;
       try {
-        const { text: text2, model = EMBEDDING_MODEL } = req.body;
-        if (!text2) return res.status(400).json({ error: "Text required" });
+        const { text: text3, model = EMBEDDING_MODEL } = req.body;
+        if (!text3) return res.status(400).json({ error: "Text required" });
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
           return res.status(400).json({
@@ -15144,7 +15162,7 @@ function registerAIRoutes(app2) {
         }
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text2,
+          input: text3,
           encoding_format: "float"
         });
         res.json({ success: true, embedding: response.data[0].embedding, model });
@@ -15451,7 +15469,7 @@ function registerApiKeyRoutes(app2) {
       }
       const keys = await db.query.userApiKeys.findMany({
         where: eq10(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc14 }) => [desc14(userApiKeys2.createdAt)]
+        orderBy: (userApiKeys2, { desc: desc15 }) => [desc15(userApiKeys2.createdAt)]
       });
       const maskedKeys = keys.map((key) => ({
         ...key,
@@ -18629,7 +18647,9 @@ function prospectStats(rows, circleCount, now = /* @__PURE__ */ new Date()) {
     activeCircles: circleCount,
     conversionRate: total ? rows.filter((r) => r.status === "converted").length / total : 0,
     engagementRate: avg(rows),
-    monthlyGrowth: growth(rows, now)
+    monthlyGrowth: growth(rows, now),
+    aiAccuracy: null
+    // nothing measures prediction accuracy, so it is reported as unknown
   };
 }
 function circleSummary(circle, rows, now = /* @__PURE__ */ new Date()) {
@@ -18751,6 +18771,129 @@ function registerProspectingRoutes(app2) {
   }));
 }
 
+// server/routes/voiceProfiles.ts
+import { and as and17, desc as desc14, eq as eq18, sql as sql12 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/voiceProfiles.ts
+var VOICE_TYPES = ["male", "female", "neutral"];
+var VOICE_STATUSES = ["active", "training", "inactive"];
+var text2 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var TEXT_FIELDS = [
+  ["description", 1e3],
+  ["language", 40],
+  ["accent", 40],
+  ["age", 40],
+  ["personality", 60],
+  ["useCase", 60]
+];
+function parseVoiceProfile(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = text2(b.name, 100);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  for (const [key, max] of TEXT_FIELDS) {
+    if (b[key] !== void 0) {
+      const v = text2(b[key], max);
+      if (v === void 0) return { error: `${key} must be text` };
+      out[key] = v;
+    }
+  }
+  if (b.voiceType !== void 0) {
+    if (!VOICE_TYPES.includes(b.voiceType)) return { error: `voiceType must be one of ${VOICE_TYPES.join(", ")}` };
+    out.voiceType = b.voiceType;
+  }
+  if (b.status !== void 0) {
+    if (!VOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${VOICE_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  return { value: out };
+}
+function voiceStats(rows, now = /* @__PURE__ */ new Date()) {
+  const used = rows.filter((r) => r.usageCount > 0).sort((a, b) => b.usageCount - a.usageCount);
+  return {
+    totalProfiles: rows.length,
+    activeProfiles: rows.filter((r) => r.status === "active").length,
+    totalUsage: rows.reduce((sum, r) => sum + r.usageCount, 0),
+    mostUsedProfile: used[0]?.name ?? "-",
+    languageSupport: new Set(rows.map((r) => r.language.toLowerCase())).size,
+    monthlyGrowth: growth(rows, now),
+    // Nothing measures voice quality or optimisation, so these are reported as unknown rather than invented
+    averageQuality: null,
+    aiOptimizationScore: null
+  };
+}
+
+// server/routes/voiceProfiles.ts
+var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var toApi = (v) => ({
+  id: v.id,
+  name: v.name,
+  description: v.description,
+  voiceType: v.voiceType,
+  language: v.language,
+  accent: v.accent,
+  age: v.age,
+  personality: v.personality,
+  useCase: v.useCase,
+  status: v.status,
+  createdDate: v.createdAt.toISOString(),
+  lastUsed: (v.lastUsedAt ?? v.createdAt).toISOString(),
+  usageCount: v.usageCount,
+  quality: null
+});
+function registerVoiceProfileRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      console.error("Voice profiles error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  app2.get("/api/voice/profiles", auth, guard(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq18(voiceProfiles.profileId, req.userId)).orderBy(desc14(voiceProfiles.createdAt));
+    res.json(rows.map(toApi));
+  }));
+  app2.post("/api/voice/profiles", auth, guard(async (req, res) => {
+    const parsed = parseVoiceProfile(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(voiceProfiles).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(toApi(row));
+  }));
+  app2.patch("/api/voice/profiles/:id", auth, guard(async (req, res) => {
+    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const parsed = parseVoiceProfile(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(voiceProfiles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Voice profile not found" });
+    res.json(toApi(row));
+  }));
+  app2.delete("/api/voice/profiles/:id", auth, guard(async (req, res) => {
+    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const removed = await db.delete(voiceProfiles).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning({ id: voiceProfiles.id });
+    if (!removed.length) return res.status(404).json({ error: "Voice profile not found" });
+    res.json({ success: true });
+  }));
+  app2.post("/api/voice/profiles/:id/use", auth, guard(async (req, res) => {
+    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const [row] = await db.update(voiceProfiles).set({ usageCount: sql12`${voiceProfiles.usageCount} + 1`, lastUsedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Voice profile not found" });
+    res.json(toApi(row));
+  }));
+  app2.get("/api/voice/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq18(voiceProfiles.profileId, req.userId));
+    res.json(voiceStats(rows));
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app2) {
   console.log("Registering auth routes at /api/auth");
@@ -18812,6 +18955,7 @@ async function registerRoutes(app2) {
   registerLeadAutomationRoutes(app2);
   registerFeatureManagementRoutes(app2);
   registerProspectingRoutes(app2);
+  registerVoiceProfileRoutes(app2);
 }
 
 // server/log.ts
