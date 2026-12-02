@@ -9,10 +9,10 @@ export type ModelTier = 'fast' | 'default' | 'deep' | 'max';
 export type ReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high';
 
 export const MODEL_TIERS: Record<ModelTier, string> = {
-  fast: 'gpt-6-luna',
-  default: 'gpt-6.1-terra',
-  deep: 'gpt-6.1-sol',
-  max: 'gpt-6-astra',
+  fast: 'gpt-6.2-sol',
+  default: 'gpt-6.2-sol',
+  deep: 'gpt-6.2-astra',
+  max: 'gpt-6.2-astra',
 };
 
 export interface SelectableModel {
@@ -24,10 +24,8 @@ export interface SelectableModel {
 
 /** Models offered in selectors / settings UIs. */
 export const SELECTABLE_MODELS: SelectableModel[] = [
-  { id: 'gpt-6-luna', label: 'GPT-6 Luna', tier: 'fast', description: 'Fastest and most cost-effective' },
-  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', tier: 'default', description: 'Fast and efficient (default)' },
-  { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', tier: 'deep', description: 'Balanced speed, cost and intelligence' },
-  { id: 'gpt-6-astra', label: 'GPT-6 Astra', tier: 'max', description: 'Highest intelligence' },
+  { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', tier: 'default', description: 'Everyday work (default)' },
+  { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', tier: 'max', description: 'Complex analysis, highest intelligence' },
 ];
 
 export const DEFAULT_MODEL = MODEL_TIERS.default;
@@ -56,9 +54,9 @@ export function resolveModel(tierOrModel?: string | null, env: Env = defaultEnv(
   return tierOrModel;
 }
 
-/** Astra and 6.1 Sol reject reasoning effort "none"; Terra and Luna accept it. */
+/** Sol and Astra (any 6.x) reject reasoning effort "none". */
 export function modelSupportsNoReasoning(model: string): boolean {
-  return !/^gpt-6(\.1)?-(astra|sol)/.test(model) || model === 'gpt-6-sol';
+  return !/^gpt-6(\.\d+)?-(astra|sol)/.test(model);
 }
 
 /**

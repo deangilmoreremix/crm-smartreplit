@@ -1,7 +1,7 @@
  import type { Express } from 'express';
   import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
   import { ADVANCED_MODEL } from '../services/openaiModels';
-  import { respond, webSearchTool } from '../services/openaiResponses';
+  import { respond, toResult, webSearchTool, parseJSONText } from '../services/openaiResponses';
   import { eq, and, desc, sql } from 'drizzle-orm';
   import {
     contacts,
@@ -26,7 +26,6 @@
   } from '../../shared/schema.js';
  import { requireAuth } from './auth';
   import { memoryService } from '../memory';
-import { respondText } from '../services/openaiClient';
 import { emitCrmEvent } from '../services/workflowTriggers';
 
   export function registerCRMRoutes(app: Express): void {
@@ -1300,13 +1299,25 @@ Email: ${contact.email || ''}
 Search the web for this person and their company. Only include details you found; leave unknown fields empty.
 Return as JSON with keys: companySize, industry, socialProfiles, insights`;
 
-          // Research feature: Responses API with live web search; citations saved with the data
-          const result = await respond(openai, {
-            model: ADVANCED_MODEL,
-            input: prompt,
-            json: true,
-            tools: [webSearchTool()],
-          });
+          // Research feature: Responses API with live web search; citations saved with the data.
+          // Web search can outlast the serverless time limit, so it runs as a background response:
+          // the first call starts it and the client repeats the request with responseId until done.
+          const responseId = typeof req.body?.responseId === 'string' ? req.body.responseId : undefined;
+          const result = responseId
+            ? toResult(await (openai.responses as any).retrieve(responseId), true)
+            : await respond(openai, {
+                model: ADVANCED_MODEL,
+                input: prompt,
+                json: true,
+                tools: [webSearchTool()],
+                background: true,
+              });
+          if (result.status === 'queued' || result.status === 'in_progress') {
+            return res.status(202).json({ pending: true, responseId: result.id });
+          }
+          if (result.status && result.status !== 'completed') {
+            return res.status(502).json({ error: `Enrichment ${result.status}` });
+          }
 
           try {
             if (!result.data) throw new Error('No JSON in response');
@@ -1451,17 +1462,14 @@ Notes: ${contact.notes || ''}
 
 Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
 
-          const completion = await respondText({
-            client: openai,
-            tier: 'default',
+          const completion = await respond(openai, {
+            model: ADVANCED_MODEL,
             input: prompt,
-            effort: 'none',
-            temperature: 0.3,
+            json: true,
           });
 
-          try {
-            scoreData = JSON.parse(completion.text || '{}');
-          } catch (parseError) {
+          scoreData = completion.data;
+          if (!scoreData) {
             memoryService.recordObservation(
               userId,
               'error',

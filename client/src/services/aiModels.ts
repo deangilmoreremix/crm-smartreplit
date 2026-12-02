@@ -1,7 +1,5 @@
-// OpenAI-only model catalog, derived from the shared tier definitions (@shared/aiModels).
-// Pricing and context windows are intentionally not hard-coded here; add them from OpenAI's
-// pricing page if they should be displayed.
-import { SELECTABLE_MODELS, type ModelTier } from '@shared/aiModels';
+// OpenAI-only model catalog: GPT-6.2 Sol (default) and Astra (advanced).
+import type { ModelTier } from '@shared/aiModels';
 
 export interface AIModel {
   id: string;
@@ -22,37 +20,45 @@ export interface AIModel {
   recommended?: boolean;
 }
 
-const TIER_CAPABILITIES: Record<ModelTier, string[]> = {
-  fast: ['text-generation', 'json-mode', 'function-calling', 'lightweight'],
-  default: ['text-generation', 'code-generation', 'json-mode', 'function-calling'],
-  deep: ['text-generation', 'code-generation', 'reasoning', 'json-mode', 'function-calling'],
-  max: [
-    'text-generation',
-    'code-generation',
-    'advanced-reasoning',
-    'json-mode',
-    'function-calling',
-    'complex-tasks',
-  ],
-};
+export const AI_MODELS: Record<string, AIModel> = {
+  'gpt-6.2-sol': {
+    id: 'gpt-6.2-sol',
+    name: 'GPT-6.2 Sol',
+    provider: 'openai',
+    family: 'gpt',
+    tier: 'default',
+    version: '6.2',
+    contextWindow: 1050000,
+    maxTokens: 128000,
+    pricing: {
+      input: 2, // $2.00 per 1M tokens (OpenAI model page)
+      output: 10, // $10.00 per 1M tokens
+    },
+    capabilities: ['text-generation', 'code-generation', 'reasoning', 'multimodal', 'function-calling', 'json-mode'],
+    description: "OpenAI's go-to model for everyday CRM work.",
+    isAvailable: true,
+    recommended: true,
+  },
 
-export const AI_MODELS: Record<string, AIModel> = Object.fromEntries(
-  SELECTABLE_MODELS.map((m) => [
-    m.id,
-    {
-      id: m.id,
-      name: m.label,
-      provider: 'openai',
-      family: 'gpt',
-      tier: m.tier,
-      version: m.id.replace(/^gpt-/, '').split('-')[0],
-      capabilities: TIER_CAPABILITIES[m.tier],
-      description: m.description,
-      isAvailable: true,
-      recommended: m.tier === 'default',
-    } satisfies AIModel,
-  ])
-);
+  'gpt-6.2-astra': {
+    id: 'gpt-6.2-astra',
+    name: 'GPT-6.2 Astra',
+    provider: 'openai',
+    family: 'gpt',
+    tier: 'max',
+    version: '6.2',
+    contextWindow: 1050000,
+    maxTokens: 128000,
+    pricing: {
+      input: 8, // $8.00 per 1M tokens (third-party source; verify on OpenAI's pricing page)
+      output: 40, // $40.00 per 1M tokens
+    },
+    capabilities: ['text-generation', 'code-generation', 'reasoning', 'multimodal', 'function-calling', 'json-mode', 'complex-tasks'],
+    description: 'More capable OpenAI model for difficult analysis and reasoning.',
+    isAvailable: true,
+    recommended: true,
+  },
+};
 
 // Model categories for easier filtering
 export const MODEL_CATEGORIES = {
@@ -90,18 +96,15 @@ export const getModelsByCapability = (capability: string): AIModel[] => {
   return Object.values(AI_MODELS).filter((model) => model.capabilities.includes(capability));
 };
 
-const tierId = (tier: ModelTier): string =>
-  SELECTABLE_MODELS.find((m) => m.tier === tier)?.id ?? '';
-
-// Model selection helpers for different use cases (model IDs from the tier table)
+// Model selection helpers for different use cases
 export const AI_MODEL_RECOMMENDATIONS = {
-  EMAIL_GENERATION: [tierId('default')],
-  BUSINESS_ANALYSIS: [tierId('deep')],
-  CONTENT_CREATION: [tierId('default')],
-  QUICK_RESPONSES: [tierId('fast')],
-  COMPLEX_REASONING: [tierId('max'), tierId('deep')],
-  CODE_GENERATION: [tierId('default'), tierId('deep')],
-  MULTIMODAL: [tierId('default')],
+  EMAIL_GENERATION: ['gpt-6.2-sol'],
+  BUSINESS_ANALYSIS: ['gpt-6.2-astra', 'gpt-6.2-sol'],
+  CONTENT_CREATION: ['gpt-6.2-sol', 'gpt-6.2-astra'],
+  QUICK_RESPONSES: ['gpt-6.2-sol'],
+  COMPLEX_REASONING: ['gpt-6.2-astra'],
+  CODE_GENERATION: ['gpt-6.2-astra', 'gpt-6.2-sol'],
+  MULTIMODAL: ['gpt-6.2-sol', 'gpt-6.2-astra'],
 };
 
 export type AIModelRecommendation = keyof typeof AI_MODEL_RECOMMENDATIONS;

@@ -21,17 +21,18 @@ const ImageGeneratorContent: React.FC = () => {
   const generatedImageUrl = generatedImageUrls[0] ?? null;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [imageSize, setImageSize] = useState<'1024x1024' | '1536x1024' | '1024x1536'>('1024x1024');
+  const [imageSize, setImageSize] = useState<'auto' | '1024x1024' | '1536x1024' | '1024x1536'>('auto');
   const [imageModel, setImageModel] = useState<string>(DEFAULT_IMAGE_MODEL);
   const [imageQuality, setImageQuality] = useState<ImageQuality>('auto');
-  const [imageComplexity, setImageComplexity] = useState<ImageComplexity>('medium');
-  const [transparent, setTransparent] = useState(false);
+  const [imageComplexity, setImageComplexity] = useState<ImageComplexity>('low');
+  const [background, setBackground] = useState<'auto' | 'opaque' | 'transparent'>('auto');
   const [outputCount, setOutputCount] = useState(1);
-  const [outputFormat, setOutputFormat] = useState<'png' | 'webp' | 'svg' | 'gif'>('png');
+  const [outputFormat, setOutputFormat] = useState<'png' | 'jpeg' | 'webp' | 'gif' | 'svg'>('png');
+  const [frameCount, setFrameCount] = useState(9);
   const [baseFile, setBaseFile] = useState<File | null>(null);
   const [markupFile, setMarkupFile] = useState<File | null>(null);
 
-  // Transparent backgrounds need png/webp; SVG is generate-only with n=1.
+  // Transparent backgrounds need png/webp; SVG is generate-only with n=1; GIF takes a frame count.
   const supportsTransparent = outputFormat === 'png' || outputFormat === 'webp';
   const markupMode = !!(baseFile && markupFile);
 
@@ -66,12 +67,13 @@ const ImageGeneratorContent: React.FC = () => {
         model: imageModel,
         n: outputFormat === 'svg' ? 1 : outputCount,
         outputFormat,
+        ...(outputFormat === 'gif' ? { frameCount: Math.min(16, Math.max(2, Math.round(frameCount) || 9)) } : {}),
       };
       const result = markupMode
         ? await imageService.editWithMarkup(baseFile!, markupFile!, prompt, common)
         : await imageService.generateImage(prompt, {
             ...common,
-            background: transparent && supportsTransparent ? 'transparent' : undefined,
+            background,
           });
 
       setGeneratedImageUrls(result.images.length ? result.images.map((i) => i.url) : [result.url]);
@@ -87,7 +89,9 @@ const ImageGeneratorContent: React.FC = () => {
     if (generatedImageUrl) {
       const link = document.createElement('a');
       link.href = generatedImageUrl;
-      link.download = `generated-image-${Date.now()}.${outputFormat}`;
+      // Name the file from the image actually shown, not the current format setting
+      const type = /^data:image\/([a-z]+)/i.exec(generatedImageUrl)?.[1]?.toLowerCase() || 'png';
+      link.download = `generated-image-${Date.now()}.${type === 'jpeg' ? 'jpg' : type}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -106,7 +110,8 @@ const ImageGeneratorContent: React.FC = () => {
           <div>
             <h3 className="font-medium text-emerald-800">GPT Image 2.6 Generator</h3>
             <p className="text-sm text-emerald-700 mt-1">
-              Create professional images for presentations, proposals, and marketing materials.
+              Create professional images for presentations, proposals, and marketing materials. Flare is
+              fastest; Sunburst gives more detail.
             </p>
           </div>
         </div>
@@ -152,7 +157,7 @@ const ImageGeneratorContent: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
                 <Grid3X3 size={16} className="mr-1 text-gray-500" />
@@ -163,6 +168,7 @@ const ImageGeneratorContent: React.FC = () => {
                 onChange={(e) => setImageSize(e.target.value as any)}
                 className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
               >
+                <option value="auto">Auto</option>
                 <option value="1024x1024">Square (1:1)</option>
                 <option value="1536x1024">Landscape (3:2)</option>
                 <option value="1024x1536">Portrait (2:3)</option>
@@ -201,72 +207,16 @@ const ImageGeneratorContent: React.FC = () => {
                 className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
               >
                 <option value="auto">Auto</option>
-                <option value="low">Low</option>
+                <option value="low">Low (fastest)</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
                 <option value="xhigh">Extra high</option>
                 <option value="max">Max</option>
               </select>
-              {(imageQuality === 'xhigh' || imageQuality === 'max') && (
+              {['high', 'xhigh', 'max'].includes(imageQuality) && (
                 <p className="text-xs text-gray-500 mt-1">Higher quality uses more API credits</p>
               )}
             </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Complexity</label>
-              <select
-                value={imageComplexity}
-                onChange={(e) => setImageComplexity(e.target.value as ImageComplexity)}
-                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Output format</label>
-              <select
-                value={outputFormat}
-                onChange={(e) => setOutputFormat(e.target.value as any)}
-                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
-              >
-                <option value="png">PNG</option>
-                <option value="webp">WebP</option>
-                <option value="svg">SVG (single image)</option>
-                <option value="gif">Animated GIF</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="output-count" className="block text-sm font-medium text-gray-700 mb-1">
-                Number of images
-              </label>
-              <select
-                id="output-count"
-                value={outputFormat === 'svg' ? 1 : outputCount}
-                disabled={outputFormat === 'svg'}
-                onChange={(e) => setOutputCount(Number(e.target.value))}
-                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
-              >
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mt-6">
-              <input
-                type="checkbox"
-                checked={transparent && supportsTransparent}
-                disabled={!supportsTransparent || markupMode}
-                onChange={(e) => setTransparent(e.target.checked)}
-              />
-              Transparent background
-            </label>
           </div>
 
           <div className="p-3 border rounded-md bg-gray-50 space-y-2">
@@ -299,6 +249,100 @@ const ImageGeneratorContent: React.FC = () => {
               </label>
             </div>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label htmlFor="image-complexity" className="block text-sm font-medium text-gray-700 mb-1">
+                Planning (complexity)
+              </label>
+              <select
+                id="image-complexity"
+                value={imageComplexity}
+                onChange={(e) => setImageComplexity(e.target.value as ImageComplexity)}
+                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              >
+                <option value="low">Low (fastest)</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="image-format" className="block text-sm font-medium text-gray-700 mb-1">
+                Format
+              </label>
+              <select
+                id="image-format"
+                value={outputFormat}
+                onChange={(e) => {
+                  const format = e.target.value as any;
+                  setOutputFormat(format);
+                  if (format !== 'png' && format !== 'webp' && background === 'transparent') setBackground('auto');
+                  if (format === 'svg') setOutputCount(1);
+                }}
+                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              >
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+                <option value="webp">WebP</option>
+                <option value="gif">Animated GIF</option>
+                <option value="svg">SVG (vector)</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="image-background" className="block text-sm font-medium text-gray-700 mb-1">
+                Background
+              </label>
+              <select
+                id="image-background"
+                value={background}
+                disabled={markupMode}
+                onChange={(e) => setBackground(e.target.value as any)}
+                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              >
+                <option value="auto">Auto</option>
+                <option value="opaque">Opaque</option>
+                {supportsTransparent && <option value="transparent">Transparent</option>}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="output-count" className="block text-sm font-medium text-gray-700 mb-1">
+                Number of images
+              </label>
+              <select
+                id="output-count"
+                value={outputFormat === 'svg' ? 1 : outputCount}
+                disabled={outputFormat === 'svg'}
+                onChange={(e) => setOutputCount(Number(e.target.value))}
+                className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              >
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {outputFormat === 'gif' && (
+            <div>
+              <label htmlFor="image-frames" className="block text-sm font-medium text-gray-700 mb-1">
+                GIF frames (2–16)
+              </label>
+              <input
+                id="image-frames"
+                type="number"
+                min={2}
+                max={16}
+                value={frameCount}
+                onChange={(e) => setFrameCount(Number(e.target.value))}
+                className="w-full md:w-40 p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              />
+            </div>
+          )}
 
           <div className="flex justify-end">
             <button

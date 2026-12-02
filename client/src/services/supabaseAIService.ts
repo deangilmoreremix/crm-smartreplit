@@ -1,5 +1,4 @@
 import { supabase, supabaseAnonKey } from '../lib/supabase';
-import { MODEL_TIERS } from '@shared/aiModels';
 
 export interface AIModelConfig {
   id: string;
@@ -37,64 +36,39 @@ export interface AIUsageLog {
 
 // Fallback model configurations when database is not available
 const FALLBACK_MODELS: Record<string, AIModelConfig> = {
-  // Pricing (USD per 1M tokens, Standard, <=272K input) read from https://developers.openai.com/api/docs/pricing on 2026-11-10.
-  [MODEL_TIERS.fast]: {
-    id: MODEL_TIERS.fast,
+  'gpt-6.2-sol': {
+    id: 'gpt-6.2-sol',
     provider: 'openai',
-    model_name: MODEL_TIERS.fast,
-    display_name: 'GPT-6 Luna',
-    pricing: { input_per_1m_tokens: 0.10, output_per_1m_tokens: 0.50 },
-    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation'],
-    context_window: 128000,
-    max_tokens: 16384,
-    is_active: true,
-    is_recommended: false,
-    description: 'Fastest and most cost-effective',
-    created_at: new Date(),
-    updated_at: new Date(),
-  },
-  [MODEL_TIERS.default]: {
-    id: MODEL_TIERS.default,
-    provider: 'openai',
-    model_name: MODEL_TIERS.default,
-    display_name: 'GPT-6.1 Terra',
-    pricing: { input_per_1m_tokens: 1.00, output_per_1m_tokens: 5.00 },
-    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation'],
-    context_window: 128000,
-    max_tokens: 16384,
+    model_name: 'gpt-6.2-sol',
+    display_name: 'GPT-6.2 Sol',
+    pricing: {
+      input_per_1m_tokens: 2,
+      output_per_1m_tokens: 10,
+    },
+    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation', 'vision'],
+    context_window: 1050000,
+    max_tokens: 128000,
     is_active: true,
     is_recommended: true,
-    description: 'Fast and efficient (default)',
+    description: "OpenAI's go-to model for everyday work",
     created_at: new Date(),
     updated_at: new Date(),
   },
-  [MODEL_TIERS.deep]: {
-    id: MODEL_TIERS.deep,
+  'gpt-6.2-astra': {
+    id: 'gpt-6.2-astra',
     provider: 'openai',
-    model_name: MODEL_TIERS.deep,
-    display_name: 'GPT-6.1 Sol',
-    pricing: { input_per_1m_tokens: 2.00, output_per_1m_tokens: 10.00 },
-    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation'],
-    context_window: 128000,
-    max_tokens: 16384,
+    model_name: 'gpt-6.2-astra',
+    display_name: 'GPT-6.2 Astra',
+    pricing: {
+      input_per_1m_tokens: 8, // third-party source; verify on OpenAI's pricing page
+      output_per_1m_tokens: 40,
+    },
+    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation', 'vision', 'complex-tasks'],
+    context_window: 1050000,
+    max_tokens: 128000,
     is_active: true,
-    is_recommended: false,
-    description: 'Deeper reasoning',
-    created_at: new Date(),
-    updated_at: new Date(),
-  },
-  [MODEL_TIERS.max]: {
-    id: MODEL_TIERS.max,
-    provider: 'openai',
-    model_name: MODEL_TIERS.max,
-    display_name: 'GPT-6 Astra',
-    pricing: { input_per_1m_tokens: 10.00, output_per_1m_tokens: 50.00 },
-    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation'],
-    context_window: 128000,
-    max_tokens: 16384,
-    is_active: true,
-    is_recommended: false,
-    description: 'Maximum capability',
+    is_recommended: true,
+    description: 'More capable model for difficult analysis and reasoning',
     created_at: new Date(),
     updated_at: new Date(),
   },

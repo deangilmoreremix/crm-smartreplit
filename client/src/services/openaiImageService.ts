@@ -1,21 +1,44 @@
 import { supabaseAIService } from './supabaseAIService';
+import { generateImageAI, fileToDataUrl } from './aiGenerate';
 import { runAiJob } from './openai-batch-api.service';
 import { DEFAULT_IMAGE_MODEL, type ImageComplexity, type ImageQuality } from '@shared/aiModels';
+
+// Images use GPT Image 2.6 on the OpenAI Images API (POST /api/ai/image), which also edits existing
+// images, with the user's own OpenAI key (the server reports a missing key). Sizes: auto, 1024x1024,
+// 1536x1024 (landscape), 1024x1536 (portrait).
+const GPT_IMAGE_SIZES: Record<string, string> = {
+  '1792x1024': '1536x1024',
+  '1024x1792': '1024x1536',
+  '256x256': '1024x1024',
+  '512x512': '1024x1024',
+};
+const DEFAULT_SIZE = '1024x1024';
+const toGptImageSize = (size?: string) => (size ? GPT_IMAGE_SIZES[size] || size : DEFAULT_SIZE);
+
+type ImageModelId = 'gpt-image-2.6-flare' | 'gpt-image-2.6-sunburst';
+type OutputFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'gif';
 
 interface ImageGenerationOptions {
   prompt: string;
   /** GPT Image 2.6 model id (Flare / Sunburst). */
   model?: string;
-  /** 1024x1024 | 1536x1024 | 1024x1536 | WIDTHxHEIGHT | auto */
+  /** 1024x1024 | 1536x1024 | 1024x1536 | auto (legacy sizes are mapped) */
   size?: string;
-  quality?: ImageQuality;
+  /** auto | low | medium | high | xhigh | max (legacy standard/hd are mapped on the server) */
+  quality?: ImageQuality | string;
   complexity?: ImageComplexity;
   background?: 'transparent' | 'opaque' | 'auto';
   n?: number;
   /** svg: generate only, n=1. gif: generate or edit. */
-  outputFormat?: 'png' | 'jpeg' | 'webp' | 'svg' | 'gif';
+  outputFormat?: OutputFormat;
+  /** Alias of outputFormat. */
+  output_format?: OutputFormat;
+  frame_count?: number;
+  frame_duration_ms?: number;
   /** Transparent PNG annotation layer for markup edits (same size as the base image). */
   markup?: File;
+  /** Not supported by GPT Image models; ignored. */
+  style?: 'vivid' | 'natural';
   customerId?: string;
 }
 
@@ -26,101 +49,59 @@ interface ImageGenerationResult {
   model: string;
   size: string;
   quality: string;
+  style?: string;
 }
 
-const DEFAULT_SIZE = '1024x1024';
-const DEFAULT_QUALITY: ImageQuality = 'auto';
+const toResult = (urls: string[], model: string, size: string, quality: string, style?: string): ImageGenerationResult => {
+  if (!urls[0]) throw new Error('No image was generated');
+  return { url: urls[0], images: urls.map((url) => ({ url })), model, size, quality, style };
+};
 
 class OpenAIImageService {
-
-  constructor(apiKey?: string) {
-    // API key is now handled server-side only
-    // Client no longer needs direct access to sensitive keys
-  }
-
   /**
-   * Check if server-side API is available
-   */
-  private async isServerAvailable(): Promise<boolean> {
-    try {
-      const response = await fetch('/api/openai/status');
-      const data = await response.json();
-      return data.configured === true;
-    } catch (error) {
-      console.warn('Failed to check server availability:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Generate an image with GPT Image 2.6 via server endpoint
+   * Generate an image (GPT Image 2.6 on the user's OpenAI key).
    */
   async generateImage(options: ImageGenerationOptions): Promise<ImageGenerationResult> {
-    // xhigh/max renders can exceed Netlify's sync function timeout: run them as a background job.
-    if (options.quality === 'xhigh' || options.quality === 'max') {
-      const job = await runAiJob<{ images: Array<{ url: string }> }>('image_generate_hq', {
-        prompt: options.prompt,
-        model: options.model || DEFAULT_IMAGE_MODEL,
-        size: options.size || DEFAULT_SIZE,
-        quality: options.quality,
-        complexity: options.complexity,
-        background: options.background,
-        outputFormat: options.outputFormat,
-        n: options.n || 1,
-      });
-      return {
-        url: job.images[0].url,
-        images: job.images,
-        model: options.model || DEFAULT_IMAGE_MODEL,
-        size: options.size || DEFAULT_SIZE,
-        quality: options.quality,
-      };
-    }
-
-    const serverAvailable = await this.isServerAvailable();
-    if (!serverAvailable) {
-      throw new Error(
-        'Image generation service is not available. Please check server configuration.'
-      );
-    }
-
     try {
-      const response = await fetch('/api/openai/images/generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      const size = toGptImageSize(options.size);
+      const model = options.model || DEFAULT_IMAGE_MODEL;
+      const quality = options.quality || 'auto';
+      const outputFormat = options.outputFormat || options.output_format;
+
+      let result: ImageGenerationResult;
+      // xhigh/max renders can exceed Netlify's sync function timeout: run them as a background job.
+      if (quality === 'xhigh' || quality === 'max') {
+        const job = await runAiJob<{ images: Array<{ url: string }> }>('image_generate_hq', {
           prompt: options.prompt,
-          model: options.model || DEFAULT_IMAGE_MODEL,
-          size: options.size || DEFAULT_SIZE,
-          quality: options.quality || DEFAULT_QUALITY,
+          model,
+          size,
+          quality,
           complexity: options.complexity,
           background: options.background,
-          output_format: options.outputFormat,
+          outputFormat,
           n: options.n || 1,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          `Image generation error: ${response.status} - ${errorData.error || 'Unknown error'}`
+        });
+        result = toResult(
+          job.images.map((img) => img.url),
+          model,
+          size,
+          quality
         );
+      } else {
+        const urls = await generateImageAI({
+          prompt: options.prompt,
+          size,
+          model: model as ImageModelId,
+          quality,
+          n: options.n || 1,
+          background: options.background,
+          output_format: outputFormat,
+          complexity: options.complexity,
+          frame_count: options.frame_count,
+          frame_duration_ms: options.frame_duration_ms,
+        });
+        result = toResult(urls, model, size, quality, options.style);
       }
-
-      const data = await response.json();
-      if (!data.success) {
-        throw new Error(data.error || 'Image generation failed');
-      }
-
-      const result: ImageGenerationResult = {
-        url: data.url ?? data.images?.[0]?.url,
-        images: data.images ?? [],
-        model: data.model || options.model || DEFAULT_IMAGE_MODEL,
-        size: options.size || DEFAULT_SIZE,
-        quality: options.quality || DEFAULT_QUALITY,
-      };
 
       // Log usage if customer ID is provided
       if (options.customerId) {
@@ -130,7 +111,7 @@ class OpenAIImageService {
             model_id: result.model,
             feature_used: 'image-generation',
             tokens_used: 1, // Count as 1 token for image generation
-            cost: this.calculateImageCost(result.model, result.size),
+            cost: 0, // billed to the user's own OpenAI account
             response_time_ms: 0,
             success: true,
           });
@@ -146,68 +127,25 @@ class OpenAIImageService {
     }
   }
 
-  /**
-   * Calculate approximate cost for image generation (rough per-image estimate)
-   */
-  private calculateImageCost(model: string, _size: string): number {
-    return model.endsWith('sunburst') ? 0.08 : 0.04;
+  /** Create a variation of an image (GPT Image 2.6 edit with the image as input). */
+  async createVariation(imageFile: File, options?: Partial<ImageGenerationOptions>): Promise<ImageGenerationResult> {
+    const size = toGptImageSize(options?.size);
+    const urls = await generateImageAI({
+      prompt:
+        options?.prompt ||
+        'Create a variation of this image: keep the subject, composition and style recognisable but produce a fresh rendition.',
+      size,
+      n: options?.n,
+      quality: options?.quality,
+      complexity: options?.complexity,
+      images: [await fileToDataUrl(imageFile)],
+    });
+    return toResult(urls, 'gpt-image-2.6-sunburst', size, options?.quality || 'auto');
   }
 
   /**
-   * Create image variation (GPT Image 2.6 edit) via server endpoint
-   */
-  async createVariation(
-    imageFile: File,
-    options?: Partial<ImageGenerationOptions>
-  ): Promise<ImageGenerationResult> {
-    const serverAvailable = await this.isServerAvailable();
-    if (!serverAvailable) {
-      throw new Error(
-        'Image variation service is not available. Please check server configuration.'
-      );
-    }
-
-    try {
-      const formData = new FormData();
-      formData.append('image', imageFile);
-      formData.append('n', String(options?.n || 1));
-      formData.append('size', options?.size || DEFAULT_SIZE);
-      formData.append('model', options?.model || DEFAULT_IMAGE_MODEL);
-      if (options?.quality) formData.append('quality', options.quality);
-      if (options?.complexity) formData.append('complexity', options.complexity);
-
-      const response = await fetch('/api/openai/images/variation', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          `Image variation error: ${response.status} - ${errorData.error || 'Unknown error'}`
-        );
-      }
-
-      const data = await response.json();
-      if (!data.success) {
-        throw new Error(data.error || 'Image variation failed');
-      }
-
-      return {
-        url: data.url ?? data.images?.[0]?.url,
-        images: data.images ?? [],
-        model: data.model || options?.model || DEFAULT_IMAGE_MODEL,
-        size: options?.size || DEFAULT_SIZE,
-        quality: options?.quality || DEFAULT_QUALITY,
-      };
-    } catch (error) {
-      console.error('Image variation failed:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Edit an image with GPT Image 2.6 via server endpoint
+   * Edit an image from a prompt. A mask (PNG; transparent = area to change) is sent as a real edit mask;
+   * a markup layer (transparent PNG annotations) as `markup`.
    */
   async editImage(
     imageFile: File,
@@ -215,54 +153,19 @@ class OpenAIImageService {
     prompt: string,
     options?: Partial<ImageGenerationOptions>
   ): Promise<ImageGenerationResult> {
-    const serverAvailable = await this.isServerAvailable();
-    if (!serverAvailable) {
-      throw new Error('Image editing service is not available. Please check server configuration.');
-    }
-
-    try {
-      const formData = new FormData();
-      formData.append('image', imageFile);
-      if (maskFile) {
-        formData.append('mask', maskFile);
-      }
-      if (options?.markup) formData.append('markup', options.markup);
-      if (options?.outputFormat) formData.append('output_format', options.outputFormat);
-      formData.append('prompt', prompt);
-      formData.append('n', String(options?.n || 1));
-      formData.append('size', options?.size || DEFAULT_SIZE);
-      formData.append('model', options?.model || DEFAULT_IMAGE_MODEL);
-      if (options?.quality) formData.append('quality', options.quality);
-      if (options?.complexity) formData.append('complexity', options.complexity);
-
-      const response = await fetch('/api/openai/images/edit', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          `Image edit error: ${response.status} - ${errorData.error || 'Unknown error'}`
-        );
-      }
-
-      const data = await response.json();
-      if (!data.success) {
-        throw new Error(data.error || 'Image edit failed');
-      }
-
-      return {
-        url: data.url ?? data.images?.[0]?.url,
-        images: data.images ?? [],
-        model: data.model || options?.model || DEFAULT_IMAGE_MODEL,
-        size: options?.size || DEFAULT_SIZE,
-        quality: options?.quality || DEFAULT_QUALITY,
-      };
-    } catch (error) {
-      console.error('Image edit failed:', error);
-      throw error;
-    }
+    const size = toGptImageSize(options?.size);
+    const urls = await generateImageAI({
+      prompt,
+      size,
+      n: options?.n,
+      quality: options?.quality,
+      complexity: options?.complexity,
+      output_format: options?.outputFormat || options?.output_format,
+      images: [await fileToDataUrl(imageFile)],
+      ...(maskFile ? { mask: await fileToDataUrl(maskFile) } : {}),
+      ...(options?.markup ? { markup: await fileToDataUrl(options.markup) } : {}),
+    });
+    return toResult(urls, 'gpt-image-2.6-sunburst', size, options?.quality || 'auto');
   }
 }
 
@@ -299,18 +202,17 @@ export type { ImageGenerationOptions, ImageGenerationResult };
 
 // Alias for compatibility with existing components
 export const useOpenAIImage = () => {
+  type HookOptions = Omit<ImageGenerationOptions, 'prompt'>;
+
+  // Accepts (prompt, opts) or the older positional (prompt, size, quality, opts).
   const generateImage = async (
     prompt: string,
-    opts: {
-      size?: string;
-      quality?: ImageQuality;
-      complexity?: ImageComplexity;
-      model?: string;
-      background?: 'transparent' | 'opaque' | 'auto';
-      n?: number;
-      outputFormat?: 'png' | 'jpeg' | 'webp' | 'svg' | 'gif';
-    } = {}
+    sizeOrOpts: string | HookOptions = {},
+    quality?: string,
+    rest: HookOptions = {}
   ) => {
+    const opts: HookOptions =
+      typeof sizeOrOpts === 'object' ? sizeOrOpts : { ...rest, size: sizeOrOpts, ...(quality ? { quality } : {}) };
     const result = await openaiImageService.generateImage({ prompt, ...opts });
     return { url: result.url, images: result.images };
   };

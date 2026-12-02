@@ -1,5 +1,5 @@
 import { openAIService } from './openAIService';
-import { MODEL_TIERS, tierModel } from '@shared/aiModels';
+import { getModelById } from './aiModels';
 
 // Feature types for orchestration
 export type AIFeature =
@@ -51,7 +51,8 @@ class AIOrchestratorService {
 
   private initializeStats() {
     const models = [
-      ...Object.values(MODEL_TIERS),
+      'gpt-6.2-sol',
+      'gpt-6.2-astra',
     ];
 
     models.forEach((model) => {
@@ -190,20 +191,16 @@ class AIOrchestratorService {
       if (status.configured) {
         // If OpenAI is available, prefer it for quality tasks
         if (context.priority === 'quality' && feature === 'business_analysis') {
-          return tierModel('deep');
-        } else if (context.priority === 'cost') {
-          return tierModel('fast');
-        } else {
-          return tierModel('default');
+          return 'gpt-6.2-astra';
         }
-        return 'gpt-6-luna';
+        return 'gpt-6.2-sol';
       }
     } catch (error) {
       console.warn('Failed to check server availability for model selection:', error);
     }
 
-    // OpenAI unavailable or status check failed: still pick an OpenAI tier (the call itself will surface the error)
-    return context.priority === 'speed' ? tierModel('fast') : tierModel('default');
+    // OpenAI is the only provider; the server reports a missing key when the call is made
+    return 'gpt-6.2-sol';
   }
 
   /**
@@ -533,7 +530,7 @@ class AIOrchestratorService {
     const useGPT4 =
       (dealData.deals && dealData.deals.some((deal: any) => deal.value > 100000)) ||
       taskContext.complexity === 'high';
-    const defaultModelId = useGPT4 ? tierModel('deep') : tierModel('default');
+    const defaultModelId = useGPT4 ? 'gpt-6.2-astra' : 'gpt-6.2-sol';
 
     const modelId = await this.getOptimalModel('deal_insights', {
       ...taskContext,
@@ -616,7 +613,7 @@ class AIOrchestratorService {
     // For contact analysis, prefer models with good pattern recognition
     const modelId = await this.getOptimalModel('contact_scoring', {
       ...taskContext,
-      modelId: taskContext.modelId || tierModel('default'),
+      modelId: taskContext.modelId || 'gpt-6.2-sol',
     });
 
     const startTime = Date.now();
@@ -700,19 +697,11 @@ class AIOrchestratorService {
    * Estimate cost based on model and tokens
    */
   private estimateCost(modelId: string, tokens: number): number {
-    // Per-token unit cost by model id; null = unknown (cost reported as 0).
-    // USD per 1M tokens (Standard, <=272K input) from https://developers.openai.com/api/docs/pricing
-    // (read 2026-11-10). Only total tokens are known here, so cost uses a 70% input / 30% output blend.
-    const blended = (inPer1M: number, outPer1M: number) => (0.7 * inPer1M + 0.3 * outPer1M) / 1_000_000;
-    const PRICING: Record<string, number | null> = {
-      [MODEL_TIERS.fast]: blended(0.1, 0.5), // gpt-6-luna
-      [MODEL_TIERS.default]: blended(1, 5), // gpt-6.1-terra
-      [MODEL_TIERS.deep]: blended(2, 10), // gpt-6.1-sol
-      [MODEL_TIERS.max]: blended(10, 50), // gpt-6-astra
-    };
-
-    const unitCost = PRICING[modelId];
-    return unitCost == null ? 0 : tokens * unitCost;
+    // Only the total token count is known, so price it at the average of the catalog's input and
+    // output rates (dollars per 1M tokens).
+    const pricing = getModelById(modelId)?.pricing;
+    if (!pricing) return 0;
+    return (tokens * (pricing.input + pricing.output)) / 2 / 1_000_000;
   }
 
   /**

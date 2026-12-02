@@ -14,13 +14,17 @@ import authRoutes from './auth';
 import companiesRoutes from './companies';
 import openaiRoutes from './openai';
 import openaiResponsesRoutes from './openaiResponses';
+import domainsRoutes from './domains';
+import themesRoutes from './themes';
+import provisioningRoutes from './provisioning';
+import assetsRoutes from './assets';
 import assistantsRoutes from './assistants';
 import whitelabelRoutes from './whitelabel';
 
 // Import register functions
 import { registerMessagingRoutes } from './messaging';
 import { registerPhoneRoutes } from './phone';
-import { registerVideoRoutes } from './videos';
+import { registerVideoRoutes, registerVideoScriptRoute } from './videos';
 import { registerAppointmentRoutes } from './appointments';
 import { registerAIPricingRoutes } from './aiPricing';
 import { registerAIRoutes } from './ai';
@@ -34,6 +38,11 @@ import { registerAIAutomationRoutes } from './aiAutomation';
 import { registerPartnersRoutes } from './partners';
 import { registerAIJobRoutes } from './aiJobs';
 import { registerLeadAutomationRoutes } from './leadAutomation';
+import { registerFeatureManagementRoutes } from './featureManagement';
+import { registerProspectingRoutes } from './prospecting';
+import { registerVoiceProfileRoutes } from './voiceProfiles';
+import { registerFormRoutes } from './forms';
+import { registerInvoiceRoutes } from './invoices';
 
 export async function registerRoutes(app: Express): Promise<void> {
   // Register authentication routes
@@ -75,6 +84,7 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register video routes
   console.log('Registering video routes');
   registerVideoRoutes(app);
+  registerVideoScriptRoute(app); // after registerVideoRoutes, so its /api/videos auth + entitlement apply
 
   // Register appointment routes
   console.log('Registering appointment routes');
@@ -100,6 +110,22 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register OpenAI Responses API routes
   console.log('Registering OpenAI Responses API routes at /api/openai');
   app.use(openaiResponsesRoutes);
+
+  // Register domains routes
+  console.log('Registering domains routes at /api/domains');
+  app.use('/api/domains', domainsRoutes);
+
+  // Register themes routes
+  console.log('Registering themes routes at /api/themes');
+  app.use('/api/themes', themesRoutes);
+
+  // Register provisioning routes
+  console.log('Registering provisioning routes at /api/provisioning');
+  app.use('/api/provisioning', provisioningRoutes);
+
+  // Register assets routes
+  console.log('Registering assets routes at /api/assets');
+  app.use('/api/assets', assetsRoutes);
 
   // Assistants (Responses API: saved configs + chained threads)
   app.use('/api/assistants', assistantsRoutes);
@@ -146,6 +172,12 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register lead automation routes (settings, scoring, campaigns)
   console.log('Registering lead automation routes');
   registerLeadAutomationRoutes(app);
+
+  registerFeatureManagementRoutes(app);
+  registerProspectingRoutes(app);
+  registerVoiceProfileRoutes(app);
+  registerFormRoutes(app);
+  registerInvoiceRoutes(app);
 
   // Public REST API (/api/v1, API-key auth). Keep LAST: it ends with a JSON 404 catch-all on /api/v1.
   registerPublicApiRoutes(app);

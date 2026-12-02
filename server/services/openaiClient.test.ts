@@ -15,19 +15,18 @@ const fakeClient = (create: (body: any) => any) => ({ responses: { create: vi.fn
 
 describe('aiModels', () => {
   it('maps tiers and honours env overrides', () => {
-    expect(tierModel('fast', {})).toBe('gpt-6-luna');
+    expect(tierModel('fast', {})).toBe('gpt-6.2-sol');
     expect(tierModel('deep', { OPENAI_MODEL_DEEP: 'custom-deep' })).toBe('custom-deep');
     expect(resolveModel('gpt-x', {})).toBe('gpt-x');
-    expect(resolveModel(undefined, {})).toBe('gpt-6.1-terra');
+    expect(resolveModel(undefined, {})).toBe('gpt-6.2-sol');
   });
 
   it('normalises reasoning effort per model', () => {
-    expect(normalizeEffort('gpt-6.1-terra', 'minimal')).toBe('low');
-    expect(normalizeEffort('gpt-6.1-sol', 'none')).toBe('low');
-    expect(normalizeEffort('gpt-6-astra', 'none')).toBe('low');
-    expect(normalizeEffort('gpt-6.1-terra', 'none')).toBe('none');
-    expect(normalizeEffort('gpt-6-luna', 'none')).toBe('none');
-    expect(normalizeEffort('gpt-6-sol', 'none')).toBe('none');
+    expect(normalizeEffort('gpt-6.2-sol', 'minimal')).toBe('low');
+    expect(normalizeEffort('gpt-6.2-sol', 'none')).toBe('low');
+    expect(normalizeEffort('gpt-6.2-astra', 'none')).toBe('low');
+    // Models outside the Sol/Astra family still accept effort none.
+    expect(normalizeEffort('gpt-x', 'none')).toBe('none');
   });
 });
 
@@ -43,7 +42,7 @@ describe('buildRequest', () => {
       json: true,
     });
     expect(body).toMatchObject({
-      model: 'gpt-6-luna',
+      model: 'gpt-6.2-sol',
       instructions: 'sys',
       input: 'hi',
       max_output_tokens: 200,
@@ -57,16 +56,16 @@ describe('buildRequest', () => {
   });
 
   it('clamps max_output_tokens to the API minimum of 16', () => {
-    expect(buildRequest({ input: 'x', effort: 'none', maxOutputTokens: 1 }).max_output_tokens).toBe(16);
+    expect(buildRequest({ model: 'gpt-x', input: 'x', effort: 'none', maxOutputTokens: 1 }).max_output_tokens).toBe(16);
   });
 
   it('adds reasoning headroom to max_output_tokens only when reasoning is on', () => {
     expect(buildRequest({ tier: 'deep', input: 'x', effort: 'low', maxOutputTokens: 500 }).max_output_tokens).toBe(500 + REASONING_HEADROOM);
-    expect(buildRequest({ tier: 'fast', input: 'x', effort: 'none', maxOutputTokens: 500 }).max_output_tokens).toBe(500);
+    expect(buildRequest({ model: 'gpt-x', input: 'x', effort: 'none', maxOutputTokens: 500 }).max_output_tokens).toBe(500);
   });
 
   it('sends temperature only when effort is none', () => {
-    const body = buildRequest({ tier: 'default', input: 'x', effort: 'none', temperature: 0.2 });
+    const body = buildRequest({ model: 'gpt-x', input: 'x', effort: 'none', temperature: 0.2 });
     expect(body.temperature).toBe(0.2);
     expect(body.reasoning).toEqual({ effort: 'none' });
   });

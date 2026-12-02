@@ -1,7 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { rateLimiter } from './rate-limiter.service';
 import { supabaseAIService } from './supabaseAIService';
-import { tierModel } from '@shared/aiModels';
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'function';
@@ -39,7 +38,7 @@ interface GenerateResponse {
 
 class OpenAIService {
   private apiKey: string;
-  private defaultModel: string = tierModel('default');
+  private defaultModel: string = 'gpt-6.2-sol';
 
   constructor(apiKey?: string) {
     // API key is now handled server-side only
@@ -234,11 +233,7 @@ class OpenAIService {
     customerId?: string,
     model?: string
   ): Promise<{ subject: string; body: string }> {
-    const serverAvailable = await this.isServerAvailable();
-    if (!serverAvailable) {
-      throw new Error('AI service is not available. Check that an OpenAI API key is configured.');
-    }
-
+    // No canned fallback email: errors (e.g. missing API key) are thrown so the UI can show them.
     const tone = context.tone || 'professional';
     const systemPrompt = `You are a professional email writing assistant. Write clear, engaging emails that drive action. Always format your response as JSON with subject and body fields. Do not wrap the JSON in markdown code blocks.`;
 
@@ -263,7 +258,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || tierModel('fast'),
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'email-generation',
         temperature: 0.7,
@@ -322,7 +317,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || tierModel('fast'),
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'deal-insights',
         temperature: 0.3,
@@ -382,7 +377,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || tierModel('fast'),
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'pipeline-health',
         temperature: 0.3,
@@ -458,7 +453,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || tierModel('fast'),
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'meeting-agenda',
         temperature: 0.7,

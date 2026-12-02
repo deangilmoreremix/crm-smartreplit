@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import { NO_KEY_MESSAGE } from '../services/userOpenAI';
 import { requireAuth } from './auth';
 import { createUserOpenAIClient } from './ai';
-import { SELECTABLE_MODELS, tierModel } from '../../shared/aiModels';
+import { DEFAULT_MODEL, ADVANCED_MODEL } from '../services/openaiModels';
 
 const router = Router();
 
@@ -14,13 +14,22 @@ interface ResponsesModel {
   contextLength: string;
 }
 
-const RESPONSES_API_MODELS: ResponsesModel[] = SELECTABLE_MODELS.map((m) => ({
-  id: m.id,
-  name: m.label,
-  description: m.description,
-  pricing: '',
-  contextLength: '',
-}));
+const RESPONSES_API_MODELS: ResponsesModel[] = [
+  {
+    id: DEFAULT_MODEL,
+    name: 'GPT-6.2 Sol',
+    description: "OpenAI's go-to model for everyday work",
+    pricing: '$2.00 / $10.00 per 1M tokens',
+    contextLength: '1.05M tokens',
+  },
+  {
+    id: ADVANCED_MODEL,
+    name: 'GPT-6.2 Astra',
+    description: 'More capable model for difficult analysis and reasoning',
+    pricing: 'See OpenAI pricing',
+    contextLength: 'See OpenAI model page',
+  },
+];
 
 function extractResponseText(response: any): string {
   try {
@@ -56,7 +65,7 @@ export async function createResponse(userId: string, input: string, model?: stri
     throw new Error(NO_KEY_MESSAGE);
   }
 
-  const selectedModel = model || userKeyData.model || tierModel('default');
+  const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
   const openai = userKeyData.client;
 
   try {
@@ -127,7 +136,7 @@ router.post('/api/openai/responses/stream', requireAuth(), async (req: Request, 
       return res.status(400).json({ error: NO_KEY_MESSAGE, needsApiKey: true });
     }
 
-    const selectedModel = model || userKeyData.model || tierModel('default');
+    const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
     const openai = userKeyData.client;
 
     res.setHeader('Content-Type', 'text/event-stream');

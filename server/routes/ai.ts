@@ -7,7 +7,7 @@ import express, { type Express, type Request, type Response } from 'express';
 import { toFile } from 'openai';
 import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
 import { respond, toResult, generateImage, webSearchTool, type RespondResult } from '../services/openaiResponses';
-import { ADVANCED_MODEL, IMAGE_MODEL, EMBEDDING_MODEL, TRANSCRIBE_MODEL, mapLegacyModel } from '../services/openaiModels';
+import { DEFAULT_MODEL, ADVANCED_MODEL, EMBEDDING_MODEL, TRANSCRIBE_MODEL, mapLegacyModel } from '../services/openaiModels';
 import { requireAuth } from './auth';
 import { requireEntitlement } from '../middleware/entitlements';
 import { FeatureKey } from '../types/entitlements';
@@ -17,7 +17,7 @@ import {
   respondText,
   respondWithTools,
 } from '../services/openaiClient';
-import { tierModel, SELECTABLE_MODELS, imageModel, ImageQuality, ImageComplexity } from '../../shared/aiModels';
+import { SELECTABLE_MODELS, imageModel, ImageQuality, ImageComplexity } from '../../shared/aiModels';
 import { generateImages, editImage, toDataUrl, type GeneratedImage } from '../services/openaiImages';
 import multer from 'multer';
 
@@ -56,19 +56,14 @@ export function registerAIRoutes(app: Express) {
         };
       } else {
         // Try user's preferred model first, then fallback
-        const modelsToTry = [openaiData.model, tierModel('fast'), tierModel('default')].filter(
+        const modelsToTry = [openaiData.model, DEFAULT_MODEL].filter(
           (m): m is string => !!m
         );
         let success = false;
         for (const model of modelsToTry) {
           try {
-            await respondText({
-              client: openaiData.client,
-              model,
-              input: 'test',
-              maxOutputTokens: 16,
-              effort: 'none',
-            });
+            // Free check (no tokens billed): the key works and has access to the model.
+            await openaiData.client.models.retrieve(model);
             results.openai = {
               available: true,
               model,
@@ -211,22 +206,39 @@ export function registerAIRoutes(app: Express) {
     }
   });
 
-  // Image generation and editing with the image_generation tool
+  // Image generation and editing with GPT Image 2.6 (Images API). Pass `images` to edit/combine them.
   app.post('/api/ai/image', ...requireAITools, async (req: Request, res: Response) => {
     const userId = (req as any).userId;
     try {
-      const { prompt, size, quality, images } = req.body || {};
+      const {
+        prompt, size, quality, images, model, n, background, output_format, output_compression,
+        complexity, frame_count, frame_duration_ms, mask, markup,
+      } = req.body || {};
       if (!prompt) return res.status(400).json({ error: 'prompt is required' });
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
-      const { b64, responseId } = await generateImage(openaiData.client, {
-        model: mapLegacyModel(openaiData.model),
+      const result = await generateImage(openaiData.client, {
+        imageModel: model,
         prompt: String(prompt),
         size,
         quality,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup,
         inputImages: Array.isArray(images) ? images : undefined,
       });
-      res.json({ success: true, images: b64.map((b) => `data:image/png;base64,${b}`), responseId, model: IMAGE_MODEL });
+      res.json({
+        success: true,
+        images: result.b64.map((b) => `data:${result.mime};base64,${b}`),
+        model: result.model,
+        outputFormat: result.outputFormat,
+      });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error?.message || 'Image generation failed' });
     }
@@ -334,7 +346,7 @@ export function registerAIRoutes(app: Express) {
           model: openaiData.model ?? undefined,
           tier: 'fast',
           input: 'Generate a business insight',
-          maxOutputTokens: 50,
+          maxOutputTokens: 200, // reasoning models need room; very small limits return empty text
           effort: 'none',
         });
         res.json({

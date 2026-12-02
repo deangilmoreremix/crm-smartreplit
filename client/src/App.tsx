@@ -69,6 +69,7 @@ const TextMessages = lazy(() => import('./pages/TextMessages'));
 // Authentication
 const Login = lazy(() => import('./pages/Auth/Login'));
 const SignInPage = lazy(() => import('./pages/SignInPage'));
+const PublicForm = lazy(() => import('./pages/PublicForm'));
 const SignUpPage = lazy(() => import('./pages/SignUpPage'));
 const ForgotPassword = lazy(() => import('./pages/Auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/Auth/ResetPassword'));
@@ -445,6 +446,9 @@ function AppContent() {
 
             {/* Dashboard embed - no navbar */}
             <Route path="/dashboard-embed" element={<DashboardEmbed />} />
+
+            {/* Public form: anyone with the link can answer a published form */}
+            <Route path="/f/:formId" element={<PublicForm />} />
 
             {/* Auth pages */}
             <Route path="/auth/login" element={<Login />} />

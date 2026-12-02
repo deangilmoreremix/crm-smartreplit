@@ -8,10 +8,10 @@ export type ModelTier = 'fast' | 'default' | 'deep' | 'max';
 export type ReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high';
 
 const TIERS: Record<ModelTier, string> = {
-  fast: 'gpt-6-luna',
-  default: 'gpt-6.1-terra',
-  deep: 'gpt-6.1-sol',
-  max: 'gpt-6-astra',
+  fast: 'gpt-6.2-sol',
+  default: 'gpt-6.2-sol',
+  deep: 'gpt-6.2-astra',
+  max: 'gpt-6.2-astra',
 };
 
 const REASONING_HEADROOM = 1024;
@@ -30,7 +30,7 @@ function normalizeEffort(model: string, effort?: ReasoningEffort): ReasoningEffo
   if (!effort) return undefined;
   if (effort === 'minimal') return 'low';
   // Astra and 6.1 Sol reject "none".
-  if (effort === 'none' && /^gpt-6(\.1)?-(astra|sol)/.test(model) && model !== 'gpt-6-sol') return 'low';
+  if (effort === 'none' && /^gpt-6(\.\d+)?-(astra|sol)/.test(model)) return 'low';
   return effort;
 }
 

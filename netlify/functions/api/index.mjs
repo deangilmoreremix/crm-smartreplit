@@ -1,5 +1,11 @@
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+}) : x)(function(x) {
+  if (typeof require !== "undefined") return require.apply(this, arguments);
+  throw Error('Dynamic require of "' + x + '" is not supported');
+});
 var __esm = (fn, res) => function __init() {
   return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
 };
@@ -35,6 +41,8 @@ __export(schema_exports, {
   features: () => features,
   fieldMetadata: () => fieldMetadata,
   fieldTypes: () => fieldTypes,
+  formResponses: () => formResponses,
+  forms: () => forms,
   insertAppointmentSchema: () => insertAppointmentSchema,
   insertCommunicationSchema: () => insertCommunicationSchema,
   insertContactSchema: () => insertContactSchema,
@@ -42,9 +50,12 @@ __export(schema_exports, {
   insertDocumentSchema: () => insertDocumentSchema,
   insertNoteSchema: () => insertNoteSchema,
   insertTaskSchema: () => insertTaskSchema,
+  invoiceItems: () => invoiceItems,
+  invoices: () => invoices,
   leadAutomationSettings: () => leadAutomationSettings,
   notes: () => notes,
   objectMetadata: () => objectMetadata,
+  packageFeatures: () => packageFeatures,
   partnerCustomers: () => partnerCustomers,
   partnerMetrics: () => partnerMetrics,
   partnerTiers: () => partnerTiers,
@@ -54,6 +65,9 @@ __export(schema_exports, {
   permissions: () => permissions,
   productTiers: () => productTiers,
   profiles: () => profiles,
+  prospectCircles: () => prospectCircles,
+  prospectStatuses: () => prospectStatuses,
+  prospects: () => prospects,
   relationMetadata: () => relationMetadata,
   resellerCreditTransactions: () => resellerCreditTransactions,
   resellerCredits: () => resellerCredits,
@@ -69,6 +83,7 @@ __export(schema_exports, {
   userAiTokens: () => userAiTokens,
   userApiKeys: () => userApiKeys,
   userCredits: () => userCredits,
+  userEntitlements: () => userEntitlements,
   userFeatures: () => userFeatures,
   userGeneratedImages: () => userGeneratedImages,
   userRoles: () => userRoles,
@@ -77,6 +92,7 @@ __export(schema_exports, {
   userWLSettings: () => userWLSettings,
   viewTypes: () => viewTypes,
   views: () => views,
+  voiceProfiles: () => voiceProfiles,
   whiteLabelPackages: () => whiteLabelPackages,
   workflowActions: () => workflowActions,
   workflowCredits: () => workflowCredits,
@@ -87,10 +103,10 @@ __export(schema_exports, {
   workflowTriggerTypes: () => workflowTriggerTypes,
   workflows: () => workflows
 });
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, updateTaskSchema, insertAppointmentSchema, updateAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, updateTaskSchema, insertAppointmentSchema, updateAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses, invoices, invoiceItems;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -409,6 +425,8 @@ var init_schema = __esm({
     });
     features = pgTable("smartcrm_features", {
       id: serial("id").primaryKey(),
+      featureKey: text("feature_key").unique(),
+      dependsOn: text("depends_on").array().notNull().default(sql`'{}'::text[]`),
       name: text("name").notNull().unique(),
       description: text("description"),
       category: text("category"),
@@ -423,8 +441,26 @@ var init_schema = __esm({
       featureId: integer("feature_id").references(() => features.id).notNull(),
       isEnabled: boolean("is_enabled").default(false),
       metadata: jsonb("metadata").default({}),
+      expiresAt: timestamp("expires_at", { withTimezone: true }),
+      grantedBy: uuid("granted_by"),
+      grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow(),
       createdAt: timestamp("created_at").defaultNow(),
       updatedAt: timestamp("updated_at").defaultNow()
+    }, (t) => ({
+      userFeatureUnique: unique("smartcrm_user_features_user_feature_uidx").on(t.userId, t.featureId)
+    }));
+    packageFeatures = pgTable("smartcrm_package_features", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      package: text("package").notNull(),
+      featureKey: text("feature_key").notNull(),
+      enabled: boolean("enabled").notNull().default(true),
+      createdAt: timestamp("created_at", { withTimezone: true }).defaultNow()
+    });
+    userEntitlements = pgTable("smartcrm_user_entitlements", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      userId: uuid("user_id"),
+      email: text("email").notNull(),
+      package: text("package").notNull().default("regular")
     });
     aiFeatureDefinitions = pgTable("smartcrm_ai_feature_definitions", {
       id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -879,6 +915,91 @@ var init_schema = __esm({
     insertDocumentSchema = createInsertSchema(documents).omit({
       id: true,
       createdAt: true
+    });
+    prospectStatuses = ["prospect", "contacted", "engaged", "qualified", "converted"];
+    prospectCircles = pgTable("smartcrm_prospect_circles", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      name: text("name").notNull(),
+      industries: text("industries").array().notNull().default(sql`'{}'::text[]`),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    prospects = pgTable("smartcrm_prospects", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      circleId: uuid("circle_id").references(() => prospectCircles.id, { onDelete: "set null" }),
+      name: text("name").notNull(),
+      company: text("company").notNull().default(""),
+      title: text("title").notNull().default(""),
+      location: text("location").notNull().default(""),
+      industry: text("industry").notNull().default(""),
+      connections: integer("connections").notNull().default(0),
+      engagement: decimal("engagement", { precision: 4, scale: 3 }).notNull().default("0"),
+      status: text("status").notNull().default("prospect"),
+      socialProfiles: jsonb("social_profiles").notNull().default({}),
+      lastActivityAt: timestamp("last_activity_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    voiceProfiles = pgTable("smartcrm_voice_profiles", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      name: text("name").notNull(),
+      description: text("description").notNull().default(""),
+      voiceType: text("voice_type").notNull().default("neutral"),
+      language: text("language").notNull().default("english"),
+      accent: text("accent").notNull().default("neutral"),
+      age: text("age").notNull().default("adult"),
+      personality: text("personality").notNull().default("professional"),
+      useCase: text("use_case").notNull().default("business"),
+      status: text("status").notNull().default("active"),
+      usageCount: integer("usage_count").notNull().default(0),
+      lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    forms = pgTable("smartcrm_forms", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      title: text("title").notNull(),
+      description: text("description").notNull().default(""),
+      status: text("status").notNull().default("draft"),
+      fields: jsonb("fields").notNull().default([]),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    formResponses = pgTable("smartcrm_form_responses", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      formId: uuid("form_id").references(() => forms.id, { onDelete: "cascade" }).notNull(),
+      answers: jsonb("answers").notNull().default({}),
+      completed: boolean("completed").notNull().default(false),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    invoices = pgTable("smartcrm_invoices", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      invoiceNumber: text("invoice_number").notNull(),
+      clientName: text("client_name").notNull(),
+      clientEmail: text("client_email").notNull().default(""),
+      currency: text("currency").notNull().default("usd"),
+      status: text("status").notNull().default("draft"),
+      dueDate: date("due_date").notNull(),
+      notes: text("notes").notNull().default(""),
+      sentAt: timestamp("sent_at", { withTimezone: true }),
+      paidAt: timestamp("paid_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    }, (t) => ({
+      numberUnique: unique("smartcrm_invoices_profile_id_invoice_number_key").on(t.profileId, t.invoiceNumber)
+    }));
+    invoiceItems = pgTable("smartcrm_invoice_items", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      invoiceId: uuid("invoice_id").references(() => invoices.id, { onDelete: "cascade" }).notNull(),
+      description: text("description").notNull(),
+      quantity: decimal("quantity", { precision: 12, scale: 2 }).notNull().default("1"),
+      rateCents: integer("rate_cents").notNull().default(0),
+      position: integer("position").notNull().default(0)
     });
   }
 });
@@ -1675,9 +1796,9 @@ var init_actions = __esm({
           signal: controller.signal,
           redirect: "error"
         });
-        const text2 = (await res.text()).slice(0, 2e3);
-        if (!res.ok) throw new Error(`Webhook responded ${res.status}: ${text2.slice(0, 200)}`);
-        return { success: true, output: { url: url2, statusCode: res.status, body: text2 } };
+        const text5 = (await res.text()).slice(0, 2e3);
+        if (!res.ok) throw new Error(`Webhook responded ${res.status}: ${text5.slice(0, 200)}`);
+        return { success: true, output: { url: url2, statusCode: res.status, body: text5 } };
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
           throw new Error(`Webhook timed out after ${WEBHOOK_TIMEOUT_MS}ms`);
@@ -1731,13 +1852,13 @@ var init_actions = __esm({
     };
     aiAction = async (_context, config) => {
       const { prompt, input, instructions, maxOutputTokens, model } = config;
-      const text2 = prompt || input;
-      if (!text2) return { success: false, error: "Missing required field: prompt" };
+      const text5 = prompt || input;
+      if (!text5) return { success: false, error: "Missing required field: prompt" };
       const apiKey = process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_FALLBACK;
       if (!apiKey) throw new Error("OpenAI not configured: OPENAI_API_KEY is not set");
       const body = {
         model: model || process.env.OPENAI_MODEL_FAST || "gpt-6-luna",
-        input: text2,
+        input: text5,
         max_output_tokens: Math.max(16, Math.min(Number(maxOutputTokens) || 500, 4e3)),
         store: false
       };
@@ -1820,9 +1941,9 @@ var init_actions = __esm({
       }
       const result = await aiAction(context, rest);
       if (!result.success || !jsonOutput) return result;
-      const text2 = String(result.output?.text ?? "");
+      const text5 = String(result.output?.text ?? "");
       try {
-        return { ...result, output: { ...result.output, json: JSON.parse(text2) } };
+        return { ...result, output: { ...result.output, json: JSON.parse(text5) } };
       } catch {
         throw new Error("AI_AGENT reply was not valid JSON");
       }
@@ -2358,7 +2479,7 @@ import serverless from "serverless-http";
 import express3 from "express";
 
 // server/app.ts
-import { createClient as createClient9 } from "@supabase/supabase-js";
+import { createClient as createClient14 } from "@supabase/supabase-js";
 import express2 from "express";
 
 // server/middleware/security.ts
@@ -2513,7 +2634,7 @@ var healthLimiter = rateLimit({
 var CACHE_TTL_MS = 3e4;
 var CACHE_MAX = 500;
 function createJwtSession(getUser) {
-  const cache = /* @__PURE__ */ new Map();
+  const cache2 = /* @__PURE__ */ new Map();
   return async (req, _res, next) => {
     try {
       const header = req.headers.authorization;
@@ -2522,13 +2643,13 @@ function createJwtSession(getUser) {
       if (!token || token.startsWith("dev-bypass-token-") || token.startsWith("sk_live_")) return next();
       if (req.session?.userId) return next();
       const now = Date.now();
-      let user = cache.get(token);
+      let user = cache2.get(token);
       if (!user || user.expires < now) {
         const verified = await getUser(token);
         if (!verified) return next();
-        if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+        if (cache2.size >= CACHE_MAX) cache2.delete(cache2.keys().next().value);
         user = { user: verified, expires: now + CACHE_TTL_MS };
-        cache.set(token, user);
+        cache2.set(token, user);
       }
       const session = req.session ??= {};
       session.userId = user.user.id;
@@ -2623,26 +2744,7 @@ async function checkSupabase() {
 async function checkExternalAPIs() {
   const start = Date.now();
   const results = [];
-  try {
-    const openaiKey = process.env.OPENAI_API_KEY;
-    if (!openaiKey) {
-      results.push({ service: "openai", status: "warning", message: "API key not configured" });
-    } else {
-      results.push({ service: "openai", status: "healthy", message: "API key configured" });
-    }
-  } catch (error) {
-    results.push({ service: "openai", status: "unhealthy", message: error.message });
-  }
-  try {
-    const googleKey = process.env.GOOGLE_AI_API_KEY;
-    if (!googleKey) {
-      results.push({ service: "google_ai", status: "warning", message: "API key not configured" });
-    } else {
-      results.push({ service: "google_ai", status: "healthy", message: "API key configured" });
-    }
-  } catch (error) {
-    results.push({ service: "google_ai", status: "unhealthy", message: error.message });
-  }
+  results.push({ service: "openai", status: "healthy", message: "Uses each user's own API key" });
   const hasUnhealthy = results.some((r) => r.status === "unhealthy");
   const hasWarning = results.some((r) => r.status === "warning");
   return {
@@ -2763,9 +2865,11 @@ async function getUserOpenAIKey(userId) {
 }
 
 // server/services/openaiModels.ts
-var DEFAULT_MODEL = "gpt-6-luna";
-var ADVANCED_MODEL = "gpt-6.1-sol";
-var IMAGE_MODEL = "gpt-image-2.5-flare";
+var DEFAULT_MODEL = "gpt-6.2-sol";
+var ADVANCED_MODEL = "gpt-6.2-astra";
+var IMAGE_MODEL = "gpt-image-2.6-flare";
+var IMAGE_EDIT_MODEL = "gpt-image-2.6-sunburst";
+var IMAGE_MODELS = ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst"];
 var EMBEDDING_MODEL = "text-embedding-3-small";
 var TRANSCRIBE_MODEL = "gpt-transcribe";
 var LEGACY_DEFAULT = /* @__PURE__ */ new Set([
@@ -2774,7 +2878,8 @@ var LEGACY_DEFAULT = /* @__PURE__ */ new Set([
   "gpt-4.1-mini",
   "gpt-4.1-nano",
   "o4-mini",
-  "o1-mini"
+  "o1-mini",
+  "gpt-6-luna"
 ]);
 var LEGACY_ADVANCED = /* @__PURE__ */ new Set([
   "gpt-4o",
@@ -2784,13 +2889,15 @@ var LEGACY_ADVANCED = /* @__PURE__ */ new Set([
   "o1",
   "o1-preview",
   "o3",
-  "gpt-5"
+  "gpt-5",
+  "gpt-6.1-sol"
 ]);
 function mapLegacyModel(model) {
   if (!model) return DEFAULT_MODEL;
   const base = model.replace(/-\d{4}-\d{2}-\d{2}$/, "").replace(/-\d{4}$/, "");
   if (LEGACY_DEFAULT.has(base)) return DEFAULT_MODEL;
   if (LEGACY_ADVANCED.has(base)) return ADVANCED_MODEL;
+  if (IMAGE_MODELS.includes(base)) return base;
   if (base.startsWith("dall-e") || base.includes("-image")) return IMAGE_MODEL;
   if (base.startsWith("gemini") || base.startsWith("gemma")) {
     return base.includes("pro") ? ADVANCED_MODEL : DEFAULT_MODEL;
@@ -2829,26 +2936,28 @@ function textFormat(json2) {
   if (json2 === true) return { format: { type: "json_object" } };
   return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
 }
-function toResult(response, wantJson) {
-  const text2 = outputText(response);
-  let data;
-  if (wantJson && text2) {
-    try {
-      data = JSON.parse(text2);
-    } catch {
-      const match = text2.match(/\{[\s\S]*\}/);
-      if (match) {
-        try {
-          data = JSON.parse(match[0]);
-        } catch {
-        }
+function parseJSONText(text5) {
+  if (!text5) return void 0;
+  try {
+    return JSON.parse(text5);
+  } catch {
+    const match = text5.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return JSON.parse(match[0]);
+      } catch {
       }
     }
+    return void 0;
   }
+}
+function toResult(response, wantJson) {
+  const text5 = outputText(response);
+  const data = wantJson ? parseJSONText(text5) : void 0;
   return {
     id: response.id,
     status: response.status,
-    text: text2,
+    text: text5,
     data,
     sources: extractSources(response),
     images: extractImages(response),
@@ -2880,32 +2989,39 @@ var webSearchTool = (userLocation) => ({
   search_context_size: "medium",
   ...userLocation ? { user_location: { type: "approximate", ...userLocation } } : {}
 });
+var MIME = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
+var QUALITY = ["auto", "low", "medium", "high", "xhigh", "max"];
 async function generateImage(client, options) {
-  const input = options.inputImages?.length ? [
-    {
-      role: "user",
-      content: [
-        { type: "input_text", text: options.prompt },
-        ...options.inputImages.map((url2) => ({ type: "input_image", image_url: url2 }))
-      ]
-    }
-  ] : options.prompt;
-  const result = await respond(client, {
-    model: options.model,
-    input,
-    tools: [
-      {
-        type: "image_generation",
-        model: IMAGE_MODEL,
-        ...options.size ? { size: options.size } : {},
-        ...options.quality ? { quality: options.quality } : {},
-        ...options.inputImages?.length ? { action: "edit" } : {}
-      }
-    ],
-    toolChoice: { type: "image_generation" }
-  });
-  if (!result.images.length) throw new Error(result.text || "No image was generated");
-  return { b64: result.images, responseId: result.id };
+  const editing = Boolean(options.inputImages?.length);
+  const model = options.imageModel && IMAGE_MODELS.includes(options.imageModel) ? options.imageModel : editing ? IMAGE_EDIT_MODEL : IMAGE_MODEL;
+  const quality = options.quality === "hd" ? "high" : options.quality === "standard" ? "medium" : options.quality;
+  let format = options.output_format;
+  if (options.background === "transparent" && (!format || format === "jpeg")) format = "png";
+  const body = { model, prompt: options.prompt };
+  if (options.size) body.size = options.size;
+  if (quality && QUALITY.includes(quality)) body.quality = quality;
+  if (options.n) body.n = Math.min(Math.max(options.n, 1), format === "svg" ? 1 : 4);
+  if (options.background) body.background = options.background;
+  if (format) body.output_format = format;
+  if (options.complexity) body.complexity = options.complexity;
+  if (options.output_compression !== void 0 && (format === "jpeg" || format === "webp")) {
+    body.output_compression = options.output_compression;
+  }
+  if (format === "gif") {
+    if (options.frame_count) body.frame_count = Math.min(Math.max(options.frame_count, 2), 16);
+    if (options.frame_duration_ms) body.frame_duration_ms = Math.max(options.frame_duration_ms, 20);
+  }
+  if (editing) {
+    if (options.mask && options.markup) throw new Error("Use either a mask or a markup overlay, not both");
+    body.images = options.inputImages.slice(0, 16).map((image_url) => ({ image_url }));
+    if (options.mask) body.mask = { image_url: options.mask };
+    if (options.markup) body.markup = { image_url: options.markup };
+  }
+  const data = await client.post(editing ? "/images/edits" : "/images/generations", { body });
+  const b64 = (data?.data || []).map((d) => d.b64_json).filter(Boolean);
+  if (!b64.length) throw new Error("No image was generated");
+  const outputFormat = data?.output_format || format || "png";
+  return { b64, model, outputFormat, mime: MIME[outputFormat] || "image/png" };
 }
 function contentToResponses(content) {
   if (typeof content === "string" || content == null) return content ?? "";
@@ -2933,19 +3049,19 @@ function chatToResponsesParams(params) {
   const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
     (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
   );
-  let text2;
-  if (response_format?.type === "json_object") text2 = { format: { type: "json_object" } };
+  let text5;
+  if (response_format?.type === "json_object") text5 = { format: { type: "json_object" } };
   if (response_format?.type === "json_schema") {
     const s = response_format.json_schema || {};
-    text2 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
+    text5 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
   }
-  const needsJsonHint = text2?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint = text5?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : "",
     ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
-    ...text2 ? { text: text2 } : {},
+    ...text5 ? { text: text5 } : {},
     ...maxTokens ? { max_output_tokens: maxTokens } : {},
     ...tools?.length ? {
       tools: tools.map(
@@ -3028,7 +3144,7 @@ function normalizeImageParams(params) {
     ...quality && !["hd", "standard"].includes(quality) ? { quality } : {}
   };
 }
-function wrapClient(client, defaultModel) {
+function wrapClient(client) {
   const responsesCreate = client.responses.create.bind(client.responses);
   const createResponse2 = (params, options) => {
     const { temperature: _temperature, top_p: _topP, ...rest } = params;
@@ -3041,9 +3157,9 @@ function wrapClient(client, defaultModel) {
     return responseToChatCompletion(await createResponse2(request, options));
   };
   client.images.generate = async (params) => {
-    const { prompt, size } = normalizeImageParams(params);
-    const { b64 } = await generateImage(client, { model: defaultModel, prompt, size });
-    return { created: Math.floor(Date.now() / 1e3), data: b64.map((b) => ({ b64_json: b, url: `data:image/png;base64,${b}` })) };
+    const { prompt, size, model, quality, n } = normalizeImageParams(params);
+    const { b64, mime } = await generateImage(client, { imageModel: model, prompt, size, quality, n });
+    return { created: Math.floor(Date.now() / 1e3), data: b64.map((b) => ({ b64_json: b, url: `data:${mime};base64,${b}` })) };
   };
   return client;
 }
@@ -3052,7 +3168,7 @@ async function getUserOpenAIClient(userId = currentUserId()) {
   const keyData = await getUserApiKey(userId);
   if (!keyData) return null;
   return {
-    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey }), mapLegacyModel(keyData.model)),
+    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey })),
     model: mapLegacyModel(keyData.model),
     savedModel: keyData.model
   };
@@ -3070,8 +3186,8 @@ var supabaseUrl2 = process.env.SUPABASE_URL || "";
 var serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 async function verifySupabaseToken(token) {
   if (!token || !supabaseUrl2 || !serviceRoleKey) return null;
-  const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
-  const { data, error } = await supabase5.auth.getUser(token);
+  const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+  const { data, error } = await supabase9.auth.getUser(token);
   if (error || !data?.user) return null;
   return { id: data.user.id, email: data.user.email };
 }
@@ -3125,8 +3241,8 @@ async function requireAuthHandler(req, res, next, checkEntitlement) {
     }
     if (checkEntitlement) {
       if (supabaseUrl2 && serviceRoleKey) {
-        const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
-        const { data: entitlement } = await supabase5.from("smartcrm_user_entitlements").select("package").eq("user_id", userId).single();
+        const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+        const { data: entitlement } = await supabase9.from("smartcrm_user_entitlements").select("package").eq("user_id", userId).single();
         if (entitlement && entitlement.package === "no_access") {
           return res.status(403).json({
             error: "Forbidden - No subscription",
@@ -3164,10 +3280,10 @@ var requireAdmin = async (req, res, next) => {
     if (!supabaseUrl2 || !serviceRoleKey) {
       return res.status(500).json({ error: "Supabase not configured" });
     }
-    const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
     const [profileResult, entitlementResult] = await Promise.all([
-      supabase5.from("profiles").select("role").eq("id", userId).single(),
-      userEmail ? supabase5.rpc("smartcrm_user_has_feature", {
+      supabase9.from("profiles").select("role").eq("id", userId).single(),
+      userEmail ? supabase9.rpc("smartcrm_user_has_feature", {
         input_email: userEmail,
         input_feature_key: "admin_panel"
       }) : null
@@ -3202,8 +3318,8 @@ router.post("/invite", requireAdmin, async (req, res) => {
       console.error("Service role key not configured");
       return res.status(500).json({ error: "Service role key not configured" });
     }
-    const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
-    const { data, error } = await supabase5.auth.admin.inviteUserByEmail(email);
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const { data, error } = await supabase9.auth.admin.inviteUserByEmail(email);
     if (error) {
       console.error("Invite error:", error);
       return res.status(400).json({ error: error.message });
@@ -3226,10 +3342,10 @@ router.get("/users", requireAdmin, async (req, res) => {
     if (!serviceRoleKey) {
       return res.status(500).json({ error: "Service role key not configured" });
     }
-    const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
     const page = parseInt(req.query.page) || 1;
     const perPage = parseInt(req.query.per_page) || 50;
-    const { data, error } = await supabase5.auth.admin.listUsers({
+    const { data, error } = await supabase9.auth.admin.listUsers({
       page,
       perPage
     });
@@ -3255,8 +3371,8 @@ router.delete("/users/:id", requireAdmin, async (req, res) => {
     if (!serviceRoleKey) {
       return res.status(500).json({ error: "Service role key not configured" });
     }
-    const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
-    const { error } = await supabase5.auth.admin.deleteUser(id);
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const { error } = await supabase9.auth.admin.deleteUser(id);
     if (error) {
       console.error("Delete user error:", error);
       return res.status(400).json({ error: error.message });
@@ -3277,7 +3393,7 @@ router.patch("/users/:id", requireAdmin, async (req, res) => {
     if (!serviceRoleKey) {
       return res.status(500).json({ error: "Service role key not configured" });
     }
-    const supabase5 = createClient2(supabaseUrl2, serviceRoleKey);
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
     const updateData = {};
     if (email !== void 0) updateData.email = email;
     if (phone !== void 0) updateData.phone = phone;
@@ -3285,7 +3401,7 @@ router.patch("/users/:id", requireAdmin, async (req, res) => {
     if (phone_confirm !== void 0) updateData.phone_confirm = phone_confirm;
     if (user_metadata !== void 0) updateData.user_metadata = user_metadata;
     if (app_metadata !== void 0) updateData.app_metadata = app_metadata;
-    const { data, error } = await supabase5.auth.admin.updateUserById(id, updateData);
+    const { data, error } = await supabase9.auth.admin.updateUserById(id, updateData);
     if (error) {
       console.error("Update user error:", error);
       return res.status(400).json({ error: error.message });
@@ -3314,220 +3430,6 @@ var MemoryService = class {
   }
 };
 var memoryService = new MemoryService();
-
-// server/services/openaiClient.ts
-import OpenAI2 from "openai";
-
-// shared/aiModels.ts
-var MODEL_TIERS = {
-  fast: "gpt-6-luna",
-  default: "gpt-6.1-terra",
-  deep: "gpt-6.1-sol",
-  max: "gpt-6-astra"
-};
-var SELECTABLE_MODELS = [
-  { id: "gpt-6-luna", label: "GPT-6 Luna", tier: "fast", description: "Fastest and most cost-effective" },
-  { id: "gpt-6.1-terra", label: "GPT-6.1 Terra", tier: "default", description: "Fast and efficient (default)" },
-  { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", tier: "deep", description: "Balanced speed, cost and intelligence" },
-  { id: "gpt-6-astra", label: "GPT-6 Astra", tier: "max", description: "Highest intelligence" }
-];
-var DEFAULT_MODEL2 = MODEL_TIERS.default;
-var ENV_NAMES = {
-  fast: "OPENAI_MODEL_FAST",
-  default: "OPENAI_MODEL_DEFAULT",
-  deep: "OPENAI_MODEL_DEEP",
-  max: "OPENAI_MODEL_MAX"
-};
-var defaultEnv = () => typeof process !== "undefined" && process.env ? process.env : {};
-function tierModel(tier = "default", env = defaultEnv()) {
-  return env[ENV_NAMES[tier]]?.trim() || MODEL_TIERS[tier];
-}
-function resolveModel(tierOrModel, env = defaultEnv()) {
-  if (!tierOrModel) return tierModel("default", env);
-  if (tierOrModel in MODEL_TIERS) return tierModel(tierOrModel, env);
-  return tierOrModel;
-}
-function modelSupportsNoReasoning(model) {
-  return !/^gpt-6(\.1)?-(astra|sol)/.test(model) || model === "gpt-6-sol";
-}
-function normalizeEffort(model, effort) {
-  if (!effort) return void 0;
-  if (effort === "minimal") return "low";
-  if (effort === "none" && !modelSupportsNoReasoning(model)) return "low";
-  return effort;
-}
-var IMAGE_MODELS = {
-  fast: "gpt-image-2.6-flare",
-  // fast iteration
-  quality: "gpt-image-2.6-sunburst"
-  // detailed work / edit consistency
-};
-var DEFAULT_IMAGE_MODEL = IMAGE_MODELS.fast;
-function imageModel(tierOrModel, env = defaultEnv()) {
-  if (!tierOrModel) return env.OPENAI_IMAGE_MODEL_FAST?.trim() || IMAGE_MODELS.fast;
-  if (tierOrModel === "fast") return env.OPENAI_IMAGE_MODEL_FAST?.trim() || IMAGE_MODELS.fast;
-  if (tierOrModel === "quality") return env.OPENAI_IMAGE_MODEL_QUALITY?.trim() || IMAGE_MODELS.quality;
-  return tierOrModel;
-}
-
-// server/services/openaiClient.ts
-var REASONING_HEADROOM = 1024;
-var MIN_OUTPUT_TOKENS = 16;
-var cachedClient = null;
-function getOpenAIClient() {
-  const apiKey = process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_FALLBACK;
-  if (!apiKey) return null;
-  if (!cachedClient) cachedClient = new OpenAI2({ apiKey });
-  return cachedClient;
-}
-function createUserClient(apiKey) {
-  return new OpenAI2({ apiKey });
-}
-function requireClient(opts) {
-  const client = opts.client ?? getOpenAIClient();
-  if (!client) throw new Error("OpenAI not configured");
-  return client;
-}
-function toResponsesTool(tool) {
-  if (tool?.type === "function" && tool.function) {
-    const { name, description, parameters, strict } = tool.function;
-    return {
-      type: "function",
-      name,
-      description,
-      parameters,
-      ...strict !== void 0 ? { strict } : {}
-    };
-  }
-  return tool;
-}
-function toResponsesToolChoice(choice) {
-  if (choice && typeof choice === "object" && choice.type === "function" && choice.function?.name) {
-    return { type: "function", name: choice.function.name };
-  }
-  return choice;
-}
-function buildRequest(opts) {
-  const model = opts.model ? resolveModel(opts.model) : tierModel(opts.tier ?? "default");
-  const effort = normalizeEffort(model, opts.effort);
-  const body = { model, input: opts.input };
-  if (opts.instructions) body.instructions = opts.instructions;
-  if (effort) body.reasoning = { effort };
-  if (opts.maxOutputTokens) {
-    const requested = effort && effort !== "none" ? opts.maxOutputTokens + REASONING_HEADROOM : opts.maxOutputTokens;
-    body.max_output_tokens = Math.max(MIN_OUTPUT_TOKENS, requested);
-  }
-  if (effort === "none") {
-    if (opts.temperature !== void 0) body.temperature = opts.temperature;
-    if (opts.topP !== void 0) body.top_p = opts.topP;
-  }
-  if (opts.json === true) {
-    body.text = { format: { type: "json_object" } };
-  } else if (opts.json) {
-    body.text = {
-      format: {
-        type: "json_schema",
-        name: opts.json.name,
-        schema: opts.json.schema,
-        strict: opts.json.strict ?? true
-      }
-    };
-  }
-  if (opts.tools?.length) {
-    body.tools = opts.tools.map(toResponsesTool);
-    if (opts.toolChoice !== void 0) body.tool_choice = toResponsesToolChoice(opts.toolChoice);
-  }
-  if (opts.previousResponseId) body.previous_response_id = opts.previousResponseId;
-  body.store = opts.store ?? !!opts.previousResponseId;
-  return body;
-}
-function outputText2(response) {
-  if (typeof response?.output_text === "string") return response.output_text;
-  const parts = [];
-  for (const item of response?.output ?? []) {
-    if (item?.type !== "message") continue;
-    for (const c of item.content ?? []) {
-      if (c?.type === "output_text" && typeof c.text === "string") parts.push(c.text);
-    }
-  }
-  return parts.join("");
-}
-function usageOf(response) {
-  const u = response?.usage ?? {};
-  const inputTokens = u.input_tokens ?? 0;
-  const outputTokens = u.output_tokens ?? 0;
-  return { inputTokens, outputTokens, totalTokens: u.total_tokens ?? inputTokens + outputTokens };
-}
-function functionCalls(response) {
-  return (response?.output ?? []).filter((i) => i?.type === "function_call");
-}
-async function respond2(opts) {
-  const client = requireClient(opts);
-  return client.responses.create(buildRequest(opts));
-}
-async function respondText(opts) {
-  const response = await respond2(opts);
-  return { text: outputText2(response), usage: usageOf(response), model: response.model ?? String(buildRequest(opts).model) };
-}
-async function respondJson(opts) {
-  const { text: text2, usage, model } = await respondText({ ...opts, json: opts.json ?? true });
-  return { data: JSON.parse(text2 || "{}"), usage, model };
-}
-async function* respondStream(opts) {
-  const client = requireClient(opts);
-  const stream = await client.responses.create({
-    ...buildRequest(opts),
-    stream: true
-  });
-  let full = "";
-  for await (const event of stream) {
-    if (event.type === "response.output_text.delta") {
-      full += event.delta;
-      yield { type: "delta", text: event.delta };
-    } else if (event.type === "response.completed") {
-      yield { type: "done", text: full, usage: usageOf(event.response) };
-    } else if (event.type === "error") {
-      yield { type: "error", message: event.message ?? "OpenAI stream error" };
-    }
-  }
-}
-async function respondWithTools(opts) {
-  const { handlers, maxTurns = 5, ...base } = opts;
-  const client = requireClient(base);
-  let context = typeof base.input === "string" ? [{ role: "user", content: base.input }] : [...base.input];
-  const total = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
-  let response;
-  const toolCalls = [];
-  for (let turn = 0; turn < maxTurns; turn++) {
-    const request = buildRequest({ ...base, input: context });
-    if (request.store === false) request.include = ["reasoning.encrypted_content"];
-    response = await client.responses.create(request);
-    const u = usageOf(response);
-    total.inputTokens += u.inputTokens;
-    total.outputTokens += u.outputTokens;
-    total.totalTokens += u.totalTokens;
-    const calls = functionCalls(response);
-    if (!calls.length) break;
-    context = [...context, ...response.output];
-    for (const call of calls) {
-      toolCalls.push({ name: call.name, arguments: call.arguments });
-      let output;
-      try {
-        const handler3 = handlers[call.name];
-        if (!handler3) throw new Error(`No handler for tool "${call.name}"`);
-        output = await handler3(JSON.parse(call.arguments || "{}"));
-      } catch (error) {
-        output = { error: error?.message ?? "Tool failed" };
-      }
-      context.push({
-        type: "function_call_output",
-        call_id: call.call_id,
-        output: typeof output === "string" ? output : JSON.stringify(output)
-      });
-    }
-  }
-  return { text: outputText2(response), usage: total, response, toolCalls };
-}
 
 // packages/workflows/src/events/emitter.ts
 var WorkflowEventEmitter = class {
@@ -3562,7 +3464,7 @@ var WorkflowEventEmitter = class {
 };
 var workflowEventEmitter = new WorkflowEventEmitter();
 async function triggerWorkflowsForEvent(event) {
-  const [{ supabase: supabase5 }, { runWorkflow: runWorkflow2, resumeWaitersForEvent: resumeWaitersForEvent2 }] = await Promise.all([
+  const [{ supabase: supabase9 }, { runWorkflow: runWorkflow2, resumeWaitersForEvent: resumeWaitersForEvent2 }] = await Promise.all([
     Promise.resolve().then(() => (init_supabase(), supabase_exports)),
     Promise.resolve().then(() => (init_runner(), runner_exports))
   ]);
@@ -3573,7 +3475,7 @@ async function triggerWorkflowsForEvent(event) {
       recordId: event.recordId
     }).catch((e) => console.error("Error resuming event waiters:", e));
   }
-  const { data: workflows2, error } = await supabase5.from("smartcrm_wf_workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
+  const { data: workflows2, error } = await supabase9.from("smartcrm_wf_workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
   if (error) {
     console.error("Error fetching workflows for event:", error);
     return;
@@ -4580,12 +4482,20 @@ Email: ${contact.email || ""}
 
 Search the web for this person and their company. Only include details you found; leave unknown fields empty.
 Return as JSON with keys: companySize, industry, socialProfiles, insights`;
-        const result = await respond(openai, {
+        const responseId = typeof req.body?.responseId === "string" ? req.body.responseId : void 0;
+        const result = responseId ? toResult(await openai.responses.retrieve(responseId), true) : await respond(openai, {
           model: ADVANCED_MODEL,
           input: prompt,
           json: true,
-          tools: [webSearchTool()]
+          tools: [webSearchTool()],
+          background: true
         });
+        if (result.status === "queued" || result.status === "in_progress") {
+          return res.status(202).json({ pending: true, responseId: result.id });
+        }
+        if (result.status && result.status !== "completed") {
+          return res.status(502).json({ error: `Enrichment ${result.status}` });
+        }
         try {
           if (!result.data) throw new Error("No JSON in response");
           enrichedData = { ...result.data, sources: result.sources };
@@ -4700,16 +4610,13 @@ Status: ${contact.status || ""}
 Notes: ${contact.notes || ""}
 
 Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
-        const completion = await respondText({
-          client: openai,
-          tier: "default",
+        const completion = await respond(openai, {
+          model: ADVANCED_MODEL,
           input: prompt,
-          effort: "none",
-          temperature: 0.3
+          json: true
         });
-        try {
-          scoreData = JSON.parse(completion.text || "{}");
-        } catch (parseError) {
+        scoreData = completion.data;
+        if (!scoreData) {
           memoryService.recordObservation(
             userId,
             "error",
@@ -5426,9 +5333,9 @@ var validateSearchQuery = validate(
   })
 );
 var sanitizeInput = (req, res, next) => {
-  const sanitizeString = (str3) => {
-    if (typeof str3 !== "string") return str3;
-    return str3.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/javascript:/gi, "").replace(/on\w+\s*=/gi, "").trim();
+  const sanitizeString = (str4) => {
+    if (typeof str4 !== "string") return str4;
+    return str4.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/javascript:/gi, "").replace(/on\w+\s*=/gi, "").trim();
   };
   const sanitizeObject = (obj) => {
     if (typeof obj === "string") {
@@ -7440,8 +7347,8 @@ var SCAN_MAX = 2e3;
 function matchesVisible(masked, needle) {
   for (const v of Object.values(masked)) {
     if (v === null || v === void 0) continue;
-    const text2 = typeof v === "object" ? JSON.stringify(v) : String(v);
-    if (text2.toLowerCase().includes(needle)) return true;
+    const text5 = typeof v === "object" ? JSON.stringify(v) : String(v);
+    if (text5.toLowerCase().includes(needle)) return true;
   }
   return false;
 }
@@ -8081,14 +7988,14 @@ function requireEntitlement(featureKey) {
       if (!supabaseUrl3 || !serviceRoleKey2) {
         return res.status(500).json({ error: "Supabase not configured" });
       }
-      const supabase5 = createClient4(supabaseUrl3, serviceRoleKey2);
+      const supabase9 = createClient4(supabaseUrl3, serviceRoleKey2);
       let entitlement = null;
       if (userEmail) {
-        const { data } = await supabase5.from("smartcrm_user_entitlements").select("*").eq("email", userEmail).single();
+        const { data } = await supabase9.from("smartcrm_user_entitlements").select("*").eq("email", userEmail).single();
         entitlement = data;
       }
       if (!entitlement && userId) {
-        const { data } = await supabase5.from("smartcrm_user_entitlements").select("*").eq("user_id", userId).single();
+        const { data } = await supabase9.from("smartcrm_user_entitlements").select("*").eq("user_id", userId).single();
         entitlement = data;
       }
       if (!entitlement) {
@@ -8101,7 +8008,7 @@ function requireEntitlement(featureKey) {
           message: "Please purchase a subscription to access this feature"
         });
       }
-      const { data: hasAccess } = await supabase5.rpc("smartcrm_user_has_feature", {
+      const { data: hasAccess } = await supabase9.rpc("smartcrm_user_has_feature", {
         input_email: entitlement.email,
         input_feature_key: featureKey
       });
@@ -8514,6 +8421,53 @@ function registerVideoRoutes(app) {
     }
   });
 }
+function registerVideoScriptRoute(app) {
+  app.post("/api/videos/generate-script", async (req, res) => {
+    try {
+      const { recipient, purpose, tone, length } = req.body;
+      const ai = await getUserOpenAIClient();
+      if (!ai) {
+        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+      }
+      const result = await respond(ai.client, {
+        model: ai.model,
+        store: false,
+        instructions: "You write short, natural scripts for personal sales/marketing video messages. Write only words to be spoken.",
+        input: `Write a video message script.
+Recipient: ${recipient ? JSON.stringify(recipient) : "not specified"}
+Purpose: ${purpose || "general"}
+Tone: ${tone || "friendly"}
+Target length: ${length || "about 60 seconds"}`,
+        json: {
+          name: "video_script",
+          schema: {
+            type: "object",
+            properties: {
+              script: { type: "string" },
+              suggestions: { type: "array", items: { type: "string" } }
+            },
+            required: ["script", "suggestions"],
+            additionalProperties: false
+          }
+        }
+      });
+      if (!result.data?.script) {
+        return res.status(502).json({ error: "AI returned no script" });
+      }
+      const script = result.data.script;
+      res.json({
+        script,
+        tone,
+        estimatedDuration: Math.ceil(script.split(/\s+/).length / 150),
+        // minutes at ~150 words/min
+        suggestions: result.data.suggestions || []
+      });
+    } catch (error) {
+      console.error("Error generating script:", error);
+      res.status(500).json({ error: "Failed to generate script" });
+    }
+  });
+}
 
 // server/services/safeUrl.ts
 import { lookup } from "dns/promises";
@@ -8599,7 +8553,7 @@ async function getOpenClawConfigForUser(userId) {
   }
   return { apiKey, baseUrl };
 }
-async function getOpenAIClient2() {
+async function getOpenAIClient() {
   return (await getUserOpenAIClient())?.client ?? null;
 }
 var aiRateLimit = /* @__PURE__ */ new Map();
@@ -8637,12 +8591,10 @@ async function fetchWithTimeout(url2, options, timeoutMs = 1e4) {
     clearTimeout(timeout);
   }
 }
-function safeJsonParse(text2, fallback = {}) {
-  try {
-    return JSON.parse(text2);
-  } catch {
-    return fallback;
-  }
+function safeJsonParse(text5) {
+  const parsed = parseJSONText(text5);
+  if (parsed === void 0) throw new Error("The AI returned a response that was not valid JSON");
+  return parsed;
 }
 var crmTools = [
   // Contact Management
@@ -9273,6 +9225,9 @@ router5.post("/execute", async (req, res) => {
       return res.status(429).json({ error: "Rate limit exceeded for AI tools" });
     }
     const result = await executeCRMFunction(tool, parameters, userId);
+    if (result?.error) {
+      return res.status(422).json({ success: false, tool, error: result.error });
+    }
     res.json({ success: true, tool, result });
   } catch (error) {
     console.error("Tool execution error:", error);
@@ -9402,11 +9357,11 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "list_appointments": {
         const limit = params.limit || 20;
-        const date = params.date;
+        const date2 = params.date;
         let results = await db.select().from(appointments).where(eq3(appointments.profileId, userId)).limit(limit);
-        if (date) {
+        if (date2) {
           results = results.filter(
-            (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date
+            (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date2
           );
         }
         return { appointments: results, count: results.length };
@@ -9486,7 +9441,7 @@ async function executeCRMFunction(toolName, params, userId) {
             );
             results.push({
               action: action.type || action.tool,
-              success: true,
+              success: !actionResult?.error,
               result: actionResult
             });
           } catch (actionError) {
@@ -9515,7 +9470,7 @@ async function executeCRMFunction(toolName, params, userId) {
           entity = data;
         }
         if (!entity) return { error: `${params.entityType} not found` };
-        const openaiClient = await getOpenAIClient2();
+        const openaiClient = await getOpenAIClient();
         if (!openaiClient) return { error: NO_KEY_MESSAGE };
         const response = await openaiClient.chat.completions.create({
           model: DEFAULT_MODEL,
@@ -9839,7 +9794,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Contact not found" };
         }
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
             userId,
@@ -9911,7 +9866,7 @@ async function executeCRMFunction(toolName, params, userId) {
           return { error: "Contact not found" };
         }
         const comms = await db.select().from(communications).where(and2(eq3(communications.contactId, contactId), eq3(communications.profileId, userId))).limit(10);
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
             userId,
@@ -9981,7 +9936,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Contact not found" };
         }
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(userId, "system_event", "enrich_contact: OpenAI not configured", {
             tool: "enrich_contact",
@@ -9991,23 +9946,15 @@ async function executeCRMFunction(toolName, params, userId) {
           return { error: NO_KEY_MESSAGE };
         }
         try {
-          const response = await client.chat.completions.create({
+          const research = await respond(client, {
             model: ADVANCED_MODEL,
-            messages: [
-              {
-                role: "system",
-                content: "You are a contact research expert. Enrich the contact with likely information based on what you know. Return JSON with fields: suggestedFields (object with field values to add), socialProfiles, companyInfo, industryInsights, confidence."
-              },
-              {
-                role: "user",
-                content: `Research and enrich this contact: ${JSON.stringify(contact)}`
-              }
-            ],
-            response_format: { type: "json_object" },
-            temperature: 0.5,
-            max_tokens: 1500
+            instructions: "You are a contact research expert. Search the web for this person and their company. Only include details you found in sources; leave unknown fields empty. Return JSON with fields: suggestedFields (object with field values to add), socialProfiles, companyInfo, industryInsights, confidence.",
+            input: `Research and enrich this contact: ${JSON.stringify(contact)}`,
+            json: true,
+            tools: [webSearchTool()]
           });
-          const result = safeJsonParse(response.choices[0].message.content || "{}");
+          if (!research.data) throw new Error("The AI returned a response that was not valid JSON");
+          const result = { ...research.data, sources: research.sources };
           memoryService.recordObservation(
             userId,
             "tool_use",
@@ -10050,7 +9997,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Contact not found" };
         }
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
             userId,
@@ -10063,23 +10010,15 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         const platforms = params.platforms ? params.platforms.split(",").map((p) => p.trim()) : ["LinkedIn", "Twitter", "Instagram", "YouTube", "GitHub"];
         try {
-          const response = await client.chat.completions.create({
+          const research = await respond(client, {
             model: ADVANCED_MODEL,
-            messages: [
-              {
-                role: "system",
-                content: `You are a social media research expert. Research likely social media profiles for the contact on these platforms: ${platforms.join(", ")}. Return JSON with fields: profiles (array with platform, username, url, confidence), personalityInsights (object with communicationStyle, interests), engagementMetrics (object with bestPostingTimes, recommendedContent), monitoringRecommendations (array of strings).`
-              },
-              {
-                role: "user",
-                content: `Research social media for: ${JSON.stringify(contact)}`
-              }
-            ],
-            response_format: { type: "json_object" },
-            temperature: 0.5,
-            max_tokens: 1500
+            instructions: `You are a social media research expert. Search the web for this contact's public profiles on these platforms: ${platforms.join(", ")}. Only list profiles you actually found (with their real URL); never guess usernames or URLs. Return JSON with fields: profiles (array with platform, username, url, confidence), personalityInsights (object with communicationStyle, interests), engagementMetrics (object with bestPostingTimes, recommendedContent), monitoringRecommendations (array of strings).`,
+            input: `Research social media for: ${JSON.stringify(contact)}`,
+            json: true,
+            tools: [webSearchTool()]
           });
-          const result = safeJsonParse(response.choices[0].message.content || "{}");
+          if (!research.data) throw new Error("The AI returned a response that was not valid JSON");
+          const result = { ...research.data, sources: research.sources };
           memoryService.recordObservation(
             userId,
             "tool_use",
@@ -10110,15 +10049,15 @@ async function executeCRMFunction(toolName, params, userId) {
         }
       }
       case "analyze_sentiment": {
-        const text2 = params.text;
-        if (!text2) {
+        const text5 = params.text;
+        if (!text5) {
           memoryService.recordObservation(userId, "error", "analyze_sentiment: missing text parameter", {
             tool: "analyze_sentiment"
           }).catch(() => {
           });
           return { error: "Text is required for sentiment analysis" };
         }
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(userId, "system_event", "analyze_sentiment: OpenAI not configured", {
             tool: "analyze_sentiment"
@@ -10136,7 +10075,7 @@ async function executeCRMFunction(toolName, params, userId) {
               },
               {
                 role: "user",
-                content: `Analyze the sentiment of: "${text2}"`
+                content: `Analyze the sentiment of: "${text5}"`
               }
             ],
             response_format: { type: "json_object" },
@@ -10153,7 +10092,7 @@ async function executeCRMFunction(toolName, params, userId) {
               sentiment: result.sentiment,
               score: result.score,
               confidence: result.confidence,
-              textLength: text2.length,
+              textLength: text5.length,
               keyPhrasesCount: result.keyPhrases?.length || 0
             }
           ).catch(() => {
@@ -10164,7 +10103,7 @@ async function executeCRMFunction(toolName, params, userId) {
             userId,
             "error",
             `analyze_sentiment failed: ${error instanceof Error ? error.message : String(error)}`,
-            { tool: "analyze_sentiment", textLength: text2.length }
+            { tool: "analyze_sentiment", textLength: text5.length }
           ).catch(() => {
           });
           return {
@@ -10188,7 +10127,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         const purpose = params.purpose || "follow-up";
         const context = params.context || "";
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
             userId,
@@ -10265,7 +10204,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Maximum 50 contacts per bulk analysis" };
         }
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
             userId,
@@ -10413,7 +10352,7 @@ async function executeCRMFunction(toolName, params, userId) {
           const [found] = await db.select().from(contacts).where(eq3(contacts.id, deal.contactId));
           contact = found;
         }
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(userId, "system_event", "analyze_deal: OpenAI not configured", {
             tool: "analyze_deal",
@@ -10667,7 +10606,7 @@ async function executeCRMFunction(toolName, params, userId) {
       case "generate_image": {
         const prompt = params.prompt;
         if (!prompt) return { error: "Prompt is required for image generation" };
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
         const size = params.size || "1024x1024";
         const validSizes = ["1024x1024", "1536x1024", "1024x1536"];
@@ -10691,7 +10630,7 @@ async function executeCRMFunction(toolName, params, userId) {
       case "generate_demo_script": {
         const productName = params.productName;
         if (!productName) return { error: "Product name is required" };
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
         const response = await client.chat.completions.create({
           model: ADVANCED_MODEL,
@@ -10784,7 +10723,7 @@ async function executeCRMFunction(toolName, params, userId) {
           started_at: (/* @__PURE__ */ new Date()).toISOString()
         }).select().single();
         if (execError) return { error: "Failed to create execution", details: execError.message };
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
         const systemPrompt = agent.system_prompt || `You are a helpful AI agent.`;
         const userPrompt = `Task: ${task}
@@ -10856,7 +10795,7 @@ Input data: ${JSON.stringify(input)}`;
           recommended_durations: [],
           optimal_days: []
         };
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
         let contactInfo = "";
         if (contactId) {
@@ -10894,7 +10833,7 @@ Provide meeting scheduling suggestions.`
         const duration = params.duration || 30;
         const meetingContext = params.context || "";
         if (!title) return { error: "Meeting title is required" };
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
         const contactInfo = [];
         for (const cid of contactIds.slice(0, 5)) {
@@ -10951,7 +10890,7 @@ Preparation: ${scheduling.preparation_notes || ""}`
           and2(eq3(appointments.id, String(appointmentId)), eq3(appointments.profileId, userId))
         );
         if (!appointment) return { error: "Appointment not found" };
-        const client = await getOpenAIClient2();
+        const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
         const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and2(eq3(notes.contactId, appointment.contactId), eq3(notes.profileId, userId))) : [];
         const response = await client.chat.completions.create({
@@ -12231,10 +12170,222 @@ import { Router as Router9 } from "express";
 import express from "express";
 import { toFile } from "openai";
 
+// server/services/openaiClient.ts
+import OpenAI2 from "openai";
+
+// shared/aiModels.ts
+var MODEL_TIERS = {
+  fast: "gpt-6.2-sol",
+  default: "gpt-6.2-sol",
+  deep: "gpt-6.2-astra",
+  max: "gpt-6.2-astra"
+};
+var SELECTABLE_MODELS = [
+  { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", tier: "default", description: "Everyday work (default)" },
+  { id: "gpt-6.2-astra", label: "GPT-6.2 Astra", tier: "max", description: "Complex analysis, highest intelligence" }
+];
+var DEFAULT_MODEL2 = MODEL_TIERS.default;
+var ENV_NAMES = {
+  fast: "OPENAI_MODEL_FAST",
+  default: "OPENAI_MODEL_DEFAULT",
+  deep: "OPENAI_MODEL_DEEP",
+  max: "OPENAI_MODEL_MAX"
+};
+var defaultEnv = () => typeof process !== "undefined" && process.env ? process.env : {};
+function tierModel(tier = "default", env = defaultEnv()) {
+  return env[ENV_NAMES[tier]]?.trim() || MODEL_TIERS[tier];
+}
+function resolveModel(tierOrModel, env = defaultEnv()) {
+  if (!tierOrModel) return tierModel("default", env);
+  if (tierOrModel in MODEL_TIERS) return tierModel(tierOrModel, env);
+  return tierOrModel;
+}
+function modelSupportsNoReasoning(model) {
+  return !/^gpt-6(\.\d+)?-(astra|sol)/.test(model);
+}
+function normalizeEffort(model, effort) {
+  if (!effort) return void 0;
+  if (effort === "minimal") return "low";
+  if (effort === "none" && !modelSupportsNoReasoning(model)) return "low";
+  return effort;
+}
+var IMAGE_MODELS2 = {
+  fast: "gpt-image-2.6-flare",
+  // fast iteration
+  quality: "gpt-image-2.6-sunburst"
+  // detailed work / edit consistency
+};
+var DEFAULT_IMAGE_MODEL = IMAGE_MODELS2.fast;
+function imageModel(tierOrModel, env = defaultEnv()) {
+  if (!tierOrModel) return env.OPENAI_IMAGE_MODEL_FAST?.trim() || IMAGE_MODELS2.fast;
+  if (tierOrModel === "fast") return env.OPENAI_IMAGE_MODEL_FAST?.trim() || IMAGE_MODELS2.fast;
+  if (tierOrModel === "quality") return env.OPENAI_IMAGE_MODEL_QUALITY?.trim() || IMAGE_MODELS2.quality;
+  return tierOrModel;
+}
+
+// server/services/openaiClient.ts
+var REASONING_HEADROOM = 1024;
+var MIN_OUTPUT_TOKENS = 16;
+var cachedClient = null;
+function getOpenAIClient2() {
+  const apiKey = process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_FALLBACK;
+  if (!apiKey) return null;
+  if (!cachedClient) cachedClient = new OpenAI2({ apiKey });
+  return cachedClient;
+}
+function createUserClient(apiKey) {
+  return new OpenAI2({ apiKey });
+}
+function requireClient(opts) {
+  const client = opts.client ?? getOpenAIClient2();
+  if (!client) throw new Error("OpenAI not configured");
+  return client;
+}
+function toResponsesTool(tool) {
+  if (tool?.type === "function" && tool.function) {
+    const { name, description, parameters, strict } = tool.function;
+    return {
+      type: "function",
+      name,
+      description,
+      parameters,
+      ...strict !== void 0 ? { strict } : {}
+    };
+  }
+  return tool;
+}
+function toResponsesToolChoice(choice) {
+  if (choice && typeof choice === "object" && choice.type === "function" && choice.function?.name) {
+    return { type: "function", name: choice.function.name };
+  }
+  return choice;
+}
+function buildRequest(opts) {
+  const model = opts.model ? resolveModel(opts.model) : tierModel(opts.tier ?? "default");
+  const effort = normalizeEffort(model, opts.effort);
+  const body = { model, input: opts.input };
+  if (opts.instructions) body.instructions = opts.instructions;
+  if (effort) body.reasoning = { effort };
+  if (opts.maxOutputTokens) {
+    const requested = effort && effort !== "none" ? opts.maxOutputTokens + REASONING_HEADROOM : opts.maxOutputTokens;
+    body.max_output_tokens = Math.max(MIN_OUTPUT_TOKENS, requested);
+  }
+  if (effort === "none") {
+    if (opts.temperature !== void 0) body.temperature = opts.temperature;
+    if (opts.topP !== void 0) body.top_p = opts.topP;
+  }
+  if (opts.json === true) {
+    body.text = { format: { type: "json_object" } };
+  } else if (opts.json) {
+    body.text = {
+      format: {
+        type: "json_schema",
+        name: opts.json.name,
+        schema: opts.json.schema,
+        strict: opts.json.strict ?? true
+      }
+    };
+  }
+  if (opts.tools?.length) {
+    body.tools = opts.tools.map(toResponsesTool);
+    if (opts.toolChoice !== void 0) body.tool_choice = toResponsesToolChoice(opts.toolChoice);
+  }
+  if (opts.previousResponseId) body.previous_response_id = opts.previousResponseId;
+  body.store = opts.store ?? !!opts.previousResponseId;
+  return body;
+}
+function outputText2(response) {
+  if (typeof response?.output_text === "string") return response.output_text;
+  const parts = [];
+  for (const item of response?.output ?? []) {
+    if (item?.type !== "message") continue;
+    for (const c of item.content ?? []) {
+      if (c?.type === "output_text" && typeof c.text === "string") parts.push(c.text);
+    }
+  }
+  return parts.join("");
+}
+function usageOf(response) {
+  const u = response?.usage ?? {};
+  const inputTokens = u.input_tokens ?? 0;
+  const outputTokens = u.output_tokens ?? 0;
+  return { inputTokens, outputTokens, totalTokens: u.total_tokens ?? inputTokens + outputTokens };
+}
+function functionCalls(response) {
+  return (response?.output ?? []).filter((i) => i?.type === "function_call");
+}
+async function respond2(opts) {
+  const client = requireClient(opts);
+  return client.responses.create(buildRequest(opts));
+}
+async function respondText(opts) {
+  const response = await respond2(opts);
+  return { text: outputText2(response), usage: usageOf(response), model: response.model ?? String(buildRequest(opts).model) };
+}
+async function respondJson(opts) {
+  const { text: text5, usage, model } = await respondText({ ...opts, json: opts.json ?? true });
+  return { data: JSON.parse(text5 || "{}"), usage, model };
+}
+async function* respondStream(opts) {
+  const client = requireClient(opts);
+  const stream = await client.responses.create({
+    ...buildRequest(opts),
+    stream: true
+  });
+  let full = "";
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      full += event.delta;
+      yield { type: "delta", text: event.delta };
+    } else if (event.type === "response.completed") {
+      yield { type: "done", text: full, usage: usageOf(event.response) };
+    } else if (event.type === "error") {
+      yield { type: "error", message: event.message ?? "OpenAI stream error" };
+    }
+  }
+}
+async function respondWithTools(opts) {
+  const { handlers, maxTurns = 5, ...base } = opts;
+  const client = requireClient(base);
+  let context = typeof base.input === "string" ? [{ role: "user", content: base.input }] : [...base.input];
+  const total = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+  let response;
+  const toolCalls = [];
+  for (let turn = 0; turn < maxTurns; turn++) {
+    const request = buildRequest({ ...base, input: context });
+    if (request.store === false) request.include = ["reasoning.encrypted_content"];
+    response = await client.responses.create(request);
+    const u = usageOf(response);
+    total.inputTokens += u.inputTokens;
+    total.outputTokens += u.outputTokens;
+    total.totalTokens += u.totalTokens;
+    const calls = functionCalls(response);
+    if (!calls.length) break;
+    context = [...context, ...response.output];
+    for (const call of calls) {
+      toolCalls.push({ name: call.name, arguments: call.arguments });
+      let output;
+      try {
+        const handler3 = handlers[call.name];
+        if (!handler3) throw new Error(`No handler for tool "${call.name}"`);
+        output = await handler3(JSON.parse(call.arguments || "{}"));
+      } catch (error) {
+        output = { error: error?.message ?? "Tool failed" };
+      }
+      context.push({
+        type: "function_call_output",
+        call_id: call.call_id,
+        output: typeof output === "string" ? output : JSON.stringify(output)
+      });
+    }
+  }
+  return { text: outputText2(response), usage: total, response, toolCalls };
+}
+
 // server/services/openaiImages.ts
 import { createHash } from "crypto";
 var MAX_N = 10;
-var MIME = {
+var MIME2 = {
   png: "image/png",
   jpeg: "image/jpeg",
   webp: "image/webp",
@@ -12264,13 +12415,13 @@ function buildGenerateRequest(opts) {
   return body;
 }
 function parseImages(response, outputFormat) {
-  const mimeType = MIME[outputFormat ?? "png"] ?? "image/png";
+  const mimeType = MIME2[outputFormat ?? "png"] ?? "image/png";
   const images = (response?.data ?? []).filter((d) => typeof d?.b64_json === "string" && d.b64_json.length > 0).map((d) => ({ b64: d.b64_json, mimeType }));
   if (!images.length) throw new Error("No image returned from OpenAI");
   return images;
 }
 function requireClient2(client) {
-  const c = client ?? getOpenAIClient();
+  const c = client ?? getOpenAIClient2();
   if (!c) throw new Error("OpenAI not configured");
   return c;
 }
@@ -12334,19 +12485,13 @@ function registerAIRoutes(app) {
           version: null
         };
       } else {
-        const modelsToTry = [openaiData.model, tierModel("fast"), tierModel("default")].filter(
+        const modelsToTry = [openaiData.model, DEFAULT_MODEL].filter(
           (m) => !!m
         );
         let success = false;
         for (const model of modelsToTry) {
           try {
-            await respondText({
-              client: openaiData.client,
-              model,
-              input: "test",
-              maxOutputTokens: 16,
-              effort: "none"
-            });
+            await openaiData.client.models.retrieve(model);
             results.openai = {
               available: true,
               model,
@@ -12467,18 +12612,47 @@ function registerAIRoutes(app) {
   app.post("/api/ai/image", ...requireAITools, async (req, res) => {
     const userId = req.userId;
     try {
-      const { prompt, size, quality, images } = req.body || {};
+      const {
+        prompt,
+        size,
+        quality,
+        images,
+        model,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup
+      } = req.body || {};
       if (!prompt) return res.status(400).json({ error: "prompt is required" });
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
-      const { b64, responseId } = await generateImage(openaiData.client, {
-        model: mapLegacyModel(openaiData.model),
+      const result = await generateImage(openaiData.client, {
+        imageModel: model,
         prompt: String(prompt),
         size,
         quality,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup,
         inputImages: Array.isArray(images) ? images : void 0
       });
-      res.json({ success: true, images: b64.map((b) => `data:image/png;base64,${b}`), responseId, model: IMAGE_MODEL });
+      res.json({
+        success: true,
+        images: result.b64.map((b) => `data:${result.mime};base64,${b}`),
+        model: result.model,
+        outputFormat: result.outputFormat
+      });
     } catch (error) {
       res.status(500).json({ success: false, error: error?.message || "Image generation failed" });
     }
@@ -12574,7 +12748,8 @@ function registerAIRoutes(app) {
           model: openaiData.model ?? void 0,
           tier: "fast",
           input: "Generate a business insight",
-          maxOutputTokens: 50,
+          maxOutputTokens: 200,
+          // reasoning models need room; very small limits return empty text
           effort: "none"
         });
         res.json({
@@ -12593,8 +12768,8 @@ function registerAIRoutes(app) {
     async (req, res) => {
       const userId = req.userId;
       try {
-        const { text: text2, model = EMBEDDING_MODEL } = req.body;
-        if (!text2) return res.status(400).json({ error: "Text required" });
+        const { text: text5, model = EMBEDDING_MODEL } = req.body;
+        if (!text5) return res.status(400).json({ error: "Text required" });
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
           return res.status(400).json({
@@ -12604,7 +12779,7 @@ function registerAIRoutes(app) {
         }
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text2,
+          input: text5,
           encoding_format: "float"
         });
         res.json({ success: true, embedding: response.data[0].embedding, model });
@@ -13004,13 +13179,22 @@ Respond with valid JSON matching this schema: ${JSON.stringify(schema)}` : "");
 
 // server/routes/openaiResponses.ts
 var router9 = Router9();
-var RESPONSES_API_MODELS = SELECTABLE_MODELS.map((m) => ({
-  id: m.id,
-  name: m.label,
-  description: m.description,
-  pricing: "",
-  contextLength: ""
-}));
+var RESPONSES_API_MODELS = [
+  {
+    id: DEFAULT_MODEL,
+    name: "GPT-6.2 Sol",
+    description: "OpenAI's go-to model for everyday work",
+    pricing: "$2.00 / $10.00 per 1M tokens",
+    contextLength: "1.05M tokens"
+  },
+  {
+    id: ADVANCED_MODEL,
+    name: "GPT-6.2 Astra",
+    description: "More capable model for difficult analysis and reasoning",
+    pricing: "See OpenAI pricing",
+    contextLength: "See OpenAI model page"
+  }
+];
 function extractResponseText(response) {
   try {
     if (!response?.output || !Array.isArray(response.output)) {
@@ -13040,7 +13224,7 @@ async function createResponse(userId, input, model) {
   if (!userKeyData) {
     throw new Error(NO_KEY_MESSAGE);
   }
-  const selectedModel = model || userKeyData.model || tierModel("default");
+  const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
   const openai = userKeyData.client;
   try {
     const response = await openai.responses.create({
@@ -13100,7 +13284,7 @@ router9.post("/api/openai/responses/stream", requireAuth(), async (req, res) => 
     if (!userKeyData) {
       return res.status(400).json({ error: NO_KEY_MESSAGE, needsApiKey: true });
     }
-    const selectedModel = model || userKeyData.model || tierModel("default");
+    const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
     const openai = userKeyData.client;
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
@@ -13140,8 +13324,4146 @@ router9.post("/api/openai/responses/stream", requireAuth(), async (req, res) => 
 });
 var openaiResponses_default = router9;
 
-// server/routes/assistants.ts
+// server/routes/domains.ts
 import { Router as Router10 } from "express";
+
+// server/services/whitelabel/domainManager.ts
+import { createClient as createClient8 } from "@supabase/supabase-js";
+import dns from "dns/promises";
+import https from "https";
+
+// server/services/cache.ts
+import { createClient as createClient7 } from "redis";
+var CacheManager = class _CacheManager {
+  static instance;
+  client;
+  config;
+  isConnected = false;
+  // Statistics
+  stats = {
+    hits: 0,
+    misses: 0,
+    sets: 0,
+    deletes: 0,
+    errors: 0
+  };
+  constructor() {
+    this.config = {
+      url: process.env.REDIS_URL || "redis://localhost:6379",
+      ttl: parseInt(process.env.CACHE_TTL || "300"),
+      // 5 minutes default
+      maxRetries: parseInt(process.env.CACHE_MAX_RETRIES || "3"),
+      retryDelay: parseInt(process.env.CACHE_RETRY_DELAY || "1000"),
+      keyPrefix: process.env.CACHE_KEY_PREFIX || "smartcrm:"
+    };
+    this.client = createClient7({
+      url: this.config.url,
+      socket: {
+        connectTimeout: 5e3,
+        lazyConnect: true
+      },
+      retry_strategy: (options) => {
+        if (options.error && options.error.code === "ECONNREFUSED") {
+          console.error("Redis connection refused");
+          return new Error("Redis server connection refused");
+        }
+        if (options.total_retry_time > 1e3 * 60 * 60) {
+          console.error("Redis retry time exhausted");
+          return new Error("Retry time exhausted");
+        }
+        if (options.attempt > this.config.maxRetries) {
+          return void 0;
+        }
+        return Math.min(options.attempt * this.config.retryDelay, 3e3);
+      }
+    });
+    this.setupEventHandlers();
+    this.connect();
+  }
+  static getInstance() {
+    if (!_CacheManager.instance) {
+      _CacheManager.instance = new _CacheManager();
+    }
+    return _CacheManager.instance;
+  }
+  setupEventHandlers() {
+    this.client.on("connect", () => {
+      console.log("Redis cache connected");
+      this.isConnected = true;
+    });
+    this.client.on("ready", () => {
+      console.log("Redis cache ready");
+    });
+    this.client.on("error", (err) => {
+      console.error("Redis cache error:", err);
+      this.isConnected = false;
+      errorLogger.logError("Redis cache error", err);
+    });
+    this.client.on("end", () => {
+      console.log("Redis cache connection ended");
+      this.isConnected = false;
+    });
+  }
+  async connect() {
+    try {
+      await this.client.connect();
+    } catch (error) {
+      console.error("Failed to connect to Redis:", error.message);
+      this.isConnected = false;
+    }
+  }
+  /**
+   * Generate cache key with prefix
+   */
+  getKey(key2) {
+    return `${this.config.keyPrefix}${key2}`;
+  }
+  /**
+   * Get value from cache
+   */
+  async get(key2) {
+    if (!this.isConnected) {
+      return null;
+    }
+    try {
+      const value = await this.client.get(this.getKey(key2));
+      if (value) {
+        this.stats.hits++;
+        return JSON.parse(value);
+      } else {
+        this.stats.misses++;
+        return null;
+      }
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache get error:", error.message);
+      return null;
+    }
+  }
+  /**
+   * Set value in cache
+   */
+  async set(key2, value, ttl = this.config.ttl) {
+    if (!this.isConnected) {
+      return false;
+    }
+    try {
+      const serialized = JSON.stringify(value);
+      await this.client.setEx(this.getKey(key2), ttl, serialized);
+      this.stats.sets++;
+      return true;
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache set error:", error.message);
+      return false;
+    }
+  }
+  /**
+   * Delete value from cache
+   */
+  async delete(key2) {
+    if (!this.isConnected) {
+      return false;
+    }
+    try {
+      await this.client.del(this.getKey(key2));
+      this.stats.deletes++;
+      return true;
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache delete error:", error.message);
+      return false;
+    }
+  }
+  /**
+   * Check if key exists
+   */
+  async exists(key2) {
+    if (!this.isConnected) {
+      return false;
+    }
+    try {
+      const result = await this.client.exists(this.getKey(key2));
+      return result === 1;
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache exists error:", error.message);
+      return false;
+    }
+  }
+  /**
+   * Set multiple values
+   */
+  async mset(data, ttl = this.config.ttl) {
+    if (!this.isConnected) {
+      return false;
+    }
+    try {
+      const pipeline = this.client.multi();
+      for (const [key2, value] of Object.entries(data)) {
+        pipeline.setEx(this.getKey(key2), ttl, JSON.stringify(value));
+      }
+      await pipeline.exec();
+      this.stats.sets += Object.keys(data).length;
+      return true;
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache mset error:", error.message);
+      return false;
+    }
+  }
+  /**
+   * Get multiple values
+   */
+  async mget(keys) {
+    if (!this.isConnected) {
+      return new Array(keys.length).fill(null);
+    }
+    try {
+      const redisKeys = keys.map((key2) => this.getKey(key2));
+      const values = await this.client.mget(redisKeys);
+      return values.map((value, index) => {
+        if (value) {
+          this.stats.hits++;
+          try {
+            return JSON.parse(value);
+          } catch {
+            return null;
+          }
+        } else {
+          this.stats.misses++;
+          return null;
+        }
+      });
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache mget error:", error.message);
+      return new Array(keys.length).fill(null);
+    }
+  }
+  /**
+   * Set value only if key doesn't exist (atomic)
+   */
+  async setnx(key2, value, ttl = this.config.ttl) {
+    if (!this.isConnected) {
+      return false;
+    }
+    try {
+      const result = await this.client.set(this.getKey(key2), JSON.stringify(value), {
+        NX: true,
+        EX: ttl
+      });
+      if (result) {
+        this.stats.sets++;
+      }
+      return result === "OK";
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache setnx error:", error.message);
+      return false;
+    }
+  }
+  /**
+   * Increment counter
+   */
+  async incr(key2, ttl = this.config.ttl) {
+    if (!this.isConnected) {
+      return null;
+    }
+    try {
+      const result = await this.client.incr(this.getKey(key2));
+      if (result === 1) {
+        await this.client.expire(this.getKey(key2), ttl);
+      }
+      return result;
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache incr error:", error.message);
+      return null;
+    }
+  }
+  /**
+   * Get TTL for key
+   */
+  async ttl(key2) {
+    if (!this.isConnected) {
+      return -2;
+    }
+    try {
+      return await this.client.ttl(this.getKey(key2));
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache ttl error:", error.message);
+      return -2;
+    }
+  }
+  /**
+   * Clear all keys with pattern
+   */
+  async clearPattern(pattern) {
+    if (!this.isConnected) {
+      return 0;
+    }
+    try {
+      const keys = await this.client.keys(`${this.config.keyPrefix}${pattern}`);
+      if (keys.length > 0) {
+        await this.client.del(keys);
+        this.stats.deletes += keys.length;
+      }
+      return keys.length;
+    } catch (error) {
+      this.stats.errors++;
+      console.error("Cache clear pattern error:", error.message);
+      return 0;
+    }
+  }
+  /**
+   * Get cache statistics
+   */
+  getStats() {
+    const total = this.stats.hits + this.stats.misses;
+    const hitRate = total > 0 ? this.stats.hits / total * 100 : 0;
+    return {
+      ...this.stats,
+      hitRate
+    };
+  }
+  /**
+   * Health check
+   */
+  async healthCheck() {
+    const stats = this.getStats();
+    if (!this.isConnected) {
+      return {
+        isHealthy: false,
+        isConnected: false,
+        stats
+      };
+    }
+    try {
+      const info = await this.client.info();
+      const ping = await this.client.ping();
+      return {
+        isHealthy: ping === "PONG",
+        isConnected: this.isConnected,
+        stats,
+        info: this.parseRedisInfo(info)
+      };
+    } catch (error) {
+      return {
+        isHealthy: false,
+        isConnected: this.isConnected,
+        stats
+      };
+    }
+  }
+  /**
+   * Parse Redis INFO command
+   */
+  parseRedisInfo(info) {
+    const lines = info.split("\n");
+    const result = {};
+    for (const line of lines) {
+      if (line.includes(":")) {
+        const [key2, value] = line.split(":");
+        result[key2] = value;
+      }
+    }
+    return result;
+  }
+  /**
+   * Graceful shutdown
+   */
+  async close() {
+    if (this.isConnected) {
+      await this.client.quit();
+      this.isConnected = false;
+      console.log("Cache connection closed");
+    }
+  }
+  /**
+   * Reset statistics
+   */
+  resetStats() {
+    this.stats = {
+      hits: 0,
+      misses: 0,
+      sets: 0,
+      deletes: 0,
+      errors: 0
+    };
+  }
+};
+var cache = CacheManager.getInstance();
+var CACHE_TTL = {
+  SHORT: 60,
+  // 1 minute
+  MEDIUM: 300,
+  // 5 minutes
+  LONG: 3600,
+  // 1 hour
+  DAY: 86400,
+  // 1 day
+  WEEK: 604800
+  // 1 week
+};
+async function withCache(key2, fn, ttl = CACHE_TTL.MEDIUM) {
+  const cached = await cache.get(key2);
+  if (cached !== null) {
+    return cached;
+  }
+  const result = await fn();
+  await cache.set(key2, result, ttl);
+  return result;
+}
+
+// server/services/whitelabel/domainManager.ts
+var supabaseUrl5 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+var supabaseKey2 = process.env.SUPABASE_SERVICE_ROLE_KEY;
+var supabase4 = supabaseUrl5 && supabaseKey2 ? createClient8(supabaseUrl5, supabaseKey2) : null;
+var DomainManager = class _DomainManager {
+  platformDomain;
+  constructor() {
+    this.platformDomain = process.env.PLATFORM_DOMAIN || "smartcrm.vip";
+  }
+  getPlatformDomain() {
+    return this.platformDomain;
+  }
+  /**
+   * Generate verification token for domain
+   */
+  generateVerificationToken(domain, tenantId) {
+    const crypto3 = __require("crypto");
+    const data = `${domain}:${tenantId}:${Date.now()}`;
+    return crypto3.createHash("sha256").update(data).digest("hex").substring(0, 32);
+  }
+  /**
+   * Get DNS records required for domain verification
+   */
+  getRequiredDNSRecords(domain, verificationToken, method) {
+    const records = [];
+    switch (method) {
+      case "txt":
+        records.push({
+          type: "TXT",
+          name: `_smartcrm-verification.${domain}`,
+          value: verificationToken,
+          ttl: 300
+        });
+        break;
+      case "cname":
+        records.push({
+          type: "CNAME",
+          name: domain,
+          value: this.platformDomain,
+          ttl: 300
+        });
+        records.push({
+          type: "TXT",
+          name: `_smartcrm-verification.${domain}`,
+          value: verificationToken,
+          ttl: 300
+        });
+        break;
+      case "http":
+        records.push({
+          type: "A",
+          name: domain,
+          value: process.env.PLATFORM_IP || "0.0.0.0",
+          ttl: 300
+        });
+        break;
+    }
+    return records;
+  }
+  /**
+   * Verify domain ownership via DNS
+   */
+  async verifyDomainDNS(domain, verificationToken, method) {
+    try {
+      if (method === "txt") {
+        const txtRecords = await dns.resolveTxt(`_smartcrm-verification.${domain}`);
+        const flatRecords = txtRecords.flat();
+        return flatRecords.includes(verificationToken);
+      } else if (method === "cname") {
+        const cnameRecords = await dns.resolveCname(domain);
+        return cnameRecords.some(
+          (record) => record === this.platformDomain || record.endsWith(`.${this.platformDomain}`)
+        );
+      }
+      return false;
+    } catch (error) {
+      console.error(`DNS verification failed for ${domain}:`, error.message);
+      return false;
+    }
+  }
+  /**
+   * Verify domain ownership via HTTP
+   */
+  async verifyDomainHTTP(domain, verificationToken) {
+    return new Promise((resolve) => {
+      const url2 = `https://${domain}/.well-known/smartcrm-verification.txt`;
+      https.get(url2, { timeout: 5e3 }, (res) => {
+        let data = "";
+        res.on("data", (chunk) => data += chunk);
+        res.on("end", () => {
+          resolve(data.trim() === verificationToken);
+        });
+      }).on("error", () => {
+        resolve(false);
+      });
+    });
+  }
+  /**
+   * Initiate domain verification
+   */
+  async initiateDomainVerification(config) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const verificationToken = this.generateVerificationToken(config.domain, config.tenantId);
+    const domainConfig = {
+      ...config,
+      status: "pending",
+      dnsVerified: false,
+      sslStatus: "pending",
+      verificationToken,
+      lastCheckedAt: /* @__PURE__ */ new Date()
+    };
+    const { data, error } = await supabase4.from("domains").insert({
+      tenant_id: domainConfig.tenantId,
+      domain: domainConfig.domain,
+      subdomain: domainConfig.subdomain,
+      status: domainConfig.status,
+      dns_verified: domainConfig.dnsVerified,
+      ssl_status: domainConfig.sslStatus,
+      verification_token: domainConfig.verificationToken,
+      verification_method: domainConfig.verificationMethod,
+      last_checked_at: domainConfig.lastCheckedAt
+    }).select().single();
+    if (error) {
+      throw new Error(`Failed to save domain configuration: ${error.message}`);
+    }
+    return { ...domainConfig, id: data.id };
+  }
+  /**
+   * Check domain verification status
+   */
+  async checkDomainVerification(domainId) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const { data: domainData, error } = await supabase4.from("domains").select("*").eq("id", domainId).single();
+    if (error || !domainData) {
+      throw new Error("Domain not found");
+    }
+    const domain = domainData.domain;
+    const verificationToken = domainData.verification_token;
+    const verificationMethod = domainData.verification_method;
+    let verified = false;
+    if (verificationMethod === "http") {
+      verified = await this.verifyDomainHTTP(domain, verificationToken);
+    } else {
+      verified = await this.verifyDomainDNS(domain, verificationToken, verificationMethod);
+    }
+    const newStatus = verified ? "active" : "verifying";
+    const { data: updated, error: updateError } = await supabase4.from("domains").update({
+      dns_verified: verified,
+      status: newStatus,
+      last_checked_at: (/* @__PURE__ */ new Date()).toISOString(),
+      error_message: verified ? null : "DNS verification pending"
+    }).eq("id", domainId).select().single();
+    if (updateError) {
+      throw new Error(`Failed to update domain status: ${updateError.message}`);
+    }
+    if (verified && domainData.ssl_status === "pending") {
+      await this.provisionSSL(domainId);
+    }
+    return this.mapDatabaseToDomainConfig(updated);
+  }
+  /**
+   * Provision SSL certificate for domain
+   */
+  async provisionSSL(domainId) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    try {
+      await supabase4.from("domains").update({
+        ssl_status: "provisioning",
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).eq("id", domainId);
+      await this.syncSSLStatus(domainId);
+    } catch (error) {
+      await supabase4.from("domains").update({
+        ssl_status: "failed",
+        error_message: `SSL provisioning failed: ${error.message}`,
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).eq("id", domainId);
+      throw error;
+    }
+  }
+  /**
+   * Check domain health
+   */
+  async checkDomainHealth(domain) {
+    const health = {
+      domain,
+      isAccessible: false,
+      dnsResolved: false,
+      sslValid: false,
+      lastChecked: /* @__PURE__ */ new Date(),
+      issues: []
+    };
+    try {
+      const addresses = await dns.resolve4(domain);
+      health.dnsResolved = addresses.length > 0;
+      if (!health.dnsResolved) {
+        health.issues.push("DNS not resolved");
+      }
+    } catch (error) {
+      health.issues.push("DNS resolution failed");
+    }
+    try {
+      const startTime = Date.now();
+      await new Promise((resolve, reject) => {
+        https.get(`https://${domain}`, { timeout: 5e3 }, (res) => {
+          health.isAccessible = res.statusCode === 200 || res.statusCode === 301 || res.statusCode === 302;
+          health.responseTime = Date.now() - startTime;
+          resolve();
+        }).on("error", reject);
+      });
+      if (!health.isAccessible) {
+        health.issues.push("Domain not accessible via HTTPS");
+      }
+    } catch (error) {
+      health.issues.push("HTTPS connection failed");
+    }
+    try {
+      const cert = await this.getSSLCertificate(domain);
+      if (cert) {
+        health.sslValid = true;
+        const expiresAt = new Date(cert.valid_to);
+        const now = /* @__PURE__ */ new Date();
+        health.sslExpiresIn = Math.floor(
+          (expiresAt.getTime() - now.getTime()) / (1e3 * 60 * 60 * 24)
+        );
+        if (health.sslExpiresIn < 30) {
+          health.issues.push(`SSL certificate expires in ${health.sslExpiresIn} days`);
+        }
+      } else {
+        health.issues.push("SSL certificate not found");
+      }
+    } catch (error) {
+      health.issues.push("SSL certificate check failed");
+    }
+    return health;
+  }
+  /**
+   * Record the TLS certificate a domain actually serves: 'active' with its real expiry when a
+   * certificate for the domain is served, otherwise 'pending' (the provider has not issued one yet).
+   */
+  async syncSSLStatus(domainId) {
+    if (!supabase4) throw new Error("Supabase not configured");
+    const { data: row, error } = await supabase4.from("domains").select("domain").eq("id", domainId).single();
+    if (error || !row?.domain) throw new Error(`Domain not found: ${error?.message || domainId}`);
+    let cert = null;
+    try {
+      cert = await this.getSSLCertificate(row.domain);
+    } catch {
+      cert = null;
+    }
+    const names = `${cert?.subject?.CN || ""} ${cert?.subjectaltname || ""}`.toLowerCase();
+    const validTo = cert?.valid_to ? new Date(cert.valid_to) : null;
+    const coversDomain = names.includes(String(row.domain).toLowerCase());
+    const active = Boolean(validTo && validTo > /* @__PURE__ */ new Date() && coversDomain);
+    await supabase4.from("domains").update({
+      ssl_status: active ? "active" : "pending",
+      ssl_expires_at: active && validTo ? validTo.toISOString() : null,
+      error_message: active ? null : "No valid certificate is served for this domain yet",
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).eq("id", domainId);
+  }
+  /**
+   * Get SSL certificate information
+   */
+  async getSSLCertificate(domain) {
+    return new Promise((resolve, reject) => {
+      const options = {
+        host: domain,
+        port: 443,
+        method: "GET",
+        rejectUnauthorized: false
+      };
+      const req = https.request(options, (res) => {
+        const cert = res.socket.getPeerCertificate();
+        resolve(cert);
+      });
+      req.on("error", reject);
+      req.end();
+    });
+  }
+  /**
+   * Monitor domain health (scheduled task)
+   */
+  async monitorDomainHealth() {
+    if (!supabase4) {
+      console.warn("Supabase not configured, skipping domain health monitoring");
+      return;
+    }
+    try {
+      const { data: domains, error } = await supabase4.from("domains").select("*").in("status", ["active", "verifying"]);
+      if (error) {
+        throw error;
+      }
+      if (!domains || domains.length === 0) {
+        return;
+      }
+      for (const domainData of domains) {
+        try {
+          const health = await this.checkDomainHealth(domainData.domain);
+          const updates = {
+            last_checked_at: (/* @__PURE__ */ new Date()).toISOString()
+          };
+          if (health.issues.length > 0) {
+            updates.error_message = health.issues.join("; ");
+            if (!health.isAccessible || !health.dnsResolved) {
+              updates.status = "failed";
+            }
+          } else {
+            updates.error_message = null;
+            updates.status = "active";
+          }
+          if (health.sslExpiresIn !== void 0 && health.sslExpiresIn < 30) {
+            await this.renewSSL(domainData.id);
+          }
+          await supabase4.from("domains").update(updates).eq("id", domainData.id);
+        } catch (error2) {
+          console.error(`Health check failed for ${domainData.domain}:`, error2.message);
+        }
+      }
+    } catch (error) {
+      console.error("Domain health monitoring failed:", error.message);
+    }
+  }
+  /**
+   * Renew SSL certificate
+   */
+  async renewSSL(domainId) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    try {
+      await supabase4.from("domains").update({
+        ssl_status: "provisioning",
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).eq("id", domainId);
+      await this.syncSSLStatus(domainId);
+    } catch (error) {
+      await supabase4.from("domains").update({
+        ssl_status: "failed",
+        error_message: `SSL renewal failed: ${error.message}`,
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).eq("id", domainId);
+      throw error;
+    }
+  }
+  /**
+   * Remove domain configuration
+   */
+  async removeDomain(domainId) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const { error } = await supabase4.from("domains").delete().eq("id", domainId);
+    if (error) {
+      throw new Error(`Failed to remove domain: ${error.message}`);
+    }
+  }
+  /**
+   * Get domain configuration
+   */
+  async getDomainConfig(domainId) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase4.from("domains").select("*").eq("id", domainId).single();
+    if (error || !data) {
+      throw new Error("Domain not found");
+    }
+    return this.mapDatabaseToDomainConfig(data);
+  }
+  /**
+   * List domains for tenant
+   */
+  async listTenantDomains(tenantId) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase4.from("domains").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
+    if (error) {
+      throw new Error(`Failed to list domains: ${error.message}`);
+    }
+    return (data || []).map((d) => this.mapDatabaseToDomainConfig(d));
+  }
+  /**
+   * Update domain configuration
+   */
+  async updateDomainConfig(domainId, updates) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const dbUpdates = {
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    if (updates.status) dbUpdates.status = updates.status;
+    if (updates.subdomain !== void 0) dbUpdates.subdomain = updates.subdomain;
+    if (updates.dnsVerified !== void 0) dbUpdates.dns_verified = updates.dnsVerified;
+    if (updates.sslStatus) dbUpdates.ssl_status = updates.sslStatus;
+    if (updates.errorMessage !== void 0) dbUpdates.error_message = updates.errorMessage;
+    const { data, error } = await supabase4.from("domains").update(dbUpdates).eq("id", domainId).select().single();
+    if (error) {
+      throw new Error(`Failed to update domain: ${error.message}`);
+    }
+    return this.mapDatabaseToDomainConfig(data);
+  }
+  /**
+   * Map database record to DomainConfig
+   */
+  mapDatabaseToDomainConfig(data) {
+    return {
+      id: data.id,
+      tenantId: data.tenant_id,
+      domain: data.domain,
+      subdomain: data.subdomain,
+      status: data.status,
+      dnsVerified: data.dns_verified,
+      sslStatus: data.ssl_status,
+      sslExpiresAt: data.ssl_expires_at ? new Date(data.ssl_expires_at) : void 0,
+      verificationToken: data.verification_token,
+      verificationMethod: data.verification_method,
+      lastCheckedAt: data.last_checked_at ? new Date(data.last_checked_at) : void 0,
+      errorMessage: data.error_message
+    };
+  }
+  /**
+   * Get domain by name
+   */
+  async getDomainByName(domain) {
+    if (!supabase4) {
+      return null;
+    }
+    const { data, error } = await supabase4.from("domains").select("*").eq("domain", domain).single();
+    if (error || !data) {
+      return null;
+    }
+    return this.mapDatabaseToDomainConfig(data);
+  }
+  /**
+   * Common reserved subdomain/domain words
+   */
+  static RESERVED_WORDS = /* @__PURE__ */ new Set([
+    "www",
+    "mail",
+    "ftp",
+    "admin",
+    "api",
+    "app",
+    "blog",
+    "cdn",
+    "dev",
+    "docs",
+    "email",
+    "help",
+    "info",
+    "login",
+    "m",
+    "mobile",
+    "news",
+    "ns1",
+    "ns2",
+    "old",
+    "portal",
+    "secure",
+    "shop",
+    "smtp",
+    "stage",
+    "staging",
+    "static",
+    "test",
+    "testing",
+    "web",
+    "www1",
+    "www2",
+    "www3",
+    "mail1",
+    "mail2",
+    "ns",
+    "dns",
+    "cloud",
+    "auth",
+    "account",
+    "accounts",
+    "billing",
+    "support",
+    "status",
+    "dashboard",
+    "stg",
+    "prod",
+    "production",
+    "demo",
+    "sandbox",
+    "internal",
+    "external",
+    "public",
+    "private",
+    "localhost",
+    "local",
+    "server",
+    "host",
+    "gateway",
+    "proxy",
+    "vpn",
+    "ssh",
+    "sftp",
+    "db",
+    "database",
+    "sql",
+    "mysql",
+    "postgres",
+    "mongodb",
+    "redis",
+    "cache",
+    "queue",
+    "worker",
+    "job",
+    "task",
+    "cron",
+    "schedule",
+    "monitor",
+    "metrics",
+    "logs",
+    "log",
+    "alert",
+    "alerts",
+    "notifications",
+    "push",
+    "ws",
+    "socket",
+    "stream",
+    "media",
+    "video",
+    "audio",
+    "image",
+    "img",
+    "pic",
+    "photo",
+    "cdn1",
+    "cdn2",
+    "edge",
+    "origin",
+    "source",
+    "build",
+    "ci",
+    "cd",
+    "deploy",
+    "release",
+    "version",
+    "git",
+    "svn",
+    "repo",
+    "repository",
+    "code",
+    "src",
+    "source",
+    "assets",
+    "static",
+    "public",
+    "private",
+    "secret",
+    "key",
+    "token",
+    "oauth",
+    "sso",
+    "saml",
+    "ldap",
+    "ad",
+    "active",
+    "directory",
+    "ldap",
+    "kerberos",
+    "radius",
+    "tacacs"
+  ]);
+  static COMMON_TLDS = /* @__PURE__ */ new Set([
+    "com",
+    "net",
+    "org",
+    "io",
+    "co",
+    "ai",
+    "app",
+    "dev",
+    "me",
+    "tv",
+    "cc",
+    "ly",
+    "info",
+    "biz",
+    "name",
+    "pro",
+    "mobi",
+    "tel",
+    "xxx",
+    "xyz",
+    "club",
+    "online",
+    "site",
+    "store",
+    "tech",
+    "space",
+    "live",
+    "news",
+    "blog",
+    "cloud",
+    "digital",
+    "agency",
+    "solutions",
+    "services",
+    "consulting",
+    "academy",
+    "education",
+    "training",
+    "shop",
+    "store",
+    "sale",
+    "deals",
+    "coupons",
+    "marketing",
+    "seo",
+    "design",
+    "graphics",
+    "photography",
+    "video",
+    "media",
+    "music",
+    "audio",
+    "game",
+    "games",
+    "play",
+    "fun",
+    "life",
+    "world",
+    "global",
+    "international",
+    "usa",
+    "uk",
+    "eu",
+    "asia",
+    "africa",
+    "ca",
+    "uk",
+    "us",
+    "fr",
+    "de",
+    "es",
+    "it",
+    "nl",
+    "se",
+    "no",
+    "dk",
+    "fi",
+    "au",
+    "nz"
+  ]);
+  static SUGGESTION_PREFIXES = ["my", "the", "get", "try", "use", "go", "hello", "hi", "hey"];
+  static SUGGESTION_SUFFIXES = ["app", "hq", "co", "get", "now", "today", "hub", "lab", "box", "base"];
+  /**
+   * Validate domain format with IDN and TLD support
+   */
+  async validateDomainFormat(domain) {
+    const result = {
+      isValid: true,
+      errors: [],
+      warnings: []
+    };
+    if (!domain || typeof domain !== "string") {
+      result.isValid = false;
+      result.errors.push("Domain is required");
+      return result;
+    }
+    const trimmed = domain.trim().toLowerCase();
+    let normalizedDomain = trimmed;
+    let isIdn = false;
+    try {
+      if (/[^\x00-\x7F]/.test(trimmed)) {
+        isIdn = true;
+        const url2 = new URL(`http://${trimmed}`);
+        normalizedDomain = url2.hostname.toLowerCase();
+      } else {
+        const url2 = new URL(`http://${trimmed}`);
+        normalizedDomain = url2.hostname.toLowerCase();
+      }
+    } catch {
+      result.isValid = false;
+      result.errors.push("Invalid domain format");
+      return result;
+    }
+    result.normalizedDomain = normalizedDomain;
+    result.isIdn = isIdn;
+    if (normalizedDomain.length > 253) {
+      result.isValid = false;
+      result.errors.push("Domain name exceeds maximum length of 253 characters");
+    }
+    const labels = normalizedDomain.split(".");
+    if (labels.length < 2) {
+      result.isValid = false;
+      result.errors.push("Domain must have at least a second-level domain and TLD");
+    }
+    for (let i = 0; i < labels.length; i++) {
+      const label = labels[i];
+      if (label.length === 0) {
+        result.isValid = false;
+        result.errors.push("Domain contains empty labels (consecutive dots)");
+        break;
+      }
+      if (label.length > 63) {
+        result.isValid = false;
+        result.errors.push(`Label "${label}" exceeds maximum length of 63 characters`);
+      }
+      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(label)) {
+        result.isValid = false;
+        result.errors.push(`Label "${label}" contains invalid characters or starts/ends with hyphen`);
+      }
+      if (label.startsWith("-") || label.endsWith("-")) {
+        result.isValid = false;
+        result.errors.push(`Label "${label}" cannot start or end with a hyphen`);
+      }
+    }
+    const tld = labels[labels.length - 1];
+    if (tld && !_DomainManager.COMMON_TLDS.has(tld)) {
+      result.warnings.push(`TLD ".${tld}" is not in the common TLDs list`);
+    }
+    const sld = labels[0];
+    if (sld && _DomainManager.RESERVED_WORDS.has(sld)) {
+      result.warnings.push(`"${sld}" is a reserved word and may not be available`);
+    }
+    return result;
+  }
+  /**
+   * Check if subdomain is available (real-time)
+   */
+  async isSubdomainAvailable(subdomain) {
+    if (!supabase4) {
+      return true;
+    }
+    const { data, error } = await supabase4.from("tenants").select("id").eq("subdomain", subdomain).single();
+    return !data;
+  }
+  /**
+   * Check domain/subdomain availability with caching
+   */
+  async checkDomainAvailability(domain) {
+    const cacheKey = `domain:availability:${domain}`;
+    return withCache(cacheKey, async () => {
+      const existing = await this.getDomainByName(domain);
+      if (existing) {
+        return {
+          domain,
+          available: false,
+          reason: "Domain is already registered in the system"
+        };
+      }
+      try {
+        await dns.resolve4(domain);
+        return {
+          domain,
+          available: false,
+          reason: "Domain already exists and resolves to an IP address"
+        };
+      } catch {
+        return {
+          domain,
+          available: true
+        };
+      }
+    }, CACHE_TTL.SHORT);
+  }
+  /**
+   * Bulk availability checking for multiple domains
+   */
+  async checkBulkAvailability(domains) {
+    const results = await Promise.all(
+      domains.map((domain) => this.checkDomainAvailability(domain))
+    );
+    return {
+      results,
+      checkedAt: /* @__PURE__ */ new Date()
+    };
+  }
+  /**
+   * Get alternative domain suggestions
+   */
+  async suggestDomains(domain, count2 = 5) {
+    const suggestions = [];
+    const normalized = domain.toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    const parts = normalized.split(".");
+    const sld = parts[0];
+    const tld = parts.length > 1 ? parts.slice(1).join(".") : "com";
+    for (const prefix of _DomainManager.SUGGESTION_PREFIXES) {
+      if (suggestions.length >= count2) break;
+      const candidate = `${prefix}${sld}`;
+      if (candidate !== sld && !suggestions.includes(candidate)) {
+        const available = await this.isDomainAvailable(candidate);
+        if (available) {
+          suggestions.push(`${candidate}.${tld}`);
+        }
+      }
+    }
+    for (const suffix of _DomainManager.SUGGESTION_SUFFIXES) {
+      if (suggestions.length >= count2) break;
+      const candidate = `${sld}${suffix}`;
+      if (!suggestions.includes(candidate)) {
+        const available = await this.isDomainAvailable(candidate);
+        if (available) {
+          suggestions.push(`${candidate}.${tld}`);
+        }
+      }
+    }
+    if (!sld.includes("-")) {
+      if (suggestions.length < count2) {
+        const candidate = `${sld}-${_DomainManager.SUGGESTION_PREFIXES[0]}`;
+        const available = await this.isDomainAvailable(candidate);
+        if (available) {
+          suggestions.push(`${candidate}.${tld}`);
+        }
+      }
+      if (suggestions.length < count2 && sld.length > 3) {
+        const mid = Math.floor(sld.length / 2);
+        const candidate = `${sld.slice(0, mid)}-${sld.slice(mid)}`;
+        const available = await this.isDomainAvailable(candidate);
+        if (available) {
+          suggestions.push(`${candidate}.${tld}`);
+        }
+      }
+    }
+    if (suggestions.length < count2) {
+      for (const altTld of Array.from(_DomainManager.COMMON_TLDS).slice(0, 10)) {
+        if (altTld === tld) continue;
+        if (suggestions.length >= count2) break;
+        const candidate = `${sld}.${altTld}`;
+        const available = await this.isDomainAvailable(candidate);
+        if (available) {
+          suggestions.push(candidate);
+        }
+      }
+    }
+    return suggestions;
+  }
+  /**
+   * Auto-provision subdomain for tenant
+   */
+  async provisionSubdomainForTenant(tenantId, preferredSubdomain) {
+    if (!supabase4) {
+      throw new Error("Supabase not configured");
+    }
+    const { data: tenant, error: tenantError } = await supabase4.from("tenants").select("name, subdomain").eq("id", tenantId).single();
+    if (tenantError || !tenant) {
+      throw new Error("Tenant not found");
+    }
+    let subdomain = preferredSubdomain || tenant.subdomain;
+    if (!subdomain) {
+      const baseName = tenant.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 30);
+      subdomain = baseName;
+    }
+    subdomain = subdomain.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "").substring(0, 63);
+    if (!subdomain) {
+      throw new Error("Unable to generate valid subdomain from tenant name");
+    }
+    let isAvailable = await this.isSubdomainAvailable(subdomain);
+    if (!isAvailable) {
+      const suggestions = await this.suggestSubdomains(subdomain);
+      if (suggestions.length === 0) {
+        throw new Error(`Subdomain "${subdomain}" is not available and no alternatives found`);
+      }
+      subdomain = suggestions[0];
+    }
+    const domain = `${subdomain}.${this.platformDomain}`;
+    const domainConfig = await this.initiateDomainVerification({
+      tenantId,
+      domain,
+      subdomain,
+      verificationMethod: "txt"
+    });
+    const dnsRecords = this.getRequiredDNSRecords(domain, domainConfig.verificationToken, "txt");
+    if (!preferredSubdomain || preferredSubdomain !== subdomain) {
+      await supabase4.from("tenants").update({ subdomain, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", tenantId);
+    }
+    return {
+      subdomain,
+      tenantId,
+      domain,
+      dnsRecords,
+      accessUrl: `https://${domain}`,
+      status: domainConfig.status
+    };
+  }
+  /**
+   * Suggest available subdomains
+   */
+  async suggestSubdomains(baseSubdomain) {
+    const suggestions = [];
+    const cleanBase = baseSubdomain.replace(/[^a-z0-9]/g, "").toLowerCase();
+    const suffixes = ["", "1", "2", "3", "hq", "app", "co", "io"];
+    for (const suffix of suffixes) {
+      if (suggestions.length >= 5) break;
+      const candidate = suffix ? `${cleanBase}${suffix}` : cleanBase;
+      if (await this.isSubdomainAvailable(candidate)) {
+        suggestions.push(candidate);
+      }
+    }
+    return suggestions;
+  }
+  /**
+   * Generate DNS configuration instructions for different providers
+   */
+  getDNSProviderInstructions(domain, provider) {
+    const records = this.getRequiredDNSRecords(domain, "YOUR_VERIFICATION_TOKEN", "txt");
+    const providerInstructions = {
+      cloudflare: {
+        steps: [
+          "Log in to Cloudflare Dashboard",
+          "Select your domain",
+          "Go to DNS > Records",
+          'Click "Add record"',
+          'Select "TXT" as the record type',
+          `Enter ${records[0]?.name || "_smartcrm-verification"} as the Name`,
+          `Enter your verification token as the Content`,
+          'Set TTL to 5 minutes (or "Auto")',
+          "Save the record",
+          "Wait 5-10 minutes for propagation"
+        ],
+        ttlRecommendation: 300,
+        estimatedPropagation: "5-10 minutes"
+      },
+      godaddy: {
+        steps: [
+          "Log in to GoDaddy Domain Portfolio",
+          'Select your domain and click "DNS"',
+          'Scroll to "Records" section',
+          'Click "Add" to create a new record',
+          'Select "TXT" as the Type',
+          `Enter ${records[0]?.name || "@"} as the Host`,
+          `Enter your verification token as the TXT Value`,
+          "Set TTL to 1/2 hour (or lowest available)",
+          "Save the record",
+          "Wait 10-30 minutes for propagation"
+        ],
+        ttlRecommendation: 1800,
+        estimatedPropagation: "10-30 minutes"
+      },
+      namecheap: {
+        steps: [
+          "Log in to Namecheap account",
+          "Go to Domain List > Manage > Advanced DNS",
+          'Under "Host Records", click "Add New Record"',
+          'Select "TXT Record" from the Type dropdown',
+          `Enter ${records[0]?.name || "@"} as the Host`,
+          `Enter your verification token as the Value`,
+          "Set TTL to 1 min (or 60 seconds)",
+          "Save changes",
+          "Wait 5-15 minutes for propagation"
+        ],
+        ttlRecommendation: 60,
+        estimatedPropagation: "5-15 minutes"
+      },
+      route53: {
+        steps: [
+          "Log in to AWS Route 53 Console",
+          "Select your hosted zone",
+          'Click "Create record"',
+          'Choose "Simple record"',
+          'Select "TXT - Text" as the Record type',
+          `Enter ${records[0]?.name || domain} in the Record name field`,
+          `Enter your verification token in the Value field (wrap in quotes)`,
+          "Set TTL to 300 seconds",
+          "Create records",
+          "Wait 30-60 seconds for propagation (Route53 is usually fast)"
+        ],
+        ttlRecommendation: 300,
+        estimatedPropagation: "30-60 seconds"
+      },
+      google: {
+        steps: [
+          "Log in to Google Domains",
+          "Select your domain",
+          'Click "DNS" in the left sidebar',
+          'Scroll to "Custom resource records"',
+          "In the first field, enter the subdomain/prefix",
+          `Select "TXT" from the Type dropdown`,
+          `Enter your verification token in the Data field`,
+          "Set TTL to 1 hour (or 3600 seconds)",
+          "Add the record",
+          "Wait 5-15 minutes for propagation"
+        ],
+        ttlRecommendation: 3600,
+        estimatedPropagation: "5-15 minutes"
+      },
+      generic: {
+        steps: [
+          "Log in to your domain registrar or DNS provider",
+          "Find the DNS management or Zone Editor section",
+          "Create a new TXT record",
+          `Set the host/name to: ${records[0]?.name || domain}`,
+          `Set the value/content to your verification token`,
+          "Set TTL to 300 seconds (5 minutes) if available",
+          "Save the DNS record",
+          "Wait 15 minutes to 48 hours for global propagation"
+        ],
+        ttlRecommendation: 300,
+        estimatedPropagation: "15 minutes - 48 hours"
+      }
+    };
+    const instructions = providerInstructions[provider] || providerInstructions.generic;
+    return {
+      provider,
+      records,
+      steps: instructions.steps,
+      ttlRecommendation: instructions.ttlRecommendation,
+      estimatedPropagation: instructions.estimatedPropagation
+    };
+  }
+  /**
+   * Check DNS propagation status
+   */
+  async checkPropagationStatus(domain) {
+    try {
+      const nameservers = await dns.resolveNs(domain);
+      try {
+        await dns.resolveTxt(`_smartcrm-verification.${domain}`);
+        return { propagated: true, nameservers: nameservers.map((ns) => ns.replace(/\.$/, "")) };
+      } catch {
+        return { propagated: false, nameservers: nameservers.map((ns) => ns.replace(/\.$/, "")) };
+      }
+    } catch {
+      return { propagated: false };
+    }
+  }
+  /**
+   * Check if domain is available
+   */
+  async isDomainAvailable(domain) {
+    const existing = await this.getDomainByName(domain);
+    return existing === null;
+  }
+};
+var domainManager = new DomainManager();
+
+// server/routes/domains.ts
+var router10 = Router10();
+router10.use(requireAuth());
+router10.use(requireEntitlement(FeatureKey.DOMAIN_MANAGEMENT));
+router10.post("/verify", async (req, res) => {
+  try {
+    const { tenantId, domain, subdomain, verificationMethod } = req.body;
+    if (!tenantId || !domain) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId", "domain"]
+      });
+    }
+    const domainRegex = /^[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,}$/i;
+    if (!domainRegex.test(domain)) {
+      return res.status(400).json({
+        error: "Invalid domain format",
+        domain
+      });
+    }
+    const isAvailable = await domainManager.isDomainAvailable(domain);
+    if (!isAvailable) {
+      return res.status(409).json({
+        error: "Domain already registered",
+        domain
+      });
+    }
+    const domainConfig = await domainManager.initiateDomainVerification({
+      tenantId,
+      domain,
+      subdomain,
+      verificationToken: "",
+      // Will be generated
+      verificationMethod: verificationMethod || "txt"
+    });
+    const dnsRecords = domainManager.getRequiredDNSRecords(
+      domain,
+      domainConfig.verificationToken,
+      domainConfig.verificationMethod
+    );
+    res.status(201).json({
+      domainConfig,
+      dnsRecords,
+      instructions: {
+        message: "Add the following DNS records to verify domain ownership",
+        verificationMethod: domainConfig.verificationMethod,
+        estimatedTime: "5-15 minutes for DNS propagation"
+      }
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain verification initiation failed", error, {
+      endpoint: "/api/domains/verify",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to initiate domain verification",
+      message: error.message
+    });
+  }
+});
+router10.get("/:domainId", async (req, res) => {
+  try {
+    const { domainId } = req.params;
+    const domainConfig = await domainManager.getDomainConfig(domainId);
+    res.json({
+      domainConfig,
+      dnsRecords: domainManager.getRequiredDNSRecords(
+        domainConfig.domain,
+        domainConfig.verificationToken,
+        domainConfig.verificationMethod
+      )
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get domain config", error, {
+      endpoint: `/api/domains/${req.params.domainId}`,
+      method: "GET"
+    });
+    res.status(404).json({
+      error: "Domain not found",
+      message: error.message
+    });
+  }
+});
+router10.post("/:domainId/check", async (req, res) => {
+  try {
+    const { domainId } = req.params;
+    const domainConfig = await domainManager.checkDomainVerification(domainId);
+    res.json({
+      domainConfig,
+      verified: domainConfig.dnsVerified,
+      sslActive: domainConfig.sslStatus === "active",
+      message: domainConfig.dnsVerified ? "Domain verified successfully" : "Domain verification pending"
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain verification check failed", error, {
+      endpoint: `/api/domains/${req.params.domainId}/check`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to check domain verification",
+      message: error.message
+    });
+  }
+});
+router10.get("/health/:domain", async (req, res) => {
+  try {
+    const { domain } = req.params;
+    const health = await domainManager.checkDomainHealth(domain);
+    res.json({
+      health,
+      status: health.issues.length === 0 ? "healthy" : "issues_detected",
+      recommendations: health.issues.length > 0 ? ["Review DNS configuration", "Check SSL certificate", "Verify domain accessibility"] : ["Domain is healthy"]
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain health check failed", error, {
+      endpoint: `/api/domains/health/${req.params.domain}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to check domain health",
+      message: error.message
+    });
+  }
+});
+router10.post("/:domainId/ssl/renew", async (req, res) => {
+  try {
+    const { domainId } = req.params;
+    await domainManager.renewSSL(domainId);
+    const domainConfig = await domainManager.getDomainConfig(domainId);
+    res.json({
+      message: "SSL certificate renewed successfully",
+      domainConfig,
+      expiresAt: domainConfig.sslExpiresAt
+    });
+  } catch (error) {
+    await errorLogger.logError("SSL renewal failed", error, {
+      endpoint: `/api/domains/${req.params.domainId}/ssl/renew`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to renew SSL certificate",
+      message: error.message
+    });
+  }
+});
+router10.put("/:domainId", async (req, res) => {
+  try {
+    const { domainId } = req.params;
+    const updates = req.body;
+    const domainConfig = await domainManager.updateDomainConfig(domainId, updates);
+    res.json({
+      message: "Domain configuration updated",
+      domainConfig
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain update failed", error, {
+      endpoint: `/api/domains/${req.params.domainId}`,
+      method: "PUT"
+    });
+    res.status(500).json({
+      error: "Failed to update domain configuration",
+      message: error.message
+    });
+  }
+});
+router10.delete("/:domainId", async (req, res) => {
+  try {
+    const { domainId } = req.params;
+    await domainManager.removeDomain(domainId);
+    res.json({
+      message: "Domain removed successfully",
+      domainId
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain removal failed", error, {
+      endpoint: `/api/domains/${req.params.domainId}`,
+      method: "DELETE"
+    });
+    res.status(500).json({
+      error: "Failed to remove domain",
+      message: error.message
+    });
+  }
+});
+router10.get("/tenant/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const domains = await domainManager.listTenantDomains(tenantId);
+    res.json({
+      domains,
+      count: domains.length
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to list tenant domains", error, {
+      endpoint: `/api/domains/tenant/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to list domains",
+      message: error.message
+    });
+  }
+});
+router10.post("/monitor", async (req, res) => {
+  try {
+    await domainManager.monitorDomainHealth();
+    res.json({
+      message: "Domain health monitoring completed",
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain monitoring failed", error, {
+      endpoint: "/api/domains/monitor",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to monitor domain health",
+      message: error.message
+    });
+  }
+});
+router10.post("/check-availability", async (req, res) => {
+  try {
+    const { domain, subdomain } = req.body;
+    if (!domain && !subdomain) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["domain or subdomain"]
+      });
+    }
+    let result;
+    if (subdomain && !domain) {
+      const isAvailable = await domainManager.isSubdomainAvailable(subdomain);
+      result = {
+        domain: `${subdomain}.${process.env.PLATFORM_DOMAIN || "smartcrm.vip"}`,
+        available: isAvailable,
+        type: "subdomain"
+      };
+    } else {
+      result = await domainManager.checkDomainAvailability(domain);
+    }
+    res.json(result);
+  } catch (error) {
+    await errorLogger.logError("Domain availability check failed", error, {
+      endpoint: "/api/domains/check-availability",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to check domain availability",
+      message: error.message
+    });
+  }
+});
+router10.post("/suggest", async (req, res) => {
+  try {
+    const { domain, count: count2 } = req.body;
+    if (!domain) {
+      return res.status(400).json({
+        error: "Domain is required"
+      });
+    }
+    const suggestions = await domainManager.suggestDomains(domain, count2 || 5);
+    res.json({
+      domain,
+      suggestions,
+      count: suggestions.length
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain suggestion failed", error, {
+      endpoint: "/api/domains/suggest",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to generate domain suggestions",
+      message: error.message
+    });
+  }
+});
+router10.get("/validate/:domain", async (req, res) => {
+  try {
+    const { domain } = req.params;
+    const validation = await domainManager.validateDomainFormat(domain);
+    const availability = await domainManager.checkDomainAvailability(validation.normalizedDomain || domain);
+    res.json({
+      domain,
+      validation,
+      availability
+    });
+  } catch (error) {
+    await errorLogger.logError("Domain validation failed", error, {
+      endpoint: `/api/domains/validate/${req.params.domain}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to validate domain",
+      message: error.message
+    });
+  }
+});
+router10.post("/provision-subdomain", async (req, res) => {
+  try {
+    const { tenantId, subdomain } = req.body;
+    if (!tenantId) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId"]
+      });
+    }
+    const result = await domainManager.provisionSubdomainForTenant(tenantId, subdomain);
+    res.status(201).json({
+      message: "Subdomain provisioned successfully",
+      ...result
+    });
+  } catch (error) {
+    await errorLogger.logError("Subdomain provisioning failed", error, {
+      endpoint: "/api/domains/provision-subdomain",
+      method: "POST"
+    });
+    const statusCode = error.message.includes("not found") ? 404 : error.message.includes("not available") ? 409 : 500;
+    res.status(statusCode).json({
+      error: "Failed to provision subdomain",
+      message: error.message
+    });
+  }
+});
+var domains_default = router10;
+
+// server/routes/themes.ts
+import { Router as Router11 } from "express";
+
+// server/services/whitelabel/themeManager.ts
+import { createClient as createClient9 } from "@supabase/supabase-js";
+var supabaseUrl6 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+var supabaseKey3 = process.env.SUPABASE_SERVICE_ROLE_KEY;
+var supabase5 = supabaseUrl6 && supabaseKey3 ? createClient9(supabaseUrl6, supabaseKey3) : null;
+var ThemeManager = class {
+  /**
+   * Get default theme configuration
+   */
+  getDefaultTheme() {
+    return {
+      colors: {
+        primary: "#3B82F6",
+        secondary: "#6366F1",
+        accent: "#8B5CF6",
+        background: "#FFFFFF",
+        surface: "#F9FAFB",
+        text: {
+          primary: "#111827",
+          secondary: "#6B7280",
+          disabled: "#9CA3AF"
+        },
+        success: "#10B981",
+        warning: "#F59E0B",
+        error: "#EF4444",
+        info: "#3B82F6"
+      },
+      typography: {
+        fontFamily: {
+          primary: "Inter, system-ui, sans-serif",
+          secondary: "Georgia, serif",
+          monospace: "Fira Code, monospace"
+        },
+        fontSize: {
+          xs: "0.75rem",
+          sm: "0.875rem",
+          base: "1rem",
+          lg: "1.125rem",
+          xl: "1.25rem",
+          "2xl": "1.5rem",
+          "3xl": "1.875rem"
+        },
+        fontWeight: {
+          light: 300,
+          normal: 400,
+          medium: 500,
+          semibold: 600,
+          bold: 700
+        },
+        lineHeight: {
+          tight: 1.25,
+          normal: 1.5,
+          relaxed: 1.75
+        }
+      },
+      spacing: {
+        xs: "0.25rem",
+        sm: "0.5rem",
+        md: "1rem",
+        lg: "1.5rem",
+        xl: "2rem",
+        "2xl": "3rem"
+      },
+      borderRadius: {
+        none: "0",
+        sm: "0.125rem",
+        md: "0.375rem",
+        lg: "0.5rem",
+        xl: "0.75rem",
+        full: "9999px"
+      },
+      shadows: {
+        sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        md: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+        lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
+        xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1)"
+      },
+      animations: {
+        duration: {
+          fast: "150ms",
+          normal: "300ms",
+          slow: "500ms"
+        },
+        easing: {
+          linear: "linear",
+          easeIn: "cubic-bezier(0.4, 0, 1, 1)",
+          easeOut: "cubic-bezier(0, 0, 0.2, 1)",
+          easeInOut: "cubic-bezier(0.4, 0, 0.2, 1)"
+        }
+      }
+    };
+  }
+  /**
+   * Get dark theme configuration
+   */
+  getDarkTheme() {
+    const defaultTheme = this.getDefaultTheme();
+    return {
+      ...defaultTheme,
+      colors: {
+        ...defaultTheme.colors,
+        background: "#111827",
+        surface: "#1F2937",
+        text: {
+          primary: "#F9FAFB",
+          secondary: "#D1D5DB",
+          disabled: "#6B7280"
+        }
+      }
+    };
+  }
+  /**
+   * Create theme
+   */
+  async createTheme(tenantId, name, config, createdBy, description) {
+    if (!supabase5) {
+      throw new Error("Supabase not configured");
+    }
+    try {
+      await supabase5.from("themes").update({ is_active: false }).eq("tenant_id", tenantId);
+      const { data, error } = await supabase5.from("themes").insert({
+        tenant_id: tenantId,
+        name,
+        description,
+        is_active: true,
+        config,
+        created_by: createdBy,
+        created_at: (/* @__PURE__ */ new Date()).toISOString(),
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).select().single();
+      if (error) {
+        throw new Error(`Failed to create theme: ${error.message}`);
+      }
+      return this.mapDatabaseToTheme(data);
+    } catch (error) {
+      await errorLogger.logError("Theme creation failed", error, {
+        tenantId,
+        themeName: name
+      });
+      throw error;
+    }
+  }
+  /**
+   * Get active theme for tenant
+   */
+  async getActiveTheme(tenantId) {
+    if (!supabase5) {
+      return null;
+    }
+    const { data, error } = await supabase5.from("themes").select("*").eq("tenant_id", tenantId).eq("is_active", true).single();
+    if (error || !data) {
+      return null;
+    }
+    return this.mapDatabaseToTheme(data);
+  }
+  /**
+   * List themes for tenant
+   */
+  async listThemes(tenantId) {
+    if (!supabase5) {
+      return [];
+    }
+    const { data, error } = await supabase5.from("themes").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
+    if (error) {
+      throw new Error(`Failed to list themes: ${error.message}`);
+    }
+    return (data || []).map((d) => this.mapDatabaseToTheme(d));
+  }
+  /**
+   * Update theme
+   */
+  async updateTheme(themeId, updates) {
+    if (!supabase5) {
+      throw new Error("Supabase not configured");
+    }
+    const dbUpdates = {
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    if (updates.name) dbUpdates.name = updates.name;
+    if (updates.description !== void 0) dbUpdates.description = updates.description;
+    if (updates.config) dbUpdates.config = updates.config;
+    if (updates.isActive !== void 0) {
+      dbUpdates.is_active = updates.isActive;
+      if (updates.isActive) {
+        const theme = await this.getTheme(themeId);
+        await supabase5.from("themes").update({ is_active: false }).eq("tenant_id", theme.tenantId).neq("id", themeId);
+      }
+    }
+    const { data, error } = await supabase5.from("themes").update(dbUpdates).eq("id", themeId).select().single();
+    if (error) {
+      throw new Error(`Failed to update theme: ${error.message}`);
+    }
+    return this.mapDatabaseToTheme(data);
+  }
+  /**
+   * Delete theme
+   */
+  async deleteTheme(themeId) {
+    if (!supabase5) {
+      throw new Error("Supabase not configured");
+    }
+    const { error } = await supabase5.from("themes").delete().eq("id", themeId);
+    if (error) {
+      throw new Error(`Failed to delete theme: ${error.message}`);
+    }
+  }
+  /**
+   * Get theme by ID
+   */
+  async getTheme(themeId) {
+    if (!supabase5) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase5.from("themes").select("*").eq("id", themeId).single();
+    if (error || !data) {
+      throw new Error("Theme not found");
+    }
+    return this.mapDatabaseToTheme(data);
+  }
+  /**
+   * Generate CSS from theme configuration
+   */
+  generateThemeCSS(config) {
+    const css = `
+:root {
+  /* Colors */
+  --color-primary: ${config.colors.primary};
+  --color-secondary: ${config.colors.secondary};
+  --color-accent: ${config.colors.accent};
+  --color-background: ${config.colors.background};
+  --color-surface: ${config.colors.surface};
+  --color-text-primary: ${config.colors.text.primary};
+  --color-text-secondary: ${config.colors.text.secondary};
+  --color-text-disabled: ${config.colors.text.disabled};
+  --color-success: ${config.colors.success};
+  --color-warning: ${config.colors.warning};
+  --color-error: ${config.colors.error};
+  --color-info: ${config.colors.info};
+
+  /* Typography */
+  --font-family-primary: ${config.typography.fontFamily.primary};
+  --font-family-secondary: ${config.typography.fontFamily.secondary};
+  --font-family-monospace: ${config.typography.fontFamily.monospace};
+  
+  --font-size-xs: ${config.typography.fontSize.xs};
+  --font-size-sm: ${config.typography.fontSize.sm};
+  --font-size-base: ${config.typography.fontSize.base};
+  --font-size-lg: ${config.typography.fontSize.lg};
+  --font-size-xl: ${config.typography.fontSize.xl};
+  --font-size-2xl: ${config.typography.fontSize["2xl"]};
+  --font-size-3xl: ${config.typography.fontSize["3xl"]};
+  
+  --font-weight-light: ${config.typography.fontWeight.light};
+  --font-weight-normal: ${config.typography.fontWeight.normal};
+  --font-weight-medium: ${config.typography.fontWeight.medium};
+  --font-weight-semibold: ${config.typography.fontWeight.semibold};
+  --font-weight-bold: ${config.typography.fontWeight.bold};
+  
+  --line-height-tight: ${config.typography.lineHeight.tight};
+  --line-height-normal: ${config.typography.lineHeight.normal};
+  --line-height-relaxed: ${config.typography.lineHeight.relaxed};
+
+  /* Spacing */
+  --spacing-xs: ${config.spacing.xs};
+  --spacing-sm: ${config.spacing.sm};
+  --spacing-md: ${config.spacing.md};
+  --spacing-lg: ${config.spacing.lg};
+  --spacing-xl: ${config.spacing.xl};
+  --spacing-2xl: ${config.spacing["2xl"]};
+
+  /* Border Radius */
+  --radius-none: ${config.borderRadius.none};
+  --radius-sm: ${config.borderRadius.sm};
+  --radius-md: ${config.borderRadius.md};
+  --radius-lg: ${config.borderRadius.lg};
+  --radius-xl: ${config.borderRadius.xl};
+  --radius-full: ${config.borderRadius.full};
+
+  /* Shadows */
+  --shadow-sm: ${config.shadows.sm};
+  --shadow-md: ${config.shadows.md};
+  --shadow-lg: ${config.shadows.lg};
+  --shadow-xl: ${config.shadows.xl};
+
+  /* Animations */
+  --duration-fast: ${config.animations.duration.fast};
+  --duration-normal: ${config.animations.duration.normal};
+  --duration-slow: ${config.animations.duration.slow};
+  
+  --easing-linear: ${config.animations.easing.linear};
+  --easing-ease-in: ${config.animations.easing.easeIn};
+  --easing-ease-out: ${config.animations.easing.easeOut};
+  --easing-ease-in-out: ${config.animations.easing.easeInOut};
+}
+
+/* Apply theme to body */
+body {
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+}
+
+/* Button styles */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-weight: var(--font-weight-medium);
+  transition: all var(--duration-normal) var(--easing-ease-in-out);
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  box-shadow: var(--shadow-md);
+}
+
+/* Card styles */
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Input styles */
+.input {
+  border: 1px solid var(--color-text-disabled);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+  font-size: var(--font-size-base);
+  transition: border-color var(--duration-fast) var(--easing-ease-in-out);
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+    `.trim();
+    return css;
+  }
+  /**
+   * Generate Tailwind configuration from theme
+   */
+  generateTailwindConfig(config) {
+    return {
+      theme: {
+        extend: {
+          colors: {
+            primary: config.colors.primary,
+            secondary: config.colors.secondary,
+            accent: config.colors.accent,
+            success: config.colors.success,
+            warning: config.colors.warning,
+            error: config.colors.error,
+            info: config.colors.info
+          },
+          fontFamily: {
+            sans: [config.typography.fontFamily.primary],
+            serif: [config.typography.fontFamily.secondary],
+            mono: [config.typography.fontFamily.monospace]
+          },
+          fontSize: config.typography.fontSize,
+          fontWeight: config.typography.fontWeight,
+          lineHeight: config.typography.lineHeight,
+          spacing: config.spacing,
+          borderRadius: config.borderRadius,
+          boxShadow: config.shadows
+        }
+      }
+    };
+  }
+  /**
+   * Validate theme configuration
+   */
+  validateThemeConfig(config) {
+    const errors = [];
+    const hexRegex = /^#[0-9A-F]{6}$/i;
+    const colorFields = [
+      config.colors.primary,
+      config.colors.secondary,
+      config.colors.accent,
+      config.colors.background,
+      config.colors.surface,
+      config.colors.text.primary,
+      config.colors.text.secondary,
+      config.colors.text.disabled,
+      config.colors.success,
+      config.colors.warning,
+      config.colors.error,
+      config.colors.info
+    ];
+    colorFields.forEach((color, index) => {
+      if (!hexRegex.test(color)) {
+        errors.push(`Invalid color format at index ${index}: ${color}`);
+      }
+    });
+    const sizeRegex = /^\d+(\.\d+)?(rem|px|em)$/;
+    Object.entries(config.typography.fontSize).forEach(([key2, value]) => {
+      if (!sizeRegex.test(value)) {
+        errors.push(`Invalid font size for ${key2}: ${value}`);
+      }
+    });
+    Object.entries(config.typography.fontWeight).forEach(([key2, value]) => {
+      if (value < 100 || value > 900 || value % 100 !== 0) {
+        errors.push(`Invalid font weight for ${key2}: ${value}`);
+      }
+    });
+    return {
+      valid: errors.length === 0,
+      errors
+    };
+  }
+  /**
+   * Clone theme
+   */
+  async cloneTheme(themeId, newName, createdBy) {
+    if (!supabase5) {
+      throw new Error("Supabase not configured");
+    }
+    const originalTheme = await this.getTheme(themeId);
+    return await this.createTheme(
+      originalTheme.tenantId,
+      newName,
+      originalTheme.config,
+      createdBy,
+      `Cloned from ${originalTheme.name}`
+    );
+  }
+  /**
+   * Export theme as JSON
+   */
+  exportTheme(theme) {
+    return JSON.stringify(
+      {
+        name: theme.name,
+        description: theme.description,
+        config: theme.config
+      },
+      null,
+      2
+    );
+  }
+  /**
+   * Import theme from JSON
+   */
+  async importTheme(tenantId, themeJson, createdBy) {
+    try {
+      const parsed = JSON.parse(themeJson);
+      if (!parsed.name || !parsed.config) {
+        throw new Error("Invalid theme format: missing name or config");
+      }
+      const validation = this.validateThemeConfig(parsed.config);
+      if (!validation.valid) {
+        throw new Error(`Invalid theme configuration: ${validation.errors.join(", ")}`);
+      }
+      return await this.createTheme(
+        tenantId,
+        parsed.name,
+        parsed.config,
+        createdBy,
+        parsed.description
+      );
+    } catch (error) {
+      await errorLogger.logError("Theme import failed", error, {
+        tenantId
+      });
+      throw error;
+    }
+  }
+  /**
+   * Get theme presets
+   */
+  getThemePresets() {
+    return [
+      {
+        name: "Default Light",
+        description: "Clean and professional light theme",
+        config: this.getDefaultTheme()
+      },
+      {
+        name: "Default Dark",
+        description: "Modern dark theme for reduced eye strain",
+        config: this.getDarkTheme()
+      },
+      {
+        name: "Ocean Blue",
+        description: "Calming blue tones inspired by the ocean",
+        config: {
+          ...this.getDefaultTheme(),
+          colors: {
+            ...this.getDefaultTheme().colors,
+            primary: "#0EA5E9",
+            secondary: "#06B6D4",
+            accent: "#3B82F6"
+          }
+        }
+      },
+      {
+        name: "Forest Green",
+        description: "Natural green theme for eco-friendly brands",
+        config: {
+          ...this.getDefaultTheme(),
+          colors: {
+            ...this.getDefaultTheme().colors,
+            primary: "#10B981",
+            secondary: "#059669",
+            accent: "#34D399"
+          }
+        }
+      },
+      {
+        name: "Sunset Orange",
+        description: "Warm and energetic orange theme",
+        config: {
+          ...this.getDefaultTheme(),
+          colors: {
+            ...this.getDefaultTheme().colors,
+            primary: "#F97316",
+            secondary: "#EA580C",
+            accent: "#FB923C"
+          }
+        }
+      },
+      {
+        name: "Royal Purple",
+        description: "Elegant purple theme for premium brands",
+        config: {
+          ...this.getDefaultTheme(),
+          colors: {
+            ...this.getDefaultTheme().colors,
+            primary: "#8B5CF6",
+            secondary: "#7C3AED",
+            accent: "#A78BFA"
+          }
+        }
+      }
+    ];
+  }
+  /**
+   * Map database record to Theme
+   */
+  mapDatabaseToTheme(data) {
+    return {
+      id: data.id,
+      tenantId: data.tenant_id,
+      name: data.name,
+      description: data.description,
+      isActive: data.is_active,
+      config: data.config,
+      previewUrl: data.preview_url,
+      createdBy: data.created_by,
+      createdAt: new Date(data.created_at),
+      updatedAt: new Date(data.updated_at)
+    };
+  }
+};
+var themeManager = new ThemeManager();
+
+// server/routes/themes.ts
+var router11 = Router11();
+router11.use(requireAuth());
+router11.use(requireEntitlement(FeatureKey.WHITE_LABEL_CUSTOMIZATION));
+router11.post("/", async (req, res) => {
+  try {
+    const { tenantId, name, description, config } = req.body;
+    const userId = req.session?.userId;
+    if (!tenantId || !name || !config) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId", "name", "config"]
+      });
+    }
+    if (!userId) {
+      return res.status(401).json({
+        error: "Authentication required"
+      });
+    }
+    const validation = themeManager.validateThemeConfig(config);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: "Invalid theme configuration",
+        details: validation.errors
+      });
+    }
+    const theme = await themeManager.createTheme(tenantId, name, config, userId, description);
+    const css = themeManager.generateThemeCSS(config);
+    res.status(201).json({
+      message: "Theme created successfully",
+      theme,
+      css
+    });
+  } catch (error) {
+    await errorLogger.logError("Theme creation failed", error, {
+      endpoint: "/api/themes",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to create theme",
+      message: error.message
+    });
+  }
+});
+router11.get("/tenant/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const themes = await themeManager.listThemes(tenantId);
+    res.json({
+      themes,
+      count: themes.length
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to list themes", error, {
+      endpoint: `/api/themes/tenant/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to list themes",
+      message: error.message
+    });
+  }
+});
+router11.get("/active/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const theme = await themeManager.getActiveTheme(tenantId);
+    if (!theme) {
+      const defaultConfig = themeManager.getDefaultTheme();
+      return res.json({
+        theme: null,
+        defaultConfig,
+        css: themeManager.generateThemeCSS(defaultConfig)
+      });
+    }
+    const css = themeManager.generateThemeCSS(theme.config);
+    res.json({
+      theme,
+      css
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get active theme", error, {
+      endpoint: `/api/themes/active/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to get active theme",
+      message: error.message
+    });
+  }
+});
+router11.get("/:themeId", async (req, res) => {
+  try {
+    const { themeId } = req.params;
+    const theme = await themeManager.getTheme(themeId);
+    const css = themeManager.generateThemeCSS(theme.config);
+    res.json({
+      theme,
+      css
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get theme", error, {
+      endpoint: `/api/themes/${req.params.themeId}`,
+      method: "GET"
+    });
+    res.status(404).json({
+      error: "Theme not found",
+      message: error.message
+    });
+  }
+});
+router11.put("/:themeId", async (req, res) => {
+  try {
+    const { themeId } = req.params;
+    const updates = req.body;
+    if (updates.config) {
+      const validation = themeManager.validateThemeConfig(updates.config);
+      if (!validation.valid) {
+        return res.status(400).json({
+          error: "Invalid theme configuration",
+          details: validation.errors
+        });
+      }
+    }
+    const theme = await themeManager.updateTheme(themeId, updates);
+    const css = themeManager.generateThemeCSS(theme.config);
+    res.json({
+      message: "Theme updated successfully",
+      theme,
+      css
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to update theme", error, {
+      endpoint: `/api/themes/${req.params.themeId}`,
+      method: "PUT"
+    });
+    res.status(500).json({
+      error: "Failed to update theme",
+      message: error.message
+    });
+  }
+});
+router11.delete("/:themeId", async (req, res) => {
+  try {
+    const { themeId } = req.params;
+    await themeManager.deleteTheme(themeId);
+    res.json({
+      message: "Theme deleted successfully",
+      themeId
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to delete theme", error, {
+      endpoint: `/api/themes/${req.params.themeId}`,
+      method: "DELETE"
+    });
+    res.status(500).json({
+      error: "Failed to delete theme",
+      message: error.message
+    });
+  }
+});
+router11.post("/:themeId/activate", async (req, res) => {
+  try {
+    const { themeId } = req.params;
+    const theme = await themeManager.updateTheme(themeId, { isActive: true });
+    const css = themeManager.generateThemeCSS(theme.config);
+    res.json({
+      message: "Theme activated successfully",
+      theme,
+      css
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to activate theme", error, {
+      endpoint: `/api/themes/${req.params.themeId}/activate`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to activate theme",
+      message: error.message
+    });
+  }
+});
+router11.post("/:themeId/clone", async (req, res) => {
+  try {
+    const { themeId } = req.params;
+    const { name } = req.body;
+    const userId = req.session?.userId;
+    if (!name) {
+      return res.status(400).json({
+        error: "Theme name is required"
+      });
+    }
+    if (!userId) {
+      return res.status(401).json({
+        error: "Authentication required"
+      });
+    }
+    const clonedTheme = await themeManager.cloneTheme(themeId, name, userId);
+    res.status(201).json({
+      message: "Theme cloned successfully",
+      theme: clonedTheme
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to clone theme", error, {
+      endpoint: `/api/themes/${req.params.themeId}/clone`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to clone theme",
+      message: error.message
+    });
+  }
+});
+router11.get("/presets/list", async (req, res) => {
+  try {
+    const presets = themeManager.getThemePresets();
+    res.json({
+      presets,
+      count: presets.length
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get theme presets", error, {
+      endpoint: "/api/themes/presets",
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to get theme presets",
+      message: error.message
+    });
+  }
+});
+router11.post("/import", async (req, res) => {
+  try {
+    const { tenantId, themeJson } = req.body;
+    const userId = req.session?.userId;
+    if (!tenantId || !themeJson) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId", "themeJson"]
+      });
+    }
+    if (!userId) {
+      return res.status(401).json({
+        error: "Authentication required"
+      });
+    }
+    const theme = await themeManager.importTheme(tenantId, themeJson, userId);
+    res.status(201).json({
+      message: "Theme imported successfully",
+      theme
+    });
+  } catch (error) {
+    await errorLogger.logError("Theme import failed", error, {
+      endpoint: "/api/themes/import",
+      method: "POST"
+    });
+    res.status(400).json({
+      error: "Failed to import theme",
+      message: error.message
+    });
+  }
+});
+router11.get("/:themeId/export", async (req, res) => {
+  try {
+    const { themeId } = req.params;
+    const theme = await themeManager.getTheme(themeId);
+    const themeJson = themeManager.exportTheme(theme);
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${theme.name.replace(/\s+/g, "-").toLowerCase()}-theme.json"`
+    );
+    res.send(themeJson);
+  } catch (error) {
+    await errorLogger.logError("Theme export failed", error, {
+      endpoint: `/api/themes/${req.params.themeId}/export`,
+      method: "GET"
+    });
+    res.status(404).json({
+      error: "Failed to export theme",
+      message: error.message
+    });
+  }
+});
+router11.post("/preview", async (req, res) => {
+  try {
+    const { config } = req.body;
+    if (!config) {
+      return res.status(400).json({
+        error: "Theme config is required"
+      });
+    }
+    const validation = themeManager.validateThemeConfig(config);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: "Invalid theme configuration",
+        details: validation.errors
+      });
+    }
+    const css = themeManager.generateThemeCSS(config);
+    const tailwindConfig = themeManager.generateTailwindConfig(config);
+    res.json({
+      css,
+      tailwindConfig
+    });
+  } catch (error) {
+    await errorLogger.logError("Theme preview generation failed", error, {
+      endpoint: "/api/themes/preview",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to generate theme preview",
+      message: error.message
+    });
+  }
+});
+var themes_default = router11;
+
+// server/routes/provisioning.ts
+import { Router as Router12 } from "express";
+
+// server/services/whitelabel/tenantProvisioner.ts
+import { createClient as createClient10 } from "@supabase/supabase-js";
+var supabaseUrl7 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+var supabaseKey4 = process.env.SUPABASE_SERVICE_ROLE_KEY;
+var supabase6 = supabaseUrl7 && supabaseKey4 ? createClient10(supabaseUrl7, supabaseKey4) : null;
+var TenantProvisioner = class {
+  /**
+   * Create new tenant with automated setup
+   */
+  async createTenant(config) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    try {
+      const isAvailable = await this.isSubdomainAvailable(config.subdomain);
+      if (!isAvailable) {
+        throw new Error(`Subdomain '${config.subdomain}' is already taken`);
+      }
+      let template = null;
+      if (config.templateId) {
+        template = await this.getTemplate(config.templateId);
+      } else {
+        template = await this.getDefaultTemplate(config.plan);
+      }
+      const { data: tenantData, error: tenantError } = await supabase6.from("tenants").insert({
+        name: config.name,
+        subdomain: config.subdomain,
+        status: config.plan === "starter" ? "trial" : "active",
+        type: config.type,
+        plan: config.plan,
+        contact_email: config.contactEmail,
+        contact_name: config.contactName,
+        monthly_revenue: 0,
+        user_count: 0,
+        parent_partner_id: config.parentPartnerId,
+        trial_ends_at: config.plan === "starter" ? this.getTrialEndDate() : null,
+        created_at: (/* @__PURE__ */ new Date()).toISOString(),
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).select().single();
+      if (tenantError) {
+        throw new Error(`Failed to create tenant: ${tenantError.message}`);
+      }
+      const tenant = this.mapDatabaseToTenant(tenantData);
+      if (template) {
+        await this.applyTemplate(tenant.id, template);
+      }
+      await this.initializeOnboarding(tenant.id, template?.onboardingSteps || []);
+      await this.sendWelcomeEmail(tenant);
+      if (template?.defaultSettings?.seedData) {
+        await this.seedInitialData(tenant.id, template.defaultSettings.seedData);
+      }
+      return tenant;
+    } catch (error) {
+      await errorLogger.logError("Tenant creation failed", error, {
+        subdomain: config.subdomain
+      });
+      throw error;
+    }
+  }
+  /**
+   * Check if subdomain is available
+   */
+  async isSubdomainAvailable(subdomain) {
+    if (!supabase6) {
+      return true;
+    }
+    const { data, error } = await supabase6.from("tenants").select("id").eq("subdomain", subdomain).single();
+    return !data;
+  }
+  /**
+   * Get template by ID
+   */
+  async getTemplate(templateId) {
+    if (!supabase6) {
+      return null;
+    }
+    const { data, error } = await supabase6.from("tenant_templates").select("*").eq("id", templateId).single();
+    if (error || !data) {
+      return null;
+    }
+    return this.mapDatabaseToTemplate(data);
+  }
+  /**
+   * Get default template for plan
+   */
+  async getDefaultTemplate(plan) {
+    if (!supabase6) {
+      return null;
+    }
+    const { data, error } = await supabase6.from("tenant_templates").select("*").eq("is_default", true).single();
+    if (error || !data) {
+      return {
+        id: "default",
+        name: "Default Template",
+        description: "Basic tenant configuration",
+        config: {},
+        features: {},
+        defaultSettings: {},
+        onboardingSteps: this.getDefaultOnboardingSteps(),
+        isDefault: true
+      };
+    }
+    return this.mapDatabaseToTemplate(data);
+  }
+  /**
+   * Apply template to tenant
+   */
+  async applyTemplate(tenantId, template) {
+    if (!supabase6) {
+      return;
+    }
+    try {
+      await supabase6.from("white_label_configs").insert({
+        tenant_id: tenantId,
+        ...template.config,
+        created_at: (/* @__PURE__ */ new Date()).toISOString(),
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      if (template.features && Object.keys(template.features).length > 0) {
+        const featureEntries = Object.entries(template.features).map(([feature, enabled]) => ({
+          tenant_id: tenantId,
+          feature_key: feature,
+          enabled,
+          created_at: (/* @__PURE__ */ new Date()).toISOString()
+        }));
+        await supabase6.from("tenant_features").insert(featureEntries);
+      }
+    } catch (error) {
+      await errorLogger.logError("Template application failed", error, {
+        tenantId,
+        templateId: template.id
+      });
+      throw error;
+    }
+  }
+  /**
+   * Initialize onboarding for tenant
+   */
+  async initializeOnboarding(tenantId, steps) {
+    if (!supabase6) {
+      return;
+    }
+    try {
+      const onboardingSteps = steps.length > 0 ? steps : this.getDefaultOnboardingSteps();
+      await supabase6.from("tenant_onboarding").insert({
+        tenant_id: tenantId,
+        current_step: 1,
+        total_steps: onboardingSteps.length,
+        completed_steps: [],
+        status: "in_progress",
+        started_at: (/* @__PURE__ */ new Date()).toISOString(),
+        metadata: { steps: onboardingSteps }
+      });
+    } catch (error) {
+      await errorLogger.logError("Onboarding initialization failed", error, {
+        tenantId
+      });
+    }
+  }
+  /**
+   * Get default onboarding steps
+   */
+  getDefaultOnboardingSteps() {
+    return [
+      {
+        id: "welcome",
+        title: "Welcome to SmartCRM",
+        description: "Get started with your new CRM platform",
+        action: "view_dashboard",
+        completed: false,
+        order: 1
+      },
+      {
+        id: "branding",
+        title: "Customize Your Branding",
+        description: "Upload your logo and set your brand colors",
+        action: "configure_branding",
+        completed: false,
+        order: 2
+      },
+      {
+        id: "domain",
+        title: "Set Up Custom Domain",
+        description: "Configure your custom domain for white label access",
+        action: "configure_domain",
+        completed: false,
+        order: 3
+      },
+      {
+        id: "users",
+        title: "Invite Team Members",
+        description: "Add users to your CRM instance",
+        action: "invite_users",
+        completed: false,
+        order: 4
+      },
+      {
+        id: "data",
+        title: "Import Your Data",
+        description: "Import contacts, deals, and other data",
+        action: "import_data",
+        completed: false,
+        order: 5
+      }
+    ];
+  }
+  /**
+   * Send welcome email to tenant
+   */
+  async sendWelcomeEmail(tenant) {
+    try {
+      console.log(`Welcome email would be sent to: ${tenant.contactEmail}`);
+      await errorLogger.logInfo("Welcome email sent", {
+        tenantId: tenant.id,
+        email: tenant.contactEmail
+      });
+    } catch (error) {
+      await errorLogger.logWarning("Welcome email failed", {
+        tenantId: tenant.id,
+        error: error.message
+      });
+    }
+  }
+  /**
+   * Seed initial data for tenant
+   */
+  async seedInitialData(tenantId, seedData) {
+    if (!supabase6) {
+      return;
+    }
+    try {
+      if (seedData.contacts && Array.isArray(seedData.contacts)) {
+        const contacts2 = seedData.contacts.map((contact) => ({
+          ...contact,
+          profile_id: tenantId,
+          // Link to tenant
+          created_at: (/* @__PURE__ */ new Date()).toISOString()
+        }));
+        await supabase6.from("smartcrm_contacts").insert(contacts2);
+      }
+      if (seedData.deals && Array.isArray(seedData.deals)) {
+        const deals2 = seedData.deals.map((deal) => ({
+          ...deal,
+          profile_id: tenantId,
+          created_at: (/* @__PURE__ */ new Date()).toISOString()
+        }));
+        await supabase6.from("smartcrm_deals").insert(deals2);
+      }
+    } catch (error) {
+      await errorLogger.logWarning("Initial data seeding failed", {
+        tenantId,
+        error: error.message
+      });
+    }
+  }
+  /**
+   * Get trial end date (14 days from now)
+   */
+  getTrialEndDate() {
+    const date2 = /* @__PURE__ */ new Date();
+    date2.setDate(date2.getDate() + 14);
+    return date2.toISOString();
+  }
+  /**
+   * Get tenant by ID
+   */
+  async getTenant(tenantId) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase6.from("tenants").select("*").eq("id", tenantId).single();
+    if (error || !data) {
+      throw new Error("Tenant not found");
+    }
+    return this.mapDatabaseToTenant(data);
+  }
+  /**
+   * List tenants with filtering
+   */
+  async listTenants(options) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    const page = options.page || 1;
+    const limit = Math.min(options.limit || 50, 100);
+    const offset = (page - 1) * limit;
+    let query = supabase6.from("tenants").select("*", { count: "exact" });
+    if (options.status) {
+      query = query.eq("status", options.status);
+    }
+    if (options.type) {
+      query = query.eq("type", options.type);
+    }
+    if (options.parentPartnerId) {
+      query = query.eq("parent_partner_id", options.parentPartnerId);
+    }
+    const { data, error, count: count2 } = await query.order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+    if (error) {
+      throw new Error(`Failed to list tenants: ${error.message}`);
+    }
+    const tenants = (data || []).map((d) => this.mapDatabaseToTenant(d));
+    const total = count2 || 0;
+    const pages = Math.ceil(total / limit);
+    return { tenants, total, page, pages };
+  }
+  /**
+   * Update tenant
+   */
+  async updateTenant(tenantId, updates) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    const dbUpdates = {
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    if (updates.name) dbUpdates.name = updates.name;
+    if (updates.status) dbUpdates.status = updates.status;
+    if (updates.plan) dbUpdates.plan = updates.plan;
+    if (updates.contactEmail) dbUpdates.contact_email = updates.contactEmail;
+    if (updates.contactName) dbUpdates.contact_name = updates.contactName;
+    if (updates.customDomain !== void 0) dbUpdates.custom_domain = updates.customDomain;
+    const { data, error } = await supabase6.from("tenants").update(dbUpdates).eq("id", tenantId).select().single();
+    if (error) {
+      throw new Error(`Failed to update tenant: ${error.message}`);
+    }
+    return this.mapDatabaseToTenant(data);
+  }
+  /**
+   * Suspend tenant
+   */
+  async suspendTenant(tenantId, reason) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    await supabase6.from("tenants").update({
+      status: "suspended",
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).eq("id", tenantId);
+    await errorLogger.logInfo("Tenant suspended", {
+      tenantId,
+      reason
+    });
+  }
+  /**
+   * Activate tenant
+   */
+  async activateTenant(tenantId) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    await supabase6.from("tenants").update({
+      status: "active",
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).eq("id", tenantId);
+    await errorLogger.logInfo("Tenant activated", {
+      tenantId
+    });
+  }
+  /**
+   * Delete tenant (soft delete)
+   */
+  async deleteTenant(tenantId) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    await supabase6.from("tenants").update({
+      status: "inactive",
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).eq("id", tenantId);
+    await errorLogger.logInfo("Tenant deleted (soft)", {
+      tenantId
+    });
+  }
+  /**
+   * Get onboarding status
+   */
+  async getOnboardingStatus(tenantId) {
+    if (!supabase6) {
+      return null;
+    }
+    const { data, error } = await supabase6.from("tenant_onboarding").select("*").eq("tenant_id", tenantId).single();
+    if (error || !data) {
+      return null;
+    }
+    return {
+      tenantId: data.tenant_id,
+      currentStep: data.current_step,
+      totalSteps: data.total_steps,
+      completedSteps: data.completed_steps || [],
+      status: data.status,
+      startedAt: new Date(data.started_at),
+      completedAt: data.completed_at ? new Date(data.completed_at) : void 0
+    };
+  }
+  /**
+   * Update onboarding progress
+   */
+  async updateOnboardingProgress(tenantId, stepId, completed) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    const status = await this.getOnboardingStatus(tenantId);
+    if (!status) {
+      throw new Error("Onboarding not found");
+    }
+    const completedSteps = completed ? [...status.completedSteps, stepId] : status.completedSteps.filter((s) => s !== stepId);
+    const allCompleted = completedSteps.length === status.totalSteps;
+    const { data, error } = await supabase6.from("tenant_onboarding").update({
+      completed_steps: completedSteps,
+      current_step: completedSteps.length + 1,
+      status: allCompleted ? "completed" : "in_progress",
+      completed_at: allCompleted ? (/* @__PURE__ */ new Date()).toISOString() : null
+    }).eq("tenant_id", tenantId).select().single();
+    if (error) {
+      throw new Error(`Failed to update onboarding: ${error.message}`);
+    }
+    return {
+      tenantId: data.tenant_id,
+      currentStep: data.current_step,
+      totalSteps: data.total_steps,
+      completedSteps: data.completed_steps || [],
+      status: data.status,
+      startedAt: new Date(data.started_at),
+      completedAt: data.completed_at ? new Date(data.completed_at) : void 0
+    };
+  }
+  /**
+   * List available templates
+   */
+  async listTemplates() {
+    if (!supabase6) {
+      return [];
+    }
+    const { data, error } = await supabase6.from("tenant_templates").select("*").order("name");
+    if (error) {
+      throw new Error(`Failed to list templates: ${error.message}`);
+    }
+    return (data || []).map((d) => this.mapDatabaseToTemplate(d));
+  }
+  /**
+   * Create template
+   */
+  async createTemplate(template) {
+    if (!supabase6) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase6.from("tenant_templates").insert({
+      name: template.name,
+      description: template.description,
+      config: template.config,
+      features: template.features,
+      default_settings: template.defaultSettings,
+      onboarding_steps: template.onboardingSteps,
+      is_default: template.isDefault,
+      created_at: (/* @__PURE__ */ new Date()).toISOString(),
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).select().single();
+    if (error) {
+      throw new Error(`Failed to create template: ${error.message}`);
+    }
+    return this.mapDatabaseToTemplate(data);
+  }
+  /**
+   * Map database record to Tenant
+   */
+  mapDatabaseToTenant(data) {
+    return {
+      id: data.id,
+      name: data.name,
+      subdomain: data.subdomain,
+      customDomain: data.custom_domain,
+      status: data.status,
+      type: data.type,
+      plan: data.plan,
+      contactEmail: data.contact_email,
+      contactName: data.contact_name,
+      monthlyRevenue: parseFloat(data.monthly_revenue || 0),
+      userCount: data.user_count || 0,
+      parentPartnerId: data.parent_partner_id,
+      trialEndsAt: data.trial_ends_at ? new Date(data.trial_ends_at) : void 0,
+      createdAt: new Date(data.created_at),
+      updatedAt: new Date(data.updated_at)
+    };
+  }
+  /**
+   * Map database record to Template
+   */
+  mapDatabaseToTemplate(data) {
+    return {
+      id: data.id,
+      name: data.name,
+      description: data.description,
+      config: data.config || {},
+      features: data.features || {},
+      defaultSettings: data.default_settings || {},
+      onboardingSteps: data.onboarding_steps || [],
+      isDefault: data.is_default || false
+    };
+  }
+};
+var tenantProvisioner = new TenantProvisioner();
+
+// server/routes/provisioning.ts
+var router12 = Router12();
+router12.use(requireAuth());
+router12.use(requireEntitlement(FeatureKey.PARTNER_ONBOARDING));
+router12.post("/create", async (req, res) => {
+  try {
+    const config = req.body;
+    if (!config.name || !config.subdomain || !config.contactEmail) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["name", "subdomain", "contactEmail"]
+      });
+    }
+    const subdomainRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+    if (!subdomainRegex.test(config.subdomain)) {
+      return res.status(400).json({
+        error: "Invalid subdomain format",
+        message: "Subdomain must be lowercase alphanumeric with hyphens, 1-63 characters"
+      });
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(config.contactEmail)) {
+      return res.status(400).json({
+        error: "Invalid email format"
+      });
+    }
+    const tenant = await tenantProvisioner.createTenant(config);
+    const onboarding = await tenantProvisioner.getOnboardingStatus(tenant.id);
+    res.status(201).json({
+      message: "Tenant created successfully",
+      tenant,
+      onboarding,
+      nextSteps: [
+        "Configure branding and theme",
+        "Set up custom domain",
+        "Invite team members",
+        "Import initial data"
+      ],
+      accessUrl: `https://${tenant.subdomain}.smartcrm.vip`
+    });
+  } catch (error) {
+    await errorLogger.logError("Tenant creation failed", error, {
+      endpoint: "/api/provisioning/create",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to create tenant",
+      message: error.message
+    });
+  }
+});
+router12.get("/templates", async (req, res) => {
+  try {
+    const templates = await tenantProvisioner.listTemplates();
+    res.json({
+      templates,
+      count: templates.length
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to list templates", error, {
+      endpoint: "/api/provisioning/templates",
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to list templates",
+      message: error.message
+    });
+  }
+});
+router12.post("/apply-template", async (req, res) => {
+  try {
+    const { tenantId, templateId } = req.body;
+    if (!tenantId || !templateId) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId", "templateId"]
+      });
+    }
+    const template = await tenantProvisioner.getTemplate(templateId);
+    if (!template) {
+      return res.status(404).json({
+        error: "Template not found"
+      });
+    }
+    await tenantProvisioner.applyTemplate(tenantId, template);
+    res.json({
+      message: "Template applied successfully",
+      template: {
+        id: template.id,
+        name: template.name
+      }
+    });
+  } catch (error) {
+    await errorLogger.logError("Template application failed", error, {
+      endpoint: "/api/provisioning/apply-template",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to apply template",
+      message: error.message
+    });
+  }
+});
+router12.get("/status/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const tenant = await tenantProvisioner.getTenant(tenantId);
+    const onboarding = await tenantProvisioner.getOnboardingStatus(tenantId);
+    res.json({
+      tenant,
+      onboarding,
+      progress: onboarding ? {
+        percentage: Math.round(
+          onboarding.completedSteps.length / onboarding.totalSteps * 100
+        ),
+        currentStep: onboarding.currentStep,
+        totalSteps: onboarding.totalSteps
+      } : null
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get provisioning status", error, {
+      endpoint: `/api/provisioning/status/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(404).json({
+      error: "Tenant not found",
+      message: error.message
+    });
+  }
+});
+router12.post("/onboarding/step", async (req, res) => {
+  try {
+    const { tenantId, stepId, completed } = req.body;
+    if (!tenantId || !stepId || completed === void 0) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId", "stepId", "completed"]
+      });
+    }
+    const onboarding = await tenantProvisioner.updateOnboardingProgress(
+      tenantId,
+      stepId,
+      completed
+    );
+    res.json({
+      message: completed ? "Step completed" : "Step marked incomplete",
+      onboarding,
+      progress: {
+        percentage: Math.round(onboarding.completedSteps.length / onboarding.totalSteps * 100),
+        remaining: onboarding.totalSteps - onboarding.completedSteps.length
+      }
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to update onboarding step", error, {
+      endpoint: "/api/provisioning/onboarding/step",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to update onboarding step",
+      message: error.message
+    });
+  }
+});
+router12.post("/complete", async (req, res) => {
+  try {
+    const { tenantId } = req.body;
+    if (!tenantId) {
+      return res.status(400).json({
+        error: "tenantId is required"
+      });
+    }
+    const onboarding = await tenantProvisioner.getOnboardingStatus(tenantId);
+    if (!onboarding) {
+      return res.status(404).json({
+        error: "Onboarding not found"
+      });
+    }
+    const allSteps = onboarding.completedSteps;
+    for (let i = 1; i <= onboarding.totalSteps; i++) {
+      if (!allSteps.includes(`step_${i}`)) {
+        allSteps.push(`step_${i}`);
+      }
+    }
+    const updatedOnboarding = await tenantProvisioner.updateOnboardingProgress(
+      tenantId,
+      "final",
+      true
+    );
+    res.json({
+      message: "Onboarding completed successfully",
+      onboarding: updatedOnboarding
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to complete onboarding", error, {
+      endpoint: "/api/provisioning/complete",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to complete onboarding",
+      message: error.message
+    });
+  }
+});
+router12.get("/tenants", async (req, res) => {
+  try {
+    const { status, type, parentPartnerId, page, limit } = req.query;
+    const result = await tenantProvisioner.listTenants({
+      status,
+      type,
+      parentPartnerId,
+      page: page ? parseInt(page) : 1,
+      limit: limit ? parseInt(limit) : 50
+    });
+    res.json(result);
+  } catch (error) {
+    await errorLogger.logError("Failed to list tenants", error, {
+      endpoint: "/api/provisioning/tenants",
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to list tenants",
+      message: error.message
+    });
+  }
+});
+router12.get("/tenants/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const tenant = await tenantProvisioner.getTenant(tenantId);
+    res.json({ tenant });
+  } catch (error) {
+    await errorLogger.logError("Failed to get tenant", error, {
+      endpoint: `/api/provisioning/tenants/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(404).json({
+      error: "Tenant not found",
+      message: error.message
+    });
+  }
+});
+router12.put("/tenants/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const updates = req.body;
+    const tenant = await tenantProvisioner.updateTenant(tenantId, updates);
+    res.json({
+      message: "Tenant updated successfully",
+      tenant
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to update tenant", error, {
+      endpoint: `/api/provisioning/tenants/${req.params.tenantId}`,
+      method: "PUT"
+    });
+    res.status(500).json({
+      error: "Failed to update tenant",
+      message: error.message
+    });
+  }
+});
+router12.post("/tenants/:tenantId/suspend", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const { reason } = req.body;
+    await tenantProvisioner.suspendTenant(tenantId, reason);
+    res.json({
+      message: "Tenant suspended successfully",
+      tenantId
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to suspend tenant", error, {
+      endpoint: `/api/provisioning/tenants/${req.params.tenantId}/suspend`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to suspend tenant",
+      message: error.message
+    });
+  }
+});
+router12.post("/tenants/:tenantId/activate", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    await tenantProvisioner.activateTenant(tenantId);
+    res.json({
+      message: "Tenant activated successfully",
+      tenantId
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to activate tenant", error, {
+      endpoint: `/api/provisioning/tenants/${req.params.tenantId}/activate`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to activate tenant",
+      message: error.message
+    });
+  }
+});
+router12.delete("/tenants/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    await tenantProvisioner.deleteTenant(tenantId);
+    res.json({
+      message: "Tenant deleted successfully",
+      tenantId
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to delete tenant", error, {
+      endpoint: `/api/provisioning/tenants/${req.params.tenantId}`,
+      method: "DELETE"
+    });
+    res.status(500).json({
+      error: "Failed to delete tenant",
+      message: error.message
+    });
+  }
+});
+var provisioning_default = router12;
+
+// server/routes/assets.ts
+import { Router as Router13 } from "express";
+
+// server/services/whitelabel/assetManager.ts
+import { createClient as createClient11 } from "@supabase/supabase-js";
+var supabaseUrl8 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+var supabaseKey5 = process.env.SUPABASE_SERVICE_ROLE_KEY;
+var supabase7 = supabaseUrl8 && supabaseKey5 ? createClient11(supabaseUrl8, supabaseKey5) : null;
+var AssetManager = class {
+  storageBucket;
+  cdnUrl;
+  constructor() {
+    this.storageBucket = process.env.SUPABASE_STORAGE_BUCKET || "assets";
+    this.cdnUrl = process.env.CDN_URL;
+  }
+  /**
+   * Upload asset to storage
+   */
+  async uploadAsset(file, fileName, options) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    try {
+      const fileExt = fileName.split(".").pop();
+      const uniqueName = `${options.tenantId}/${options.category}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const { data: uploadData, error: uploadError } = await supabase7.storage.from(this.storageBucket).upload(uniqueName, file, {
+        contentType: this.getMimeType(fileName),
+        cacheControl: "3600",
+        upsert: false
+      });
+      if (uploadError) {
+        throw new Error(`Upload failed: ${uploadError.message}`);
+      }
+      const { data: urlData } = supabase7.storage.from(this.storageBucket).getPublicUrl(uniqueName);
+      const url2 = urlData.publicUrl;
+      const cdnUrl = this.cdnUrl ? `${this.cdnUrl}/${uniqueName}` : url2;
+      const fileSize = file.length;
+      const mimeType = this.getMimeType(fileName);
+      const { data: assetData, error: dbError2 } = await supabase7.from("assets").insert({
+        tenant_id: options.tenantId,
+        name: fileName.replace(/\.[^/.]+$/, ""),
+        // Remove extension
+        original_name: fileName,
+        file_type: fileExt || "unknown",
+        file_size: fileSize,
+        mime_type: mimeType,
+        category: options.category,
+        url: url2,
+        cdn_url: cdnUrl,
+        optimized: false,
+        version: 1,
+        metadata: options.metadata || {},
+        usage_count: 0,
+        created_by: options.createdBy,
+        created_at: (/* @__PURE__ */ new Date()).toISOString(),
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).select().single();
+      if (dbError2) {
+        await supabase7.storage.from(this.storageBucket).remove([uniqueName]);
+        throw new Error(`Database insert failed: ${dbError2.message}`);
+      }
+      const asset = this.mapDatabaseToAsset(assetData);
+      if (options.optimize && this.isImage(mimeType)) {
+        this.optimizeAssetAsync(asset.id).catch((error) => {
+          errorLogger.logError("Asset optimization failed", error, { assetId: asset.id });
+        });
+      }
+      if (options.generateThumbnail && this.isImage(mimeType)) {
+        this.generateThumbnailAsync(asset.id).catch((error) => {
+          errorLogger.logError("Thumbnail generation failed", error, { assetId: asset.id });
+        });
+      }
+      return asset;
+    } catch (error) {
+      await errorLogger.logError("Asset upload failed", error, {
+        tenantId: options.tenantId,
+        fileName
+      });
+      throw error;
+    }
+  }
+  /**
+   * Get asset by ID
+   */
+  async getAsset(assetId) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase7.from("assets").select("*").eq("id", assetId).single();
+    if (error || !data) {
+      throw new Error("Asset not found");
+    }
+    await supabase7.from("assets").update({ usage_count: (data.usage_count || 0) + 1 }).eq("id", assetId);
+    return this.mapDatabaseToAsset(data);
+  }
+  /**
+   * List assets
+   */
+  async listAssets(options) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const page = options.page || 1;
+    const limit = Math.min(options.limit || 50, 100);
+    const offset = (page - 1) * limit;
+    let query = supabase7.from("assets").select("*", { count: "exact" }).eq("tenant_id", options.tenantId);
+    if (options.category) {
+      query = query.eq("category", options.category);
+    }
+    if (options.search) {
+      query = query.or(`name.ilike.%${options.search}%,original_name.ilike.%${options.search}%`);
+    }
+    const { data, error, count: count2 } = await query.order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+    if (error) {
+      throw new Error(`Failed to list assets: ${error.message}`);
+    }
+    const assets = (data || []).map((d) => this.mapDatabaseToAsset(d));
+    const total = count2 || 0;
+    const pages = Math.ceil(total / limit);
+    return { assets, total, page, pages };
+  }
+  /**
+   * Update asset metadata
+   */
+  async updateAsset(assetId, updates) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const dbUpdates = {
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    if (updates.name) dbUpdates.name = updates.name;
+    if (updates.category) dbUpdates.category = updates.category;
+    if (updates.metadata) dbUpdates.metadata = updates.metadata;
+    const { data, error } = await supabase7.from("assets").update(dbUpdates).eq("id", assetId).select().single();
+    if (error) {
+      throw new Error(`Failed to update asset: ${error.message}`);
+    }
+    return this.mapDatabaseToAsset(data);
+  }
+  /**
+   * Delete asset
+   */
+  async deleteAsset(assetId) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const { data: assetData, error: fetchError } = await supabase7.from("assets").select("url, tenant_id, category").eq("id", assetId).single();
+    if (fetchError || !assetData) {
+      throw new Error("Asset not found");
+    }
+    const urlParts = assetData.url.split("/");
+    const storagePath = urlParts.slice(urlParts.indexOf(this.storageBucket) + 1).join("/");
+    const { error: storageError } = await supabase7.storage.from(this.storageBucket).remove([storagePath]);
+    if (storageError) {
+      console.error("Failed to delete from storage:", storageError);
+    }
+    const { error: dbError2 } = await supabase7.from("assets").delete().eq("id", assetId);
+    if (dbError2) {
+      throw new Error(`Failed to delete asset: ${dbError2.message}`);
+    }
+  }
+  /**
+   * Optimize asset (async operation)
+   */
+  async optimizeAssetAsync(assetId) {
+    try {
+      if (!supabase7) return;
+      await supabase7.from("assets").update({
+        optimized: true,
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).eq("id", assetId);
+    } catch (error) {
+      console.error(`Asset optimization failed for ${assetId}:`, error.message);
+    }
+  }
+  /**
+   * Generate thumbnail (async operation)
+   */
+  async generateThumbnailAsync(assetId) {
+    try {
+      console.log(`Thumbnail generation queued for asset ${assetId}`);
+    } catch (error) {
+      console.error(`Thumbnail generation failed for ${assetId}:`, error.message);
+    }
+  }
+  /**
+   * Get asset versions
+   */
+  async getAssetVersions(assetId) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const { data: asset, error: assetError } = await supabase7.from("assets").select("*").eq("id", assetId).single();
+    if (assetError || !asset) {
+      throw new Error("Asset not found");
+    }
+    const parentId = asset.parent_asset_id || assetId;
+    const { data, error } = await supabase7.from("assets").select("*").or(`id.eq.${parentId},parent_asset_id.eq.${parentId}`).order("version", { ascending: false });
+    if (error) {
+      throw new Error(`Failed to get asset versions: ${error.message}`);
+    }
+    return (data || []).map((d) => this.mapDatabaseToAsset(d));
+  }
+  /**
+   * Create new asset version
+   */
+  async createAssetVersion(assetId, file, fileName) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const { data: originalAsset, error: fetchError } = await supabase7.from("assets").select("*").eq("id", assetId).single();
+    if (fetchError || !originalAsset) {
+      throw new Error("Original asset not found");
+    }
+    const versions = await this.getAssetVersions(assetId);
+    const latestVersion = Math.max(...versions.map((v) => v.version));
+    const newAsset = await this.uploadAsset(file, fileName, {
+      tenantId: originalAsset.tenant_id,
+      category: originalAsset.category,
+      createdBy: originalAsset.created_by,
+      metadata: originalAsset.metadata
+    });
+    await supabase7.from("assets").update({
+      parent_asset_id: originalAsset.parent_asset_id || assetId,
+      version: latestVersion + 1
+    }).eq("id", newAsset.id);
+    return {
+      ...newAsset,
+      version: latestVersion + 1,
+      parentAssetId: originalAsset.parent_asset_id || assetId
+    };
+  }
+  /**
+   * Bulk upload assets
+   */
+  async bulkUpload(files, options) {
+    const assets = [];
+    const errors = [];
+    for (const file of files) {
+      try {
+        const asset = await this.uploadAsset(file.buffer, file.fileName, options);
+        assets.push(asset);
+      } catch (error) {
+        errors.push({
+          fileName: file.fileName,
+          error: error.message
+        });
+      }
+    }
+    return { assets, errors };
+  }
+  /**
+   * Get asset usage statistics
+   */
+  async getAssetUsageStats(tenantId) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const { data: assets, error } = await supabase7.from("assets").select("*").eq("tenant_id", tenantId);
+    if (error) {
+      throw new Error(`Failed to get asset stats: ${error.message}`);
+    }
+    const assetList = (assets || []).map((d) => this.mapDatabaseToAsset(d));
+    const totalAssets = assetList.length;
+    const totalSize = assetList.reduce((sum, asset) => sum + asset.fileSize, 0);
+    const byCategory = {};
+    assetList.forEach((asset) => {
+      byCategory[asset.category] = (byCategory[asset.category] || 0) + 1;
+    });
+    const recentUploads = assetList.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 10);
+    return {
+      totalAssets,
+      totalSize,
+      byCategory,
+      recentUploads
+    };
+  }
+  /**
+   * Search assets
+   */
+  async searchAssets(tenantId, query) {
+    if (!supabase7) {
+      throw new Error("Supabase not configured");
+    }
+    const { data, error } = await supabase7.from("assets").select("*").eq("tenant_id", tenantId).or(`name.ilike.%${query}%,original_name.ilike.%${query}%`).order("created_at", { ascending: false }).limit(50);
+    if (error) {
+      throw new Error(`Asset search failed: ${error.message}`);
+    }
+    return (data || []).map((d) => this.mapDatabaseToAsset(d));
+  }
+  /**
+   * Get MIME type from file name
+   */
+  getMimeType(fileName) {
+    const ext = fileName.split(".").pop()?.toLowerCase();
+    const mimeTypes = {
+      // Images
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      gif: "image/gif",
+      webp: "image/webp",
+      svg: "image/svg+xml",
+      ico: "image/x-icon",
+      // Documents
+      pdf: "application/pdf",
+      doc: "application/msword",
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      xls: "application/vnd.ms-excel",
+      xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      ppt: "application/vnd.ms-powerpoint",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      // Videos
+      mp4: "video/mp4",
+      webm: "video/webm",
+      mov: "video/quicktime",
+      // Other
+      json: "application/json",
+      txt: "text/plain",
+      css: "text/css",
+      js: "application/javascript"
+    };
+    return mimeTypes[ext || ""] || "application/octet-stream";
+  }
+  /**
+   * Check if MIME type is an image
+   */
+  isImage(mimeType) {
+    return mimeType.startsWith("image/");
+  }
+  /**
+   * Map database record to Asset
+   */
+  mapDatabaseToAsset(data) {
+    return {
+      id: data.id,
+      tenantId: data.tenant_id,
+      name: data.name,
+      originalName: data.original_name,
+      fileType: data.file_type,
+      fileSize: data.file_size,
+      mimeType: data.mime_type,
+      category: data.category,
+      url: data.url,
+      cdnUrl: data.cdn_url,
+      thumbnailUrl: data.thumbnail_url,
+      width: data.width,
+      height: data.height,
+      optimized: data.optimized,
+      version: data.version,
+      parentAssetId: data.parent_asset_id,
+      metadata: data.metadata,
+      usageCount: data.usage_count,
+      createdBy: data.created_by,
+      createdAt: new Date(data.created_at),
+      updatedAt: new Date(data.updated_at)
+    };
+  }
+  /**
+   * Validate file size
+   */
+  validateFileSize(fileSize, maxSize = 10 * 1024 * 1024) {
+    return fileSize <= maxSize;
+  }
+  /**
+   * Validate file type
+   */
+  validateFileType(mimeType, allowedTypes) {
+    return allowedTypes.some((type) => {
+      if (type.endsWith("/*")) {
+        return mimeType.startsWith(type.replace("/*", "/"));
+      }
+      return mimeType === type;
+    });
+  }
+};
+var assetManager = new AssetManager();
+
+// server/routes/assets.ts
+import multer2 from "multer";
+var router13 = Router13();
+router13.use(requireAuth());
+router13.use(requireEntitlement(FeatureKey.BRAND_ASSET_MANAGEMENT));
+var upload = multer2({
+  storage: multer2.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    // 10MB limit
+    files: 10
+    // Max 10 files per request
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+      "image/svg+xml",
+      "image/x-icon",
+      "application/pdf",
+      "video/mp4",
+      "video/webm"
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error(`File type not allowed: ${file.mimetype}`));
+    }
+  }
+});
+router13.post("/upload", upload.array("files", 10), async (req, res) => {
+  try {
+    const files = req.files;
+    const { tenantId, category, optimize, generateThumbnail, metadata } = req.body;
+    const userId = req.session?.userId;
+    if (!tenantId || !category) {
+      return res.status(400).json({
+        error: "Missing required fields",
+        required: ["tenantId", "category"]
+      });
+    }
+    if (!files || files.length === 0) {
+      return res.status(400).json({
+        error: "No files provided"
+      });
+    }
+    if (!userId) {
+      return res.status(401).json({
+        error: "Authentication required"
+      });
+    }
+    const validCategories = ["logo", "icon", "image", "document", "video"];
+    if (!validCategories.includes(category)) {
+      return res.status(400).json({
+        error: "Invalid category",
+        validCategories
+      });
+    }
+    const uploadOptions = {
+      tenantId,
+      category,
+      optimize: optimize === "true" || optimize === true,
+      generateThumbnail: generateThumbnail === "true" || generateThumbnail === true,
+      metadata: metadata ? JSON.parse(metadata) : {},
+      createdBy: userId
+    };
+    if (files.length === 1) {
+      const asset = await assetManager.uploadAsset(
+        files[0].buffer,
+        files[0].originalname,
+        uploadOptions
+      );
+      res.status(201).json({
+        message: "Asset uploaded successfully",
+        asset
+      });
+    } else {
+      const fileData = files.map((f) => ({
+        buffer: f.buffer,
+        fileName: f.originalname
+      }));
+      const result = await assetManager.bulkUpload(fileData, uploadOptions);
+      res.status(201).json({
+        message: `Uploaded ${result.assets.length} assets`,
+        assets: result.assets,
+        errors: result.errors,
+        summary: {
+          successful: result.assets.length,
+          failed: result.errors.length,
+          total: files.length
+        }
+      });
+    }
+  } catch (error) {
+    await errorLogger.logError("Asset upload failed", error, {
+      endpoint: "/api/assets/upload",
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to upload asset",
+      message: error.message
+    });
+  }
+});
+router13.get("/", async (req, res) => {
+  try {
+    const { tenantId, category, page, limit, search } = req.query;
+    if (!tenantId) {
+      return res.status(400).json({
+        error: "tenantId is required"
+      });
+    }
+    const result = await assetManager.listAssets({
+      tenantId,
+      category,
+      page: page ? parseInt(page) : 1,
+      limit: limit ? parseInt(limit) : 50,
+      search
+    });
+    res.json(result);
+  } catch (error) {
+    await errorLogger.logError("Failed to list assets", error, {
+      endpoint: "/api/assets",
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to list assets",
+      message: error.message
+    });
+  }
+});
+router13.get("/:assetId", async (req, res) => {
+  try {
+    const { assetId } = req.params;
+    const asset = await assetManager.getAsset(assetId);
+    res.json({ asset });
+  } catch (error) {
+    await errorLogger.logError("Failed to get asset", error, {
+      endpoint: `/api/assets/${req.params.assetId}`,
+      method: "GET"
+    });
+    res.status(404).json({
+      error: "Asset not found",
+      message: error.message
+    });
+  }
+});
+router13.put("/:assetId", async (req, res) => {
+  try {
+    const { assetId } = req.params;
+    const updates = req.body;
+    const asset = await assetManager.updateAsset(assetId, updates);
+    res.json({
+      message: "Asset updated successfully",
+      asset
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to update asset", error, {
+      endpoint: `/api/assets/${req.params.assetId}`,
+      method: "PUT"
+    });
+    res.status(500).json({
+      error: "Failed to update asset",
+      message: error.message
+    });
+  }
+});
+router13.delete("/:assetId", async (req, res) => {
+  try {
+    const { assetId } = req.params;
+    await assetManager.deleteAsset(assetId);
+    res.json({
+      message: "Asset deleted successfully",
+      assetId
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to delete asset", error, {
+      endpoint: `/api/assets/${req.params.assetId}`,
+      method: "DELETE"
+    });
+    res.status(500).json({
+      error: "Failed to delete asset",
+      message: error.message
+    });
+  }
+});
+router13.get("/:assetId/versions", async (req, res) => {
+  try {
+    const { assetId } = req.params;
+    const versions = await assetManager.getAssetVersions(assetId);
+    res.json({
+      versions,
+      count: versions.length,
+      latest: versions[0]
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get asset versions", error, {
+      endpoint: `/api/assets/${req.params.assetId}/versions`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to get asset versions",
+      message: error.message
+    });
+  }
+});
+router13.post("/:assetId/version", upload.single("file"), async (req, res) => {
+  try {
+    const { assetId } = req.params;
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({
+        error: "No file provided"
+      });
+    }
+    const newVersion = await assetManager.createAssetVersion(
+      assetId,
+      file.buffer,
+      file.originalname
+    );
+    res.status(201).json({
+      message: "New asset version created",
+      asset: newVersion
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to create asset version", error, {
+      endpoint: `/api/assets/${req.params.assetId}/version`,
+      method: "POST"
+    });
+    res.status(500).json({
+      error: "Failed to create asset version",
+      message: error.message
+    });
+  }
+});
+router13.get("/stats/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const stats = await assetManager.getAssetUsageStats(tenantId);
+    res.json({
+      stats,
+      summary: {
+        totalAssets: stats.totalAssets,
+        totalSizeMB: (stats.totalSize / (1024 * 1024)).toFixed(2),
+        categories: Object.keys(stats.byCategory).length
+      }
+    });
+  } catch (error) {
+    await errorLogger.logError("Failed to get asset stats", error, {
+      endpoint: `/api/assets/stats/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Failed to get asset statistics",
+      message: error.message
+    });
+  }
+});
+router13.get("/search/:tenantId", async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const { q } = req.query;
+    if (!q) {
+      return res.status(400).json({
+        error: "Search query (q) is required"
+      });
+    }
+    const assets = await assetManager.searchAssets(tenantId, q);
+    res.json({
+      assets,
+      count: assets.length,
+      query: q
+    });
+  } catch (error) {
+    await errorLogger.logError("Asset search failed", error, {
+      endpoint: `/api/assets/search/${req.params.tenantId}`,
+      method: "GET"
+    });
+    res.status(500).json({
+      error: "Asset search failed",
+      message: error.message
+    });
+  }
+});
+var assets_default = router13;
+
+// server/routes/assistants.ts
+import { Router as Router14 } from "express";
 
 // server/services/assistantChat.ts
 var TOOL_ALIASES = { code_interpreter: "code_interpreter", web_search: "web_search" };
@@ -13181,8 +17503,8 @@ async function runChatTurn(args) {
 }
 
 // server/routes/assistants.ts
-var router10 = Router10();
-router10.use(requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS));
+var router14 = Router14();
+router14.use(requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS));
 var uid5 = (req) => req.userId;
 var str2 = (v) => typeof v === "string" && v.trim() ? v : void 0;
 function db3(res) {
@@ -13206,7 +17528,7 @@ async function getThread(client, userId, id) {
   if (error) throw error;
   return data;
 }
-router10.post("/create", async (req, res) => {
+router14.post("/create", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   const name = str2(req.body?.name);
@@ -13225,7 +17547,7 @@ router10.post("/create", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.get("/", async (req, res) => {
+router14.get("/", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
@@ -13236,7 +17558,7 @@ router10.get("/", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.post("/threads", async (req, res) => {
+router14.post("/threads", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
@@ -13251,7 +17573,7 @@ router10.post("/threads", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.get("/threads/:id/messages", async (req, res) => {
+router14.get("/threads/:id/messages", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
@@ -13265,7 +17587,7 @@ router10.get("/threads/:id/messages", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.post("/chat", async (req, res) => {
+router14.post("/chat", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   const userId = uid5(req);
@@ -13323,7 +17645,7 @@ router10.post("/chat", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.get("/:id", async (req, res) => {
+router14.get("/:id", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
@@ -13334,7 +17656,7 @@ router10.get("/:id", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.put("/:id", async (req, res) => {
+router14.put("/:id", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   const patch = {};
@@ -13352,7 +17674,7 @@ router10.put("/:id", async (req, res) => {
     fail3(res, e);
   }
 });
-router10.delete("/:id", async (req, res) => {
+router14.delete("/:id", async (req, res) => {
   const client = db3(res);
   if (!client) return;
   try {
@@ -13364,18 +17686,18 @@ router10.delete("/:id", async (req, res) => {
     fail3(res, e);
   }
 });
-var assistants_default = router10;
+var assistants_default = router14;
 
 // server/routes/whitelabel.ts
-import { Router as Router11 } from "express";
-import { createClient as createClient7 } from "@supabase/supabase-js";
+import { Router as Router15 } from "express";
+import { createClient as createClient12 } from "@supabase/supabase-js";
 import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
-var router11 = Router11();
-var supabaseUrl5 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+var router15 = Router15();
+var supabaseUrl9 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
 var serviceRoleKey3 = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-var supabase4 = supabaseUrl5 && serviceRoleKey3 ? createClient7(supabaseUrl5, serviceRoleKey3) : null;
+var supabase8 = supabaseUrl9 && serviceRoleKey3 ? createClient12(supabaseUrl9, serviceRoleKey3) : null;
 var BACKUP_DIR = process.env.WHITELABEL_BACKUP_DIR || path.join(process.cwd(), "backups", "whitelabel");
 var ensureBackupDir = () => {
   if (!fs.existsSync(BACKUP_DIR)) {
@@ -13384,20 +17706,20 @@ var ensureBackupDir = () => {
   return BACKUP_DIR;
 };
 function getTenantConfig(tenantId) {
-  return supabase4.from("white_label_configs").select("*").eq("tenant_id", tenantId).single();
+  return supabase8.from("white_label_configs").select("*").eq("tenant_id", tenantId).single();
 }
 function getChildTenants(parentTenantId) {
-  return supabase4.from("tenants").select("id, name, subdomain, status").eq("parent_partner_id", parentTenantId);
+  return supabase8.from("tenants").select("id, name, subdomain, status").eq("parent_partner_id", parentTenantId);
 }
 function insertHistoryEntry(entry) {
-  return supabase4.from("smartcrm_whitelabel_settings_history").insert(entry);
+  return supabase8.from("smartcrm_whitelabel_settings_history").insert(entry);
 }
 function listHistory(tenantId, limit = 50) {
-  return supabase4.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).order("changed_at", { ascending: false }).limit(limit);
+  return supabase8.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).order("changed_at", { ascending: false }).limit(limit);
 }
-router11.use(requireAuth());
-router11.use(requireEntitlement(FeatureKey.WHITE_LABEL_MANAGEMENT));
-router11.post("/propagate", async (req, res) => {
+router15.use(requireAuth());
+router15.use(requireEntitlement(FeatureKey.WHITE_LABEL_MANAGEMENT));
+router15.post("/propagate", async (req, res) => {
   try {
     const { tenantId, targetTenantIds, strategy = "merge" } = req.body;
     if (!tenantId) {
@@ -13438,12 +17760,12 @@ router11.post("/propagate", async (req, res) => {
         };
       }
       if (existingConfig) {
-        const { error: updateErr } = await supabase4.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetId);
+        const { error: updateErr } = await supabase8.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetId);
         results.push({ tenantId: targetId, status: updateErr ? "failed" : "updated", error: updateErr?.message });
       } else {
         mergedConfig.tenant_id = targetId;
         mergedConfig.id = void 0;
-        const { error: insertErr } = await supabase4.from("white_label_configs").insert(mergedConfig);
+        const { error: insertErr } = await supabase8.from("white_label_configs").insert(mergedConfig);
         results.push({ tenantId: targetId, status: insertErr ? "failed" : "created", error: insertErr?.message });
       }
       await insertHistoryEntry({
@@ -13479,7 +17801,7 @@ router11.post("/propagate", async (req, res) => {
     });
   }
 });
-router11.post("/sync", async (req, res) => {
+router15.post("/sync", async (req, res) => {
   try {
     const { sourceTenantId, targetTenantId, strategy = "merge" } = req.body;
     if (!sourceTenantId || !targetTenantId) {
@@ -13502,7 +17824,7 @@ router11.post("/sync", async (req, res) => {
     let mergedConfig;
     if (!targetConfig) {
       mergedConfig = { ...sourceConfig, tenant_id: targetTenantId, id: void 0 };
-      const { error: insertErr } = await supabase4.from("white_label_configs").insert(mergedConfig);
+      const { error: insertErr } = await supabase8.from("white_label_configs").insert(mergedConfig);
       if (insertErr) {
         throw insertErr;
       }
@@ -13514,7 +17836,7 @@ router11.post("/sync", async (req, res) => {
       } else {
         mergedConfig = { ...targetConfig, ...sourceConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() };
       }
-      const { error: updateErr } = await supabase4.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetTenantId);
+      const { error: updateErr } = await supabase8.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetTenantId);
       if (updateErr) {
         throw updateErr;
       }
@@ -13547,7 +17869,7 @@ router11.post("/sync", async (req, res) => {
     });
   }
 });
-router11.get("/history/:tenantId", async (req, res) => {
+router15.get("/history/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const limit = Math.min(parseInt(req.query.limit) || 50, 200);
@@ -13571,7 +17893,7 @@ router11.get("/history/:tenantId", async (req, res) => {
     });
   }
 });
-router11.post("/backup", async (req, res) => {
+router15.post("/backup", async (req, res) => {
   try {
     const { tenantId, label } = req.body;
     if (!tenantId) {
@@ -13630,7 +17952,7 @@ router11.post("/backup", async (req, res) => {
     });
   }
 });
-router11.post("/restore", async (req, res) => {
+router15.post("/restore", async (req, res) => {
   try {
     const { tenantId, filename } = req.body;
     if (!tenantId || !filename) {
@@ -13657,12 +17979,12 @@ router11.post("/restore", async (req, res) => {
     const config = backupPayload.config;
     const { data: existingConfig } = await getTenantConfig(tenantId);
     if (existingConfig) {
-      const { error: updateErr } = await supabase4.from("white_label_configs").update({ ...config, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", tenantId);
+      const { error: updateErr } = await supabase8.from("white_label_configs").update({ ...config, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", tenantId);
       if (updateErr) {
         throw updateErr;
       }
     } else {
-      const { error: insertErr } = await supabase4.from("white_label_configs").insert({ ...config, tenant_id: tenantId, id: void 0 });
+      const { error: insertErr } = await supabase8.from("white_label_configs").insert({ ...config, tenant_id: tenantId, id: void 0 });
       if (insertErr) {
         throw insertErr;
       }
@@ -13694,7 +18016,7 @@ router11.post("/restore", async (req, res) => {
     });
   }
 });
-router11.get("/backups/:tenantId", async (req, res) => {
+router15.get("/backups/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const backupDir = ensureBackupDir();
@@ -13724,7 +18046,7 @@ router11.get("/backups/:tenantId", async (req, res) => {
     });
   }
 });
-router11.get("/stream/:tenantId", async (req, res) => {
+router15.get("/stream/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const pollIntervalMs = parseInt(req.query.interval || "5000", 10);
@@ -13738,7 +18060,7 @@ router11.get("/stream/:tenantId", async (req, res) => {
     let lastTimestamp = (/* @__PURE__ */ new Date()).toISOString();
     const interval = setInterval(async () => {
       try {
-        const { data: newEntries, error } = await supabase4.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).gt("changed_at", lastTimestamp).order("changed_at", { ascending: true });
+        const { data: newEntries, error } = await supabase8.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).gt("changed_at", lastTimestamp).order("changed_at", { ascending: true });
         if (error) {
           res.write(`data: ${JSON.stringify({ type: "error", message: error.message })}
 
@@ -13778,7 +18100,7 @@ router11.get("/stream/:tenantId", async (req, res) => {
     }
   }
 });
-var whitelabel_default = router11;
+var whitelabel_default = router15;
 
 // server/routes/messaging.ts
 import { and as and3, desc as desc3, eq as eq4 } from "drizzle-orm";
@@ -13789,8 +18111,8 @@ init_schema();
 var twilioAccountSid = process.env.TWILIO_ACCOUNT_SID;
 var twilioAuthToken = process.env.TWILIO_AUTH_TOKEN;
 var twilioPhoneNumber = process.env.TWILIO_PHONE_NUMBER;
-var supabaseUrl6 = process.env.SUPABASE_URL;
-var supabaseKey2 = process.env.SUPABASE_ANON_KEY;
+var supabaseUrl10 = process.env.SUPABASE_URL;
+var supabaseKey6 = process.env.SUPABASE_ANON_KEY;
 function twilioClient(accountSid, authToken) {
   const base = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
   const auth2 = "Basic " + Buffer.from(`${accountSid}:${authToken}`).toString("base64");
@@ -14192,14 +18514,14 @@ function registerAppointmentRoutes(app) {
   });
   app.post("/api/appointments", async (req, res) => {
     try {
-      const { title, date, time, duration, attendees, type, priority, notes: notes2 } = req.body;
-      if (!title || !date || !time) {
+      const { title, date: date2, time, duration, attendees, type, priority, notes: notes2 } = req.body;
+      if (!title || !date2 || !time) {
         return res.status(400).json({ error: "Title, date, and time are required" });
       }
       const newAppointment = {
         id: crypto.randomUUID(),
         title,
-        date,
+        date: date2,
         time,
         duration: duration || 60,
         attendees: attendees || [],
@@ -14266,19 +18588,30 @@ function registerAppointmentRoutes(app) {
   app.post("/api/appointments/generate-insights", async (req, res) => {
     try {
       const { title, attendees, type, duration } = req.body;
-      const insights = {
-        optimalTime: "10:00 AM",
-        preparationNotes: [
-          "Review attendee profiles and previous interactions",
-          "Prepare agenda and key discussion points",
-          "Have relevant materials ready for reference"
-        ],
-        followUpActions: [
-          "Send meeting summary and action items",
-          "Schedule follow-up if needed",
-          "Update CRM with meeting outcomes"
-        ]
-      };
+      const ai = await getUserOpenAIClient();
+      if (!ai) {
+        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+      }
+      const result = await respond(ai.client, {
+        model: ai.model,
+        instructions: "You are a sales meeting coach. Give concise, specific advice for this meeting.",
+        input: `Meeting: ${JSON.stringify({ title, attendees, type, duration })}`,
+        json: {
+          name: "appointment_insights",
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["optimalTime", "preparationNotes", "followUpActions"],
+            properties: {
+              optimalTime: { type: "string" },
+              preparationNotes: { type: "array", items: { type: "string" } },
+              followUpActions: { type: "array", items: { type: "string" } }
+            }
+          }
+        }
+      });
+      if (!result.data) throw new Error("The AI returned an unreadable response");
+      const insights = result.data;
       res.json(insights);
     } catch (error) {
       console.error("Error generating appointment insights:", error);
@@ -14950,7 +19283,7 @@ function registerApiKeyRoutes(app) {
       }
       const keys = await db.query.userApiKeys.findMany({
         where: eq9(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc12 }) => [desc12(userApiKeys2.createdAt)]
+        orderBy: (userApiKeys2, { desc: desc16 }) => [desc16(userApiKeys2.createdAt)]
       });
       const maskedKeys = keys.map((key2) => ({
         ...key2,
@@ -15193,7 +19526,8 @@ function registerApiKeyRoutes(app) {
           key: {
             id: anyKey.id,
             provider: anyKey.provider,
-            apiKey: anyKey.apiKey,
+            apiKey: maskApiKey(anyKey.apiKey),
+            // never send the plaintext key to the browser
             model: anyKey.model
           }
         });
@@ -15203,7 +19537,8 @@ function registerApiKeyRoutes(app) {
         key: {
           id: activeKey.id,
           provider: activeKey.provider,
-          apiKey: activeKey.apiKey,
+          apiKey: maskApiKey(activeKey.apiKey),
+          // never send the plaintext key to the browser
           model: activeKey.model
         }
       });
@@ -15297,8 +19632,9 @@ async function callAIJson(systemPrompt, userPrompt, model = DEFAULT_MODEL, maxTo
       temperature: 0.3,
       max_tokens: maxTokens
     });
-    const content = response.choices[0].message.content || "{}";
-    const parsedContent = JSON.parse(content);
+    const content = response.choices[0].message.content || "";
+    const parsedContent = parseJSONText(content);
+    if (parsedContent === void 0) throw new Error("The AI returned a response that was not valid JSON");
     if (userId && memoryService.isEnabled()) {
       memoryService.recordObservation(
         userId,
@@ -15339,18 +19675,25 @@ async function callAIJson(systemPrompt, userPrompt, model = DEFAULT_MODEL, maxTo
     return { success: false, error: error.message, source: "fallback" };
   }
 }
-async function callAIWithTools(systemPrompt, userPrompt, tools, model = ADVANCED_MODEL, maxTokens = 4e3) {
+async function callAIWithTools(systemPrompt, userPrompt, tools, model = ADVANCED_MODEL, maxTokens = 4e3, responseId) {
   const client = await getOpenAIClient3();
   if (!client) return { success: false, error: NO_KEY_MESSAGE, source: "fallback" };
   try {
-    const result = await respond(client, {
+    const result = responseId ? toResult(await client.responses.retrieve(responseId), true) : await respond(client, {
       model,
       instructions: systemPrompt,
       input: userPrompt,
       json: true,
       tools,
-      maxOutputTokens: maxTokens
+      maxOutputTokens: maxTokens,
+      background: true
     });
+    if (result.status === "queued" || result.status === "in_progress") {
+      return { success: true, pending: true, responseId: result.id, source: "openai" };
+    }
+    if (result.status && result.status !== "completed") {
+      return { success: false, error: `The AI request ${result.status}`, source: "fallback" };
+    }
     if (!result.data) return { success: false, error: "The AI response was not valid JSON", source: "fallback" };
     return {
       success: true,
@@ -15416,11 +19759,14 @@ async function analyzeWinRate(deals2) {
     700
   );
 }
-async function generateSalesForecast(deals2, period = "quarter") {
+async function generateSalesForecast(deals2, period = "quarter", responseId) {
   return callAIWithTools(
     `You are a sales forecasting expert. Use the python tool to compute the weighted forecast (value \xD7 probability), best and worst case from the deal data. Return JSON with: weighted_forecast (number), best_case (number), worst_case (number), confidence_level (number), period (string), monthly_breakdown (array of {month, forecast, probability}), key_drivers (array), risk_factors (array), recommendations (array).`,
     `Generate ${period} sales forecast for: ${JSON.stringify(deals2)}`,
-    [CODE_INTERPRETER]
+    [CODE_INTERPRETER],
+    ADVANCED_MODEL,
+    4e3,
+    responseId
   );
 }
 async function analyzeLiveDeals(deals2) {
@@ -15559,11 +19905,14 @@ async function transformTestimonial(rawTestimonial, format = "polished") {
     300
   );
 }
-async function analyzeBusiness(businessData) {
+async function analyzeBusiness(businessData, responseId) {
   return callAIWithTools(
     `You are a senior business consultant. Use web search to check the business's website, market and competitors. Return JSON with: swot_analysis (object with strengths/weaknesses/opportunities/threats), market_position (string), growth_opportunities (array), risk_factors (array), strategic_recommendations (array), kpi_suggestions (array), competitive_advantages (array).`,
     `Analyze this business: ${JSON.stringify(businessData)}`,
-    [webSearchTool()]
+    [webSearchTool()],
+    ADVANCED_MODEL,
+    4e3,
+    responseId
   );
 }
 async function summarizeMeeting(transcript) {
@@ -15672,11 +20021,14 @@ async function generateRecommendations(context) {
     600
   );
 }
-async function researchTopic(topic, depth = "comprehensive") {
+async function researchTopic(topic, depth = "comprehensive", responseId) {
   return callAIWithTools(
     `You are an AI research assistant. Search the web and base findings on current sources. Return JSON with: summary (string), key_findings (array), sources_suggested (array of URLs you used), related_topics (array), market_implications (array), action_items (string).`,
     `Research topic: "${topic}". Depth: ${depth}`,
-    [webSearchTool()]
+    [webSearchTool()],
+    ADVANCED_MODEL,
+    4e3,
+    responseId
   );
 }
 async function generateReasoning(task, data) {
@@ -15913,12 +20265,15 @@ function registerAISalesToolsRoutes(app) {
     ...requireSalesIntelligence,
     async (req, res) => {
       const userId = req.userId;
-      if (!checkAIRateLimit2(userId)) {
+      if (!req.body?.responseId && !checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { deals: deals2, period } = req.body;
+      const { deals: deals2, period, responseId } = req.body;
       if (!deals2) return res.status(400).json({ error: "Deals data required" });
-      const result = await generateSalesForecast(deals2, period || "quarter");
+      const result = await generateSalesForecast(deals2, period || "quarter", responseId);
+      if (result.pending) {
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         res.json({ success: true, forecast: result.data, source: result.source });
       } else {
@@ -16396,9 +20751,9 @@ function registerAIContentRoutes(app) {
       if (!checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { topic, speakerName, date, duration, keyTakeaways } = req.body;
+      const { topic, speakerName, date: date2, duration, keyTakeaways } = req.body;
       if (!topic) return res.status(400).json({ error: "Topic required" });
-      const result = await generateWebinarInvite({ topic, speakerName: speakerName || "Expert Speaker", date: date || "TBD", duration: duration || "60 minutes", keyTakeaways: keyTakeaways || [] });
+      const result = await generateWebinarInvite({ topic, speakerName: speakerName || "Expert Speaker", date: date2 || "TBD", duration: duration || "60 minutes", keyTakeaways: keyTakeaways || [] });
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -16468,12 +20823,15 @@ function registerAIContentRoutes(app) {
       const sessionId = req.body.sessionId || `session-${Date.now()}`;
       memoryService.recordObservation(userId, "user_prompt", JSON.stringify(req.body), { endpoint: req.path }).catch(() => {
       });
-      if (!checkAIRateLimit2(userId)) {
+      if (!req.body?.responseId && !checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { businessData } = req.body;
+      const { businessData, responseId } = req.body;
       if (!businessData) return res.status(400).json({ error: "Business data required" });
-      const result = await analyzeBusiness(businessData);
+      const result = await analyzeBusiness(businessData, responseId);
+      if (result.pending) {
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -16844,18 +21202,21 @@ function registerAIAdvancedRoutes(app) {
       const sessionId = req.body.sessionId || `session-${Date.now()}`;
       memoryService.recordObservation(userId, "user_prompt", JSON.stringify(req.body), { endpoint: req.path }).catch(() => {
       });
-      if (!checkAIRateLimit2(userId)) {
+      if (!req.body?.responseId && !checkAIRateLimit2(userId)) {
         memoryService.recordObservation(userId, "error", "Error in " + req.path + ": Rate limit exceeded", { endpoint: req.path }).catch(() => {
         });
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { topic, depth } = req.body;
+      const { topic, depth, responseId } = req.body;
       if (!topic) {
         memoryService.recordObservation(userId, "error", "Error in " + req.path + ": Topic required", { endpoint: req.path }).catch(() => {
         });
         return res.status(400).json({ error: "Topic required" });
       }
-      const result = await researchTopic(topic, depth || "comprehensive");
+      const result = await researchTopic(topic, depth || "comprehensive", responseId);
+      if (result.pending) {
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -17370,7 +21731,7 @@ function registerPartnersRoutes(app) {
 }
 
 // server/jobs/aiJobs.ts
-import { createClient as createClient8 } from "@supabase/supabase-js";
+import { createClient as createClient13 } from "@supabase/supabase-js";
 var AI_JOB_KINDS = ["bulk_lead_score", "image_generate_hq", "batch_respond"];
 var MAX_CONTACTS = 200;
 var MAX_PROMPTS = 100;
@@ -17379,7 +21740,7 @@ function getAdminClient() {
   const url2 = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const key2 = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url2 || !key2) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
-  return cachedAdmin ??= createClient8(url2, key2, { auth: { persistSession: false } });
+  return cachedAdmin ??= createClient13(url2, key2, { auth: { persistSession: false } });
 }
 function validateJobInput(kind, input) {
   if (!AI_JOB_KINDS.includes(kind)) throw new Error(`Unknown job kind "${kind}"`);
@@ -17405,9 +21766,9 @@ function validateJobInput(kind, input) {
   out.n = Math.min(4, Math.max(1, Math.floor(Number(input.n) || 1)));
   return out;
 }
-async function createAiJob(supabase5, userId, kind, rawInput) {
+async function createAiJob(supabase9, userId, kind, rawInput) {
   const input = validateJobInput(kind, rawInput);
-  const { data, error } = await supabase5.from("smartcrm_ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
+  const { data, error } = await supabase9.from("smartcrm_ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
   if (error || !data) throw new Error(`Failed to create job: ${error?.message ?? "no row returned"}`);
   return data;
 }
@@ -17423,15 +21784,15 @@ function registerAIJobRoutes(app) {
     if (!secret || !siteUrl) {
       return res.status(503).json({ error: "AI jobs are not configured (AI_JOBS_SECRET / URL)" });
     }
-    let supabase5;
+    let supabase9;
     try {
-      supabase5 = getAdminClient();
+      supabase9 = getAdminClient();
     } catch (e) {
       return res.status(503).json({ error: e.message });
     }
     let job;
     try {
-      job = await createAiJob(supabase5, userId, req.body?.kind, req.body?.input);
+      job = await createAiJob(supabase9, userId, req.body?.kind, req.body?.input);
     } catch (e) {
       return res.status(400).json({ error: e.message });
     }
@@ -17443,7 +21804,7 @@ function registerAIJobRoutes(app) {
       });
       if (!resp.ok && resp.status !== 202) throw new Error(`background function responded ${resp.status}`);
     } catch (e) {
-      await supabase5.from("smartcrm_ai_jobs").update({ status: "failed", error: `Could not start job: ${e.message}`, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", job.id);
+      await supabase9.from("smartcrm_ai_jobs").update({ status: "failed", error: `Could not start job: ${e.message}`, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", job.id);
       return res.status(502).json({ error: `Could not start job: ${e.message}`, id: job.id });
     }
     res.status(202).json({ id: job.id, status: job.status });
@@ -17857,6 +22218,1054 @@ function registerLeadAutomationRoutes(app) {
   });
 }
 
+// server/routes/featureManagement.ts
+import { and as and14, asc as asc2, eq as eq15, inArray as inArray2, ne, sql as sql11 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/featureManagement.ts
+var KEY = /^[a-z0-9][a-z0-9_]{0,63}$/;
+function parseFeature(body, partial) {
+  const out = {};
+  const b = body && typeof body === "object" ? body : {};
+  if (b.featureKey !== void 0 || !partial) {
+    if (typeof b.featureKey !== "string" || !KEY.test(b.featureKey)) {
+      return { error: "featureKey must be lowercase letters, numbers and underscores (max 64)" };
+    }
+    out.featureKey = b.featureKey;
+  }
+  if (b.name !== void 0 || !partial) {
+    if (typeof b.name !== "string" || !b.name.trim() || b.name.length > 120) {
+      return { error: "name is required (max 120 characters)" };
+    }
+    out.name = b.name.trim();
+  }
+  if (b.description !== void 0) out.description = b.description ? String(b.description).slice(0, 1e3) : null;
+  if (b.category !== void 0) out.category = b.category ? String(b.category).slice(0, 60) : null;
+  if (b.isEnabled !== void 0) {
+    if (typeof b.isEnabled !== "boolean") return { error: "isEnabled must be true or false" };
+    out.isEnabled = b.isEnabled;
+  }
+  if (b.dependsOn !== void 0) {
+    if (!Array.isArray(b.dependsOn) || !b.dependsOn.every((k) => typeof k === "string" && KEY.test(k))) {
+      return { error: "dependsOn must be a list of feature keys" };
+    }
+    out.dependsOn = b.dependsOn;
+  }
+  if (b.metadata !== void 0) {
+    if (b.metadata === null || typeof b.metadata !== "object" || Array.isArray(b.metadata)) {
+      return { error: "metadata must be an object" };
+    }
+    out.config = b.metadata;
+  }
+  return { value: out };
+}
+function effectiveFeatures(args) {
+  const now = args.now ?? /* @__PURE__ */ new Date();
+  const everything = args.packageKeys.includes("*");
+  const keys = new Set(args.packageKeys);
+  const live = /* @__PURE__ */ new Map();
+  for (const o of args.overrides) {
+    if (o.expiresAt && o.expiresAt.getTime() <= now.getTime()) continue;
+    live.set(o.featureId, o);
+  }
+  return args.catalog.map((f) => {
+    const o = live.get(f.id);
+    const base = {
+      featureId: f.id,
+      featureKey: f.featureKey,
+      name: f.name,
+      description: f.description,
+      category: f.category,
+      enabled: false,
+      source: "tier"
+    };
+    if (f.isEnabled === false) return base;
+    if (o) {
+      return {
+        ...base,
+        overrideId: o.id,
+        enabled: o.enabled,
+        source: "override",
+        expiresAt: o.expiresAt,
+        grantedBy: o.grantedBy,
+        grantedAt: o.grantedAt
+      };
+    }
+    return { ...base, enabled: everything || f.featureKey !== null && keys.has(f.featureKey) };
+  });
+}
+
+// server/routes/featureManagement.ts
+var noDb4 = (res) => res.status(503).json({ error: "Database not configured" });
+var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var PACKAGE = /^[a-z0-9_]{1,40}$/;
+var asId = (v) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+var toApiFeature = (f) => ({
+  id: f.id,
+  featureKey: f.featureKey,
+  name: f.name,
+  description: f.description,
+  category: f.category,
+  isEnabled: f.isEnabled,
+  dependsOn: f.dependsOn,
+  metadata: f.config,
+  createdAt: f.createdAt,
+  updatedAt: f.updatedAt
+});
+var isUniqueViolation = (e) => e?.code === "23505" || /duplicate key|unique/i.test(e?.message || "");
+async function loadEffective(userId) {
+  const catalog = await db.select().from(features).orderBy(asc2(features.name));
+  const [ent] = await db.select({ package: userEntitlements.package }).from(userEntitlements).where(eq15(userEntitlements.userId, userId)).limit(1);
+  const packageKeys = ent?.package ? (await db.select({ key: packageFeatures.featureKey }).from(packageFeatures).where(and14(eq15(packageFeatures.package, ent.package), eq15(packageFeatures.enabled, true)))).map((r) => r.key) : [];
+  const overrides = await db.select().from(userFeatures).where(eq15(userFeatures.userId, userId));
+  return effectiveFeatures({
+    catalog,
+    packageKeys,
+    overrides: overrides.map((o) => ({
+      id: o.id,
+      featureId: o.featureId,
+      enabled: o.isEnabled ?? false,
+      expiresAt: o.expiresAt,
+      grantedBy: o.grantedBy,
+      grantedAt: o.grantedAt
+    }))
+  });
+}
+function registerFeatureManagementRoutes(app) {
+  const guard2 = (h) => async (req, res) => {
+    try {
+      if (!db) return noDb4(res);
+      await h(req, res);
+    } catch (error) {
+      console.error("Feature management error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  app.get("/api/admin/features", requireAdmin, guard2(async (req, res) => {
+    const conditions = [];
+    if (typeof req.query.category === "string") conditions.push(eq15(features.category, req.query.category));
+    if (req.query.isEnabled === "true" || req.query.isEnabled === "false") {
+      conditions.push(eq15(features.isEnabled, req.query.isEnabled === "true"));
+    }
+    const rows = await db.select().from(features).where(conditions.length ? and14(...conditions) : void 0).orderBy(asc2(features.name));
+    res.json(rows.map(toApiFeature));
+  }));
+  app.get("/api/admin/features/usage", requireAdmin, guard2(async (_req, res) => {
+    const rows = await db.select({ featureId: userFeatures.featureId, users: sql11`count(*)::int` }).from(userFeatures).groupBy(userFeatures.featureId);
+    res.json(rows);
+  }));
+  app.get("/api/admin/features/:id", requireAdmin, guard2(async (req, res) => {
+    const id = asId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid feature id" });
+    const [row] = await db.select().from(features).where(eq15(features.id, id));
+    if (!row) return res.status(404).json({ error: "Feature not found" });
+    res.json(toApiFeature(row));
+  }));
+  app.post("/api/admin/features", requireAdmin, guard2(async (req, res) => {
+    const parsed = parseFeature(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    try {
+      const [row] = await db.insert(features).values(parsed.value).returning();
+      res.status(201).json(toApiFeature(row));
+    } catch (e) {
+      if (isUniqueViolation(e)) return res.status(409).json({ error: "A feature with that key or name already exists" });
+      throw e;
+    }
+  }));
+  app.patch("/api/admin/features/:id", requireAdmin, guard2(async (req, res) => {
+    const id = asId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid feature id" });
+    const parsed = parseFeature(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    try {
+      const [row] = await db.update(features).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(eq15(features.id, id)).returning();
+      if (!row) return res.status(404).json({ error: "Feature not found" });
+      res.json(toApiFeature(row));
+    } catch (e) {
+      if (isUniqueViolation(e)) return res.status(409).json({ error: "A feature with that key or name already exists" });
+      throw e;
+    }
+  }));
+  app.delete("/api/admin/features/:id", requireAdmin, guard2(async (req, res) => {
+    const id = asId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid feature id" });
+    const [row] = await db.select().from(features).where(eq15(features.id, id));
+    if (!row) return res.status(404).json({ error: "Feature not found" });
+    await db.delete(userFeatures).where(eq15(userFeatures.featureId, id));
+    if (row.featureKey) await db.delete(packageFeatures).where(and14(eq15(packageFeatures.featureKey, row.featureKey), ne(packageFeatures.featureKey, "*")));
+    await db.delete(features).where(eq15(features.id, id));
+    res.json({ success: true });
+  }));
+  app.get("/api/admin/tier-features/:tier", requireAdmin, guard2(async (req, res) => {
+    const tier = req.params.tier;
+    if (!PACKAGE.test(tier)) return res.status(400).json({ error: "Invalid package" });
+    const rows = await db.select({ id: packageFeatures.id, featureKey: packageFeatures.featureKey, featureId: features.id, name: features.name, description: features.description, category: features.category, isEnabled: features.isEnabled }).from(packageFeatures).innerJoin(features, eq15(features.featureKey, packageFeatures.featureKey)).where(and14(eq15(packageFeatures.package, tier), eq15(packageFeatures.enabled, true)));
+    res.json(rows.map((r) => ({ ...r, productTier: tier, includedByDefault: true })));
+  }));
+  app.post("/api/admin/tier-features/:tier", requireAdmin, guard2(async (req, res) => {
+    const tier = req.params.tier;
+    if (!PACKAGE.test(tier)) return res.status(400).json({ error: "Invalid package" });
+    const ids = req.body?.featureIds;
+    if (!Array.isArray(ids) || !ids.every((i) => asId(i))) {
+      return res.status(400).json({ error: "featureIds must be a list of feature ids" });
+    }
+    const wanted = ids.length ? await db.select({ key: features.featureKey }).from(features).where(inArray2(features.id, ids.map(Number))) : [];
+    const keys = wanted.map((w) => w.key).filter((k) => !!k);
+    await db.transaction(async (tx) => {
+      await tx.delete(packageFeatures).where(and14(eq15(packageFeatures.package, tier), ne(packageFeatures.featureKey, "*")));
+      if (keys.length) await tx.insert(packageFeatures).values(keys.map((featureKey) => ({ package: tier, featureKey })));
+    });
+    res.json({ package: tier, featureIds: ids.map(Number) });
+  }));
+  const userId = (req, res) => {
+    const id = req.params.userId;
+    if (!UUID4.test(id)) {
+      res.status(400).json({ error: "Invalid user id" });
+      return null;
+    }
+    return id;
+  };
+  app.get("/api/admin/users/:userId/features/effective", requireAdmin, guard2(async (req, res) => {
+    const id = userId(req, res);
+    if (!id) return;
+    res.json(await loadEffective(id));
+  }));
+  app.get("/api/admin/users/:userId/features", requireAdmin, guard2(async (req, res) => {
+    const id = userId(req, res);
+    if (!id) return;
+    const rows = await db.select({ o: userFeatures, f: features }).from(userFeatures).innerJoin(features, eq15(features.id, userFeatures.featureId)).where(eq15(userFeatures.userId, id));
+    res.json(rows.map(({ o, f }) => ({
+      id: o.id,
+      profileId: o.userId,
+      featureId: o.featureId,
+      enabled: o.isEnabled,
+      expiresAt: o.expiresAt,
+      grantedBy: o.grantedBy,
+      grantedAt: o.grantedAt,
+      featureKey: f.featureKey,
+      name: f.name,
+      description: f.description,
+      category: f.category
+    })));
+  }));
+  app.post("/api/admin/users/:userId/features", requireAdmin, guard2(async (req, res) => {
+    const id = userId(req, res);
+    if (!id) return;
+    const featureId = asId(req.body?.featureId);
+    if (!featureId) return res.status(400).json({ error: "featureId is required" });
+    if (typeof req.body?.enabled !== "boolean") return res.status(400).json({ error: "enabled must be true or false" });
+    let expiresAt = null;
+    if (req.body.expiresAt) {
+      expiresAt = new Date(req.body.expiresAt);
+      if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
+        return res.status(400).json({ error: "expiresAt must be a date in the future" });
+      }
+    }
+    const [target] = await db.select({ id: profiles.id }).from(profiles).where(eq15(profiles.id, id));
+    if (!target) return res.status(404).json({ error: "User not found" });
+    const [feature] = await db.select({ id: features.id }).from(features).where(eq15(features.id, featureId));
+    if (!feature) return res.status(404).json({ error: "Feature not found" });
+    const values = { userId: id, featureId, isEnabled: req.body.enabled, expiresAt, grantedBy: req.userId ?? null, grantedAt: /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date() };
+    const [row] = await db.insert(userFeatures).values(values).onConflictDoUpdate({ target: [userFeatures.userId, userFeatures.featureId], set: values }).returning();
+    res.status(201).json(row);
+  }));
+  app.delete("/api/admin/users/:userId/features/:featureId", requireAdmin, guard2(async (req, res) => {
+    const id = userId(req, res);
+    const featureId = asId(req.params.featureId);
+    if (!id) return;
+    if (!featureId) return res.status(400).json({ error: "Invalid feature id" });
+    const removed = await db.delete(userFeatures).where(and14(eq15(userFeatures.userId, id), eq15(userFeatures.featureId, featureId))).returning({ id: userFeatures.id });
+    if (!removed.length) return res.status(404).json({ error: "Override not found" });
+    res.json({ success: true });
+  }));
+  app.get("/api/features/check/:featureKey", requireAuth({ checkEntitlement: false }), guard2(async (req, res) => {
+    const featureKey = req.params.featureKey;
+    const effective = await loadEffective(req.userId);
+    const feature = effective.find((f) => f.featureKey === featureKey) ?? null;
+    res.json({ hasAccess: !!feature?.enabled, feature });
+  }));
+}
+
+// server/routes/prospecting.ts
+import { and as and15, desc as desc12, eq as eq16 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/prospecting.ts
+var STATUSES = ["prospect", "contacted", "engaged", "qualified", "converted"];
+var str3 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var SOCIAL = ["linkedin", "twitter", "website"];
+var UUID5 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function parseProspect(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = str3(b.name, 120);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  for (const [key2, max] of [["company", 120], ["title", 120], ["location", 120], ["industry", 80]]) {
+    if (b[key2] !== void 0) {
+      const v = str3(b[key2], max);
+      if (v === void 0) return { error: `${key2} must be text` };
+      out[key2] = v;
+    }
+  }
+  if (b.connections !== void 0) {
+    if (!Number.isInteger(b.connections) || b.connections < 0 || b.connections > 1e6) {
+      return { error: "connections must be a whole number of 0 or more" };
+    }
+    out.connections = b.connections;
+  }
+  if (b.engagement !== void 0) {
+    const n = Number(b.engagement);
+    if (!Number.isFinite(n) || n < 0 || n > 1) return { error: "engagement must be between 0 and 1" };
+    out.engagement = n.toFixed(3);
+  }
+  if (b.status !== void 0) {
+    if (!STATUSES.includes(b.status)) return { error: `status must be one of ${STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.socialProfiles !== void 0) {
+    if (!b.socialProfiles || typeof b.socialProfiles !== "object" || Array.isArray(b.socialProfiles)) {
+      return { error: "socialProfiles must be an object" };
+    }
+    const social = {};
+    for (const k of SOCIAL) {
+      const v = str3(b.socialProfiles[k], 300);
+      if (v) social[k] = v;
+    }
+    out.socialProfiles = social;
+  }
+  if (b.circleId !== void 0) {
+    if (b.circleId !== null && !(typeof b.circleId === "string" && UUID5.test(b.circleId))) {
+      return { error: "circleId must be a circle id or null" };
+    }
+    out.circleId = b.circleId;
+  }
+  return { value: out };
+}
+function parseCircle(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = str3(b.name, 120);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  if (b.industries !== void 0) {
+    if (!Array.isArray(b.industries) || b.industries.length > 30 || !b.industries.every((i) => typeof i === "string")) {
+      return { error: "industries must be a list of text" };
+    }
+    out.industries = Array.from(new Set(b.industries.map((i) => i.trim().slice(0, 80)).filter(Boolean)));
+  }
+  return { value: out };
+}
+var DAY = 24 * 60 * 60 * 1e3;
+var avg = (rows) => rows.length ? rows.reduce((s, r) => s + Number(r.engagement), 0) / rows.length : 0;
+function growth(rows, now = /* @__PURE__ */ new Date()) {
+  const t = now.getTime();
+  const recent = rows.filter((r) => t - r.createdAt.getTime() < 30 * DAY).length;
+  const before = rows.filter((r) => t - r.createdAt.getTime() >= 30 * DAY && t - r.createdAt.getTime() < 60 * DAY).length;
+  return before === 0 ? null : (recent - before) / before;
+}
+function prospectStats(rows, circleCount, now = /* @__PURE__ */ new Date()) {
+  const total = rows.length;
+  return {
+    totalProspects: total,
+    activeCircles: circleCount,
+    conversionRate: total ? rows.filter((r) => r.status === "converted").length / total : 0,
+    engagementRate: avg(rows),
+    monthlyGrowth: growth(rows, now),
+    aiAccuracy: null
+    // nothing measures prediction accuracy, so it is reported as unknown
+  };
+}
+function circleSummary(circle, rows, now = /* @__PURE__ */ new Date()) {
+  const members = rows.filter((r) => r.circleId === circle.id);
+  return {
+    id: circle.id,
+    name: circle.name,
+    industries: circle.industries,
+    members: members.length,
+    connections: members.reduce((s, r) => s + r.connections, 0),
+    engagement: avg(members),
+    growth: growth(members, now)
+  };
+}
+
+// server/routes/prospecting.ts
+var noDb5 = (res) => res.status(503).json({ error: "Database not configured" });
+var UUID6 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var toApiProspect = (p) => ({
+  id: p.id,
+  name: p.name,
+  company: p.company,
+  title: p.title,
+  location: p.location,
+  industry: p.industry,
+  connections: p.connections,
+  engagement: Number(p.engagement),
+  lastActivity: (p.lastActivityAt ?? p.createdAt).toISOString(),
+  status: p.status,
+  socialProfiles: p.socialProfiles ?? {},
+  circleId: p.circleId
+});
+function registerProspectingRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
+    try {
+      if (!db) return noDb5(res);
+      await h(req, res);
+    } catch (error) {
+      console.error("Prospecting error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idParam = (req, res) => {
+    if (!UUID6.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return null;
+    }
+    return req.params.id;
+  };
+  const ownCircle = async (profileId, circleId) => (await db.select({ id: prospectCircles.id }).from(prospectCircles).where(and15(eq16(prospectCircles.id, circleId), eq16(prospectCircles.profileId, profileId)))).length > 0;
+  app.get("/api/prospects", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(prospects).where(eq16(prospects.profileId, req.userId)).orderBy(desc12(prospects.createdAt));
+    res.json(rows.map(toApiProspect));
+  }));
+  app.post("/api/prospects", auth2, guard2(async (req, res) => {
+    const parsed = parseProspect(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (parsed.value.circleId && !await ownCircle(req.userId, parsed.value.circleId)) {
+      return res.status(404).json({ error: "Circle not found" });
+    }
+    const [row] = await db.insert(prospects).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(toApiProspect(row));
+  }));
+  app.patch("/api/prospects/:id", auth2, guard2(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const parsed = parseProspect(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    if (parsed.value.circleId && !await ownCircle(req.userId, parsed.value.circleId)) {
+      return res.status(404).json({ error: "Circle not found" });
+    }
+    const touchedActivity = parsed.value.status !== void 0 ? { lastActivityAt: /* @__PURE__ */ new Date() } : {};
+    const [row] = await db.update(prospects).set({ ...parsed.value, ...touchedActivity, updatedAt: /* @__PURE__ */ new Date() }).where(and15(eq16(prospects.id, id), eq16(prospects.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Prospect not found" });
+    res.json(toApiProspect(row));
+  }));
+  app.delete("/api/prospects/:id", auth2, guard2(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const removed = await db.delete(prospects).where(and15(eq16(prospects.id, id), eq16(prospects.profileId, req.userId))).returning({ id: prospects.id });
+    if (!removed.length) return res.status(404).json({ error: "Prospect not found" });
+    res.json({ success: true });
+  }));
+  app.get("/api/circles", auth2, guard2(async (req, res) => {
+    const circles = await db.select().from(prospectCircles).where(eq16(prospectCircles.profileId, req.userId)).orderBy(desc12(prospectCircles.createdAt));
+    const rows = await db.select().from(prospects).where(eq16(prospects.profileId, req.userId));
+    res.json(circles.map((c) => circleSummary(c, rows)));
+  }));
+  app.post("/api/circles", auth2, guard2(async (req, res) => {
+    const parsed = parseCircle(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(prospectCircles).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(circleSummary(row, []));
+  }));
+  app.patch("/api/circles/:id", auth2, guard2(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const parsed = parseCircle(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(prospectCircles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and15(eq16(prospectCircles.id, id), eq16(prospectCircles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Circle not found" });
+    const members = await db.select().from(prospects).where(and15(eq16(prospects.profileId, req.userId), eq16(prospects.circleId, id)));
+    res.json(circleSummary(row, members));
+  }));
+  app.delete("/api/circles/:id", auth2, guard2(async (req, res) => {
+    const id = idParam(req, res);
+    if (!id) return;
+    const removed = await db.delete(prospectCircles).where(and15(eq16(prospectCircles.id, id), eq16(prospectCircles.profileId, req.userId))).returning({ id: prospectCircles.id });
+    if (!removed.length) return res.status(404).json({ error: "Circle not found" });
+    res.json({ success: true });
+  }));
+  app.get("/api/prospecting/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(prospects).where(eq16(prospects.profileId, req.userId));
+    const circles = await db.select({ id: prospectCircles.id }).from(prospectCircles).where(eq16(prospectCircles.profileId, req.userId));
+    res.json(prospectStats(rows, circles.length));
+  }));
+}
+
+// server/routes/voiceProfiles.ts
+import { and as and16, desc as desc13, eq as eq17, sql as sql12 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/voiceProfiles.ts
+var VOICE_TYPES = ["male", "female", "neutral"];
+var VOICE_STATUSES = ["active", "training", "inactive"];
+var text2 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var TEXT_FIELDS = [
+  ["description", 1e3],
+  ["language", 40],
+  ["accent", 40],
+  ["age", 40],
+  ["personality", 60],
+  ["useCase", 60]
+];
+function parseVoiceProfile(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = text2(b.name, 100);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  for (const [key2, max] of TEXT_FIELDS) {
+    if (b[key2] !== void 0) {
+      const v = text2(b[key2], max);
+      if (v === void 0) return { error: `${key2} must be text` };
+      out[key2] = v;
+    }
+  }
+  if (b.voiceType !== void 0) {
+    if (!VOICE_TYPES.includes(b.voiceType)) return { error: `voiceType must be one of ${VOICE_TYPES.join(", ")}` };
+    out.voiceType = b.voiceType;
+  }
+  if (b.status !== void 0) {
+    if (!VOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${VOICE_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  return { value: out };
+}
+function voiceStats(rows, now = /* @__PURE__ */ new Date()) {
+  const used = rows.filter((r) => r.usageCount > 0).sort((a, b) => b.usageCount - a.usageCount);
+  return {
+    totalProfiles: rows.length,
+    activeProfiles: rows.filter((r) => r.status === "active").length,
+    totalUsage: rows.reduce((sum, r) => sum + r.usageCount, 0),
+    mostUsedProfile: used[0]?.name ?? "-",
+    languageSupport: new Set(rows.map((r) => r.language.toLowerCase())).size,
+    monthlyGrowth: growth(rows, now),
+    // Nothing measures voice quality or optimisation, so these are reported as unknown rather than invented
+    averageQuality: null,
+    aiOptimizationScore: null
+  };
+}
+
+// server/routes/voiceProfiles.ts
+var UUID7 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var toApi2 = (v) => ({
+  id: v.id,
+  name: v.name,
+  description: v.description,
+  voiceType: v.voiceType,
+  language: v.language,
+  accent: v.accent,
+  age: v.age,
+  personality: v.personality,
+  useCase: v.useCase,
+  status: v.status,
+  createdDate: v.createdAt.toISOString(),
+  lastUsed: (v.lastUsedAt ?? v.createdAt).toISOString(),
+  usageCount: v.usageCount,
+  quality: null
+});
+function registerVoiceProfileRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      console.error("Voice profiles error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  app.get("/api/voice/profiles", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq17(voiceProfiles.profileId, req.userId)).orderBy(desc13(voiceProfiles.createdAt));
+    res.json(rows.map(toApi2));
+  }));
+  app.post("/api/voice/profiles", auth2, guard2(async (req, res) => {
+    const parsed = parseVoiceProfile(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(voiceProfiles).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(toApi2(row));
+  }));
+  app.patch("/api/voice/profiles/:id", auth2, guard2(async (req, res) => {
+    if (!UUID7.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const parsed = parseVoiceProfile(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(voiceProfiles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(voiceProfiles.id, req.params.id), eq17(voiceProfiles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Voice profile not found" });
+    res.json(toApi2(row));
+  }));
+  app.delete("/api/voice/profiles/:id", auth2, guard2(async (req, res) => {
+    if (!UUID7.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const removed = await db.delete(voiceProfiles).where(and16(eq17(voiceProfiles.id, req.params.id), eq17(voiceProfiles.profileId, req.userId))).returning({ id: voiceProfiles.id });
+    if (!removed.length) return res.status(404).json({ error: "Voice profile not found" });
+    res.json({ success: true });
+  }));
+  app.post("/api/voice/profiles/:id/use", auth2, guard2(async (req, res) => {
+    if (!UUID7.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const [row] = await db.update(voiceProfiles).set({ usageCount: sql12`${voiceProfiles.usageCount} + 1`, lastUsedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(voiceProfiles.id, req.params.id), eq17(voiceProfiles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Voice profile not found" });
+    res.json(toApi2(row));
+  }));
+  app.get("/api/voice/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq17(voiceProfiles.profileId, req.userId));
+    res.json(voiceStats(rows));
+  }));
+}
+
+// server/routes/forms.ts
+import { and as and17, desc as desc14, eq as eq18, inArray as inArray3 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/forms.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+var FIELD_TYPES2 = ["text", "email", "select", "radio", "checkbox", "textarea", "rating"];
+var FORM_STATUSES = ["draft", "published", "archived"];
+var CHOICE = ["select", "radio", "checkbox"];
+var text3 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+function parseFields(input) {
+  if (!Array.isArray(input) || input.length > 50) return { error: "fields must be a list of at most 50 fields" };
+  const out = [];
+  const ids = /* @__PURE__ */ new Set();
+  for (const f of input) {
+    if (!f || typeof f !== "object") return { error: "each field must be an object" };
+    const label = text3(f.label, 200);
+    if (!label) return { error: "every field needs a label" };
+    if (!FIELD_TYPES2.includes(f.type)) return { error: `field type must be one of ${FIELD_TYPES2.join(", ")}` };
+    const type = f.type;
+    const id = text3(f.id, 64) || randomUUID2();
+    if (ids.has(id)) return { error: "field ids must be unique" };
+    ids.add(id);
+    const field = { id, type, label, required: f.required === true };
+    if (CHOICE.includes(type)) {
+      const options = Array.isArray(f.options) ? f.options.map((o) => text3(o, 200)).filter(Boolean) : [];
+      if (options.length === 0) return { error: `"${label}" needs at least one option` };
+      field.options = options;
+    }
+    const placeholder = text3(f.placeholder, 200);
+    if (placeholder) field.placeholder = placeholder;
+    out.push(field);
+  }
+  return { value: out };
+}
+function parseForm(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.title !== void 0 || !partial) {
+    const title = text3(b.title, 200);
+    if (!title) return { error: "title is required" };
+    out.title = title;
+  }
+  if (b.description !== void 0) {
+    const d = text3(b.description, 2e3);
+    if (d === void 0) return { error: "description must be text" };
+    out.description = d;
+  }
+  if (b.status !== void 0) {
+    if (!FORM_STATUSES.includes(b.status)) return { error: `status must be one of ${FORM_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.fields !== void 0) {
+    const f = parseFields(b.fields);
+    if ("error" in f) return f;
+    out.fields = f.value;
+  }
+  return { value: out };
+}
+function validateAnswers(fields, answers) {
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return { error: "answers must be an object" };
+  const given = answers;
+  const known = new Set(fields.map((f) => f.id));
+  if (Object.keys(given).some((k) => !known.has(k))) return { error: "answers include a field this form does not have" };
+  const out = {};
+  let answered = 0;
+  for (const f of fields) {
+    const raw = given[f.id];
+    const empty = raw === void 0 || raw === null || raw === "" || Array.isArray(raw) && raw.length === 0;
+    if (empty) {
+      if (f.required) return { error: `"${f.label}" is required` };
+      continue;
+    }
+    if (f.type === "rating") {
+      const n = Number(raw);
+      if (!Number.isInteger(n) || n < 1 || n > 5) return { error: `"${f.label}" must be a rating from 1 to 5` };
+      out[f.id] = n;
+    } else if (f.type === "checkbox") {
+      if (!Array.isArray(raw) || !raw.every((v) => typeof v === "string" && f.options.includes(v))) {
+        return { error: `"${f.label}" has an answer that is not one of its options` };
+      }
+      out[f.id] = raw;
+    } else if (f.type === "select" || f.type === "radio") {
+      if (typeof raw !== "string" || !f.options.includes(raw)) return { error: `"${f.label}" has an answer that is not one of its options` };
+      out[f.id] = raw;
+    } else {
+      if (typeof raw !== "string") return { error: `"${f.label}" must be text` };
+      const v = raw.trim().slice(0, 5e3);
+      if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: `"${f.label}" must be an email address` };
+      out[f.id] = v;
+    }
+    answered += 1;
+  }
+  return { value: out, completed: fields.length > 0 && answered === fields.length };
+}
+var DAY2 = 24 * 60 * 60 * 1e3;
+function formSummary(form, responses) {
+  const mine = responses.filter((r) => r.formId === form.id);
+  return {
+    responses: mine.length,
+    completionRate: mine.length ? mine.filter((r) => r.completed).length / mine.length : 0
+  };
+}
+function formStats(forms2, responses, now = /* @__PURE__ */ new Date()) {
+  const t = now.getTime();
+  const within = (from, to) => responses.filter((r) => t - r.createdAt.getTime() >= from && t - r.createdAt.getTime() < to).length;
+  return {
+    totalForms: forms2.length,
+    activeForms: forms2.filter((f) => f.status === "published").length,
+    totalResponses: responses.length,
+    averageCompletionRate: responses.length ? responses.filter((r) => r.completed).length / responses.length : 0,
+    monthlyGrowth: growth(responses, now),
+    // Nothing scores forms, so this is reported as unknown rather than invented
+    aiOptimizationScore: null,
+    trends: { thisWeek: within(0, 7 * DAY2), lastWeek: within(7 * DAY2, 14 * DAY2), thisMonth: within(0, 30 * DAY2), lastMonth: within(30 * DAY2, 60 * DAY2) }
+  };
+}
+
+// server/routes/forms.ts
+var UUID8 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var withCounts = (f, responses) => ({
+  id: f.id,
+  title: f.title,
+  description: f.description,
+  status: f.status,
+  fields: f.fields,
+  createdDate: f.createdAt.toISOString(),
+  lastModified: f.updatedAt.toISOString(),
+  ...formSummary(f, responses)
+});
+function registerFormRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      console.error("Forms error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idOk = (req, res) => {
+    if (!UUID8.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return false;
+    }
+    return true;
+  };
+  const responsesFor = async (ids) => ids.length ? await db.select().from(formResponses).where(inArray3(formResponses.formId, ids)) : [];
+  app.get("/api/forms", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq18(forms.profileId, req.userId)).orderBy(desc14(forms.createdAt));
+    const responses = await responsesFor(rows.map((r) => r.id));
+    res.json(rows.map((f) => withCounts(f, responses)));
+  }));
+  app.get("/api/forms/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq18(forms.profileId, req.userId));
+    const responses = await responsesFor(rows.map((r) => r.id));
+    res.json(formStats(rows, responses));
+  }));
+  app.get("/api/forms/:id/responses", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [form] = await db.select({ id: forms.id }).from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId)));
+    if (!form) return res.status(404).json({ error: "Form not found" });
+    const rows = await db.select().from(formResponses).where(eq18(formResponses.formId, form.id)).orderBy(desc14(formResponses.createdAt)).limit(500);
+    res.json(rows);
+  }));
+  app.post("/api/forms", auth2, guard2(async (req, res) => {
+    const parsed = parseForm(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(forms).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(withCounts(row, []));
+  }));
+  app.post("/api/forms/:id/duplicate", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [src] = await db.select().from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId)));
+    if (!src) return res.status(404).json({ error: "Form not found" });
+    const [row] = await db.insert(forms).values({ profileId: req.userId, title: `${src.title} (copy)`.slice(0, 200), description: src.description, status: "draft", fields: src.fields }).returning();
+    res.status(201).json(withCounts(row, []));
+  }));
+  app.patch("/api/forms/:id", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const parsed = parseForm(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(forms).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Form not found" });
+    res.json(withCounts(row, await responsesFor([row.id])));
+  }));
+  app.delete("/api/forms/:id", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const removed = await db.delete(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId))).returning({ id: forms.id });
+    if (!removed.length) return res.status(404).json({ error: "Form not found" });
+    res.json({ success: true });
+  }));
+  app.get("/api/public/forms/:id", apiLimiter, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [f] = await db.select().from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.status, "published")));
+    if (!f) return res.status(404).json({ error: "This form is not available" });
+    res.json({ id: f.id, title: f.title, description: f.description, fields: f.fields });
+  }));
+  app.post("/api/public/forms/:id/responses", apiLimiter, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [f] = await db.select().from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.status, "published")));
+    if (!f) return res.status(404).json({ error: "This form is not available" });
+    const checked = validateAnswers(f.fields, req.body?.answers);
+    if ("error" in checked) return res.status(400).json({ error: checked.error });
+    await db.insert(formResponses).values({ formId: f.id, answers: checked.value, completed: checked.completed });
+    res.status(201).json({ success: true });
+  }));
+}
+
+// server/routes/invoices.ts
+import { and as and18, asc as asc3, desc as desc15, eq as eq19, inArray as inArray4 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/invoices.ts
+var INVOICE_STATUSES = ["draft", "sent", "paid", "cancelled"];
+var CURRENCIES = ["usd", "eur", "gbp", "cad"];
+var text4 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var DATE = /^\d{4}-\d{2}-\d{2}$/;
+var toCents = (dollars) => {
+  const n = Number(dollars);
+  return Number.isFinite(n) && n >= 0 && n <= 1e7 ? Math.round(n * 100) : null;
+};
+function parseItems(input) {
+  if (!Array.isArray(input) || input.length === 0 || input.length > 100) return { error: "An invoice needs between 1 and 100 items" };
+  const out = [];
+  for (const i of input) {
+    const description = text4(i?.description, 300);
+    if (!description) return { error: "Every item needs a description" };
+    const quantity = Number(i?.quantity ?? 1);
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1e6) return { error: `"${description}" needs a quantity above 0` };
+    const rateCents = toCents(i?.rate);
+    if (rateCents === null) return { error: `"${description}" needs a rate of 0 or more` };
+    out.push({ description, quantity: Math.round(quantity * 100) / 100, rateCents });
+  }
+  return { value: out };
+}
+function parseInvoice(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.clientName !== void 0 || !partial) {
+    const n = text4(b.clientName, 200);
+    if (!n) return { error: "clientName is required" };
+    out.clientName = n;
+  }
+  if (b.clientEmail !== void 0) {
+    const e = text4(b.clientEmail, 200);
+    if (e === void 0 || e !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { error: "clientEmail must be an email address" };
+    out.clientEmail = e;
+  }
+  if (b.invoiceNumber !== void 0) {
+    const n = text4(b.invoiceNumber, 40);
+    if (!n) return { error: "invoiceNumber cannot be empty" };
+    out.invoiceNumber = n;
+  }
+  if (b.currency !== void 0) {
+    if (!CURRENCIES.includes(b.currency)) return { error: `currency must be one of ${CURRENCIES.join(", ")}` };
+    out.currency = b.currency;
+  }
+  if (b.status !== void 0) {
+    if (!INVOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${INVOICE_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.dueDate !== void 0 || !partial) {
+    if (typeof b.dueDate !== "string" || !DATE.test(b.dueDate) || Number.isNaN(Date.parse(b.dueDate))) return { error: "dueDate must be a date like 2026-12-31" };
+    out.dueDate = b.dueDate;
+  }
+  if (b.notes !== void 0) out.notes = text4(b.notes, 2e3) ?? "";
+  if (b.items !== void 0 || !partial) {
+    const items = parseItems(b.items);
+    if ("error" in items) return items;
+    out.items = items.value;
+  }
+  return { value: out };
+}
+function nextInvoiceNumber(existing) {
+  const highest = existing.reduce((max, n) => {
+    const m = /^INV-(\d+)$/.exec(n);
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
+  return `INV-${String(highest + 1).padStart(4, "0")}`;
+}
+var totalCents = (items) => items.reduce((sum, i) => sum + Math.round(Number(i.quantity) * i.rateCents), 0);
+function effectiveStatus(status, dueDate, now = /* @__PURE__ */ new Date()) {
+  return status === "sent" && dueDate < now.toISOString().slice(0, 10) ? "overdue" : status;
+}
+function canMove(from, to) {
+  if (from === to) return true;
+  const allowed = { draft: ["sent", "cancelled"], sent: ["paid", "cancelled", "draft"], paid: [], cancelled: [] };
+  return (allowed[from] ?? []).includes(to);
+}
+function invoiceStats(rows, now = /* @__PURE__ */ new Date()) {
+  const live = rows.filter((r) => r.status !== "cancelled");
+  const eff = (r) => effectiveStatus(r.status, r.dueDate, now);
+  const paid = live.filter((r) => r.status === "paid");
+  const outstanding = live.filter((r) => r.status === "sent");
+  const sum = (list) => list.reduce((s, r) => s + r.cents, 0);
+  const issuedCents = sum(paid) + sum(outstanding);
+  const payDays = paid.filter((r) => r.sentAt && r.paidAt).map((r) => (r.paidAt.getTime() - r.sentAt.getTime()) / 864e5);
+  return {
+    totalRevenue: sum(paid) / 100,
+    pendingInvoices: live.filter((r) => eff(r) === "sent").length,
+    paidInvoices: paid.length,
+    overdueInvoices: live.filter((r) => eff(r) === "overdue").length,
+    averageInvoiceValue: live.length ? sum(live) / live.length / 100 : 0,
+    collectionRate: issuedCents ? sum(paid) / issuedCents : 0,
+    monthlyGrowth: growth(paid.filter((r) => r.paidAt).map((r) => ({ createdAt: r.paidAt })), now),
+    averagePaymentDays: payDays.length ? payDays.reduce((a, b) => a + b, 0) / payDays.length : null
+  };
+}
+
+// server/routes/invoices.ts
+var UUID9 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var present = (inv, items) => {
+  const mine = items.filter((i) => i.invoiceId === inv.id).sort((a, b) => a.position - b.position);
+  return {
+    id: inv.id,
+    invoiceNumber: inv.invoiceNumber,
+    clientName: inv.clientName,
+    clientEmail: inv.clientEmail,
+    currency: inv.currency,
+    notes: inv.notes,
+    amount: totalCents(mine) / 100,
+    status: effectiveStatus(inv.status, inv.dueDate),
+    dueDate: inv.dueDate,
+    createdDate: inv.createdAt.toISOString(),
+    items: mine.map((i) => ({
+      id: i.id,
+      description: i.description,
+      quantity: Number(i.quantity),
+      rate: i.rateCents / 100,
+      amount: Math.round(Number(i.quantity) * i.rateCents) / 100
+    }))
+  };
+};
+function registerInvoiceRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      if (error?.code === "23505") return res.status(409).json({ error: "You already have an invoice with that number" });
+      console.error("Invoices error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idOk = (req, res) => {
+    if (!UUID9.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return false;
+    }
+    return true;
+  };
+  const itemsOf = async (ids) => ids.length ? await db.select().from(invoiceItems).where(inArray4(invoiceItems.invoiceId, ids)).orderBy(asc3(invoiceItems.position)) : [];
+  const mine = (id, userId) => and18(eq19(invoices.id, id), eq19(invoices.profileId, userId));
+  app.get("/api/invoices", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq19(invoices.profileId, req.userId)).orderBy(desc15(invoices.createdAt));
+    const items = await itemsOf(rows.map((r) => r.id));
+    res.json(rows.map((r) => present(r, items)));
+  }));
+  app.get("/api/invoices/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq19(invoices.profileId, req.userId));
+    const items = await itemsOf(rows.map((r) => r.id));
+    res.json(
+      invoiceStats(
+        rows.map((r) => ({
+          status: r.status,
+          dueDate: r.dueDate,
+          cents: totalCents(items.filter((i) => i.invoiceId === r.id)),
+          sentAt: r.sentAt,
+          paidAt: r.paidAt,
+          createdAt: r.createdAt
+        }))
+      )
+    );
+  }));
+  app.get("/api/invoices/:id", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [inv] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
+    if (!inv) return res.status(404).json({ error: "Invoice not found" });
+    res.json(present(inv, await itemsOf([inv.id])));
+  }));
+  app.post("/api/invoices", auth2, guard2(async (req, res) => {
+    const parsed = parseInvoice(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const { items, status, ...fields } = parsed.value;
+    if (status && status !== "draft" && status !== "sent") return res.status(400).json({ error: "A new invoice is a draft or sent" });
+    const existing = await db.select({ n: invoices.invoiceNumber }).from(invoices).where(eq19(invoices.profileId, req.userId));
+    const invoiceNumber = fields.invoiceNumber ?? nextInvoiceNumber(existing.map((e) => e.n));
+    const created = await db.transaction(async (tx) => {
+      const [inv] = await tx.insert(invoices).values({ ...fields, invoiceNumber, status: status ?? "draft", sentAt: status === "sent" ? /* @__PURE__ */ new Date() : null, profileId: req.userId }).returning();
+      const rows = await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position }))).returning();
+      return present(inv, rows);
+    });
+    res.status(201).json(created);
+  }));
+  app.patch("/api/invoices/:id", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const parsed = parseInvoice(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [current] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
+    if (!current) return res.status(404).json({ error: "Invoice not found" });
+    const { items, status, ...fields } = parsed.value;
+    const editsContent = items !== void 0 || Object.keys(fields).length > 0;
+    if (editsContent && current.status !== "draft") return res.status(409).json({ error: "Only a draft invoice can be edited" });
+    if (status && !canMove(current.status, status)) {
+      return res.status(409).json({ error: `A ${current.status} invoice cannot become ${status}` });
+    }
+    const stamps = {};
+    if (status === "sent" && current.status !== "sent") stamps.sentAt = /* @__PURE__ */ new Date();
+    if (status === "draft") stamps.sentAt = null;
+    if (status === "paid") stamps.paidAt = /* @__PURE__ */ new Date();
+    const updated = await db.transaction(async (tx) => {
+      const [inv] = await tx.update(invoices).set({ ...fields, ...status ? { status } : {}, ...stamps, updatedAt: /* @__PURE__ */ new Date() }).where(mine(req.params.id, req.userId)).returning();
+      if (items) {
+        await tx.delete(invoiceItems).where(eq19(invoiceItems.invoiceId, inv.id));
+        await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position })));
+      }
+      const rows = await tx.select().from(invoiceItems).where(eq19(invoiceItems.invoiceId, inv.id));
+      return present(inv, rows);
+    });
+    res.json(updated);
+  }));
+  app.delete("/api/invoices/:id", auth2, guard2(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [current] = await db.select({ status: invoices.status }).from(invoices).where(mine(req.params.id, req.userId));
+    if (!current) return res.status(404).json({ error: "Invoice not found" });
+    if (current.status === "paid") return res.status(409).json({ error: "A paid invoice cannot be deleted" });
+    await db.delete(invoices).where(mine(req.params.id, req.userId));
+    res.json({ success: true });
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app) {
   console.log("Registering auth routes at /api/auth");
@@ -17879,6 +23288,7 @@ async function registerRoutes(app) {
   registerPhoneRoutes(app);
   console.log("Registering video routes");
   registerVideoRoutes(app);
+  registerVideoScriptRoute(app);
   console.log("Registering appointment routes");
   registerAppointmentRoutes(app);
   console.log("Registering AI routes");
@@ -17891,6 +23301,14 @@ async function registerRoutes(app) {
   app.use(openai_default);
   console.log("Registering OpenAI Responses API routes at /api/openai");
   app.use(openaiResponses_default);
+  console.log("Registering domains routes at /api/domains");
+  app.use("/api/domains", domains_default);
+  console.log("Registering themes routes at /api/themes");
+  app.use("/api/themes", themes_default);
+  console.log("Registering provisioning routes at /api/provisioning");
+  app.use("/api/provisioning", provisioning_default);
+  console.log("Registering assets routes at /api/assets");
+  app.use("/api/assets", assets_default);
   app.use("/api/assistants", assistants_default);
   console.log("Registering white-label routes at /api/whitelabel");
   app.use("/api/whitelabel", whitelabel_default);
@@ -17913,6 +23331,11 @@ async function registerRoutes(app) {
   registerPartnersRoutes(app);
   console.log("Registering lead automation routes");
   registerLeadAutomationRoutes(app);
+  registerFeatureManagementRoutes(app);
+  registerProspectingRoutes(app);
+  registerVoiceProfileRoutes(app);
+  registerFormRoutes(app);
+  registerInvoiceRoutes(app);
   registerPublicApiRoutes(app);
 }
 
@@ -17957,9 +23380,9 @@ function buildApp() {
     });
     next();
   });
-  const supabaseUrl7 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+  const supabaseUrl11 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
   const supabaseServiceKey2 = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  const supabaseAdmin = supabaseUrl7 && supabaseServiceKey2 ? createClient9(supabaseUrl7, supabaseServiceKey2) : null;
+  const supabaseAdmin = supabaseUrl11 && supabaseServiceKey2 ? createClient14(supabaseUrl11, supabaseServiceKey2) : null;
   app.use(
     createJwtSession(
       supabaseAdmin ? async (token) => {

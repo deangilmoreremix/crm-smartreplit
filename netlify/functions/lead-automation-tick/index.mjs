@@ -44,6 +44,8 @@ __export(schema_exports, {
   features: () => features,
   fieldMetadata: () => fieldMetadata,
   fieldTypes: () => fieldTypes,
+  formResponses: () => formResponses,
+  forms: () => forms,
   insertAppointmentSchema: () => insertAppointmentSchema,
   insertCommunicationSchema: () => insertCommunicationSchema,
   insertContactSchema: () => insertContactSchema,
@@ -51,9 +53,12 @@ __export(schema_exports, {
   insertDocumentSchema: () => insertDocumentSchema,
   insertNoteSchema: () => insertNoteSchema,
   insertTaskSchema: () => insertTaskSchema,
+  invoiceItems: () => invoiceItems,
+  invoices: () => invoices,
   leadAutomationSettings: () => leadAutomationSettings,
   notes: () => notes,
   objectMetadata: () => objectMetadata,
+  packageFeatures: () => packageFeatures,
   partnerCustomers: () => partnerCustomers,
   partnerMetrics: () => partnerMetrics,
   partnerTiers: () => partnerTiers,
@@ -63,6 +68,9 @@ __export(schema_exports, {
   permissions: () => permissions,
   productTiers: () => productTiers,
   profiles: () => profiles,
+  prospectCircles: () => prospectCircles,
+  prospectStatuses: () => prospectStatuses,
+  prospects: () => prospects,
   relationMetadata: () => relationMetadata,
   resellerCreditTransactions: () => resellerCreditTransactions,
   resellerCredits: () => resellerCredits,
@@ -78,6 +86,7 @@ __export(schema_exports, {
   userAiTokens: () => userAiTokens,
   userApiKeys: () => userApiKeys,
   userCredits: () => userCredits,
+  userEntitlements: () => userEntitlements,
   userFeatures: () => userFeatures,
   userGeneratedImages: () => userGeneratedImages,
   userRoles: () => userRoles,
@@ -86,6 +95,7 @@ __export(schema_exports, {
   userWLSettings: () => userWLSettings,
   viewTypes: () => viewTypes,
   views: () => views,
+  voiceProfiles: () => voiceProfiles,
   whiteLabelPackages: () => whiteLabelPackages,
   workflowActions: () => workflowActions,
   workflowCredits: () => workflowCredits,
@@ -96,7 +106,7 @@ __export(schema_exports, {
   workflowTriggerTypes: () => workflowTriggerTypes,
   workflows: () => workflows
 });
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 var userRoles = ["super_admin", "wl_user", "regular_user"];
@@ -414,6 +424,8 @@ var userGeneratedImages = pgTable("smartcrm_user_generated_images", {
 });
 var features = pgTable("smartcrm_features", {
   id: serial("id").primaryKey(),
+  featureKey: text("feature_key").unique(),
+  dependsOn: text("depends_on").array().notNull().default(sql`'{}'::text[]`),
   name: text("name").notNull().unique(),
   description: text("description"),
   category: text("category"),
@@ -428,8 +440,26 @@ var userFeatures = pgTable("smartcrm_user_features", {
   featureId: integer("feature_id").references(() => features.id).notNull(),
   isEnabled: boolean("is_enabled").default(false),
   metadata: jsonb("metadata").default({}),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  grantedBy: uuid("granted_by"),
+  grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
+}, (t) => ({
+  userFeatureUnique: unique("smartcrm_user_features_user_feature_uidx").on(t.userId, t.featureId)
+}));
+var packageFeatures = pgTable("smartcrm_package_features", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  package: text("package").notNull(),
+  featureKey: text("feature_key").notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow()
+});
+var userEntitlements = pgTable("smartcrm_user_entitlements", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id"),
+  email: text("email").notNull(),
+  package: text("package").notNull().default("regular")
 });
 var aiFeatureDefinitions = pgTable("smartcrm_ai_feature_definitions", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -884,6 +914,91 @@ var updateNoteSchema = insertNoteSchema.partial().omit({
 var insertDocumentSchema = createInsertSchema(documents).omit({
   id: true,
   createdAt: true
+});
+var prospectStatuses = ["prospect", "contacted", "engaged", "qualified", "converted"];
+var prospectCircles = pgTable("smartcrm_prospect_circles", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+  name: text("name").notNull(),
+  industries: text("industries").array().notNull().default(sql`'{}'::text[]`),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});
+var prospects = pgTable("smartcrm_prospects", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+  circleId: uuid("circle_id").references(() => prospectCircles.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  company: text("company").notNull().default(""),
+  title: text("title").notNull().default(""),
+  location: text("location").notNull().default(""),
+  industry: text("industry").notNull().default(""),
+  connections: integer("connections").notNull().default(0),
+  engagement: decimal("engagement", { precision: 4, scale: 3 }).notNull().default("0"),
+  status: text("status").notNull().default("prospect"),
+  socialProfiles: jsonb("social_profiles").notNull().default({}),
+  lastActivityAt: timestamp("last_activity_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});
+var voiceProfiles = pgTable("smartcrm_voice_profiles", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  voiceType: text("voice_type").notNull().default("neutral"),
+  language: text("language").notNull().default("english"),
+  accent: text("accent").notNull().default("neutral"),
+  age: text("age").notNull().default("adult"),
+  personality: text("personality").notNull().default("professional"),
+  useCase: text("use_case").notNull().default("business"),
+  status: text("status").notNull().default("active"),
+  usageCount: integer("usage_count").notNull().default(0),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});
+var forms = pgTable("smartcrm_forms", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  status: text("status").notNull().default("draft"),
+  fields: jsonb("fields").notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});
+var formResponses = pgTable("smartcrm_form_responses", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  formId: uuid("form_id").references(() => forms.id, { onDelete: "cascade" }).notNull(),
+  answers: jsonb("answers").notNull().default({}),
+  completed: boolean("completed").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+});
+var invoices = pgTable("smartcrm_invoices", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+  invoiceNumber: text("invoice_number").notNull(),
+  clientName: text("client_name").notNull(),
+  clientEmail: text("client_email").notNull().default(""),
+  currency: text("currency").notNull().default("usd"),
+  status: text("status").notNull().default("draft"),
+  dueDate: date("due_date").notNull(),
+  notes: text("notes").notNull().default(""),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+}, (t) => ({
+  numberUnique: unique("smartcrm_invoices_profile_id_invoice_number_key").on(t.profileId, t.invoiceNumber)
+}));
+var invoiceItems = pgTable("smartcrm_invoice_items", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: uuid("invoice_id").references(() => invoices.id, { onDelete: "cascade" }).notNull(),
+  description: text("description").notNull(),
+  quantity: decimal("quantity", { precision: 12, scale: 2 }).notNull().default("1"),
+  rateCents: integer("rate_cents").notNull().default(0),
+  position: integer("position").notNull().default(0)
 });
 
 // server/db.ts

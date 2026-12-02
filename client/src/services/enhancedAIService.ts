@@ -1,6 +1,5 @@
 import { supabaseAIService, type AIModelConfig } from './supabaseAIService';
-import { generateAI, researchAI } from './aiGenerate';
-import { tierModel } from '@shared/aiModels';
+import { generateAI, researchAI, tierForModel } from './aiGenerate';
 
 interface GenerateContentRequest {
   prompt: string;
@@ -80,7 +79,7 @@ class EnhancedAIService {
   async generateContent(request: GenerateContentRequest): Promise<GenerateContentResponse> {
     const startTime = Date.now();
     // Model hints from callers ("...pro...") map to the advanced tier; the server picks the OpenAI model
-    const tier = request.model && /pro|sol|advanced/i.test(request.model) ? 'advanced' : 'default';
+    const tier = tierForModel(request.model);
 
     const result = await generateAI({
       prompt: request.prompt,
@@ -130,7 +129,7 @@ class EnhancedAIService {
     try {
       const response = await this.generateContent({
         prompt,
-        model: model || tierModel('default'),
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'business_analysis',
         systemInstruction:
@@ -185,7 +184,7 @@ class EnhancedAIService {
     try {
       const response = await this.generateContent({
         prompt,
-        model: model || tierModel('default'),
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'email-generation',
         systemInstruction:
@@ -239,7 +238,7 @@ Generate a professional proposal with sections for Executive Summary, Project Ov
 
       const response = await this.generateContent({
         prompt,
-        model: model || tierModel('deep'),
+        model: model || 'gpt-6.2-astra',
         temperature: 0.6,
         maxTokens: 2000,
         customerId,
@@ -281,7 +280,7 @@ Create a structured script with opening, discovery questions, value proposition,
 
       const response = await this.generateContent({
         prompt,
-        model: model || tierModel('default'),
+        model: model || 'gpt-6.2-sol',
         temperature: 0.7,
         maxTokens: 1500,
         customerId,
@@ -454,7 +453,7 @@ Provide a churn risk score (0-100) and specific recommendations to retain the cu
       // Structured Outputs: the score comes back as a number instead of being scraped from text
       const { data } = await generateAI({
         prompt,
-        tier: model && /luna/i.test(model) ? 'default' : 'advanced',
+        tier: model ? tierForModel(model) : 'advanced',
         maxTokens: 1000,
         schemaName: 'churn_risk',
         schema: {
@@ -559,7 +558,7 @@ Generate an engaging post that drives engagement and aligns with the platform's 
 
       const response = await this.generateContent({
         prompt,
-        model: model || tierModel('default'),
+        model: model || 'gpt-6.2-sol',
         temperature: 0.8,
         maxTokens: 300,
         customerId,

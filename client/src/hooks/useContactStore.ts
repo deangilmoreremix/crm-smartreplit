@@ -190,8 +190,38 @@ const readDemoEnabled = (): boolean => {
   }
 };
 
+/**
+ * POST /api/contacts/:id/enrich. Enrichment runs as a background job (web search): repeat the request
+ * with the returned responseId every 2 s until it finishes. A 3-minute deadline aborts any request
+ * still in flight.
+ */
+export async function fetchContactEnrichment(id: string): Promise<{ response: Response; result: any }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 180_000);
+  try {
+    let responseId: string | undefined;
+    for (;;) {
+      const response = await fetch(`/api/contacts/${id}/enrich`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        signal: controller.signal,
+        ...(responseId ? { body: JSON.stringify({ responseId }) } : {}),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.status !== 202 || !result.pending) return { response, result };
+      responseId = result.responseId;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (controller.signal.aborted) throw new Error('Enrichment timed out. Please try again.');
+    }
+  } catch (error: any) {
+    if (error?.name === 'AbortError') throw new Error('Enrichment timed out. Please try again.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-// Create sample contacts with enhanced data
 export const useContactStore = create<ContactStore>((set, get) => ({
   contacts: readDemoEnabled() ? { ...SAMPLE_CONTACTS } : {},
   demoEnabled: readDemoEnabled(),
@@ -554,12 +584,7 @@ export const useContactStore = create<ContactStore>((set, get) => ({
 
   enrichContact: async (id: string) => {
     try {
-      const response = await fetch(`/api/contacts/${id}/enrich`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-      });
-      const result = await response.json().catch(() => ({}));
+      const { response, result } = await fetchContactEnrichment(id);
       if (!response.ok || !result.data) {
         throw new Error(result.message || result.error || `Enrichment failed (${response.status})`);
       }

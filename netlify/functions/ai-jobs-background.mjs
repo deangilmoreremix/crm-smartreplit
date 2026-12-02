@@ -6,10 +6,10 @@ import OpenAI from "openai";
 
 // shared/aiModels.ts
 var MODEL_TIERS = {
-  fast: "gpt-6-luna",
-  default: "gpt-6.1-terra",
-  deep: "gpt-6.1-sol",
-  max: "gpt-6-astra"
+  fast: "gpt-6.2-sol",
+  default: "gpt-6.2-sol",
+  deep: "gpt-6.2-astra",
+  max: "gpt-6.2-astra"
 };
 var DEFAULT_MODEL = MODEL_TIERS.default;
 var ENV_NAMES = {
@@ -28,7 +28,7 @@ function resolveModel(tierOrModel, env = defaultEnv()) {
   return tierOrModel;
 }
 function modelSupportsNoReasoning(model) {
-  return !/^gpt-6(\.1)?-(astra|sol)/.test(model) || model === "gpt-6-sol";
+  return !/^gpt-6(\.\d+)?-(astra|sol)/.test(model);
 }
 function normalizeEffort(model, effort) {
   if (!effort) return void 0;

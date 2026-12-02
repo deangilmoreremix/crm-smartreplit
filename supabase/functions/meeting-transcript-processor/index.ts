@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { respondText, getUserOpenAIKey } from '../_shared/openai.ts';
+import { getUserOpenAIKey } from '../_shared/openai.ts';
+import { DEFAULT_MODEL } from '../_shared/userOpenAI.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -44,13 +45,19 @@ async function getUserFromToken(token: string) {
 
 async function processTranscriptWithOpenAI(
   transcript: string,
-  userKey: { apiKey?: string; model?: string }
+  apiKey: string
 ): Promise<ProcessedTranscript> {
-  const { text: outputText } = await respondText({
-    model: userKey.model || 'fast',
-    apiKey: userKey.apiKey,
-    effort: 'none',
-    input: `You are an AI assistant that analyzes meeting transcripts and extracts key information. 
+  const response = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: DEFAULT_MODEL,
+      store: false,
+      text: { format: { type: 'json_object' } },
+      input: `You are an AI assistant that analyzes meeting transcripts and extracts key information. 
 Analyze the following meeting transcript and provide a structured summary.
 
 Transcript:
@@ -64,10 +71,46 @@ Provide a JSON response with the following structure:
   "sentiment": "positive/neutral/negative",
   "topics": ["topic1", "topic2", "topic3"]
 }`,
+    }),
   });
 
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(`OpenAI API error: ${error}`);
+  }
+
+  const result = await response.json();
+
   try {
-    const parsed = JSON.parse(outputText);
+    let outputText = '';
+    if (result.output && result.output.length > 0) {
+      for (const output of result.output) {
+        if (output.type === 'message' && output.content) {
+          for (const content of output.content) {
+            if (content.type === 'output_text') {
+              outputText = content.text || '';
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    if (!outputText && result.choices && result.choices[0]) {
+      outputText = result.choices[0].message?.content || '';
+    }
+
+    // No text (for example a refusal): fail rather than parse the response envelope as an empty analysis
+    if (!outputText) throw new Error('The AI returned no analysis');
+
+    let parsed: any;
+    try {
+      parsed = JSON.parse(outputText);
+    } catch {
+      const match = outputText.match(/\{[\s\S]*\}/);
+      parsed = match ? JSON.parse(match[0]) : null;
+    }
+    if (!parsed) throw new Error('The AI returned an unreadable response');
     return {
       summary: parsed.summary || '',
       key_points: parsed.key_points || [],
@@ -76,13 +119,7 @@ Provide a JSON response with the following structure:
       topics: parsed.topics || [],
     };
   } catch (e) {
-    return {
-      summary: outputText || 'Transcript processed',
-      key_points: [],
-      action_items: [],
-      sentiment: 'neutral',
-      topics: [],
-    };
+    throw new Error(`Meeting analysis failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -136,8 +173,9 @@ async function handleTranscriptProcessing(
   userId: string
 ) {
   const userKey = await getUserOpenAIKey(supabase, userId);
-  
-  const processed = await processTranscriptWithOpenAI(payload.transcript, userKey);
+  if (!userKey.apiKey) throw new Error('OpenAI API key not configured');
+
+  const processed = await processTranscriptWithOpenAI(payload.transcript, userKey.apiKey);
   
   const activity = await createContactActivity(supabase, payload, processed, userId);
   

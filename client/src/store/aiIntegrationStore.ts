@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { generateAI } from '../services/aiGenerate';
-import { useContactStore } from '../hooks/useContactStore';
+import { generateAI, tierForModel } from '../services/aiGenerate';
+import { useContactStore, fetchContactEnrichment } from '../hooks/useContactStore';
 import { useDealStore } from './dealStore';
 import { devtools } from 'zustand/middleware';
 import { DEFAULT_MODEL } from '@shared/aiModels';
@@ -539,8 +539,7 @@ Context: ${JSON.stringify(context)}`,
             throw new Error(`Enrichment for ${request.entityType} records is not available yet`);
           }
           // Real enrichment: the server researches the contact with web search
-          const response = await fetch(`/api/contacts/${request.entityId}/enrich`, { method: 'POST' });
-          const body = await response.json().catch(() => ({}));
+          const { response, result: body } = await fetchContactEnrichment(request.entityId);
           if (!response.ok || !body.data) {
             throw new Error(body.message || body.error || `Enrichment failed (${response.status})`);
           }
@@ -630,7 +629,7 @@ Context: ${JSON.stringify(context)}`,
 
         const result = await generateAI({
           prompt,
-          tier: /sol|advanced/i.test(`${model.id} ${model.name}`) ? 'advanced' : 'default',
+          tier: tierForModel(model.id),
         });
         return result.content;
       },

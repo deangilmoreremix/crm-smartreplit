@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -38,10 +38,10 @@ interface EntitlementProviderProps {
 export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ children }) => {
   const [entitlement, setEntitlement] = useState<UserEntitlement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  // Email the current `entitlement` state was resolved for. Until it matches the signed-in user we are
-  // still "loading" even if `isLoading` is momentarily false (the fetch effect runs after the render in
-  // which the user first appears, and ProtectedRoute would otherwise redirect to /upgrade in that gap).
-  const [resolvedEmail, setResolvedEmail] = useState<string | null>(null);
+  // Email the current entitlement was loaded for. Until it matches the signed-in user, report loading:
+  // otherwise route guards see "not loading, no entitlement" for one render after sign-in / page load
+  // and redirect to /upgrade before the fetch starts.
+  const [loadedForEmail, setLoadedForEmail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { user, isAuthenticated } = useAuth();
 
@@ -87,27 +87,35 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
     []
   );
 
+  const latestRequest = useRef(0);
+
   /**
    * Fetch entitlements for the current user's email
    */
   const fetchEntitlement = useCallback(async () => {
+    // A slower fetch for a previous user must not overwrite the current user's state
+    const requestId = ++latestRequest.current;
+    const isCurrent = () => latestRequest.current === requestId;
+    const applyEntitlement = (value: UserEntitlement | null) => isCurrent() && setEntitlement(value);
+    const applyError = (value: string | null) => isCurrent() && setError(value);
+    const applyLoading = (value: boolean) => isCurrent() && setIsLoading(value);
+
     if (!user) {
-      setEntitlement(null);
-      setIsLoading(false);
-      return;
+      applyEntitlement(null);
+      applyLoading(false);
+      return isCurrent();
     }
 
     // No Supabase configured → fall back to metadata (e.g. local/dev)
     if (!isSupabaseConfigured()) {
-      setIsLoading(false);
-      setEntitlement(deriveEntitlementFromUser(user));
-      setResolvedEmail(user.email ?? null);
-      return;
+      applyLoading(false);
+      applyEntitlement(deriveEntitlementFromUser(user));
+      return isCurrent();
     }
 
     try {
-      setIsLoading(true);
-      setError(null);
+      applyLoading(true);
+      applyError(null);
 
       const { data, error: fetchError } = await supabase
         .from('smartcrm_user_entitlements')
@@ -122,8 +130,8 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
           const derived = deriveEntitlementFromUser(user);
           if (derived) {
             console.log('Super admin detected from metadata — granting full access.');
-            setEntitlement(derived);
-            return;
+            applyEntitlement(derived);
+            return isCurrent();
           }
 
           console.log('No entitlement found for user, creating default regular package...');
@@ -146,24 +154,24 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
             // Table may not exist yet — fall back to metadata so admins still work
             const fallback = deriveEntitlementFromUser(user);
             if (fallback) {
-              setEntitlement(fallback);
-              return;
+              applyEntitlement(fallback);
+              return isCurrent();
             }
             throw new Error(`Failed to create entitlement: ${insertError.message}`);
           }
 
-          setEntitlement(newEntitlement);
+          applyEntitlement(newEntitlement);
         } else {
           // Any other error (e.g. table missing) → fall back to metadata
           const derived = deriveEntitlementFromUser(user);
           if (derived) {
-            setEntitlement(derived);
-            return;
+            applyEntitlement(derived);
+            return isCurrent();
           }
           throw fetchError;
         }
       } else {
-        setEntitlement(data);
+        applyEntitlement(data);
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch entitlement';
@@ -172,16 +180,16 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
       // Don't lock the admin out — try metadata one last time
       const derived = deriveEntitlementFromUser(user);
       if (derived) {
-        setEntitlement(derived);
-        setError(null);
+        applyEntitlement(derived);
+        applyError(null);
       } else {
-        setError(errorMessage);
-        setEntitlement(null);
+        applyError(errorMessage);
+        applyEntitlement(null);
       }
     } finally {
-      setIsLoading(false);
-      setResolvedEmail(user.email ?? null);
+      applyLoading(false);
     }
+    return isCurrent();
   }, [user, isSupabaseConfigured, deriveEntitlementFromUser]);
 
   /**
@@ -194,10 +202,13 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
   // Fetch entitlement when user changes
   useEffect(() => {
     if (user?.email) {
-      fetchEntitlement();
+      const email = user.email;
+      fetchEntitlement().then((current) => current && setLoadedForEmail(email));
     } else {
+      latestRequest.current++; // ignore any fetch still running for the signed-out user
       setEntitlement(null);
       setIsLoading(false);
+      setLoadedForEmail(null);
     }
   }, [user, fetchEntitlement]);
 
@@ -235,7 +246,7 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
 
   const value: EntitlementContextType = {
     entitlement,
-    isLoading: isLoading || (!!user?.email && resolvedEmail !== user.email),
+    isLoading: isLoading || Boolean(user?.email && loadedForEmail !== user.email),
     error,
     hasFeature,
     canAccess,
