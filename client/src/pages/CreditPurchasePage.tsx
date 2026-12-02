@@ -58,9 +58,10 @@ const CreditPurchasePage: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         // Transform and enhance the packages with generous offerings
-        const enhancedPackages: CreditPackage[] = data.packages.map((pkg: any) => ({
+        const enhancedPackages: CreditPackage[] = (data.packages ?? []).map((pkg: any) => ({
           ...pkg,
-          bonusCredits: Math.floor(pkg.credits * 0.25), // 25% bonus
+          // The server decides (and grants) the bonus; 25% is the fallback for an older server
+          bonusCredits: pkg.bonusCredits ?? Math.floor(pkg.credits * 0.25),
           features: [
             `${pkg.credits + (pkg.bonusCredits || 0)} AI Credits Total`,
             ...(pkg.bonusCredits ? [`${pkg.bonusCredits} Bonus Credits Included`] : []),
@@ -181,6 +182,11 @@ const CreditPurchasePage: React.FC = () => {
 
         {/* Credit Packages */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {packages.length === 0 && (
+            <p className="col-span-full text-center text-gray-600">
+              No credit packages are available yet. Please check back soon.
+            </p>
+          )}
           {packages.map((pkg) => (
             <Card
               key={pkg.id}
