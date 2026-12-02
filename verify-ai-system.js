@@ -1,77 +1,41 @@
 #!/usr/bin/env node
 
-// Simple test to verify AI system components are working
-console.log('🧪 Verifying AI System Components...\n');
-
-// Check if AI proxy function exists
+// Checks that the AI pieces a deploy needs are built and wired. Run after `npm run build`:
+//   node verify-ai-system.js
+// AI runs on each user's own OpenAI key (Settings → API Keys); no server or VITE_ key is needed.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const root = path.dirname(fileURLToPath(import.meta.url));
+let failed = false;
 
-try {
-  const proxyPath = path.join(__dirname, 'netlify/functions/ai-proxy.js');
-  if (fs.existsSync(proxyPath)) {
-    console.log('✅ AI proxy function exists');
-
-    // Check if it has the dynamic environment variable reference
-    const content = fs.readFileSync(proxyPath, 'utf8');
-    if (content.includes('SMARTCRM_${provider.toUpperCase()}_API_KEY')) {
-      console.log('✅ AI proxy function has dynamic environment variable lookup');
-    } else {
-      console.log('❌ AI proxy function missing environment variable lookup');
-    }
-  } else {
-    console.log('❌ AI proxy function not found');
-  }
-} catch (error) {
-  console.log('❌ Error checking AI proxy function:', error.message);
+function check(label, ok) {
+  console.log(`${ok ? '✅' : '❌'} ${label}`);
+  if (!ok) failed = true;
 }
 
-// Check if client build exists
-try {
-  const clientIndex = path.join(__dirname, 'server/public/index.html');
-  if (fs.existsSync(clientIndex)) {
-    console.log('✅ Client build exists');
-
-    const content = fs.readFileSync(clientIndex, 'utf8');
-    if (content.includes('AI Provider Settings')) {
-      console.log('✅ Client includes AI provider settings reference');
-    }
-  } else {
-    console.log('❌ Client build not found');
+const read = (file) => {
+  try {
+    return fs.readFileSync(path.join(root, file), 'utf8');
+  } catch {
+    return '';
   }
-} catch (error) {
-  console.log('❌ Error checking client build:', error.message);
-}
+};
 
-// Check if MF apps have AI integration
-try {
-  const contactsService = path.join(
-    __dirname,
-    'apps/contacts/src/services/centralizedAIService.ts'
-  );
-  if (fs.existsSync(contactsService)) {
-    console.log('✅ Contacts app has centralized AI service');
+console.log('🧪 Verifying AI system components...\n');
 
-    const content = fs.readFileSync(contactsService, 'utf8');
-    if (content.includes('hasConfiguredKeys')) {
-      console.log('✅ AI service includes key validation');
-    }
-  } else {
-    console.log('❌ Contacts AI service not found');
-  }
-} catch (error) {
-  console.log('❌ Error checking MF apps:', error.message);
-}
+const api = read('netlify/functions/api/index.mjs');
+check('API function bundle exists (netlify/functions/api/index.mjs)', api.length > 0);
+check('API bundle includes the Responses API route (/api/ai/generate)', api.includes('/api/ai/generate'));
+check('API bundle includes GPT Image 2.6 (/api/ai/image)', api.includes('/api/ai/image'));
 
-console.log('\n🎯 System Status: Ready for deployment with user-provided API keys!');
-console.log('\n📋 Deployment Checklist:');
-console.log('✅ AI proxy function built');
-console.log('✅ Client with AI settings UI built');
-console.log('✅ MF apps integrated with AI system');
-console.log('🔄 Add SMARTCRM_OPENROUTER_API_KEY to Netlify environment');
-console.log('🚀 Deploy to Netlify');
-console.log('🧪 Test AI features with user API key');
+const stream = read('netlify/functions/ai-stream/index.mjs');
+check('Streaming chat function exists (netlify/functions/ai-stream/index.mjs)', stream.length > 0);
+check('Streaming function is routed at /api/ai/stream', stream.includes('/api/ai/stream'));
+
+check('Client build exists (server/public/index.html)', read('server/public/index.html').length > 0);
+check('No browser-exposed OpenAI key in client/.env.example', !read('client/.env.example').includes('VITE_OPENAI_API_KEY'));
+
+console.log(failed ? '\n❌ Some AI checks failed. Run `npm run build` and try again.' : '\n🎯 AI system ready to deploy.');
+process.exit(failed ? 1 : 0);

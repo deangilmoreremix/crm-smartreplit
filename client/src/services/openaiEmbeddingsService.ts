@@ -1,3 +1,28 @@
+const EMBEDDING_MODEL = 'text-embedding-3-small';
+const BATCH_SIZE = 256; // the server's per-request limit
+
+// Vectors already fetched in this session, keyed by the exact text, so repeat searches don't re-embed
+const embeddingCache = new Map<string, number[]>();
+
+/** Embeds many texts with one request per 256 (instead of one per text), reusing cached vectors. */
+async function createEmbeddings(texts: string[]): Promise<number[][]> {
+  const missing = Array.from(new Set(texts.filter((t) => !embeddingCache.has(t))));
+  for (let i = 0; i < missing.length; i += BATCH_SIZE) {
+    const chunk = missing.slice(i, i + BATCH_SIZE);
+    const response = await fetch('/api/openai/embeddings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts: chunk, model: EMBEDDING_MODEL }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(data.embeddings)) {
+      throw new Error(data.message || data.error || `API error: ${response.statusText}`);
+    }
+    chunk.forEach((text, index) => embeddingCache.set(text, data.embeddings[index]));
+  }
+  return texts.map((t) => embeddingCache.get(t)!);
+}
+
 export const useOpenAIEmbeddings = () => {
   const createEmbedding = async (text: string) => {
     try {
@@ -27,7 +52,7 @@ export const useOpenAIEmbeddings = () => {
     try {
       // Create embeddings for query and documents
       const queryEmbedding = await createEmbedding(query);
-      const documentEmbeddings = await Promise.all(documents.map((doc) => createEmbedding(doc)));
+      const documentEmbeddings = await createEmbeddings(documents);
 
       // Calculate cosine similarity
       const similarities = documentEmbeddings.map((docEmb, index) => {
@@ -43,39 +68,20 @@ export const useOpenAIEmbeddings = () => {
   };
 
   const createContactEmbeddings = async (contacts: any[]) => {
-    const embeddings = [];
-    for (const contact of contacts) {
-      try {
-        const text = `${contact.name} ${contact.email} ${contact.company} ${contact.position} ${contact.notes || ''} ${contact.industry || ''} ${contact.location || ''}`;
-        const embedding = await createEmbedding(text);
-        embeddings.push({
-          contactId: contact.id,
-          embedding,
-        });
-      } catch (error) {
-        console.warn(`Failed to create embedding for contact ${contact.id}:`, error);
-        // Continue with other contacts
-      }
-    }
-    return embeddings;
+    const texts = contacts.map(
+      (contact) =>
+        `${contact.name} ${contact.email} ${contact.company} ${contact.position} ${contact.notes || ''} ${contact.industry || ''} ${contact.location || ''}`
+    );
+    const vectors = await createEmbeddings(texts);
+    return contacts.map((contact, i) => ({ contactId: contact.id, embedding: vectors[i] }));
   };
 
   const createDealEmbeddings = async (deals: any[]) => {
-    const embeddings = [];
-    for (const deal of deals) {
-      try {
-        const text = `${deal.title} ${deal.company} ${deal.contact} ${deal.stage} ${deal.priority} ${deal.value}`;
-        const embedding = await createEmbedding(text);
-        embeddings.push({
-          dealId: deal.id,
-          embedding,
-        });
-      } catch (error) {
-        console.warn(`Failed to create embedding for deal ${deal.id}:`, error);
-        // Continue with other deals
-      }
-    }
-    return embeddings;
+    const texts = deals.map(
+      (deal) => `${deal.title} ${deal.company} ${deal.contact} ${deal.stage} ${deal.priority} ${deal.value}`
+    );
+    const vectors = await createEmbeddings(texts);
+    return deals.map((deal, i) => ({ dealId: deal.id, embedding: vectors[i] }));
   };
 
   const searchContacts = async (query: string, contactEmbeddings: any[], contactsById: any) => {

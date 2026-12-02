@@ -10,7 +10,9 @@ import {
   BarChart3,
   Sparkles,
   Zap,
+  RefreshCw,
 } from 'lucide-react';
+import { hashInput } from '../../lib/aiResultCache';
 import { gpt5Service } from '../../services/gpt5Service';
 import { useDealStore } from '../../store/dealStore';
 import { useContactStore } from '../../store/contactStore';
@@ -62,7 +64,7 @@ const GPT5SmartKPICards: React.FC = () => {
     };
   }, [deals, contacts]);
 
-  const calculateSmartMetrics = async () => {
+  const calculateSmartMetrics = async (refresh = false) => {
     const {
       dealsArray,
       contactsArray,
@@ -139,7 +141,10 @@ const GPT5SmartKPICards: React.FC = () => {
           current_win_rate: winRate,
           current_deals: dealsArray.length,
           active_contacts: contactsArray.length,
-        }
+        },
+        [],
+        [],
+        { refresh } // results for the same numbers are cached for 30 minutes
       );
 
       // Insights come only from the AI response (none are made up)
@@ -159,12 +164,20 @@ const GPT5SmartKPICards: React.FC = () => {
     }
   };
 
+  // Re-run only when the numbers change, not on every store update
+  const metricsSignature = hashInput([
+    baseMetrics.totalPipelineValue,
+    baseMetrics.winRate,
+    baseMetrics.dealsArray.length,
+    baseMetrics.contactsArray.length,
+  ]);
   useEffect(() => {
     if (Object.keys(deals).length > 0) {
-      const timer = setTimeout(calculateSmartMetrics, 1500);
+      const timer = setTimeout(() => calculateSmartMetrics(), 1500);
       return () => clearTimeout(timer);
     }
-  }, [deals, contacts]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metricsSignature]);
 
   if (metrics.length === 0) {
     return (
@@ -224,6 +237,19 @@ const GPT5SmartKPICards: React.FC = () => {
             Updated: {lastUpdate}
           </span>
         )}
+
+        <button
+          type="button"
+          onClick={() => calculateSmartMetrics(true)}
+          disabled={isAnalyzing || Object.keys(deals).length === 0}
+          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium disabled:opacity-50 ${
+            isDark ? 'bg-white/10 text-gray-200 hover:bg-white/20' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+          }`}
+          aria-label="Refresh KPI insights"
+        >
+          <RefreshCw className="h-3 w-3" />
+          Refresh
+        </button>
       </div>
 
       {/* Smart KPI Cards */}

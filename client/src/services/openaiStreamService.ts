@@ -1,28 +1,73 @@
 import { generateAI, tierForModel } from './aiGenerate';
 
-// Chat goes through the server (POST /api/ai/generate) with the user's own OpenAI key. It previously
-// streamed from api.openai.com in the browser with a key nothing ever set. The server response is not
-// streamed: the full reply is delivered as a single chunk/token.
+type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string };
+
+/**
+ * Streams a chat reply from POST /api/ai/stream (the user's own OpenAI key; a Netlify streaming function in
+ * production). Calls onDelta for each piece of text and returns the full reply. If the stream fails before
+ * any text arrives, it falls back to a single non-streamed request (POST /api/ai/generate).
+ */
+export async function streamAI(
+  messages: ChatMessage[],
+  onDelta: (text: string) => void,
+  options: { model?: string; maxTokens?: number } = {}
+): Promise<string> {
+  const tier = tierForModel(options.model);
+  let full = '';
+  try {
+    const response = await fetch('/api/ai/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify({ messages, tier, maxTokens: options.maxTokens }),
+    });
+    if (!response.ok || !response.body) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || body.message || `AI stream failed (${response.status})`);
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split('\n\n');
+      buffer = frames.pop() ?? '';
+      for (const frame of frames) {
+        const data = frame.replace(/^data: ?/, '').trim();
+        if (!data || data === '[DONE]') continue;
+        const event = JSON.parse(data);
+        if (event.error) throw new Error(event.error);
+        if (event.content) {
+          full += event.content;
+          onDelta(event.content);
+        }
+      }
+    }
+    return full;
+  } catch (error) {
+    if (full) throw error; // part of the reply was already shown
+    const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
+    const prompt = messages
+      .filter((m) => m.role !== 'system')
+      .map((m) => `${m.role}: ${m.content}`)
+      .join('\n\n');
+    const { content } = await generateAI({ prompt, system: system || undefined, tier, maxTokens: options.maxTokens });
+    if (content) onDelta(content);
+    return content;
+  }
+}
 
 export const useOpenAIStream = () => {
   const streamChat = async (
-    messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
+    messages: ChatMessage[],
     onChunk: (chunk: string) => void,
     onComplete: () => void,
     onError: (error: Error) => void,
     model: string = 'gpt-6.2-sol'
   ) => {
     try {
-      const system = messages
-        .filter((m) => m.role === 'system')
-        .map((m) => m.content)
-        .join('\n\n');
-      const prompt = messages
-        .filter((m) => m.role !== 'system')
-        .map((m) => `${m.role}: ${m.content}`)
-        .join('\n\n');
-      const { content } = await generateAI({ prompt, system: system || undefined, tier: tierForModel(model), maxTokens: 1000 });
-      if (content) onChunk(content);
+      await streamAI(messages, onChunk, { model, maxTokens: 1000 });
       onComplete();
     } catch (error) {
       onError(error as Error);
@@ -34,16 +79,15 @@ export const useOpenAIStream = () => {
     systemPrompt: string,
     onToken: (token: string) => void,
     model: string = 'gpt-6.2-sol'
-  ): Promise<string> => {
-    const { content } = await generateAI({
-      prompt: userMessage,
-      system: systemPrompt,
-      tier: tierForModel(model),
-      maxTokens: 2000,
-    });
-    if (content) onToken(content);
-    return content;
-  };
+  ): Promise<string> =>
+    streamAI(
+      [
+        ...(systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : []),
+        { role: 'user', content: userMessage },
+      ],
+      onToken,
+      { model, maxTokens: 2000 }
+    );
 
   return { streamChat, streamChatCompletion };
 };

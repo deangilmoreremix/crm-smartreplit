@@ -1,7 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { KanbanBoard, KanbanCard, ViewSwitcher, FilterBuilder } from '../../twenty-integration';
 import { useContactStore } from '../../hooks/useContactStore';
 import { applyFilters, type FilterCondition } from './applyFilters';
+import { Eye, TrendingUp } from 'lucide-react';
+import ProfessionalContactModal from '../contacts/ProfessionalContactModal';
+import { useToast } from '../../hooks/use-toast';
+import type { Contact } from '../../types/contact';
 
 type BoardView = 'table' | 'kanban' | 'calendar';
 
@@ -17,7 +21,62 @@ const FIELDS = [
 
 /** Twenty-style board for contacts: filters + table/kanban views over the local contact store. */
 const ContactsBoard: React.FC = () => {
-  const { contacts, updateContact } = useContactStore();
+  const { contacts, updateContact, enrichContact, fetchContacts } = useContactStore();
+
+  // A direct visit to /contacts doesn't pass through the dashboard, which is what normally loads contacts
+  useEffect(() => {
+    if (Object.keys(useContactStore.getState().contacts).length === 0) fetchContacts();
+  }, [fetchContacts]);
+  const { toast } = useToast();
+  const [openContact, setOpenContact] = useState<Contact | null>(null);
+  const [enrichingId, setEnrichingId] = useState<string | null>(null);
+
+  const enrich = async (contact: Contact) => {
+    setEnrichingId(contact.id);
+    try {
+      await enrichContact(contact.id);
+      toast({ title: 'Contact enriched', description: `New details were added to ${contact.name}.` });
+    } catch (error) {
+      toast({
+        title: 'Enrichment failed',
+        description: error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setEnrichingId(null);
+    }
+  };
+
+  // Open (details, AI analysis, edit) and Enrich buttons for one contact
+  const contactActions = (contact: Contact) => (
+    <div className="flex gap-1">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpenContact(contact);
+        }}
+        className="inline-flex items-center rounded px-2 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100"
+        aria-label={`Open ${contact.name}`}
+      >
+        <Eye size={12} className="mr-1" />
+        Open
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          enrich(contact);
+        }}
+        disabled={enrichingId === contact.id}
+        className="inline-flex items-center rounded px-2 py-1 text-xs font-medium text-green-700 bg-green-50 hover:bg-green-100 disabled:opacity-50"
+        aria-label={`Enrich ${contact.name}`}
+      >
+        <TrendingUp size={12} className="mr-1" />
+        {enrichingId === contact.id ? 'Enriching…' : 'Enrich'}
+      </button>
+    </div>
+  );
   const [view, setView] = useState<BoardView>('kanban');
   const [conditions, setConditions] = useState<FilterCondition[]>([]);
 
@@ -69,7 +128,12 @@ const ContactsBoard: React.FC = () => {
             <KanbanCard
               title={card.title}
               subtitle={[card.data.title, card.data.company].filter(Boolean).join(' · ')}
-              footer={statusSelect(card.id, card.data.status)}
+              footer={
+                <div className="space-y-2">
+                  {statusSelect(card.id, card.data.status)}
+                  {contactActions(card.data as Contact)}
+                </div>
+              }
             />
           )}
         />
@@ -82,6 +146,7 @@ const ContactsBoard: React.FC = () => {
                   {field.label}
                 </th>
               ))}
+              <th className="px-3 py-2 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -92,11 +157,19 @@ const ContactsBoard: React.FC = () => {
                 <td className="px-3 py-2">{row.email}</td>
                 <td className="px-3 py-2">{statusSelect(row.id, row.status)}</td>
                 <td className="px-3 py-2 capitalize">{row.interestLevel}</td>
+                <td className="px-3 py-2">{contactActions(row as Contact)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+
+      <ProfessionalContactModal
+        isOpen={!!openContact}
+        onClose={() => setOpenContact(null)}
+        contact={openContact || undefined}
+        mode="view"
+      />
     </div>
   );
 };

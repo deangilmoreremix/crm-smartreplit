@@ -12,12 +12,22 @@ const CustomerLeadManagement: React.FC = () => {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [contactModalMode, setContactModalMode] = useState<'view' | 'edit' | 'create'>('view');
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const handleContactClick = (contact: Contact) => {
     setSelectedContact(contact);
     setContactModalMode('view');
+    setIsModalOpen(true);
+  };
+
+  const handleAddContact = () => {
+    setSelectedContact(null);
+    setContactModalMode('create');
+    setIsModalOpen(true);
   };
 
   const handleCloseContactModal = () => {
+    setIsModalOpen(false);
     setSelectedContact(null);
   };
 
@@ -39,6 +49,7 @@ const CustomerLeadManagement: React.FC = () => {
         </div>
 
         <button
+          onClick={handleAddContact}
           className={`flex items-center space-x-2 px-4 py-2 ${
             isDark
               ? 'bg-blue-500/20 text-blue-400 hover:bg-blue-500/30'
@@ -53,7 +64,7 @@ const CustomerLeadManagement: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* Contact Cards / Leads Section - takes 2 columns */}
         <div className="lg:col-span-2">
-          <NewLeadsSection onContactClick={handleContactClick} />
+          <NewLeadsSection onContactClick={handleContactClick} onAddContact={handleAddContact} />
         </div>
 
         {/* Customer Profile */}
@@ -64,12 +75,12 @@ const CustomerLeadManagement: React.FC = () => {
 
       {/* Full Leads Section as fallback/alternative */}
       <div className="mb-8 hidden">
-        <LeadsSection onContactClick={handleContactClick} />
+        <LeadsSection onContactClick={handleContactClick} onAddContact={handleAddContact} />
       </div>
 
       {/* Contact Modal */}
       <ProfessionalContactModal
-        isOpen={!!selectedContact}
+        isOpen={isModalOpen}
         onClose={handleCloseContactModal}
         contact={selectedContact || undefined}
         mode={contactModalMode}

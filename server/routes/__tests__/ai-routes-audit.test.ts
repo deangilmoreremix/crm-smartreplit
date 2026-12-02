@@ -76,4 +76,30 @@ describe('AI routes (audit fixes)', () => {
     expect(res.body).toMatchObject({ success: true, model: 'gpt-image-2.6-sunburst', outputFormat: 'gif' });
     expect(res.body.images[0]).toBe('data:image/gif;base64,R0lG');
   });
+
+  it('embeds a batch of texts in one OpenAI request', async () => {
+    const create = vi.fn().mockResolvedValue({
+      data: [
+        { index: 1, embedding: [0, 1] },
+        { index: 0, embedding: [1, 0] },
+      ],
+    });
+    getUserOpenAIClient.mockResolvedValue({ model: 'gpt-6.2-sol', client: { embeddings: { create } } });
+    const res = await request(app).post('/api/openai/embeddings').send({ texts: ['a', 'b'] });
+    expect(res.status).toBe(200);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create.mock.calls[0][0]).toMatchObject({ input: ['a', 'b'] });
+    expect(res.body.embeddings).toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+  });
+
+  it('rejects an embeddings batch over the limit', async () => {
+    const res = await request(app)
+      .post('/api/openai/embeddings')
+      .send({ texts: Array.from({ length: 257 }, (_, i) => `t${i}`) });
+    expect(res.status).toBe(400);
+    expect(getUserOpenAIClient).not.toHaveBeenCalled();
+  });
 });

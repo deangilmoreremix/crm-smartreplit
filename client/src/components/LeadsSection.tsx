@@ -8,9 +8,10 @@ import { Contact } from '../types/contact';
 
 interface LeadsSectionProps {
   onContactClick?: (contact: Contact) => void;
+  onAddContact?: () => void;
 }
 
-const LeadsSection: React.FC<LeadsSectionProps> = ({ onContactClick }) => {
+const LeadsSection: React.FC<LeadsSectionProps> = ({ onContactClick, onAddContact }) => {
   const { contacts } = useContactStore();
   const { isDark } = useTheme();
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ const LeadsSection: React.FC<LeadsSectionProps> = ({ onContactClick }) => {
             hot
           </span>
           <button
-            onClick={() => navigate('/contacts/new')}
+            onClick={() => (onAddContact ? onAddContact() : navigate('/contacts'))}
             className={`px-4 py-2 ${isDark ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-green-100 text-green-700 border-green-200'} border rounded-lg hover:${isDark ? 'bg-green-500/30' : 'bg-green-200'} transition-colors flex items-center`}
           >
             <Plus size={16} className="mr-1" />

@@ -1283,10 +1283,10 @@ function extractSources(response) {
 function extractImages(response) {
   return (response?.output || []).filter((item) => item.type === "image_generation_call" && item.result).map((item) => item.result);
 }
-function textFormat(json2) {
-  if (!json2) return void 0;
-  if (json2 === true) return { format: { type: "json_object" } };
-  return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
+function textFormat(json3) {
+  if (!json3) return void 0;
+  if (json3 === true) return { format: { type: "json_object" } };
+  return { format: { type: "json_schema", name: json3.name, schema: json3.schema, strict: true } };
 }
 function parseJSONText(text2) {
   if (!text2) return void 0;
@@ -14871,6 +14871,97 @@ function registerAIPricingRoutes(app2) {
 // server/routes/ai.ts
 import express from "express";
 import { toFile } from "openai";
+
+// server/services/aiStream.ts
+import OpenAI2 from "openai";
+init_db();
+var json2 = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+async function checkAIToolsEntitlement(userId, userEmail) {
+  return new Promise((resolve) => {
+    const res = {
+      statusCode: 200,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(body) {
+        resolve(json2(this.statusCode, body));
+      }
+    };
+    requireEntitlement(FeatureKey.AI_TOOLS)({ userId, userEmail }, res, () => resolve(null)).catch(
+      () => resolve(json2(500, { error: "Entitlement check failed" }))
+    );
+  });
+}
+async function handleAIStream(request, deps = {}) {
+  const verifyToken = deps.verifyToken ?? verifySupabaseToken;
+  const checkEntitlement = deps.checkEntitlement ?? checkAIToolsEntitlement;
+  const getApiKey = deps.getApiKey ?? getUserApiKey;
+  const createClient13 = deps.createClient ?? ((apiKey) => new OpenAI2({ apiKey }));
+  if (request.method !== "POST") return json2(405, { error: "Method not allowed" });
+  const auth = request.headers.get("authorization") || "";
+  const user = auth.startsWith("Bearer ") ? await verifyToken(auth.slice(7)) : null;
+  if (!user) return json2(401, { error: "Unauthorized - Not authenticated" });
+  const denied = await checkEntitlement(user.id, user.email);
+  if (denied) return denied;
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json2(400, { error: "Invalid JSON body" });
+  }
+  const messages = Array.isArray(body?.messages) ? body.messages.filter((m) => m && typeof m.content === "string" && ["user", "assistant", "system"].includes(m.role)) : [];
+  if (!messages.some((m) => m.role === "user")) return json2(400, { error: "messages must include a user message" });
+  if (!deps.getApiKey) await waitForDb().catch(() => {
+  });
+  const key = await getApiKey(user.id);
+  if (!key) return json2(400, { success: false, error: NO_KEY_MESSAGE, code: "NO_API_KEY" });
+  const model = body.tier === "advanced" ? ADVANCED_MODEL : mapLegacyModel(key.model);
+  const system = [body.system, ...messages.filter((m) => m.role === "system").map((m) => m.content)].filter(Boolean).join("\n\n");
+  let upstream;
+  try {
+    upstream = await createClient13(key.apiKey).responses.create({
+      model,
+      ...system ? { instructions: system } : {},
+      input: messages.filter((m) => m.role !== "system").map((m) => ({ role: m.role, content: m.content })),
+      max_output_tokens: Math.min(Number(body.maxTokens) || 2e3, 8e3),
+      store: false,
+      stream: true
+    });
+  } catch (error) {
+    return json2(502, { success: false, error: error?.message || "AI request failed" });
+  }
+  const encoder = new TextEncoder();
+  const send = (controller, data) => controller.enqueue(encoder.encode(`data: ${typeof data === "string" ? data : JSON.stringify(data)}
+
+`));
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        for await (const event of upstream) {
+          if (event?.type === "response.output_text.delta" && event.delta) {
+            send(controller, { content: event.delta });
+          } else if (event?.type === "error" || event?.type === "response.failed") {
+            send(controller, { error: event.message || event.response?.error?.message || "AI request failed" });
+          }
+        }
+      } catch (error) {
+        send(controller, { error: error?.message || "AI stream interrupted" });
+      }
+      send(controller, "[DONE]");
+      controller.close();
+    }
+  });
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no"
+    }
+  });
+}
+
+// server/routes/ai.ts
 var createUserOpenAIClient = (userId) => getUserOpenAIClient(userId);
 function registerAIRoutes(app2) {
   const requireAITools = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
@@ -14973,7 +15064,7 @@ function registerAIRoutes(app2) {
       const {
         prompt,
         system,
-        json: json2 = false,
+        json: json3 = false,
         schema,
         schemaName = "result",
         tier = research ? "advanced" : "default",
@@ -14992,7 +15083,7 @@ function registerAIRoutes(app2) {
         model,
         instructions: system ? String(system) : void 0,
         input: buildInput(prompt, images, files),
-        json: schema ? { name: String(schemaName), schema } : Boolean(json2),
+        json: schema ? { name: String(schemaName), schema } : Boolean(json3),
         maxOutputTokens: maxTokens,
         // Web search is limited to research features (POST /api/ai/research)
         ...research ? { tools: [webSearchTool()], include: ["web_search_call.action.sources"] } : {},
@@ -15004,6 +15095,30 @@ function registerAIRoutes(app2) {
     }
   };
   app2.post("/api/ai/generate", ...requireAITools, (req, res) => runRespond(req, res, false));
+  app2.post("/api/ai/stream", async (req, res) => {
+    try {
+      const response = await handleAIStream(
+        new globalThis.Request(`http://${req.headers.host || "localhost"}${req.originalUrl}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", authorization: req.headers.authorization || "" },
+          body: JSON.stringify(req.body ?? {})
+        })
+      );
+      res.status(response.status);
+      response.headers.forEach((value, key) => res.setHeader(key, value));
+      if (!response.body) return res.end();
+      const reader = response.body.getReader();
+      for (; ; ) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        res.write(Buffer.from(value));
+      }
+      res.end();
+    } catch (error) {
+      if (!res.headersSent) res.status(500).json({ error: error?.message || "AI stream failed" });
+      else res.end();
+    }
+  });
   app2.post("/api/ai/research", ...requireAITools, (req, res) => runRespond(req, res, true));
   app2.get("/api/ai/responses/:id", ...requireAITools, async (req, res) => {
     const userId = req.userId;
@@ -15166,14 +15281,22 @@ function registerAIRoutes(app2) {
       }
     }
   );
+  const MAX_EMBEDDING_BATCH = 256;
   app2.post(
     "/api/openai/embeddings",
     ...requireAITools,
     async (req, res) => {
       const userId = req.userId;
       try {
-        const { text: text2, model = EMBEDDING_MODEL } = req.body;
-        if (!text2) return res.status(400).json({ error: "Text required" });
+        const { text: text2, texts, model = EMBEDDING_MODEL } = req.body;
+        const batch = Array.isArray(texts);
+        if (batch) {
+          if (texts.length === 0 || texts.length > MAX_EMBEDDING_BATCH || texts.some((t) => typeof t !== "string" || !t)) {
+            return res.status(400).json({ error: `texts must be 1-${MAX_EMBEDDING_BATCH} non-empty strings` });
+          }
+        } else if (!text2) {
+          return res.status(400).json({ error: "Text required" });
+        }
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
           return res.status(400).json({
@@ -15183,9 +15306,13 @@ function registerAIRoutes(app2) {
         }
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text2,
+          input: batch ? texts : text2,
           encoding_format: "float"
         });
+        if (batch) {
+          const embeddings = [...response.data].sort((x, y) => x.index - y.index).map((d) => d.embedding);
+          return res.json({ success: true, embeddings, model });
+        }
         res.json({ success: true, embedding: response.data[0].embedding, model });
       } catch (error) {
         res.status(500).json({ error: error.message });
@@ -15754,8 +15881,8 @@ function maskApiKey(key) {
 }
 async function testOpenAIKey(apiKey) {
   try {
-    const OpenAI2 = (await import("openai")).default;
-    const client = new OpenAI2({ apiKey });
+    const OpenAI3 = (await import("openai")).default;
+    const client = new OpenAI3({ apiKey });
     await client.models.retrieve(DEFAULT_MODEL);
     return { success: true };
   } catch (error) {

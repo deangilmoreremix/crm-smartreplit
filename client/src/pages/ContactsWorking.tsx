@@ -15,7 +15,8 @@ const ContactsWorking: React.FC = () => {
   ];
 
   return (
-    <div className="fixed inset-0 w-full overflow-hidden z-40">
+    // pt-16 keeps the tab bar below the fixed top navigation, which otherwise covers it
+    <div className="fixed inset-0 w-full overflow-hidden z-40 pt-16">
       {/* Tab Navigation */}
       <div
         className={`border-b ${isDark ? 'border-gray-700 bg-gray-900' : 'border-gray-200 bg-white'} px-6 py-3`}

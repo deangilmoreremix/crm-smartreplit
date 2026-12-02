@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
-import { Target, Brain, AlertCircle, TrendingUp, Clock, DollarSign, User, Zap } from 'lucide-react';
+import { Target, Brain, AlertCircle, TrendingUp, Clock, DollarSign, User, Zap, RefreshCw } from 'lucide-react';
+import { hashInput } from '../../lib/aiResultCache';
 import { gpt5Service } from '../../services/gpt5Service';
 import { useDealStore } from '../../store/dealStore';
 import { useContactStore } from '../../store/contactStore';
@@ -47,7 +48,7 @@ const GPT5DealIntelligence: React.FC = () => {
   };
 
   // GPT-5 Deal Intelligence Analysis
-  const analyzeDealIntelligence = async () => {
+  const analyzeDealIntelligence = async (refresh = false) => {
     const activeDeals = getActiveDealsWithContacts();
     if (activeDeals.length === 0) return;
 
@@ -85,7 +86,8 @@ const GPT5DealIntelligence: React.FC = () => {
             const analysis = await gpt5Service.analyzeDealIntelligence(
               dealData,
               contactHistory,
-              marketContext
+              marketContext,
+              { refresh } // results for an unchanged deal are cached for 30 minutes
             );
 
             return {
@@ -146,10 +148,17 @@ const GPT5DealIntelligence: React.FC = () => {
     }
   };
 
+  // Re-run only when the analysed deals change, not on every store update
+  const dealsSignature = hashInput(
+    getActiveDealsWithContacts()
+      .slice(0, 5)
+      .map((d) => [d.id, d.value, d.stage, d.probability, d.contactId])
+  );
   useEffect(() => {
-    const timer = setTimeout(analyzeDealIntelligence, 3000);
+    const timer = setTimeout(() => analyzeDealIntelligence(), 3000);
     return () => clearTimeout(timer);
-  }, [deals, contacts]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dealsSignature]);
 
   const getRiskColor = (riskLevel: string) => {
     switch (riskLevel) {
@@ -207,6 +216,19 @@ const GPT5DealIntelligence: React.FC = () => {
                 Analyzing deals...
               </span>
             </div>
+          )}
+          {!isAnalyzing && (
+            <button
+              type="button"
+              onClick={() => analyzeDealIntelligence(true)}
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${
+                isDark ? 'bg-white/10 text-gray-200 hover:bg-white/20' : 'bg-white text-indigo-700 hover:bg-indigo-100'
+              }`}
+              aria-label="Refresh deal intelligence"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Refresh
+            </button>
           )}
         </div>
       </div>

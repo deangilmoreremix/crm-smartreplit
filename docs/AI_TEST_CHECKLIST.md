@@ -36,6 +36,19 @@ Before you start: sign in with an account whose plan includes AI Tools, open Dev
 10. **AI Assistant.** Send two messages, where the second refers to the first.
     - Pass: the reply remembers the first message (Conversations API).
 
+11. **Streaming.** In AI Tools → Streaming Chat (typing speed not "instant"), ask for a 200-word answer.
+    - Pass: the text appears gradually. In the Network tab, `/api/ai/stream` has type `eventsource` or `text/event-stream`.
+    - Fail: nothing appears, or an error. Note the `/api/ai/stream` status and body.
+12. **Enrichment.** Go to /contacts → Board, then click Enrich on a contact card (or Open → Enrich Data).
+    - Pass: a "Contact enriched" message, and the contact shows new details. It can take up to a minute.
+    - Fail: an error message. Note the `/api/contacts/:id/enrich` responses.
+13. **Add and edit.** On the dashboard, click Add Contact and save one. Open it and click Edit.
+    - Pass: the form opens, saves, and edits save.
+14. **Smart Scoring.** On the dashboard's AI features → controls tab, pick a contact and run Smart Scoring.
+    - Pass: a score message, and the contact's score updates.
+15. **Dashboard cost.** Reload the dashboard twice within a few minutes.
+    - Pass: the second reload makes no new `/api/openai/smart-greeting`, `kpi-analysis` or `deal-intelligence` requests. The Refresh buttons do make new ones.
+
 ## Reporting a failure
 For each failure, send:
 - the step number
@@ -44,5 +57,3 @@ For each failure, send:
 
 Never send the API key.
 
-## Not covered here
-Contact enrichment has no reachable UI (see the audit's dead-code list), so it is covered only by unit tests. Contact scoring can be tried from the dashboard's Smart Scoring control.

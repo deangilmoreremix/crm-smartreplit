@@ -4,6 +4,8 @@ import { ModernButton } from '../ui/ModernButton';
 import { GlassCard } from '../ui/GlassCard';
 import { Contact } from '../../types/contact';
 import { batchAPIService, BatchJob } from '../../services/openai-batch-api.service';
+import { useContactStore } from '../../hooks/useContactStore';
+import { useToast } from '../../hooks/use-toast';
 import {
   Brain,
   Zap,
@@ -28,13 +30,18 @@ interface SmartAIControlsProps {
 }
 
 export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
-  contact,
+  contact: contactProp,
   contacts = [],
   onAnalysisComplete,
 }) => {
+  // Without a contact prop (e.g. on the dashboard), the user picks one from the contact store
+  const storeContacts = useContactStore((s) => s.contacts);
+  const { scoreContact, enrichContact } = useContactStore();
+  const { toast } = useToast();
+  const [pickedId, setPickedId] = useState('');
+  const [saving, setSaving] = useState(false);
+  const contact = contactProp ?? (pickedId ? storeContacts[pickedId] : undefined);
   const {
-    smartScoreContact,
-    smartEnrichContact,
     smartCategorizeAndTag,
     smartQualifyLead,
     smartBulkAnalysis,
@@ -71,15 +78,19 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
       let result;
 
       switch (selectedOperation) {
-        case 'score':
-          result = await smartScoreContact(contact.id, contact, urgency);
+        // Scoring and enrichment go through the contact API so the results are saved on the contact
+        case 'score': {
+          setSaving(true);
+          const score = await scoreContact(contact.id);
+          result = { score };
+          toast({ title: 'Contact scored', description: `${contact.name}: ${score}/100` });
           break;
+        }
         case 'enrich':
-          result = await smartEnrichContact(
-            contact.id,
-            contact,
-            urgency === 'high' ? 'premium' : 'standard'
-          );
+          setSaving(true);
+          await enrichContact(contact.id);
+          result = { enriched: true };
+          toast({ title: 'Contact enriched', description: `New details were added to ${contact.name}.` });
           break;
         case 'categorize':
           result = await smartCategorizeAndTag(contact.id, contact);
@@ -94,6 +105,13 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
       }
     } catch (error) {
       console.error('Analysis failed:', error);
+      toast({
+        title: 'AI analysis failed',
+        description: error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -198,6 +216,33 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
         </GlassCard>
       )}
 
+      {/* Contact picker when no contact was passed in */}
+      {!contactProp && (
+        <GlassCard className="p-6">
+          <label htmlFor="smart-ai-contact" className="block text-sm font-medium text-gray-700 mb-2">
+            Choose a contact to analyze
+          </label>
+          {Object.keys(storeContacts).length === 0 ? (
+            <p className="text-sm text-gray-500">Add a contact first to run AI analysis.</p>
+          ) : (
+            <select
+              id="smart-ai-contact"
+              value={pickedId}
+              onChange={(e) => setPickedId(e.target.value)}
+              className="w-full p-2 border rounded-md"
+            >
+              <option value="">Select a contact…</option>
+              {Object.values(storeContacts).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                  {c.company ? ` (${c.company})` : ''}
+                </option>
+              ))}
+            </select>
+          )}
+        </GlassCard>
+      )}
+
       {/* Single Contact Analysis */}
       {contact && (
         <GlassCard className="p-6">
@@ -286,12 +331,13 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
           {/* Execute Button */}
           <ModernButton
             onClick={handleSingleAnalysis}
-            loading={analyzing || enriching}
+            loading={analyzing || enriching || saving}
+            disabled={!contact || analyzing || enriching || saving}
             className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-purple-600 to-blue-600"
           >
             <Zap className="w-4 h-4" />
             <span>
-              {analyzing || enriching
+              {analyzing || enriching || saving
                 ? 'Analyzing with optimal model...'
                 : `Run ${operations.find((op) => op.id === selectedOperation)?.name}`}
             </span>

@@ -1,6 +1,23 @@
 // Dashboard AI service. Calls the server's OpenAI routes with the signed-in user's own key.
 // Errors are thrown to the caller (no fabricated fallback numbers).
 import { generateAI } from './aiGenerate';
+import { cachedAI } from '../lib/aiResultCache';
+import { supabase } from '../lib/supabase';
+
+/** Cache scope: the signed-in user, so one account never sees another's cached results. */
+async function cacheScope(): Promise<string> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data?.session?.user?.id || 'anonymous';
+  } catch {
+    return 'anonymous';
+  }
+}
+
+export interface AICallOptions {
+  /** Skip the cached result and ask the AI again */
+  refresh?: boolean;
+}
 
 async function postJSON(url: string, body: unknown): Promise<any> {
   const response = await fetch(url, {
@@ -24,8 +41,9 @@ async function generateJSON(prompt: string, tier: 'default' | 'advanced' = 'adva
 
 export class GPT5Service {
   /** AI greeting for the dashboard (POST /api/openai/smart-greeting). */
-  async generateSmartGreeting(userMetrics: any, timeOfDay: string, recentActivity: any) {
-    return postJSON('/api/openai/smart-greeting', { userMetrics, timeOfDay, recentActivity });
+  async generateSmartGreeting(userMetrics: any, timeOfDay: string, recentActivity: any, options: AICallOptions = {}) {
+    const body = { userMetrics, timeOfDay, recentActivity };
+    return cachedAI(await cacheScope(), 'smart-greeting', body, () => postJSON('/api/openai/smart-greeting', body), options);
   }
 
   /** KPI trend analysis (POST /api/openai/kpi-analysis). */
@@ -33,14 +51,17 @@ export class GPT5Service {
     historicalData: any,
     currentMetrics: any,
     chartImages: string[] = [],
-    videoData: string[] = []
+    videoData: string[] = [],
+    options: AICallOptions = {}
   ) {
-    return postJSON('/api/openai/kpi-analysis', { historicalData, currentMetrics, chartImages, videoData });
+    const body = { historicalData, currentMetrics, chartImages, videoData };
+    return cachedAI(await cacheScope(), 'kpi-analysis', body, () => postJSON('/api/openai/kpi-analysis', body), options);
   }
 
   /** Deal intelligence (POST /api/openai/deal-intelligence). */
-  async analyzeDealIntelligence(dealData: any, contactHistory: any, marketContext: any) {
-    return postJSON('/api/openai/deal-intelligence', { dealData, contactHistory, marketContext });
+  async analyzeDealIntelligence(dealData: any, contactHistory: any, marketContext: any, options: AICallOptions = {}) {
+    const body = { dealData, contactHistory, marketContext };
+    return cachedAI(await cacheScope(), 'deal-intelligence', body, () => postJSON('/api/openai/deal-intelligence', body), options);
   }
 
   /** Business intelligence (POST /api/openai/business-intelligence). */

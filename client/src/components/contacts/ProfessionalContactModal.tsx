@@ -10,9 +10,11 @@ import {
   Trash2,
   Clock,
   RefreshCw, // Added for random avatar
+  Pencil,
 } from 'lucide-react';
 import { Contact } from '../../types/contact';
 import { useContactStore } from '../../hooks/useContactStore';
+import { useToast } from '../../hooks/use-toast';
 import { formatDistanceToNow } from 'date-fns';
 import Avatar from '../ui/Avatar'; // Added import
 import { getRandomAvatar, getInitials } from '../../utils/avatars'; // Added import
@@ -28,10 +30,17 @@ interface ProfessionalContactModalProps {
 const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
   isOpen,
   onClose,
-  contact,
-  mode,
+  contact: contactProp,
+  mode: initialMode,
 }) => {
   const { addContact, updateContact, analyzeContact, enrichContact } = useContactStore();
+  const { toast } = useToast();
+  // Show the store's copy so AI score and enrichment results appear while the modal is open
+  const liveContact = useContactStore((s) => (contactProp ? s.contacts[contactProp.id] : undefined));
+  const contact = contactProp ? { ...contactProp, ...liveContact } : undefined;
+  // The Edit button switches a view-mode modal to edit mode
+  const [mode, setMode] = useState(initialMode);
+  useEffect(() => setMode(initialMode), [initialMode, isOpen, contactProp?.id]);
 
   const [formData, setFormData] = useState<Partial<Contact>>({
     name: '',
@@ -96,7 +105,8 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
         isFavorite: false,
       });
     }
-  }, [contact, mode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contactProp, liveContact, mode]);
 
   const handleSave = async () => {
     try {
@@ -145,8 +155,14 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
     setIsAnalyzing(true);
     try {
       await analyzeContact(contact.id);
+      toast({ title: 'AI analysis complete', description: 'The contact score has been updated.' });
     } catch (error) {
       console.error('Failed to analyze contact:', error);
+      toast({
+        title: 'AI analysis failed',
+        description: error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -158,8 +174,14 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
     setIsEnriching(true);
     try {
       await enrichContact(contact.id);
+      toast({ title: 'Contact enriched', description: 'New details from web research were added.' });
     } catch (error) {
       console.error('Failed to enrich contact:', error);
+      toast({
+        title: 'Enrichment failed',
+        description: error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setIsEnriching(false);
     }
@@ -254,7 +276,14 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                   className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors disabled:opacity-50"
                 >
                   <TrendingUp size={16} className="mr-1" />
-                  {isEnriching ? 'Enriching...' : 'Enrich Data'}
+                  {isEnriching ? 'Enriching… (up to a minute)' : 'Enrich Data'}
+                </button>
+                <button
+                  onClick={() => setMode('edit')}
+                  className="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors"
+                >
+                  <Pencil size={16} className="mr-1" />
+                  Edit
                 </button>
               </>
             )}

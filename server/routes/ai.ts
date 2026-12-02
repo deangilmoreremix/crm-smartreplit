@@ -11,6 +11,7 @@ import { ADVANCED_MODEL, IMAGE_MODEL, IMAGE_MODELS, EMBEDDING_MODEL, TRANSCRIBE_
 import { requireAuth } from './auth';
 import { requireEntitlement } from '../middleware/entitlements';
 import { FeatureKey } from '../types/entitlements';
+import { handleAIStream } from '../services/aiStream';
 
 // Per-user OpenAI clients (user's own key; no server fallback)
 const createUserOpenAIClient = (userId: string) => getUserOpenAIClient(userId);
@@ -174,6 +175,33 @@ export function registerAIRoutes(app: Express) {
 
   // Text / JSON / JSON Schema generation with optional image and file input (no web access)
   app.post('/api/ai/generate', ...requireAITools, (req: Request, res: Response) => runRespond(req, res, false));
+
+  // Streaming chat. On Netlify this path is served by its own streaming function (server/ai-stream.ts);
+  // this route serves the same handler locally. Auth and entitlement are checked inside the handler.
+  app.post('/api/ai/stream', async (req: Request, res: Response) => {
+    try {
+      const response = await handleAIStream(
+        new globalThis.Request(`http://${req.headers.host || 'localhost'}${req.originalUrl}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', authorization: req.headers.authorization || '' },
+          body: JSON.stringify(req.body ?? {}),
+        })
+      );
+      res.status(response.status);
+      response.headers.forEach((value, key) => res.setHeader(key, value));
+      if (!response.body) return res.end();
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        res.write(Buffer.from(value));
+      }
+      res.end();
+    } catch (error: any) {
+      if (!res.headersSent) res.status(500).json({ error: error?.message || 'AI stream failed' });
+      else res.end();
+    }
+  });
 
   // Research with live web search and citations (social/contact research, enrichment, competitors, markets)
   app.post('/api/ai/research', ...requireAITools, (req: Request, res: Response) => runRespond(req, res, true));
@@ -343,14 +371,23 @@ export function registerAIRoutes(app: Express) {
   );
 
   // Embeddings
+  const MAX_EMBEDDING_BATCH = 256;
   app.post(
     '/api/openai/embeddings',
     ...requireAITools,
     async (req: Request, res: Response) => {
       const userId = (req as any).userId;
       try {
-        const { text, model = EMBEDDING_MODEL } = req.body;
-        if (!text) return res.status(400).json({ error: 'Text required' });
+        // `texts` embeds a batch in one OpenAI request (semantic search over many records); `text` embeds one
+        const { text, texts, model = EMBEDDING_MODEL } = req.body;
+        const batch = Array.isArray(texts);
+        if (batch) {
+          if (texts.length === 0 || texts.length > MAX_EMBEDDING_BATCH || texts.some((t: any) => typeof t !== 'string' || !t)) {
+            return res.status(400).json({ error: `texts must be 1-${MAX_EMBEDDING_BATCH} non-empty strings` });
+          }
+        } else if (!text) {
+          return res.status(400).json({ error: 'Text required' });
+        }
 
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
@@ -362,9 +399,13 @@ export function registerAIRoutes(app: Express) {
 
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text,
+          input: batch ? texts : text,
           encoding_format: 'float',
         });
+        if (batch) {
+          const embeddings = [...response.data].sort((x, y) => x.index - y.index).map((d) => d.embedding);
+          return res.json({ success: true, embeddings, model });
+        }
         res.json({ success: true, embedding: response.data[0].embedding, model });
       } catch (error: any) {
         res.status(500).json({ error: error.message });

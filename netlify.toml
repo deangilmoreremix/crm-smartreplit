@@ -20,6 +20,9 @@ node_bundler = "esbuild"
 [functions."lead-automation-tick"]
 schedule = "@daily"
 
+# Streaming chat (server/ai-stream.ts) is its own function, routed by its `config.path` (/api/ai/stream),
+# because the Express API below buffers whole responses.
+
 # Express API (server/netlify-api.ts) — must come before the SPA fallback,
 # because Netlify applies the first matching rule
 [[redirects]]

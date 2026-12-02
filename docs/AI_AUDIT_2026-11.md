@@ -29,19 +29,28 @@ Scope: every AI feature in crm-smartreplit, covering the Express API (Netlify `a
 | Gated pages | An entitlement race redirected reloads or direct links to `/ai-tools` (and other gated pages) to `/upgrade`. | Entitlements now report loading until the user's plan is fetched. |
 | Missing edge functions | `ai-orchestrator.service.ts` called 9 Supabase functions that don't exist, so contact AI, communication AI and task-completion analysis always failed. | Each request type now uses `/api/ai/generate`, and task threads use `/api/ai/conversations`. |
 | Timeouts | Contact enrichment and the web-search or code-interpreter tools (sales forecast, business analysis, topic research) waited synchronously and could exceed Netlify's function limit. | These now run as OpenAI background responses. The client repeats the request with `responseId` every 2 s until the result is ready, for up to 3 minutes. |
+| Contact buttons | Enrich and AI Analysis in the contact modal gave no feedback and the open modal kept showing old data. The `/contacts` Board had no way to open a contact, "Add Contact" did nothing, and dashboard Smart Scoring had no contact to score. | The modal shows live data, success/failure toasts and an Edit button. Board cards and rows have Open and Enrich buttons; the Board loads contacts on a direct visit, and the `/contacts` tab bar is no longer hidden under the fixed top navigation (it blocked clicks on Board). Add Contact opens the create form. Smart Scoring has a contact picker and saves the score through `/api/contacts/:id/score`. |
+| Streaming | Netlify's API wrapper buffers whole responses, so Streaming Chat showed each reply all at once. | `/api/ai/stream` is its own Netlify streaming function (`server/ai-stream.ts`, same handler served locally by Express) on the user's key, and the chat reads it as it arrives, falling back to a single request if streaming fails. |
+| Dashboard cost | About 7 AI calls (greeting, KPI, 5 deal analyses) ran on every dashboard load and again on any store change. | Results are cached per user for 30 minutes (`client/src/lib/aiResultCache.ts`), the panels re-run only when their numbers change, and each has a Refresh button. |
+| Embeddings | Semantic and smart search made one request per contact or deal. | `/api/openai/embeddings` takes a `texts` batch (up to 256) and the client reuses vectors it already has. |
+| Setup docs | `NETLIFY_ENVIRONMENT_SETUP.md` and `client/.env.example` said to set `VITE_OPENAI_API_KEY`, which would publish the key in the browser bundle. `verify-ai-system.js` and `test-ai-system.js` checked for the deleted `ai-proxy.js`. | The key lines are replaced by a note about Settings → API Keys. The scripts now check the current build and run the AI tests. |
 
 ## Verified
-- Server AI tests pass, including new ones for model mapping, Images API calls, the status check, smart greeting, the image route and JSON parsing. The 28 pre-existing auth/CRM test failures are unchanged.
-- Client tests pass, including new ones for the renderer escape and the entitlement race.
-- `npm run build` passes, including `verify-dist`.
-- In the browser, with `/api` mocked: a direct load of `/ai-tools` works, all 38 hub tools open with content, the image generator sends GPT Image 2.6 options, and a text tool's result renders escaped with no page errors.
+- All server tests pass (201), including ones for model mapping, Images API calls, the status check, smart greeting, the image route, JSON parsing, background jobs, embeddings batches and the streaming handler.
+- Client tests pass except 5 files that fail the same way on `main` (`mfe/loadRemoteEntry`, `shared/EventBus`, `shared/FederationProvider`, `tests/Login`, `tests/contacts`).
+- `npm run build` passes, including `verify-dist`, and `node verify-ai-system.js` passes. The built streaming function loads and rejects unauthenticated requests.
+- In the browser, with `/api` mocked:
+  - a direct load of `/ai-tools` works, all 38 hub tools open, the image generator sends GPT Image 2.6 options, and results render escaped;
+  - dashboard lead → Enrich Data (with a background job), AI Analysis and Edit work with messages; Add Contact opens the form; Smart Scoring saves a score;
+  - `/contacts` → Board → Open and Enrich work with real clicks;
+  - Streaming Chat renders a streamed reply from `/api/ai/stream`;
+  - a dashboard reload within 30 minutes makes no repeat AI requests (first load 4, reload 0).
 - **Not verified against the live OpenAI API**, because there was no key in the test environment. To check it by hand on the deploy preview, follow [AI_TEST_CHECKLIST.md](AI_TEST_CHECKLIST.md).
 
-## Not changed (needs a decision or more work)
-- **Streaming.** `/api/stream`, `/api/openai/responses/stream` and `/api/openclaw/chat/stream` are buffered by serverless-http on Netlify, so responses arrive all at once.
-- **Cost.** The dashboard fires the greeting, KPI and deal-intelligence calls on every load. Semantic and smart search make one embeddings request per contact and per deal.
-- **Plan check.** `PRODUCTION_READINESS` / `NETLIFY_ENVIRONMENT_SETUP.md` tell you to set `VITE_OPENAI_API_KEY`. Don't: `VITE_` variables are published in the browser bundle, and the app doesn't read them.
-- **Dev scripts.** `verify-ai-system.js` and `test-ai-system.js` still check for the deleted `netlify/functions/ai-proxy.js`.
+## Not changed
+- **Live OpenAI behaviour** still needs the manual checklist on the deploy preview.
+- **Dashboard "New Leads"** lists only contacts whose status is `hot`; the contacts table has no interest-level column, so it is often empty. Use `/contacts` → Board to reach any contact.
+- **Database migration.** `supabase/migrations/20261202000000_user_api_keys_active_default.sql` must be applied to Supabase (it changes nothing where the columns already exist).
 
 ## Dead code (listed, not deleted, per CLAUDE.md)
 - **Shadowed routes.** `server/routes/openai.ts` defines `/api/openai/status`, `smart-greeting`, `kpi-analysis`, `deal-intelligence` and `business-intelligence`, but they never run because `ai.ts` registers the same paths first.
@@ -53,4 +62,5 @@ Scope: every AI feature in crm-smartreplit, covering the Express API (Netlify `a
 - **Unrouted pages.** `pages/EnhancedAITools.tsx` (a second hub), `pages/BusinessAnalyzer.tsx`, `pages/businessanalysis/BusinessAnalyzer.tsx`, `pages/ai-goals/` and `pages/AIGoals/` (identical, case-only difference), and `DealDetail.tsx` / `DealDetailsModal.tsx` (not imported).
 - **Strays.** Timestamped pasted files (`client/src/*FeaturePage_17557203127xx.tsx`), `Navbar.tsx.bak` and `types/entitlements.ts.bak`.
 - **Unused functions.** No client callers for `netlify/functions/meeting-transcript` or the `ai-agents` edge function.
-- **Unreachable UI.** Contact enrichment and scoring work on the server, but the UI that triggers them (`ContactEnrichmentModal`, `AIEnhancedContactCard` and others) isn't reachable from any route.
+- **Unreachable UI.** `AIEnhancedContactCard` and `modals/ContactsModal.tsx` (which imports a missing `ContactDetailView`) aren't reachable from any route. Enrichment and scoring are now reached through the contact modal, the Board and Smart Scoring instead.
+- **Unused stream endpoints.** `/api/stream`, `/api/openai/responses/stream` and `/api/openclaw/chat/stream` have no working UI caller (and are buffered on Netlify). `openclawService.chatStream` sends a body the route rejects and is not called. Streaming Chat uses `/api/ai/stream`.

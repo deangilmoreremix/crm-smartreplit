@@ -21,9 +21,8 @@ These variables are accessible in the browser and should be safe to expose:
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-# Optional: AI API Keys (only if needed in browser)
-VITE_OPENAI_API_KEY=your_openai_api_key
-VITE_GEMINI_API_KEY=your_gemini_api_key
+# AI: no OpenAI key is set here. Each user adds their own key in Settings → API Keys.
+# Never put an AI key in a VITE_ variable: those are published in the browser bundle.
 VITE_ELEVENLABS_API_KEY=your_elevenlabs_api_key
 
 # Application Configuration
