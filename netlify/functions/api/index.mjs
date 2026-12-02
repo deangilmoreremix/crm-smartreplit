@@ -50,6 +50,8 @@ __export(schema_exports, {
   insertDocumentSchema: () => insertDocumentSchema,
   insertNoteSchema: () => insertNoteSchema,
   insertTaskSchema: () => insertTaskSchema,
+  invoiceItems: () => invoiceItems,
+  invoices: () => invoices,
   leadAutomationSettings: () => leadAutomationSettings,
   notes: () => notes,
   objectMetadata: () => objectMetadata,
@@ -99,10 +101,10 @@ __export(schema_exports, {
   workflowTriggerTypes: () => workflowTriggerTypes,
   workflows: () => workflows
 });
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses, invoices, invoiceItems;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -960,6 +962,31 @@ var init_schema = __esm({
       completed: boolean("completed").notNull().default(false),
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
     });
+    invoices = pgTable("smartcrm_invoices", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      invoiceNumber: text("invoice_number").notNull(),
+      clientName: text("client_name").notNull(),
+      clientEmail: text("client_email").notNull().default(""),
+      currency: text("currency").notNull().default("usd"),
+      status: text("status").notNull().default("draft"),
+      dueDate: date("due_date").notNull(),
+      notes: text("notes").notNull().default(""),
+      sentAt: timestamp("sent_at", { withTimezone: true }),
+      paidAt: timestamp("paid_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    }, (t) => ({
+      numberUnique: unique("smartcrm_invoices_profile_id_invoice_number_key").on(t.profileId, t.invoiceNumber)
+    }));
+    invoiceItems = pgTable("smartcrm_invoice_items", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      invoiceId: uuid("invoice_id").references(() => invoices.id, { onDelete: "cascade" }).notNull(),
+      description: text("description").notNull(),
+      quantity: decimal("quantity", { precision: 12, scale: 2 }).notNull().default("1"),
+      rateCents: integer("rate_cents").notNull().default(0),
+      position: integer("position").notNull().default(0)
+    });
   }
 });
 
@@ -1376,12 +1403,12 @@ function textFormat(json2) {
   if (json2 === true) return { format: { type: "json_object" } };
   return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
 }
-function parseJSONText(text4) {
-  if (!text4) return void 0;
+function parseJSONText(text5) {
+  if (!text5) return void 0;
   try {
-    return JSON.parse(text4);
+    return JSON.parse(text5);
   } catch {
-    const match = text4.match(/\{[\s\S]*\}/);
+    const match = text5.match(/\{[\s\S]*\}/);
     if (match) {
       try {
         return JSON.parse(match[0]);
@@ -1392,12 +1419,12 @@ function parseJSONText(text4) {
   }
 }
 function toResult(response, wantJson) {
-  const text4 = outputText(response);
-  const data = wantJson ? parseJSONText(text4) : void 0;
+  const text5 = outputText(response);
+  const data = wantJson ? parseJSONText(text5) : void 0;
   return {
     id: response.id,
     status: response.status,
-    text: text4,
+    text: text5,
     data,
     sources: extractSources(response),
     images: extractImages(response),
@@ -1489,19 +1516,19 @@ function chatToResponsesParams(params) {
   const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
     (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
   );
-  let text4;
-  if (response_format?.type === "json_object") text4 = { format: { type: "json_object" } };
+  let text5;
+  if (response_format?.type === "json_object") text5 = { format: { type: "json_object" } };
   if (response_format?.type === "json_schema") {
     const s = response_format.json_schema || {};
-    text4 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
+    text5 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
   }
-  const needsJsonHint = text4?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint = text5?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : "",
     ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
-    ...text4 ? { text: text4 } : {},
+    ...text5 ? { text: text5 } : {},
     ...maxTokens ? { max_output_tokens: maxTokens } : {},
     ...tools?.length ? {
       tools: tools.map(
@@ -5521,8 +5548,8 @@ async function fetchWithTimeout(url, options, timeoutMs = 1e4) {
     clearTimeout(timeout);
   }
 }
-function safeJsonParse(text4) {
-  const parsed = parseJSONText(text4);
+function safeJsonParse(text5) {
+  const parsed = parseJSONText(text5);
   if (parsed === void 0) throw new Error("The AI returned a response that was not valid JSON");
   return parsed;
 }
@@ -6287,11 +6314,11 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "list_appointments": {
         const limit = params.limit || 20;
-        const date = params.date;
+        const date2 = params.date;
         let results = await db.select().from(appointments).where(eq4(appointments.profileId, userId)).limit(limit);
-        if (date) {
+        if (date2) {
           results = results.filter(
-            (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date
+            (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date2
           );
         }
         return { appointments: results, count: results.length };
@@ -6979,8 +7006,8 @@ async function executeCRMFunction(toolName, params, userId) {
         }
       }
       case "analyze_sentiment": {
-        const text4 = params.text;
-        if (!text4) {
+        const text5 = params.text;
+        if (!text5) {
           memoryService.recordObservation(userId, "error", "analyze_sentiment: missing text parameter", {
             tool: "analyze_sentiment"
           }).catch(() => {
@@ -7005,7 +7032,7 @@ async function executeCRMFunction(toolName, params, userId) {
               },
               {
                 role: "user",
-                content: `Analyze the sentiment of: "${text4}"`
+                content: `Analyze the sentiment of: "${text5}"`
               }
             ],
             response_format: { type: "json_object" },
@@ -7022,7 +7049,7 @@ async function executeCRMFunction(toolName, params, userId) {
               sentiment: result.sentiment,
               score: result.score,
               confidence: result.confidence,
-              textLength: text4.length,
+              textLength: text5.length,
               keyPhrasesCount: result.keyPhrases?.length || 0
             }
           ).catch(() => {
@@ -7033,7 +7060,7 @@ async function executeCRMFunction(toolName, params, userId) {
             userId,
             "error",
             `analyze_sentiment failed: ${error instanceof Error ? error.message : String(error)}`,
-            { tool: "analyze_sentiment", textLength: text4.length }
+            { tool: "analyze_sentiment", textLength: text5.length }
           ).catch(() => {
           });
           return {
@@ -12148,9 +12175,9 @@ var TenantProvisioner = class {
    * Get trial end date (14 days from now)
    */
   getTrialEndDate() {
-    const date = /* @__PURE__ */ new Date();
-    date.setDate(date.getDate() + 14);
-    return date.toISOString();
+    const date2 = /* @__PURE__ */ new Date();
+    date2.setDate(date2.getDate() + 14);
+    return date2.toISOString();
   }
   /**
    * Get tenant by ID
@@ -14205,14 +14232,14 @@ function registerAppointmentRoutes(app2) {
   });
   app2.post("/api/appointments", async (req, res) => {
     try {
-      const { title, date, time, duration, attendees, type, priority, notes: notes2 } = req.body;
-      if (!title || !date || !time) {
+      const { title, date: date2, time, duration, attendees, type, priority, notes: notes2 } = req.body;
+      if (!title || !date2 || !time) {
         return res.status(400).json({ error: "Title, date, and time are required" });
       }
       const newAppointment = {
         id: crypto.randomUUID(),
         title,
-        date,
+        date: date2,
         time,
         duration: duration || 60,
         attendees: attendees || [],
@@ -15260,8 +15287,8 @@ function registerAIRoutes(app2) {
     async (req, res) => {
       const userId = req.userId;
       try {
-        const { text: text4, model = EMBEDDING_MODEL } = req.body;
-        if (!text4) return res.status(400).json({ error: "Text required" });
+        const { text: text5, model = EMBEDDING_MODEL } = req.body;
+        if (!text5) return res.status(400).json({ error: "Text required" });
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
           return res.status(400).json({
@@ -15271,7 +15298,7 @@ function registerAIRoutes(app2) {
         }
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text4,
+          input: text5,
           encoding_format: "float"
         });
         res.json({ success: true, embedding: response.data[0].embedding, model });
@@ -15568,7 +15595,7 @@ function registerApiKeyRoutes(app2) {
       }
       const keys = await db.query.userApiKeys.findMany({
         where: eq10(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc16 }) => [desc16(userApiKeys2.createdAt)]
+        orderBy: (userApiKeys2, { desc: desc17 }) => [desc17(userApiKeys2.createdAt)]
       });
       const maskedKeys = keys.map((key) => ({
         ...key,
@@ -17037,9 +17064,9 @@ function registerAIContentRoutes(app2) {
       if (!checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { topic, speakerName, date, duration, keyTakeaways } = req.body;
+      const { topic, speakerName, date: date2, duration, keyTakeaways } = req.body;
       if (!topic) return res.status(400).json({ error: "Topic required" });
-      const result = await generateWebinarInvite({ topic, speakerName: speakerName || "Expert Speaker", date: date || "TBD", duration: duration || "60 minutes", keyTakeaways: keyTakeaways || [] });
+      const result = await generateWebinarInvite({ topic, speakerName: speakerName || "Expert Speaker", date: date2 || "TBD", duration: duration || "60 minutes", keyTakeaways: keyTakeaways || [] });
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -19233,6 +19260,232 @@ function registerFormRoutes(app2) {
   }));
 }
 
+// server/routes/invoices.ts
+import { and as and19, asc as asc3, desc as desc16, eq as eq20, inArray as inArray4 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/invoices.ts
+var INVOICE_STATUSES = ["draft", "sent", "paid", "cancelled"];
+var CURRENCIES = ["usd", "eur", "gbp", "cad"];
+var text4 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var DATE = /^\d{4}-\d{2}-\d{2}$/;
+var toCents = (dollars) => {
+  const n = Number(dollars);
+  return Number.isFinite(n) && n >= 0 && n <= 1e7 ? Math.round(n * 100) : null;
+};
+function parseItems(input) {
+  if (!Array.isArray(input) || input.length === 0 || input.length > 100) return { error: "An invoice needs between 1 and 100 items" };
+  const out = [];
+  for (const i of input) {
+    const description = text4(i?.description, 300);
+    if (!description) return { error: "Every item needs a description" };
+    const quantity = Number(i?.quantity ?? 1);
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1e6) return { error: `"${description}" needs a quantity above 0` };
+    const rateCents = toCents(i?.rate);
+    if (rateCents === null) return { error: `"${description}" needs a rate of 0 or more` };
+    out.push({ description, quantity: Math.round(quantity * 100) / 100, rateCents });
+  }
+  return { value: out };
+}
+function parseInvoice(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.clientName !== void 0 || !partial) {
+    const n = text4(b.clientName, 200);
+    if (!n) return { error: "clientName is required" };
+    out.clientName = n;
+  }
+  if (b.clientEmail !== void 0) {
+    const e = text4(b.clientEmail, 200);
+    if (e === void 0 || e !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { error: "clientEmail must be an email address" };
+    out.clientEmail = e;
+  }
+  if (b.invoiceNumber !== void 0) {
+    const n = text4(b.invoiceNumber, 40);
+    if (!n) return { error: "invoiceNumber cannot be empty" };
+    out.invoiceNumber = n;
+  }
+  if (b.currency !== void 0) {
+    if (!CURRENCIES.includes(b.currency)) return { error: `currency must be one of ${CURRENCIES.join(", ")}` };
+    out.currency = b.currency;
+  }
+  if (b.status !== void 0) {
+    if (!INVOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${INVOICE_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.dueDate !== void 0 || !partial) {
+    if (typeof b.dueDate !== "string" || !DATE.test(b.dueDate) || Number.isNaN(Date.parse(b.dueDate))) return { error: "dueDate must be a date like 2026-12-31" };
+    out.dueDate = b.dueDate;
+  }
+  if (b.notes !== void 0) out.notes = text4(b.notes, 2e3) ?? "";
+  if (b.items !== void 0 || !partial) {
+    const items = parseItems(b.items);
+    if ("error" in items) return items;
+    out.items = items.value;
+  }
+  return { value: out };
+}
+function nextInvoiceNumber(existing) {
+  const highest = existing.reduce((max, n) => {
+    const m = /^INV-(\d+)$/.exec(n);
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
+  return `INV-${String(highest + 1).padStart(4, "0")}`;
+}
+var totalCents = (items) => items.reduce((sum, i) => sum + Math.round(Number(i.quantity) * i.rateCents), 0);
+function effectiveStatus(status, dueDate, now = /* @__PURE__ */ new Date()) {
+  return status === "sent" && dueDate < now.toISOString().slice(0, 10) ? "overdue" : status;
+}
+function canMove(from, to) {
+  if (from === to) return true;
+  const allowed = { draft: ["sent", "cancelled"], sent: ["paid", "cancelled", "draft"], paid: [], cancelled: [] };
+  return (allowed[from] ?? []).includes(to);
+}
+function invoiceStats(rows, now = /* @__PURE__ */ new Date()) {
+  const live = rows.filter((r) => r.status !== "cancelled");
+  const eff = (r) => effectiveStatus(r.status, r.dueDate, now);
+  const paid = live.filter((r) => r.status === "paid");
+  const outstanding = live.filter((r) => r.status === "sent");
+  const sum = (list) => list.reduce((s, r) => s + r.cents, 0);
+  const issuedCents = sum(paid) + sum(outstanding);
+  const payDays = paid.filter((r) => r.sentAt && r.paidAt).map((r) => (r.paidAt.getTime() - r.sentAt.getTime()) / 864e5);
+  return {
+    totalRevenue: sum(paid) / 100,
+    pendingInvoices: live.filter((r) => eff(r) === "sent").length,
+    paidInvoices: paid.length,
+    overdueInvoices: live.filter((r) => eff(r) === "overdue").length,
+    averageInvoiceValue: live.length ? sum(live) / live.length / 100 : 0,
+    collectionRate: issuedCents ? sum(paid) / issuedCents : 0,
+    monthlyGrowth: growth(paid.filter((r) => r.paidAt).map((r) => ({ createdAt: r.paidAt })), now),
+    averagePaymentDays: payDays.length ? payDays.reduce((a, b) => a + b, 0) / payDays.length : null
+  };
+}
+
+// server/routes/invoices.ts
+var UUID6 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var present = (inv, items) => {
+  const mine = items.filter((i) => i.invoiceId === inv.id).sort((a, b) => a.position - b.position);
+  return {
+    id: inv.id,
+    invoiceNumber: inv.invoiceNumber,
+    clientName: inv.clientName,
+    clientEmail: inv.clientEmail,
+    currency: inv.currency,
+    notes: inv.notes,
+    amount: totalCents(mine) / 100,
+    status: effectiveStatus(inv.status, inv.dueDate),
+    dueDate: inv.dueDate,
+    createdDate: inv.createdAt.toISOString(),
+    items: mine.map((i) => ({
+      id: i.id,
+      description: i.description,
+      quantity: Number(i.quantity),
+      rate: i.rateCents / 100,
+      amount: Math.round(Number(i.quantity) * i.rateCents) / 100
+    }))
+  };
+};
+function registerInvoiceRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      if (error?.code === "23505") return res.status(409).json({ error: "You already have an invoice with that number" });
+      console.error("Invoices error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idOk = (req, res) => {
+    if (!UUID6.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return false;
+    }
+    return true;
+  };
+  const itemsOf = async (ids) => ids.length ? await db.select().from(invoiceItems).where(inArray4(invoiceItems.invoiceId, ids)).orderBy(asc3(invoiceItems.position)) : [];
+  const mine = (id, userId) => and19(eq20(invoices.id, id), eq20(invoices.profileId, userId));
+  app2.get("/api/invoices", auth, guard(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq20(invoices.profileId, req.userId)).orderBy(desc16(invoices.createdAt));
+    const items = await itemsOf(rows.map((r) => r.id));
+    res.json(rows.map((r) => present(r, items)));
+  }));
+  app2.get("/api/invoices/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq20(invoices.profileId, req.userId));
+    const items = await itemsOf(rows.map((r) => r.id));
+    res.json(
+      invoiceStats(
+        rows.map((r) => ({
+          status: r.status,
+          dueDate: r.dueDate,
+          cents: totalCents(items.filter((i) => i.invoiceId === r.id)),
+          sentAt: r.sentAt,
+          paidAt: r.paidAt,
+          createdAt: r.createdAt
+        }))
+      )
+    );
+  }));
+  app2.get("/api/invoices/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [inv] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
+    if (!inv) return res.status(404).json({ error: "Invoice not found" });
+    res.json(present(inv, await itemsOf([inv.id])));
+  }));
+  app2.post("/api/invoices", auth, guard(async (req, res) => {
+    const parsed = parseInvoice(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const { items, status, ...fields } = parsed.value;
+    if (status && status !== "draft" && status !== "sent") return res.status(400).json({ error: "A new invoice is a draft or sent" });
+    const existing = await db.select({ n: invoices.invoiceNumber }).from(invoices).where(eq20(invoices.profileId, req.userId));
+    const invoiceNumber = fields.invoiceNumber ?? nextInvoiceNumber(existing.map((e) => e.n));
+    const created = await db.transaction(async (tx) => {
+      const [inv] = await tx.insert(invoices).values({ ...fields, invoiceNumber, status: status ?? "draft", sentAt: status === "sent" ? /* @__PURE__ */ new Date() : null, profileId: req.userId }).returning();
+      const rows = await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position }))).returning();
+      return present(inv, rows);
+    });
+    res.status(201).json(created);
+  }));
+  app2.patch("/api/invoices/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const parsed = parseInvoice(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [current] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
+    if (!current) return res.status(404).json({ error: "Invoice not found" });
+    const { items, status, ...fields } = parsed.value;
+    const editsContent = items !== void 0 || Object.keys(fields).length > 0;
+    if (editsContent && current.status !== "draft") return res.status(409).json({ error: "Only a draft invoice can be edited" });
+    if (status && !canMove(current.status, status)) {
+      return res.status(409).json({ error: `A ${current.status} invoice cannot become ${status}` });
+    }
+    const stamps = {};
+    if (status === "sent" && current.status !== "sent") stamps.sentAt = /* @__PURE__ */ new Date();
+    if (status === "draft") stamps.sentAt = null;
+    if (status === "paid") stamps.paidAt = /* @__PURE__ */ new Date();
+    const updated = await db.transaction(async (tx) => {
+      const [inv] = await tx.update(invoices).set({ ...fields, ...status ? { status } : {}, ...stamps, updatedAt: /* @__PURE__ */ new Date() }).where(mine(req.params.id, req.userId)).returning();
+      if (items) {
+        await tx.delete(invoiceItems).where(eq20(invoiceItems.invoiceId, inv.id));
+        await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position })));
+      }
+      const rows = await tx.select().from(invoiceItems).where(eq20(invoiceItems.invoiceId, inv.id));
+      return present(inv, rows);
+    });
+    res.json(updated);
+  }));
+  app2.delete("/api/invoices/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [current] = await db.select({ status: invoices.status }).from(invoices).where(mine(req.params.id, req.userId));
+    if (!current) return res.status(404).json({ error: "Invoice not found" });
+    if (current.status === "paid") return res.status(409).json({ error: "A paid invoice cannot be deleted" });
+    await db.delete(invoices).where(mine(req.params.id, req.userId));
+    res.json({ success: true });
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app2) {
   console.log("Registering auth routes at /api/auth");
@@ -19297,6 +19550,7 @@ async function registerRoutes(app2) {
   registerProspectingRoutes(app2);
   registerVoiceProfileRoutes(app2);
   registerFormRoutes(app2);
+  registerInvoiceRoutes(app2);
 }
 
 // server/log.ts
