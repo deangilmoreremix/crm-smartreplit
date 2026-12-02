@@ -41,6 +41,8 @@ __export(schema_exports, {
   features: () => features,
   fieldMetadata: () => fieldMetadata,
   fieldTypes: () => fieldTypes,
+  formResponses: () => formResponses,
+  forms: () => forms,
   insertAppointmentSchema: () => insertAppointmentSchema,
   insertCommunicationSchema: () => insertCommunicationSchema,
   insertContactSchema: () => insertContactSchema,
@@ -100,7 +102,7 @@ __export(schema_exports, {
 import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -941,6 +943,23 @@ var init_schema = __esm({
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
     });
+    forms = pgTable("smartcrm_forms", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      title: text("title").notNull(),
+      description: text("description").notNull().default(""),
+      status: text("status").notNull().default("draft"),
+      fields: jsonb("fields").notNull().default([]),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    formResponses = pgTable("smartcrm_form_responses", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      formId: uuid("form_id").references(() => forms.id, { onDelete: "cascade" }).notNull(),
+      answers: jsonb("answers").notNull().default({}),
+      completed: boolean("completed").notNull().default(false),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+    });
   }
 });
 
@@ -1357,12 +1376,12 @@ function textFormat(json2) {
   if (json2 === true) return { format: { type: "json_object" } };
   return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
 }
-function parseJSONText(text3) {
-  if (!text3) return void 0;
+function parseJSONText(text4) {
+  if (!text4) return void 0;
   try {
-    return JSON.parse(text3);
+    return JSON.parse(text4);
   } catch {
-    const match = text3.match(/\{[\s\S]*\}/);
+    const match = text4.match(/\{[\s\S]*\}/);
     if (match) {
       try {
         return JSON.parse(match[0]);
@@ -1373,12 +1392,12 @@ function parseJSONText(text3) {
   }
 }
 function toResult(response, wantJson) {
-  const text3 = outputText(response);
-  const data = wantJson ? parseJSONText(text3) : void 0;
+  const text4 = outputText(response);
+  const data = wantJson ? parseJSONText(text4) : void 0;
   return {
     id: response.id,
     status: response.status,
-    text: text3,
+    text: text4,
     data,
     sources: extractSources(response),
     images: extractImages(response),
@@ -1470,19 +1489,19 @@ function chatToResponsesParams(params) {
   const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
     (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
   );
-  let text3;
-  if (response_format?.type === "json_object") text3 = { format: { type: "json_object" } };
+  let text4;
+  if (response_format?.type === "json_object") text4 = { format: { type: "json_object" } };
   if (response_format?.type === "json_schema") {
     const s = response_format.json_schema || {};
-    text3 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
+    text4 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
   }
-  const needsJsonHint = text3?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint = text4?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : "",
     ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
-    ...text3 ? { text: text3 } : {},
+    ...text4 ? { text: text4 } : {},
     ...maxTokens ? { max_output_tokens: maxTokens } : {},
     ...tools?.length ? {
       tools: tools.map(
@@ -5502,8 +5521,8 @@ async function fetchWithTimeout(url, options, timeoutMs = 1e4) {
     clearTimeout(timeout);
   }
 }
-function safeJsonParse(text3) {
-  const parsed = parseJSONText(text3);
+function safeJsonParse(text4) {
+  const parsed = parseJSONText(text4);
   if (parsed === void 0) throw new Error("The AI returned a response that was not valid JSON");
   return parsed;
 }
@@ -6960,8 +6979,8 @@ async function executeCRMFunction(toolName, params, userId) {
         }
       }
       case "analyze_sentiment": {
-        const text3 = params.text;
-        if (!text3) {
+        const text4 = params.text;
+        if (!text4) {
           memoryService.recordObservation(userId, "error", "analyze_sentiment: missing text parameter", {
             tool: "analyze_sentiment"
           }).catch(() => {
@@ -6986,7 +7005,7 @@ async function executeCRMFunction(toolName, params, userId) {
               },
               {
                 role: "user",
-                content: `Analyze the sentiment of: "${text3}"`
+                content: `Analyze the sentiment of: "${text4}"`
               }
             ],
             response_format: { type: "json_object" },
@@ -7003,7 +7022,7 @@ async function executeCRMFunction(toolName, params, userId) {
               sentiment: result.sentiment,
               score: result.score,
               confidence: result.confidence,
-              textLength: text3.length,
+              textLength: text4.length,
               keyPhrasesCount: result.keyPhrases?.length || 0
             }
           ).catch(() => {
@@ -7014,7 +7033,7 @@ async function executeCRMFunction(toolName, params, userId) {
             userId,
             "error",
             `analyze_sentiment failed: ${error instanceof Error ? error.message : String(error)}`,
-            { tool: "analyze_sentiment", textLength: text3.length }
+            { tool: "analyze_sentiment", textLength: text4.length }
           ).catch(() => {
           });
           return {
@@ -15241,8 +15260,8 @@ function registerAIRoutes(app2) {
     async (req, res) => {
       const userId = req.userId;
       try {
-        const { text: text3, model = EMBEDDING_MODEL } = req.body;
-        if (!text3) return res.status(400).json({ error: "Text required" });
+        const { text: text4, model = EMBEDDING_MODEL } = req.body;
+        if (!text4) return res.status(400).json({ error: "Text required" });
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
           return res.status(400).json({
@@ -15252,7 +15271,7 @@ function registerAIRoutes(app2) {
         }
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text3,
+          input: text4,
           encoding_format: "float"
         });
         res.json({ success: true, embedding: response.data[0].embedding, model });
@@ -15549,7 +15568,7 @@ function registerApiKeyRoutes(app2) {
       }
       const keys = await db.query.userApiKeys.findMany({
         where: eq10(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc15 }) => [desc15(userApiKeys2.createdAt)]
+        orderBy: (userApiKeys2, { desc: desc16 }) => [desc16(userApiKeys2.createdAt)]
       });
       const maskedKeys = keys.map((key) => ({
         ...key,
@@ -19002,6 +19021,218 @@ function registerVoiceProfileRoutes(app2) {
   }));
 }
 
+// server/routes/forms.ts
+import { and as and18, desc as desc15, eq as eq19, inArray as inArray3 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/forms.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+var FIELD_TYPES = ["text", "email", "select", "radio", "checkbox", "textarea", "rating"];
+var FORM_STATUSES = ["draft", "published", "archived"];
+var CHOICE = ["select", "radio", "checkbox"];
+var text3 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+function parseFields(input) {
+  if (!Array.isArray(input) || input.length > 50) return { error: "fields must be a list of at most 50 fields" };
+  const out = [];
+  const ids = /* @__PURE__ */ new Set();
+  for (const f of input) {
+    if (!f || typeof f !== "object") return { error: "each field must be an object" };
+    const label = text3(f.label, 200);
+    if (!label) return { error: "every field needs a label" };
+    if (!FIELD_TYPES.includes(f.type)) return { error: `field type must be one of ${FIELD_TYPES.join(", ")}` };
+    const type = f.type;
+    const id = text3(f.id, 64) || randomUUID2();
+    if (ids.has(id)) return { error: "field ids must be unique" };
+    ids.add(id);
+    const field = { id, type, label, required: f.required === true };
+    if (CHOICE.includes(type)) {
+      const options = Array.isArray(f.options) ? f.options.map((o) => text3(o, 200)).filter(Boolean) : [];
+      if (options.length === 0) return { error: `"${label}" needs at least one option` };
+      field.options = options;
+    }
+    const placeholder = text3(f.placeholder, 200);
+    if (placeholder) field.placeholder = placeholder;
+    out.push(field);
+  }
+  return { value: out };
+}
+function parseForm(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.title !== void 0 || !partial) {
+    const title = text3(b.title, 200);
+    if (!title) return { error: "title is required" };
+    out.title = title;
+  }
+  if (b.description !== void 0) {
+    const d = text3(b.description, 2e3);
+    if (d === void 0) return { error: "description must be text" };
+    out.description = d;
+  }
+  if (b.status !== void 0) {
+    if (!FORM_STATUSES.includes(b.status)) return { error: `status must be one of ${FORM_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.fields !== void 0) {
+    const f = parseFields(b.fields);
+    if ("error" in f) return f;
+    out.fields = f.value;
+  }
+  return { value: out };
+}
+function validateAnswers(fields, answers) {
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return { error: "answers must be an object" };
+  const given = answers;
+  const known = new Set(fields.map((f) => f.id));
+  if (Object.keys(given).some((k) => !known.has(k))) return { error: "answers include a field this form does not have" };
+  const out = {};
+  let answered = 0;
+  for (const f of fields) {
+    const raw = given[f.id];
+    const empty = raw === void 0 || raw === null || raw === "" || Array.isArray(raw) && raw.length === 0;
+    if (empty) {
+      if (f.required) return { error: `"${f.label}" is required` };
+      continue;
+    }
+    if (f.type === "rating") {
+      const n = Number(raw);
+      if (!Number.isInteger(n) || n < 1 || n > 5) return { error: `"${f.label}" must be a rating from 1 to 5` };
+      out[f.id] = n;
+    } else if (f.type === "checkbox") {
+      if (!Array.isArray(raw) || !raw.every((v) => typeof v === "string" && f.options.includes(v))) {
+        return { error: `"${f.label}" has an answer that is not one of its options` };
+      }
+      out[f.id] = raw;
+    } else if (f.type === "select" || f.type === "radio") {
+      if (typeof raw !== "string" || !f.options.includes(raw)) return { error: `"${f.label}" has an answer that is not one of its options` };
+      out[f.id] = raw;
+    } else {
+      if (typeof raw !== "string") return { error: `"${f.label}" must be text` };
+      const v = raw.trim().slice(0, 5e3);
+      if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: `"${f.label}" must be an email address` };
+      out[f.id] = v;
+    }
+    answered += 1;
+  }
+  return { value: out, completed: fields.length > 0 && answered === fields.length };
+}
+var DAY2 = 24 * 60 * 60 * 1e3;
+function formSummary(form, responses) {
+  const mine = responses.filter((r) => r.formId === form.id);
+  return {
+    responses: mine.length,
+    completionRate: mine.length ? mine.filter((r) => r.completed).length / mine.length : 0
+  };
+}
+function formStats(forms2, responses, now = /* @__PURE__ */ new Date()) {
+  const t = now.getTime();
+  const within = (from, to) => responses.filter((r) => t - r.createdAt.getTime() >= from && t - r.createdAt.getTime() < to).length;
+  return {
+    totalForms: forms2.length,
+    activeForms: forms2.filter((f) => f.status === "published").length,
+    totalResponses: responses.length,
+    averageCompletionRate: responses.length ? responses.filter((r) => r.completed).length / responses.length : 0,
+    monthlyGrowth: growth(responses, now),
+    // Nothing scores forms, so this is reported as unknown rather than invented
+    aiOptimizationScore: null,
+    trends: { thisWeek: within(0, 7 * DAY2), lastWeek: within(7 * DAY2, 14 * DAY2), thisMonth: within(0, 30 * DAY2), lastMonth: within(30 * DAY2, 60 * DAY2) }
+  };
+}
+
+// server/routes/forms.ts
+var UUID5 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var withCounts = (f, responses) => ({
+  id: f.id,
+  title: f.title,
+  description: f.description,
+  status: f.status,
+  fields: f.fields,
+  createdDate: f.createdAt.toISOString(),
+  lastModified: f.updatedAt.toISOString(),
+  ...formSummary(f, responses)
+});
+function registerFormRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      console.error("Forms error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idOk = (req, res) => {
+    if (!UUID5.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return false;
+    }
+    return true;
+  };
+  const responsesFor = async (ids) => ids.length ? await db.select().from(formResponses).where(inArray3(formResponses.formId, ids)) : [];
+  app2.get("/api/forms", auth, guard(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq19(forms.profileId, req.userId)).orderBy(desc15(forms.createdAt));
+    const responses = await responsesFor(rows.map((r) => r.id));
+    res.json(rows.map((f) => withCounts(f, responses)));
+  }));
+  app2.get("/api/forms/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq19(forms.profileId, req.userId));
+    const responses = await responsesFor(rows.map((r) => r.id));
+    res.json(formStats(rows, responses));
+  }));
+  app2.get("/api/forms/:id/responses", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [form] = await db.select({ id: forms.id }).from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId)));
+    if (!form) return res.status(404).json({ error: "Form not found" });
+    const rows = await db.select().from(formResponses).where(eq19(formResponses.formId, form.id)).orderBy(desc15(formResponses.createdAt)).limit(500);
+    res.json(rows);
+  }));
+  app2.post("/api/forms", auth, guard(async (req, res) => {
+    const parsed = parseForm(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(forms).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(withCounts(row, []));
+  }));
+  app2.post("/api/forms/:id/duplicate", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [src] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId)));
+    if (!src) return res.status(404).json({ error: "Form not found" });
+    const [row] = await db.insert(forms).values({ profileId: req.userId, title: `${src.title} (copy)`.slice(0, 200), description: src.description, status: "draft", fields: src.fields }).returning();
+    res.status(201).json(withCounts(row, []));
+  }));
+  app2.patch("/api/forms/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const parsed = parseForm(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(forms).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Form not found" });
+    res.json(withCounts(row, await responsesFor([row.id])));
+  }));
+  app2.delete("/api/forms/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const removed = await db.delete(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId))).returning({ id: forms.id });
+    if (!removed.length) return res.status(404).json({ error: "Form not found" });
+    res.json({ success: true });
+  }));
+  app2.get("/api/public/forms/:id", apiLimiter, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [f] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.status, "published")));
+    if (!f) return res.status(404).json({ error: "This form is not available" });
+    res.json({ id: f.id, title: f.title, description: f.description, fields: f.fields });
+  }));
+  app2.post("/api/public/forms/:id/responses", apiLimiter, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [f] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.status, "published")));
+    if (!f) return res.status(404).json({ error: "This form is not available" });
+    const checked = validateAnswers(f.fields, req.body?.answers);
+    if ("error" in checked) return res.status(400).json({ error: checked.error });
+    await db.insert(formResponses).values({ formId: f.id, answers: checked.value, completed: checked.completed });
+    res.status(201).json({ success: true });
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app2) {
   console.log("Registering auth routes at /api/auth");
@@ -19065,6 +19296,7 @@ async function registerRoutes(app2) {
   registerFeatureManagementRoutes(app2);
   registerProspectingRoutes(app2);
   registerVoiceProfileRoutes(app2);
+  registerFormRoutes(app2);
 }
 
 // server/log.ts

@@ -973,3 +973,23 @@ export const voiceProfiles = pgTable('smartcrm_voice_profiles', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---- Forms & Surveys ----
+export const forms = pgTable('smartcrm_forms', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  title: text('title').notNull(),
+  description: text('description').notNull().default(''),
+  status: text('status').notNull().default('draft'),
+  fields: jsonb('fields').notNull().default([]),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const formResponses = pgTable('smartcrm_form_responses', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  formId: uuid('form_id').references(() => forms.id, { onDelete: 'cascade' }).notNull(),
+  answers: jsonb('answers').notNull().default({}),
+  completed: boolean('completed').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
