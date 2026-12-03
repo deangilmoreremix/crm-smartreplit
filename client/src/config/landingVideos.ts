@@ -1,5 +1,5 @@
-// Generated from the delivered promo videos. Videos are hosted in public storage;
-// set VITE_PROMO_VIDEO_BASE_URL to the bucket's public URL.
+// Generated from the delivered promo videos, hosted in the public
+// 'smartcrm-promo-videos' storage bucket. Override with VITE_PROMO_VIDEO_BASE_URL.
 export type LandingVideoFeaturePage =
   | 'ai-tools' | 'contacts' | 'pipeline' | 'ai-assistant'
   | 'vision-analyzer' | 'image-generator' | 'function-assistant' | 'speech-to-text';
@@ -13,7 +13,8 @@ export interface LandingVideo {
 }
 
 export const PROMO_VIDEO_BASE_URL: string =
-  (import.meta.env.VITE_PROMO_VIDEO_BASE_URL as string | undefined) ?? '';
+  (import.meta.env.VITE_PROMO_VIDEO_BASE_URL as string | undefined) ??
+  'https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/smartcrm-promo-videos';
 
 export const videoUrl = (v: LandingVideo): string => `${PROMO_VIDEO_BASE_URL}/${v.slug}.mp4`;
 export const posterUrl = (v: LandingVideo): string => `${PROMO_VIDEO_BASE_URL}/posters/${v.slug}.jpg`;
