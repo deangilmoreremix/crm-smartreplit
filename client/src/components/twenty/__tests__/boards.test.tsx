@@ -57,7 +57,7 @@ describe('DealsBoard', () => {
 
   it('switches to the table view', () => {
     render(<DealsBoard />);
-    fireEvent.click(screen.getByRole('button', { name: 'Table' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Table' }));
     const table = screen.getByRole('table');
     expect(within(table).getByText('Probability')).toBeTruthy();
   });

@@ -1,7 +1,6 @@
 import { Goal, ExecutionStep, GoalExecutionResult } from '../types/goals';
 import { generateAI } from './aiGenerate';
 // import { openAIService } from './openAIService';
-// import { enhancedGeminiService } from './enhancedGeminiService';
 // import { useApiStore } from '../store/apiStore';
 
 interface AgentConfig {
@@ -9,7 +8,7 @@ interface AgentConfig {
   name: string;
   role: string;
   capabilities: string[];
-  model: 'openai' | 'gemini';
+  model: 'openai';
   temperature: number;
 }
 
@@ -44,7 +43,7 @@ class ComposioService {
         name: 'Content Creator',
         role: 'Generates personalized content and messaging',
         capabilities: ['email writing', 'personalization', 'content optimization'],
-        model: 'gemini',
+        model: 'openai',
         temperature: 0.7,
       },
       {
@@ -60,7 +59,7 @@ class ComposioService {
         name: 'Automation Engineer',
         role: 'Designs and implements automated workflows',
         capabilities: ['workflow design', 'trigger setup', 'optimization'],
-        model: 'gemini',
+        model: 'openai',
         temperature: 0.4,
       },
       {
@@ -76,7 +75,7 @@ class ComposioService {
         name: 'Campaign Manager',
         role: 'Orchestrates marketing campaigns and outreach',
         capabilities: ['campaign planning', 'audience targeting', 'optimization'],
-        model: 'gemini',
+        model: 'openai',
         temperature: 0.5,
       },
       {

@@ -1,5 +1,6 @@
 // src/components/Navbar.tsx
 import React, { useState, useEffect, useCallback, useRef, useContext } from 'react';
+import { canAccessFeature, FeatureKey } from '../types/entitlements';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -61,7 +62,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Star,
+  Database,
+  Key,
+  Webhook,
+  Workflow,
+  Building2,
 } from 'lucide-react';
+import FavoritesSidebarSection from './FavoritesSidebarSection';
 import { useTheme } from '../contexts/ThemeContext';
 import { useWhitelabel } from '../contexts/WhitelabelContext';
 import { useNavigation } from '../contexts/NavigationContext';
@@ -74,6 +82,9 @@ import DevBypassButton from './DevBypassButton';
 import OpenClawNavbarIndicator from './OpenClawNavbarIndicator';
 import { useAIApiKeys } from '../hooks/useAIApiKeys';
 import NotificationCenter from './NotificationCenter';
+import { useContactStore } from '../hooks/useContactStore';
+import { useDealStore } from '../store/dealStore';
+import { useFavorites } from '../hooks/useFavorites';
 
 interface NavbarProps {
   onOpenPipelineModal?: () => void;
@@ -140,6 +151,33 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
+  // The desktop pills scroll horizontally when they do not fit; the arrows below make that visible.
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const [pillScroll, setPillScroll] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    const update = () =>
+      setPillScroll({
+        left: el.scrollLeft > 1,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+      });
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  const scrollPills = (direction: -1 | 1) =>
+    pillsRef.current?.scrollBy({ left: direction * 240, behavior: 'smooth' });
   const { isDark, toggleTheme } = useTheme();
   const { config } = useWhitelabel();
   const { openAITool } = useNavigation(); // expected from your AIToolsProvider/Navigation layer
@@ -153,6 +191,11 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Real counts for tab badges (0 is hidden)
+  const contactCount = useContactStore((s) => Object.keys(s.contacts).length);
+  const dealCount = useDealStore((s) => s.deals.length);
+  const { favorites } = useFavorites();
 
   // Derived eligibility flags from entitlement
   const isSuperAdmin = entitlement?.package === 'super_admin';
@@ -239,6 +282,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       icon: Settings,
       isExternal: false,
     },
+    { name: 'Custom Domains', url: '/white-label/domains', icon: Globe, isExternal: false },
     { name: 'Revenue Sharing', url: '/revenue-sharing', icon: DollarSign, isExternal: false },
     { name: 'Package Builder', url: '/package-builder', icon: Package, isExternal: false },
     { name: 'Partner Dashboard', url: '/partner-dashboard', icon: Users, isExternal: false },
@@ -246,9 +290,11 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
   ];
 
   // General connected apps
-  const connectedApps = [
+  const allConnectedApps = [
     { name: 'Contacts', url: '/contacts', icon: Users, isExternal: false },
+    { name: 'Companies', url: '/companies', icon: Building2, isExternal: false },
     { name: 'Pipeline Deals', url: '/pipeline', icon: Briefcase, isExternal: false },
+    { name: 'Workflows', url: '/workflows', icon: Workflow, isExternal: false },
     { name: 'Calendar', url: '/calendar', icon: Calendar, isExternal: false },
     { name: 'Agency', url: '/agency', icon: Megaphone, isExternal: false },
     { name: 'Analytics', url: '/analytics', icon: BarChart3, isExternal: false },
@@ -279,6 +325,27 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
     },
   ];
 
+  // Hide entries whose requiresAccess the user lacks (OpenClaw: super_admin or the OPENCLAW feature).
+  const connectedApps = allConnectedApps.filter((app) => {
+    const required = (app as { requiresAccess?: string }).requiresAccess;
+    if (!required) return true;
+    if (required === 'super_admin') {
+      return isSuperAdmin || canAccessFeature(entitlement ?? null, FeatureKey.OPENCLAW);
+    }
+    return canAccess(required);
+  });
+
+  // Workspace settings pages. These are per-workspace (the server scopes every request to the caller's
+  // workspace and enforces team roles), so they are not platform-admin pages; /admin keeps its isAdmin gate.
+  const settingsLinks = [
+    { name: 'Data Model', url: '/settings/data-model', icon: Database },
+    { name: 'Roles', url: '/settings/roles', icon: Shield },
+    { name: 'Team', url: '/settings/team', icon: Users },
+    { name: 'Webhooks', url: '/settings/webhooks', icon: Webhook },
+    { name: 'API Keys', url: '/settings/api-keys-public', icon: Key },
+    { name: 'API Docs', url: '/settings/api-docs', icon: BookOpen },
+  ];
+
   const analyticsOptions = [
     { name: 'Analytics Dashboard', url: '/analytics', icon: BarChart3 },
     { name: 'Insights AI Module', url: '/analytics-remote', icon: Brain },
@@ -286,19 +353,13 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
   // Business Intelligence Tools - Dropdown Items
   const businessIntelligenceTools = [
-    { name: 'KPI Analysis', url: '/analytics/kpi', icon: BarChart3, isExternal: false },
-    { name: 'Deal Intelligence', url: '/analytics/deals', icon: Briefcase, isExternal: false },
-    { name: 'Contact Analytics', url: '/analytics/contacts', icon: Users, isExternal: false },
-    { name: 'Task Intelligence', url: '/analytics/tasks', icon: CheckSquare, isExternal: false },
-    { name: 'Revenue Forecast', url: '/analytics/revenue', icon: TrendingUp, isExternal: false },
-    {
-      name: 'Productivity Metrics',
-      url: '/analytics/productivity',
-      icon: Activity,
-      isExternal: false,
-    },
-    { name: 'AI Business Insights', url: '/analytics/insights', icon: Brain, isExternal: false },
-    { name: 'External Analytics', url: '/business-analytics', icon: Globe, isExternal: false },
+    { name: 'KPI Analysis', url: '/analytics', icon: BarChart3 },
+    { name: 'Deal Intelligence', url: '/analytics/deals', icon: Briefcase },
+    { name: 'Contact Analytics', url: '/analytics/contacts', icon: Users },
+    { name: 'Revenue Forecast', url: '/revenue-intelligence', icon: TrendingUp },
+    { name: 'Sales Cycle Analytics', url: '/sales-cycle-analytics', icon: Activity },
+    { name: 'AI Business Insights', url: '/business-analysis', icon: Brain },
+    { name: 'External Analytics', url: '/analytics-remote', icon: Globe },
   ];
 
   // ===== All AI tool entries organized by categories =====
@@ -404,6 +465,12 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
     [navigate, openAITool]
   );
 
+  // CommandMenu opens on a document-level Cmd/Ctrl+K keydown; dispatch the same event
+  const openCommandMenu = useCallback(() => {
+    setActiveDropdown(null);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+  }, []);
+
   const handleSignOut = useCallback(async () => {
     await signOut();
     navigate('/');
@@ -415,7 +482,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
     if (path === '/dashboard') setActiveTab('dashboard');
     else if (path === '/contacts') setActiveTab('contacts');
     else if (path === '/pipeline') setActiveTab('pipeline');
-    else if (path === '/tasks' || path === '/appointments') setActiveTab('appointments');
+    else if (path === '/calendar' || path === '/appointments') setActiveTab('calendar');
     else if (path === '/ai-tools') setActiveTab('ai-tools');
     else if (path === '/analytics') setActiveTab('analytics');
     else if (path === '/ai-goals') setActiveTab('ai-goals');
@@ -429,7 +496,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       label: 'Dashboard',
       icon: BarChart3,
       action: (e?: React.MouseEvent) => handleNavigation('/dashboard', 'dashboard'),
-      badge: 1,
+      badge: 0,
       color: 'from-indigo-500 to-purple-500',
       requiresAccess: 'core_crm',
     },
@@ -438,7 +505,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       label: 'Contacts',
       icon: Users,
       action: (e?: React.MouseEvent) => handleNavigation('/contacts', 'contacts'),
-      badge: 10,
+      badge: contactCount,
       color: 'from-purple-500 to-indigo-500',
       requiresAccess: 'core_crm',
     },
@@ -447,7 +514,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       label: 'Pipeline',
       icon: Briefcase,
       action: (e?: React.MouseEvent) => handleNavigation('/pipeline', 'pipeline'),
-      badge: 5,
+      badge: dealCount,
       color: 'from-green-500 to-emerald-500',
       requiresAccess: 'core_crm',
     },
@@ -456,7 +523,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       label: 'Analytics',
       icon: TrendingUp,
       action: (e?: React.MouseEvent) => toggleDropdown('analytics', e),
-      badge: 30,
+      badge: 0,
       color: 'from-blue-500 to-cyan-500',
       hasDropdown: true,
       requiresAccess: 'analytics', // Requires Analytics feature
@@ -466,7 +533,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       label: 'AI Goals',
       icon: Target,
       action: (e?: React.MouseEvent) => handleNavigation('/ai-goals', 'ai-goals'),
-      badge: 58,
+      badge: 0,
       color: 'from-purple-500 to-pink-500',
       requiresAccess: 'ai_goals', // Requires Sales Maximizer or higher
     },
@@ -484,7 +551,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       label: 'Calendar',
       icon: Calendar,
       action: (e?: React.MouseEvent) => handleNavigation('/calendar', 'calendar'),
-      badge: 15,
+      badge: 0,
       color: 'from-cyan-500 to-blue-500',
       requiresAccess: 'core_crm',
     },
@@ -517,6 +584,22 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
     },
     // { id: 'sales', label: 'Sales', icon: DollarSign, badge: salesTools.length, color: 'from-green-500 to-teal-500', badgeColor: 'bg-green-500', requiresAccess: 'ai_tools' },
     // { id: 'intel', label: 'Business Intel', icon: BarChart3, badge: 35, color: 'from-amber-500 to-orange-500', badgeColor: 'bg-amber-500', requiresAccess: 'ai_tools' },
+    {
+      id: 'favorites',
+      label: 'Favorites',
+      icon: Star,
+      badge: 0,
+      color: 'from-yellow-500 to-amber-500',
+      badgeColor: 'bg-yellow-500',
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: Settings,
+      badge: 0,
+      color: 'from-slate-500 to-gray-600',
+      badgeColor: 'bg-slate-500',
+    },
     {
       id: 'wl',
       label: 'WL',
@@ -574,9 +657,21 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
               </div>
 
               {/* Desktop nav pills */}
-              <div className="hidden lg:flex flex-1 min-w-0">
+              <div className="hidden lg:flex flex-1 min-w-0 items-center">
+                {pillScroll.left && (
+                  <button
+                    type="button"
+                    onClick={() => scrollPills(-1)}
+                    aria-label="Scroll navigation left"
+                    data-testid="nav-scroll-left"
+                    className={`shrink-0 p-1 rounded-full ${isDark ? 'hover:bg-white/10 text-white' : 'hover:bg-gray-100 text-gray-600'}`}
+                  >
+                    <ChevronLeft size={16} className="block shrink-0" />
+                  </button>
+                )}
                 <div
-                  className="w-full overflow-x-auto px-1 py-1.5"
+                  ref={pillsRef}
+                  className="flex-1 min-w-0 overflow-x-auto px-1 py-1.5"
                   style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                 >
                   <div className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -614,8 +709,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                 {tab.label}
                               </span>
                             )}
-                            {tab.badge &&
-                              renderBadge(
+                            {tab.badge ? renderBadge(
                                 tab.badge,
                                 tab.id === 'pipeline'
                                   ? 'bg-green-500'
@@ -632,7 +726,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                             : tab.id === 'admin'
                                               ? 'bg-red-500' // Color for admin tab
                                               : 'bg-blue-500'
-                              )}
+                              ) : null}
                             {(tab.id === 'ai-tools' || tab.id === 'analytics') && (
                               <ChevronDown
                                 size={14}
@@ -645,55 +739,6 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                               ></div>
                             )}
                           </button>
-
-                          {/* AI Tools Dropdown */}
-                          {tab.id === 'ai-tools' && activeDropdown === 'ai-tools' && (
-                            <div
-                              className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
-                            >
-                              <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                                {Object.values(aiToolCategories)
-                                  .flat()
-                                  .map((tool) => (
-                                    <button
-                                      key={tool.id}
-                                      onClick={() => handleAIToolClick(tool.id)}
-                                      data-testid={`ai-tool-${tool.id}`}
-                                      className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                                    >
-                                      {tool.icon ? (
-                                        <tool.icon
-                                          size={16}
-                                          className="block overflow-visible shrink-0 text-pink-500"
-                                        />
-                                      ) : (
-                                        <Sparkles
-                                          size={16}
-                                          className="block overflow-visible shrink-0 text-pink-500"
-                                        />
-                                      )}
-                                      <span className="text-sm font-medium">{tool.title}</span>
-                                    </button>
-                                  ))}
-                              </div>
-                              <div className="p-3 border-t border-gray-200/30 space-y-2">
-                                <button
-                                  onClick={() => handleNavigation('/ai-tools', 'ai-tools')}
-                                  data-testid="button-view-all-ai-tools"
-                                  className={`w-full py-2 px-4 rounded-xl border-2 border-dashed transition-all duration-200 ${isDark ? 'border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white' : 'border-gray-300 hover:border-gray-400 text-gray-600 hover:text-gray-900'}`}
-                                >
-                                  View All AI Tools
-                                </button>
-                                <button
-                                  onClick={() => handleNavigation('/gtm-prompt-hub', 'ai-tools')}
-                                  data-testid="button-gtm-prompt-hub"
-                                  className={`w-full py-2 px-4 rounded-xl transition-all duration-200 ${isDark ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-blue-200 border border-blue-500/30' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-800 border border-blue-200'}`}
-                                >
-                                  GTM Prompt Analytics
-                                </button>
-                              </div>
-                            </div>
-                          )}
 
                           {/* Analytics Dropdown - now rendered via portal */}
                         </div>
@@ -724,6 +769,18 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                           group
                         `}
                         >
+                          {menu.id === 'favorites' && (
+                            <Star
+                              size={16}
+                              className="block overflow-visible flex-none transition-transform duration-300 group-hover:scale-105"
+                            />
+                          )}
+                          {menu.id === 'settings' && (
+                            <Settings
+                              size={16}
+                              className="block overflow-visible flex-none transition-transform duration-300 group-hover:scale-105"
+                            />
+                          )}
                           {menu.id === 'sales' && (
                             <DollarSign
                               size={16}
@@ -763,7 +820,11 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                           {!isMinimized && (
                             <span className="text-xs font-medium">
-                              {menu.id === 'sales'
+                              {menu.id === 'favorites'
+                                ? 'Favorites'
+                                : menu.id === 'settings'
+                                  ? 'Settings'
+                                  : menu.id === 'sales'
                                 ? 'Sales'
                                 : menu.id === 'communications'
                                   ? 'Communication'
@@ -779,6 +840,8 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                           {/* Only show chevron for dropdown menus when not minimized */}
                           {!isMinimized &&
                             (menu.id === 'sales' ||
+                              menu.id === 'favorites' ||
+                              menu.id === 'settings' ||
                               menu.id === 'communications' ||
                               menu.id === 'apps' ||
                               menu.id === 'wl' ||
@@ -831,49 +894,6 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                   <tool.icon
                                     size={16}
                                     className="block overflow-visible shrink-0 text-green-500"
-                                  />
-                                  <span className="text-sm font-medium">{tool.name}</span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {menu.id === 'communications' && activeDropdown === 'communications' && (
-                          <div
-                            className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
-                          >
-                            <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                              {communicationTools.map((tool, index) => (
-                                <button
-                                  key={index}
-                                  onClick={() => {
-                                    const routeMap: { [key: string]: string } = {
-                                      appointments: '/appointments',
-                                      'video-email': '/video-email',
-                                      'text-messages': '/text-messages',
-                                      'phone-system': '/phone-system',
-                                      invoicing: '/invoicing',
-                                      'lead-automation': '/lead-automation',
-                                      'circle-prospecting': '/circle-prospecting',
-                                      forms: '/forms',
-                                      'content-library': '/content-library',
-                                      'voice-profiles': '/voice-profiles',
-                                      'business-analysis': '/business-analysis',
-                                    };
-
-                                    const route = tool.tool
-                                      ? routeMap[tool.tool] || `/${tool.tool}`
-                                      : '#';
-                                    navigate(route);
-                                    closeDropdown();
-                                    setIsMobileMenuOpen(false);
-                                  }}
-                                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                                >
-                                  <tool.icon
-                                    size={16}
-                                    className="block overflow-visible shrink-0 text-blue-500"
                                   />
                                   <span className="text-sm font-medium">{tool.name}</span>
                                 </button>
@@ -946,108 +966,21 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                           </div>
                         )}
 
-                        {menu.id === 'wl' && activeDropdown === 'wl' && (
-                          <div
-                            className={`absolute top-full mt-2 right-0 w-80 ${isDark ? 'bg-gray-900/98' : 'bg-white/98'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-visible`}
-                          >
-                            <div className="p-3 max-h-[80vh] overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                              {wlApps.map((app, index) =>
-                                app.isExternal ? (
-                                  <a
-                                    key={index}
-                                    href={app.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                                  >
-                                    <div className="flex items-center space-x-3">
-                                      <app.icon
-                                        size={16}
-                                        className="block overflow-visible shrink-0 text-indigo-500"
-                                      />
-                                      <span className="text-sm font-medium">{app.name}</span>
-                                    </div>
-                                    <ExternalLink
-                                      size={12}
-                                      className="block overflow-visible shrink-0 opacity-50"
-                                    />
-                                  </a>
-                                ) : (
-                                  <button
-                                    key={index}
-                                    onClick={() => {
-                                      handleNavigation(app.url, 'white-label');
-                                      closeDropdown();
-                                      setIsMobileMenuOpen(false);
-                                    }}
-                                    className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                                  >
-                                    <app.icon
-                                      size={16}
-                                      className="block overflow-visible shrink-0 text-indigo-500"
-                                    />
-                                    <span className="text-sm font-medium">{app.name}</span>
-                                  </button>
-                                )
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {menu.id === 'apps' && activeDropdown === 'apps' && (
-                          <div
-                            className={`absolute top-full mt-2 right-0 w-72 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
-                          >
-                            <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                              {connectedApps.map((app, index) =>
-                                  app.isExternal ? (
-                                    <a
-                                      key={index}
-                                      href={app.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                                    >
-                                      <div className="flex items-center space-x-3">
-                                        <app.icon
-                                          size={16}
-                                          className="block overflow-visible shrink-0 text-purple-500"
-                                        />
-                                        <span className="text-sm font-medium">{app.name}</span>
-                                      </div>
-                                      <ExternalLink
-                                        size={12}
-                                        className="block overflow-visible shrink-0 opacity-50"
-                                      />
-                                    </a>
-                                  ) : (
-                                    <button
-                                      key={index}
-                                      onClick={() => handleNavigation(app.url, 'white-label')}
-                                      className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                                    >
-                                      {app.name === 'OpenClaw AI Chat' ? (
-                                        <OpenClawNavbarIndicator
-                                          hasApiKey={hasOpenClawKey}
-                                          onClick={() => handleNavigation(app.url, 'white-label')}
-                                        />
-                                      ) : (
-                                        <app.icon
-                                          size={16}
-                                          className="block overflow-visible shrink-0 text-purple-500"
-                                        />
-                                      )}
-                                      <span className="text-sm font-medium">{app.name}</span>
-                                    </button>
-                                  )
-                                )}
-                            </div>
-                          </div>
-                        )}
                       </div>
                     ))}
                   </div>
                 </div>
+                {pillScroll.right && (
+                  <button
+                    type="button"
+                    onClick={() => scrollPills(1)}
+                    aria-label="Scroll navigation right"
+                    data-testid="nav-scroll-right"
+                    className={`shrink-0 p-1 rounded-full ${isDark ? 'hover:bg-white/10 text-white' : 'hover:bg-gray-100 text-gray-600'}`}
+                  >
+                    <ChevronRight size={16} className="block shrink-0" />
+                  </button>
+                )}
               </div>
 
               {/* Mobile menu button */}
@@ -1139,6 +1072,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 </button>
 
                 <button
+                  onClick={openCommandMenu}
                   data-testid="button-search"
                   aria-label="Search"
                   className={`p-2 rounded-full transition-all duration-300 ${isDark ? 'hover:bg-white/10' : 'hover:bg-gray-100'}`}
@@ -1220,7 +1154,98 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   >
                     <tab.icon size={20} className="block overflow-visible shrink-0" />
                     <span className="font-medium">{tab.label}</span>
-                    {tab.badge && renderBadge(tab.badge, 'bg-blue-500')}
+                    {tab.badge ? renderBadge(tab.badge, 'bg-blue-500') : null}
+                  </button>
+                ))}
+
+                <hr className={`${isDark ? 'border-white/20' : 'border-gray-200'}`} />
+
+                <FavoritesSidebarSection />
+
+                {dropdownMenus.some((m) => m.id === 'communications') && (
+                  <>
+                    <p className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      Communication
+                    </p>
+                    {communicationTools.map((tool) => (
+                      <button
+                        key={tool.tool}
+                        onClick={() => handleNavigation(`/${tool.tool}`, 'communications')}
+                        data-testid={`mobile-communication-${tool.tool}`}
+                        className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                      >
+                        <tool.icon size={20} className="block overflow-visible shrink-0" />
+                        <span className="font-medium">{tool.name}</span>
+                      </button>
+                    ))}
+                  </>
+                )}
+
+                {dropdownMenus.some((m) => m.id === 'wl') && (
+                  <>
+                    <p className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      WL
+                    </p>
+                    {wlApps.map((app) => (
+                      <button
+                        key={app.url}
+                        onClick={() => handleNavigation(app.url, 'white-label')}
+                        data-testid={`mobile-wl-${app.url}`}
+                        className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                      >
+                        <app.icon size={20} className="block overflow-visible shrink-0" />
+                        <span className="font-medium">{app.name}</span>
+                      </button>
+                    ))}
+                  </>
+                )}
+
+                {dropdownMenus.some((m) => m.id === 'apps') && (
+                  <>
+                    <p className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      Apps
+                    </p>
+                    {connectedApps.map((app) =>
+                      app.isExternal ? (
+                        <a
+                          key={app.url}
+                          href={app.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                        >
+                          <span className="flex items-center space-x-3">
+                            <app.icon size={20} className="block overflow-visible shrink-0" />
+                            <span className="font-medium">{app.name}</span>
+                          </span>
+                          <ExternalLink size={12} className="opacity-50" />
+                        </a>
+                      ) : (
+                        <button
+                          key={app.url}
+                          onClick={() => handleNavigation(app.url, 'apps')}
+                          data-testid={`mobile-app-${app.url}`}
+                          className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                        >
+                          <app.icon size={20} className="block overflow-visible shrink-0" />
+                          <span className="font-medium">{app.name}</span>
+                        </button>
+                      )
+                    )}
+                  </>
+                )}
+
+                <hr className={`${isDark ? 'border-white/20' : 'border-gray-200'}`} />
+
+                {settingsLinks.map((link) => (
+                  <button
+                    key={link.url}
+                    onClick={() => handleNavigation(link.url, 'settings')}
+                    className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                  >
+                    <link.icon size={20} className="block overflow-visible shrink-0" />
+                    <span className="font-medium">{link.name}</span>
                   </button>
                 ))}
 
@@ -1301,6 +1326,28 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
               </button>
             ))}
         </div>
+        <div className="p-3 border-t border-gray-200/30 space-y-2">
+          <button
+            onClick={() => {
+              handleNavigation('/ai-tools', 'ai-tools');
+              closeDropdown();
+            }}
+            data-testid="button-view-all-ai-tools"
+            className={`w-full py-2 px-4 rounded-xl border-2 border-dashed transition-all duration-200 ${isDark ? 'border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white' : 'border-gray-300 hover:border-gray-400 text-gray-600 hover:text-gray-900'}`}
+          >
+            View All AI Tools
+          </button>
+          <button
+            onClick={() => {
+              handleNavigation('/gtm-prompt-hub', 'ai-tools');
+              closeDropdown();
+            }}
+            data-testid="button-gtm-prompt-hub"
+            className={`w-full py-2 px-4 rounded-xl transition-all duration-200 ${isDark ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-blue-200 border border-blue-500/30' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-800 border border-blue-200'}`}
+          >
+            GTM Prompt Analytics
+          </button>
+        </div>
       </DropdownPortal>
 
       {/* Sales Dropdown Portal */}
@@ -1377,6 +1424,59 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
             >
               <tool.icon size={16} className="block overflow-visible shrink-0 text-blue-500" />
               <span className="text-sm font-medium">{tool.name}</span>
+            </button>
+          ))}
+        </div>
+      </DropdownPortal>
+
+      {/* Favorites Dropdown Portal */}
+      <DropdownPortal
+        isOpen={activeDropdown === 'favorites'}
+        anchor={dropdownAnchor}
+        onClose={closeDropdown}
+        isDark={isDark}
+      >
+        <div
+          className="p-3 max-h-96 overflow-y-auto [&_button[aria-label='Remove_favorite']]:opacity-100"
+          data-testid="favorites-panel"
+          onClick={(e) => {
+            // Close after following a favorite link
+            if ((e.target as HTMLElement).closest('a')) closeDropdown();
+          }}
+        >
+          {favorites.length === 0 && (
+            <p
+              data-testid="favorites-empty"
+              className={`px-2 pb-1 text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+            >
+              No favorites yet
+            </p>
+          )}
+          <FavoritesSidebarSection />
+        </div>
+      </DropdownPortal>
+
+      {/* Settings Dropdown Portal */}
+      <DropdownPortal
+        isOpen={activeDropdown === 'settings'}
+        anchor={dropdownAnchor}
+        onClose={closeDropdown}
+        isDark={isDark}
+      >
+        <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+          {settingsLinks.map((link) => (
+            <button
+              key={link.url}
+              onClick={() => {
+                navigate(link.url);
+                closeDropdown();
+                setIsMobileMenuOpen(false);
+              }}
+              data-testid={`settings-link-${link.name.toLowerCase().replace(/\s+/g, '-')}`}
+              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+            >
+              <link.icon size={16} className="block overflow-visible shrink-0 text-slate-500" />
+              <span className="text-sm font-medium">{link.name}</span>
             </button>
           ))}
         </div>
@@ -1463,7 +1563,17 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
                   data-testid={`internal-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
                 >
-                  <app.icon size={16} className="block overflow-visible shrink-0 text-purple-500" />
+                  {app.name === 'OpenClaw AI Chat' ? (
+                    <OpenClawNavbarIndicator
+                      hasApiKey={hasOpenClawKey}
+                      onClick={() => handleNavigation(app.url, 'white-label')}
+                    />
+                  ) : (
+                    <app.icon
+                      size={16}
+                      className="block overflow-visible shrink-0 text-purple-500"
+                    />
+                  )}
                   <span className="text-sm font-medium">{app.name}</span>
                 </button>
               )
@@ -1479,48 +1589,20 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
         isDark={isDark}
       >
         <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-          {businessIntelligenceTools.map((tool, index) =>
-            tool.isExternal ? (
-              <button
-                key={index}
-                onClick={() => {
-                  navigate(tool.url!);
-                  closeDropdown();
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-              >
-                <tool.icon size={16} className="block overflow-visible shrink-0 text-amber-500" />
-                <span className="text-sm font-medium">{tool.name}</span>
-              </button>
-            ) : (
-              <button
-                key={index}
-                onClick={() => {
-                  // Navigate to business intelligence tools
-                  const routeMap: { [key: string]: string } = {
-                    'business-kpi': '/business-analytics/kpi',
-                    'business-deals': '/business-analytics/deals',
-                    'business-contacts': '/business-analytics/contacts',
-                    'business-tasks': '/business-analytics/tasks',
-                    'business-revenue': '/business-analytics/revenue',
-                    'business-productivity': '/business-analytics/productivity',
-                    'business-insights': '/business-analytics/insights',
-                  };
-                  const route = tool.tool
-                    ? routeMap[tool.tool] || `/business-analytics/${tool.tool}`
-                    : '#';
-                  navigate(route);
-                  closeDropdown();
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-              >
-                <tool.icon size={16} className="block overflow-visible shrink-0 text-amber-500" />
-                <span className="text-sm font-medium">{tool.name}</span>
-              </button>
-            )
-          )}
+          {businessIntelligenceTools.map((tool, index) => (
+            <button
+              key={index}
+              onClick={() => {
+                navigate(tool.url);
+                closeDropdown();
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+            >
+              <tool.icon size={16} className="block overflow-visible shrink-0 text-amber-500" />
+              <span className="text-sm font-medium">{tool.name}</span>
+            </button>
+          ))}
         </div>
       </DropdownPortal>
     </>

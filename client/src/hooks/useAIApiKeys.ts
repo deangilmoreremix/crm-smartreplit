@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { DEFAULT_MODEL } from '@shared/aiModels';
 import { useAuthStore } from '../store/authStore';
 
 /**
@@ -30,13 +31,12 @@ export interface UseAIApiKeysReturn {
   ) => Promise<{ success: boolean; message: string }>;
 }
 
-const DEFAULT_OPENAI_MODEL = 'gpt-6.2-sol';
 const isMasked = (key: string) => key.includes('****');
 
 export const useAIApiKeys = (): UseAIApiKeysReturn => {
   const { user } = useAuthStore();
   const [apiConfig, setApiConfig] = useState<ApiConfig>({
-    openai: { apiKey: '', model: DEFAULT_OPENAI_MODEL },
+    openai: { apiKey: '', model: DEFAULT_MODEL },
     openclaw: { apiKey: '', model: 'default', baseUrl: '' },
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -61,7 +61,7 @@ export const useAIApiKeys = (): UseAIApiKeysReturn => {
       setApiConfig({
         openai: {
           apiKey: openai?.apiKey || '',
-          model: openai?.model || DEFAULT_OPENAI_MODEL,
+          model: openai?.model || DEFAULT_MODEL,
         },
         openclaw: {
           apiKey: openclaw?.apiKey || '',

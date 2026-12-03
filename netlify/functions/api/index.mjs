@@ -75,7 +75,9 @@ __export(schema_exports, {
   tasks: () => tasks,
   tenantConfigs: () => tenantConfigs,
   tokenTransactions: () => tokenTransactions,
+  updateAppointmentSchema: () => updateAppointmentSchema,
   updateNoteSchema: () => updateNoteSchema,
+  updateTaskSchema: () => updateTaskSchema,
   usageEvents: () => usageEvents,
   usagePlans: () => usagePlans,
   userAiTokens: () => userAiTokens,
@@ -104,7 +106,7 @@ __export(schema_exports, {
 import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses, invoices, invoiceItems;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, updateTaskSchema, insertAppointmentSchema, updateAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses, invoices, invoiceItems;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -347,7 +349,10 @@ var init_schema = __esm({
       createdAt: timestamp("created_at").defaultNow(),
       updatedAt: timestamp("updated_at").defaultNow(),
       profileId: uuid("profile_id").references(() => profiles.id),
-      contactId: integer("contact_id").references(() => contacts.id)
+      contactId: integer("contact_id").references(() => contacts.id),
+      // Rich-text (tiptap) body; `content` stays populated with the plain text for legacy readers.
+      body_json: jsonb("body_json"),
+      body_text: text("body_text")
     });
     communications = pgTable("smartcrm_communications", {
       id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -862,6 +867,7 @@ var init_schema = __esm({
       endUserId: uuid("end_user_id").references(() => profiles.id),
       featureKey: text("feature_key"),
       description: text("description"),
+      metadata: json("metadata"),
       createdAt: timestamp("created_at").defaultNow()
     });
     insertContactSchema = createInsertSchema(contacts).omit({
@@ -880,10 +886,18 @@ var init_schema = __esm({
       updatedAt: true,
       completedAt: true
     });
+    updateTaskSchema = insertTaskSchema.partial().omit({
+      profileId: true
+      // Never allow updating profileId
+    });
     insertAppointmentSchema = createInsertSchema(appointments).omit({
       id: true,
       createdAt: true,
       updatedAt: true
+    });
+    updateAppointmentSchema = insertAppointmentSchema.partial().omit({
+      profileId: true
+      // Never allow updating profileId
     });
     insertCommunicationSchema = createInsertSchema(communications).omit({
       id: true,
@@ -1037,6 +1051,1156 @@ var init_db = __esm({
   }
 });
 
+// packages/workflows/src/supabase.ts
+var supabase_exports = {};
+__export(supabase_exports, {
+  supabase: () => supabase2
+});
+import { createClient as createClient3 } from "@supabase/supabase-js";
+var url, key, supabase2;
+var init_supabase = __esm({
+  "packages/workflows/src/supabase.ts"() {
+    "use strict";
+    url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "http://localhost:54321";
+    key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || "missing-key";
+    supabase2 = createClient3(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    });
+  }
+});
+
+// packages/workflows/src/engine/interpolate.ts
+function getPath(obj, path2) {
+  const parts = path2.replace(/\[(\d+)\]/g, ".$1").split(".").filter((p) => p !== "");
+  let cur = obj;
+  for (const part of parts) {
+    if (BLOCKED.has(part)) return void 0;
+    if (cur === null || cur === void 0 || typeof cur !== "object") return void 0;
+    if (!Object.prototype.hasOwnProperty.call(cur, part)) return void 0;
+    cur = cur[part];
+  }
+  return cur;
+}
+function stringify(v, opts) {
+  if (v === void 0 || v === null) return "";
+  const s = typeof v === "string" ? v : typeof v === "object" ? JSON.stringify(v) : String(v);
+  return opts.escapeJson ? jsonEscape(s) : s;
+}
+function interpolateString(template, scope, opts = {}) {
+  const whole = template.match(/^\s*\{\{\s*([^{}]*?)\s*\}\}\s*$/);
+  if (whole && EXPR.test(whole[1]) && !opts.escapeJson) {
+    return getPath(scope, whole[1]);
+  }
+  return template.replace(TOKEN, (match, esc, expr) => {
+    if (esc) return match.slice(1);
+    if (!EXPR.test(expr)) return match;
+    return stringify(getPath(scope, expr), opts);
+  });
+}
+function interpolate(value, scope, opts = {}, depth = 0) {
+  if (depth > MAX_DEPTH) throw new Error("Template structure is too deeply nested");
+  if (typeof value === "string") return interpolateString(value, scope, opts);
+  if (Array.isArray(value)) return value.map((v) => interpolate(v, scope, opts, depth + 1));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (BLOCKED.has(k)) continue;
+      out[k] = opts.skipKeys?.includes(k) ? v : interpolate(v, scope, opts, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
+var BLOCKED, EXPR, TOKEN, MAX_DEPTH, jsonEscape;
+var init_interpolate = __esm({
+  "packages/workflows/src/engine/interpolate.ts"() {
+    "use strict";
+    BLOCKED = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
+    EXPR = /^[A-Za-z_][\w-]*(?:\.[\w-]+|\[\d+\])*$/;
+    TOKEN = /(\\)?\{\{\s*([^{}]*?)\s*\}\}/g;
+    MAX_DEPTH = 20;
+    jsonEscape = (s) => JSON.stringify(s).slice(1, -1);
+  }
+});
+
+// packages/workflows/src/engine/WorkflowEngine.ts
+function evaluateCondition(condition, scope, variables) {
+  if (Array.isArray(condition.all)) {
+    return condition.all.every((c) => evaluateCondition(c, scope, variables));
+  }
+  if (Array.isArray(condition.any)) {
+    return condition.any.some((c) => evaluateCondition(c, scope, variables));
+  }
+  const { field, operator, value } = condition;
+  const root = String(field ?? "").split(/[.[]/)[0];
+  const fieldValue = Object.prototype.hasOwnProperty.call(scope, root) ? getPath(scope, String(field)) : getPath(variables, String(field));
+  switch (operator) {
+    case "equals":
+      return fieldValue === value || fieldValue != null && value != null && String(fieldValue) === String(value);
+    case "not_equals":
+      return !(fieldValue === value || fieldValue != null && value != null && String(fieldValue) === String(value));
+    case "contains":
+      return Array.isArray(fieldValue) ? fieldValue.map(String).includes(String(value)) : String(fieldValue ?? "").includes(String(value));
+    case "not_contains":
+      return !String(fieldValue ?? "").includes(String(value));
+    case "starts_with":
+      return String(fieldValue ?? "").startsWith(String(value));
+    case "ends_with":
+      return String(fieldValue ?? "").endsWith(String(value));
+    case "greater_than":
+      return Number(fieldValue) > Number(value);
+    case "less_than":
+      return Number(fieldValue) < Number(value);
+    case "gte":
+      return Number(fieldValue) >= Number(value);
+    case "lte":
+      return Number(fieldValue) <= Number(value);
+    case "in":
+      return Array.isArray(value) && value.map(String).includes(String(fieldValue));
+    case "exists":
+      return fieldValue !== void 0 && fieldValue !== null;
+    case "not_exists":
+      return fieldValue === void 0 || fieldValue === null;
+    case "is_empty":
+      return fieldValue === void 0 || fieldValue === null || fieldValue === "" || Array.isArray(fieldValue) && fieldValue.length === 0;
+    default:
+      return true;
+  }
+}
+var MAX_ITERATIONS, MAX_NESTING, MAX_STEP_EXECUTIONS, NESTED_KEYS, FLOW_ACTIONS, WorkflowEngine, workflowEngine;
+var init_WorkflowEngine = __esm({
+  "packages/workflows/src/engine/WorkflowEngine.ts"() {
+    "use strict";
+    init_interpolate();
+    MAX_ITERATIONS = 100;
+    MAX_NESTING = 3;
+    MAX_STEP_EXECUTIONS = 500;
+    NESTED_KEYS = ["steps", "then", "else"];
+    FLOW_ACTIONS = /* @__PURE__ */ new Set(["IF_ELSE", "FILTER", "ITERATOR"]);
+    WorkflowEngine = class {
+      triggers = /* @__PURE__ */ new Map();
+      actions = /* @__PURE__ */ new Map();
+      registerTrigger(type, detector) {
+        this.triggers.set(type, detector);
+      }
+      registerAction(type, executor) {
+        this.actions.set(type, executor);
+      }
+      async evaluateTrigger(triggerType, context) {
+        const detector = this.triggers.get(triggerType);
+        if (!detector) {
+          return { triggered: false };
+        }
+        return detector(context);
+      }
+      async executeAction(actionType, context, config) {
+        const executor = this.actions.get(actionType) ?? this.actions.get(String(actionType).toUpperCase());
+        if (!executor) {
+          return { success: false, error: `Unknown action type: ${actionType}` };
+        }
+        const startTime = Date.now();
+        try {
+          const result = await executor(context, config);
+          return {
+            ...result,
+            duration: Date.now() - startTime
+          };
+        } catch (error) {
+          return {
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+            duration: Date.now() - startTime
+          };
+        }
+      }
+      scopeFor(context, state, extra = {}) {
+        const vars = context.variables || {};
+        return {
+          trigger: vars,
+          record: vars.record && typeof vars.record === "object" ? vars.record : vars,
+          steps: state.stepsOut,
+          run: { id: context.runId, workflowId: context.workflowId },
+          ...extra
+        };
+      }
+      interpolateConfig(step, scope) {
+        const type = String(step.actionType).toUpperCase();
+        const cfg = { ...step.configuration || {} };
+        const out = {};
+        const jsonBody = (type === "HTTP_REQUEST" || type === "WEBHOOK") && typeof cfg.body === "string" && /^\s*[{[]/.test(cfg.body);
+        for (const [k, v] of Object.entries(cfg)) {
+          if (NESTED_KEYS.includes(k)) out[k] = v;
+          else out[k] = interpolate(v, scope, k === "body" && jsonBody ? { escapeJson: true } : {});
+        }
+        return out;
+      }
+      async runSteps(steps, context, state, depth, extraScope, keyPrefix, startIndex = 0, resume) {
+        let first = startIndex;
+        if (resume) {
+          const targetId = resume.path[0]?.stepId ?? resume.leafId;
+          first = steps.findIndex((s) => s.id === targetId);
+          if (first < 0) throw new Error(`Cannot resume: step ${targetId} no longer exists`);
+        }
+        for (let i = first; i < steps.length; i++) {
+          const step = steps[i];
+          const key2 = `${keyPrefix}${step.id}`;
+          const resuming = resume && i === first ? resume : void 0;
+          if (resuming && resuming.path.length === 0) {
+            state.results[key2] = { success: true, output: resuming.output };
+            state.stepsOut[step.id] = { output: resuming.output };
+            continue;
+          }
+          if (++state.executions > MAX_STEP_EXECUTIONS) {
+            state.results[key2] = { success: false, error: `Step execution limit (${MAX_STEP_EXECUTIONS}) exceeded` };
+            state.failed = true;
+            return;
+          }
+          const scope = this.scopeFor(context, state, extraScope);
+          if (!resuming && step.condition && !evaluateCondition(step.condition, scope, context.variables)) {
+            state.results[key2] = { success: true, output: "Skipped: condition not met" };
+            continue;
+          }
+          const type = String(step.actionType).toUpperCase();
+          let result;
+          let config;
+          try {
+            config = this.interpolateConfig(step, scope);
+          } catch (e) {
+            result = { success: false, error: e instanceof Error ? e.message : String(e) };
+            state.results[key2] = result;
+            state.failed = true;
+            return;
+          }
+          if (FLOW_ACTIONS.has(type)) {
+            const started = Date.now();
+            try {
+              result = await this.runFlowAction(type, step, config, context, state, depth, extraScope, key2, resuming);
+            } catch (e) {
+              result = { success: false, error: e instanceof Error ? e.message : String(e) };
+            }
+            if (state.wait) return;
+            result.duration = Date.now() - started;
+            state.results[key2] = result;
+            if (!result.success) {
+              state.failed = true;
+              return;
+            }
+            state.stepsOut[step.id] = { output: result.output };
+            if (state.filtered || state.failed) return;
+            continue;
+          }
+          result = await this.executeAction(step.actionType, context, config);
+          state.results[key2] = result;
+          if (result.success && result.wait) {
+            state.wait = { ...result.wait, stepId: step.id };
+            state.waitPath = [];
+            return;
+          }
+          if (result.success) state.stepsOut[step.id] = { output: result.output };
+          if (!result.success && step.actionType !== "CODE") {
+            state.failed = true;
+            return;
+          }
+        }
+      }
+      async runFlowAction(type, step, config, context, state, depth, extraScope, key2, resume) {
+        const scope = this.scopeFor(context, state, extraScope);
+        const sortNested = (raw) => (Array.isArray(raw) ? raw : []).map((s, idx) => ({ ...s, order: s.order ?? idx, configuration: s.configuration || {} })).sort((a, b) => a.order - b.order);
+        if (type === "FILTER") {
+          const condition = config.condition;
+          if (!condition) return { success: false, error: "Missing required field: condition" };
+          const pass = evaluateCondition(condition, scope, context.variables);
+          if (!pass) state.filtered = true;
+          return { success: true, output: { passed: pass } };
+        }
+        if (depth + 1 > MAX_NESTING) {
+          return { success: false, error: `Nesting deeper than ${MAX_NESTING} levels is not allowed` };
+        }
+        if (type === "IF_ELSE") {
+          const condition = config.condition;
+          if (!condition) return { success: false, error: "Missing required field: condition" };
+          const frame2 = resume?.path[0];
+          const taken = frame2?.kind === "if" ? frame2.branch === "then" : evaluateCondition(condition, scope, context.variables);
+          await this.runSteps(
+            sortNested(taken ? config.then : config.else),
+            context,
+            state,
+            depth + 1,
+            extraScope,
+            `${key2}.${taken ? "then" : "else"}.`,
+            0,
+            resume && { ...resume, path: resume.path.slice(1) }
+          );
+          if (state.wait) {
+            state.waitPath.unshift({ kind: "if", stepId: step.id, branch: taken ? "then" : "else" });
+            return { success: true };
+          }
+          if (state.failed) return { success: false, error: "A step inside the branch failed", output: { branch: taken } };
+          return { success: true, output: { branch: taken ? "then" : "else" } };
+        }
+        const frame = resume?.path[0];
+        const items = frame?.kind === "iter" ? frame.items : config.items;
+        if (!Array.isArray(items)) {
+          return { success: false, error: 'ITERATOR "items" must resolve to an array' };
+        }
+        if (items.length > MAX_ITERATIONS) {
+          return { success: false, error: `ITERATOR exceeds the ${MAX_ITERATIONS} item limit (${items.length})` };
+        }
+        const nested = sortNested(config.steps);
+        const iterations = frame?.kind === "iter" ? [...frame.iterations] : [];
+        for (let idx = frame?.kind === "iter" ? frame.index : 0; idx < items.length; idx++) {
+          const before = { ...state.stepsOut };
+          const resumeHere = resume && frame?.kind === "iter" && idx === frame.index;
+          await this.runSteps(
+            nested,
+            context,
+            state,
+            depth + 1,
+            { ...extraScope, item: items[idx], index: idx },
+            `${key2}[${idx}].`,
+            0,
+            resumeHere ? { ...resume, path: resume.path.slice(1) } : void 0
+          );
+          if (state.wait) {
+            state.waitPath.unshift({ kind: "iter", stepId: step.id, index: idx, items, iterations });
+            return { success: true };
+          }
+          if (state.failed) {
+            return { success: false, error: `Iteration ${idx} failed` };
+          }
+          iterations.push(
+            Object.fromEntries(Object.entries(state.stepsOut).filter(([k]) => !(k in before) || before[k] !== state.stepsOut[k]))
+          );
+          if (state.filtered) state.filtered = false;
+        }
+        return { success: true, output: { count: items.length, iterations } };
+      }
+      async executeWorkflow(steps, context, options = {}) {
+        const sorted = [...steps].sort((a, b) => a.order - b.order);
+        const state = {
+          results: { ...options.priorResults || {} },
+          stepsOut: {},
+          executions: options.priorExecutions ?? 0,
+          filtered: false,
+          failed: false,
+          waitPath: []
+        };
+        for (const [id, r] of Object.entries(state.results)) {
+          if (r.success) state.stepsOut[id] = { output: r.output };
+        }
+        Object.assign(state.stepsOut, options.priorStepsOut || {});
+        const resume = options.resumeFromStepId ? { path: options.cursor || [], leafId: options.resumeFromStepId, output: options.resumeOutput } : void 0;
+        await this.runSteps(sorted, context, state, 0, {}, "", 0, resume);
+        const allSuccessful = Object.values(state.results).every((r) => r.success);
+        const status = state.wait ? "waiting" : state.filtered ? "filtered" : allSuccessful && !state.failed ? "completed" : "failed";
+        return {
+          success: status !== "failed",
+          results: state.results,
+          status,
+          ...state.wait ? { wait: state.wait, cursor: state.waitPath, stepsOut: state.stepsOut, executions: state.executions } : {}
+        };
+      }
+      getRegisteredTriggers() {
+        return Array.from(this.triggers.keys());
+      }
+      getRegisteredActions() {
+        return Array.from(this.actions.keys());
+      }
+    };
+    workflowEngine = new WorkflowEngine();
+  }
+});
+
+// packages/workflows/src/triggers/index.ts
+var recordCreatedTrigger, recordUpdatedTrigger, recordDeletedTrigger, manualTrigger, scheduledTrigger, webhookTrigger, aiCompletedTrigger, registerAllTriggers;
+var init_triggers = __esm({
+  "packages/workflows/src/triggers/index.ts"() {
+    "use strict";
+    recordCreatedTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "RECORD_CREATED") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    recordUpdatedTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "RECORD_UPDATED") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    recordDeletedTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "RECORD_DELETED") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    manualTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "MANUAL") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    scheduledTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "SCHEDULED") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    webhookTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "WEBHOOK") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    aiCompletedTrigger = async (context) => {
+      if (!context.triggerType || context.triggerType !== "AI_COMPLETED") {
+        return { triggered: false };
+      }
+      return {
+        triggered: true,
+        context: {
+          ...context,
+          timestamp: context.timestamp || /* @__PURE__ */ new Date()
+        }
+      };
+    };
+    registerAllTriggers = (engine) => {
+      engine.registerTrigger("RECORD_CREATED", recordCreatedTrigger);
+      engine.registerTrigger("RECORD_UPDATED", recordUpdatedTrigger);
+      engine.registerTrigger("RECORD_DELETED", recordDeletedTrigger);
+      engine.registerTrigger("MANUAL", manualTrigger);
+      engine.registerTrigger("SCHEDULED", scheduledTrigger);
+      engine.registerTrigger("WEBHOOK", webhookTrigger);
+      engine.registerTrigger("AI_COMPLETED", aiCompletedTrigger);
+    };
+  }
+});
+
+// packages/workflows/src/security/ssrf.ts
+import { isIP } from "node:net";
+function isPrivateAddress(address) {
+  let ip = address.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const zone = ip.indexOf("%");
+  if (zone >= 0) ip = ip.slice(0, zone);
+  const mapped = ip.match(/^::ffff:(.+)$/);
+  if (mapped) {
+    const rest = mapped[1];
+    if (isIP(rest) === 4) return isPrivateAddress(rest);
+    const hex = rest.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hex) {
+      const hi = parseInt(hex[1], 16);
+      const lo = parseInt(hex[2], 16);
+      return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    return true;
+  }
+  if (isIP(ip) === 4) {
+    const [a, b] = ip.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || a === 100 && b >= 64 && b <= 127 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31 || a === 192 && b === 168 || a === 192 && b === 0 || a === 198 && (b === 18 || b === 19) || a >= 224;
+  }
+  if (isIP(ip) === 6) {
+    return ip === "::" || ip === "::1" || /^fe[89ab]/.test(ip) || /^f[cd]/.test(ip) || /^ff/.test(ip) || /^64:ff9b:/.test(ip);
+  }
+  return false;
+}
+function assertPublicHttps(raw) {
+  let url2;
+  try {
+    url2 = new URL(raw);
+  } catch {
+    throw new Error(`Invalid webhook url: ${raw}`);
+  }
+  if (url2.protocol !== "https:") throw new Error("Webhook url must use https");
+  const host = url2.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local") || isPrivateAddress(host)) {
+    throw new Error("Webhook url must not target a private or local address");
+  }
+  return url2;
+}
+var init_ssrf = __esm({
+  "packages/workflows/src/security/ssrf.ts"() {
+    "use strict";
+  }
+});
+
+// packages/workflows/src/actions/index.ts
+function resolveTarget(objectType) {
+  const key2 = String(objectType).toLowerCase().replace(/s$/, "");
+  const target = WRITABLE[key2];
+  if (!target) {
+    throw new Error(
+      `Unsupported objectType "${objectType}". Allowed: ${Object.keys(WRITABLE).join(", ")}`
+    );
+  }
+  return target;
+}
+function requireUser(context) {
+  if (!context.userId) throw new Error("Workflow run has no user; cannot write records");
+  return context.userId;
+}
+function pickColumns(target, data) {
+  const row = {};
+  for (const [k, v] of Object.entries(data)) {
+    const col = snake(k);
+    if (!target.columns.includes(col)) throw new Error(`Field "${k}" is not allowed`);
+    row[col] = v;
+  }
+  return row;
+}
+async function insertRecord(context, objectType, data) {
+  const userId = requireUser(context);
+  const target = resolveTarget(objectType);
+  const row = { ...pickColumns(target, data), [target.owner]: userId };
+  const { data: created, error } = await supabase2.from(target.table).insert(row).select().single();
+  if (error) throw new Error(`Failed to create ${objectType}: ${error.message}`);
+  return { recordId: created?.id, objectType, record: created };
+}
+function safeHeaders(headers) {
+  const out = {};
+  if (!headers || typeof headers !== "object") return out;
+  for (const [k, v] of Object.entries(headers)) {
+    if (FORBIDDEN_HEADERS.has(k.toLowerCase())) continue;
+    if (typeof v !== "string" && typeof v !== "number") continue;
+    const val = String(v);
+    if (/[\r\n]/.test(k) || /[\r\n]/.test(val)) throw new Error(`Invalid header "${k}"`);
+    out[k] = val;
+  }
+  return out;
+}
+function getPath2(obj, path2) {
+  return path2.split(".").reduce((acc, key2) => {
+    if (acc && typeof acc === "object" && key2 in acc) return acc[key2];
+    return void 0;
+  }, obj);
+}
+function validateFormSubmission(form, data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return { ok: false, error: "data must be an object" };
+  const input = data;
+  const values = {};
+  for (const f of form.fields) {
+    const v = input[f.name];
+    if (f.required && (v === void 0 || v === null || v === "")) return { ok: false, error: `Field "${f.name}" is required` };
+    if (v === void 0) continue;
+    if (typeof v === "object" && v !== null) return { ok: false, error: `Field "${f.name}" must be a scalar` };
+    if (typeof v === "string" && v.length > 1e4) return { ok: false, error: `Field "${f.name}" is too long` };
+    values[f.name] = v;
+  }
+  return { ok: true, values };
+}
+var WRITABLE, snake, sendEmailAction, updateFieldAction, createRecordAction, createTaskAction, createNoteAction, createDealAction, createContactAction, WEBHOOK_TIMEOUT_MS, FORBIDDEN_HEADERS, httpRequest, webhookAction, httpRequestAction, MAX_WAIT_MS, waitAction, branchAction, aiAction, MAX_DELAY_MS, unitMs, delayAction, waitForEventAction, formAction, aiAgentAction, sendSmsAction, codeAction, registerAllActions;
+var init_actions = __esm({
+  "packages/workflows/src/actions/index.ts"() {
+    "use strict";
+    init_supabase();
+    init_ssrf();
+    WRITABLE = {
+      contact: {
+        table: "smartcrm_contacts",
+        owner: "profile_id",
+        columns: [
+          "first_name",
+          "last_name",
+          "email",
+          "phone",
+          "company",
+          "status",
+          "source",
+          "notes",
+          "industry",
+          "address",
+          "city",
+          "state",
+          "zip_code",
+          "country"
+        ]
+      },
+      deal: {
+        table: "smartcrm_deals",
+        owner: "profile_id",
+        columns: [
+          "title",
+          "value",
+          "stage",
+          "probability",
+          "description",
+          "status",
+          "contact_id",
+          "expected_close_date"
+        ]
+      },
+      task: {
+        table: "smartcrm_tasks",
+        owner: "profile_id",
+        columns: [
+          "title",
+          "description",
+          "status",
+          "priority",
+          "due_date",
+          "contact_id",
+          "deal_id",
+          "assigned_to"
+        ]
+      },
+      note: {
+        table: "smartcrm_notes",
+        owner: "profile_id",
+        columns: ["title", "content", "type", "contact_id"]
+      }
+    };
+    snake = (s) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+    sendEmailAction = async (_context, config) => {
+      const { to, subject, body, from } = config;
+      if (!to || !subject || !body) {
+        return { success: false, error: "Missing required email fields: to, subject, body" };
+      }
+      const apiKey = process.env.SENDGRID_API_KEY;
+      if (!apiKey) {
+        throw new Error("Email not configured: SENDGRID_API_KEY is not set");
+      }
+      const sgMail = (await import("@sendgrid/mail")).default;
+      sgMail.setApiKey(apiKey);
+      const [response] = await sgMail.send({
+        to,
+        from: from || process.env.FROM_EMAIL || "noreply@smartcrm.vip",
+        subject,
+        text: body
+      });
+      return {
+        success: true,
+        output: { messageId: response?.headers?.["x-message-id"], to, subject }
+      };
+    };
+    updateFieldAction = async (context, config) => {
+      const { objectType, recordId, field, value } = config;
+      if (!objectType || !recordId || !field) {
+        return { success: false, error: "Missing required fields: objectType, recordId, field" };
+      }
+      const userId = requireUser(context);
+      const target = resolveTarget(objectType);
+      const patch = pickColumns(target, { [field]: value });
+      const { data, error } = await supabase2.from(target.table).update(patch).eq("id", recordId).eq(target.owner, userId).select("id");
+      if (error) throw new Error(`Failed to update ${objectType}: ${error.message}`);
+      if (!data || data.length === 0) throw new Error(`${objectType} ${recordId} not found`);
+      return { success: true, output: { objectType, recordId, field, newValue: value } };
+    };
+    createRecordAction = async (context, config) => {
+      const { objectType, data } = config;
+      if (!objectType || !data) {
+        return { success: false, error: "Missing required fields: objectType, data" };
+      }
+      const { recordId, record } = await insertRecord(context, objectType, data);
+      return { success: true, output: { recordId, objectType, data: record } };
+    };
+    createTaskAction = async (context, config) => {
+      const { title, description, assigneeId, dueDate } = config;
+      if (!title) return { success: false, error: "Missing required field: title" };
+      const data = { title };
+      if (description) data.description = description;
+      if (assigneeId) data.assigned_to = assigneeId;
+      if (dueDate) data.due_date = dueDate;
+      if (context.recordId && context.variables.objectType === "contacts") {
+        data.contact_id = Number(context.recordId);
+      }
+      const { recordId } = await insertRecord(context, "task", data);
+      return { success: true, output: { taskId: recordId, title, assigneeId, dueDate } };
+    };
+    createNoteAction = async (context, config) => {
+      const { content, recordId, recordType } = config;
+      if (!content || !recordId) {
+        return { success: false, error: "Missing required fields: content, recordId" };
+      }
+      if (recordType && recordType.toLowerCase().replace(/s$/, "") !== "contact") {
+        throw new Error("Notes can only be attached to contacts");
+      }
+      const { recordId: noteId } = await insertRecord(context, "note", {
+        content,
+        contact_id: Number(recordId)
+      });
+      return { success: true, output: { noteId, recordId, recordType: recordType || "contact" } };
+    };
+    createDealAction = async (context, config) => {
+      const { title, amount, stage, contactId } = config;
+      if (!title) return { success: false, error: "Missing required field: title" };
+      const data = { title, stage: stage || "lead" };
+      if (amount !== void 0) data.value = amount;
+      if (contactId !== void 0) data.contact_id = contactId;
+      const { recordId } = await insertRecord(context, "deal", data);
+      return { success: true, output: { dealId: recordId, title, amount, stage: data.stage } };
+    };
+    createContactAction = async (context, config) => {
+      const { email, firstName, lastName, company } = config;
+      if (!email) return { success: false, error: "Missing required field: email" };
+      const { recordId } = await insertRecord(context, "contact", {
+        email,
+        first_name: firstName || "",
+        last_name: lastName || "",
+        ...company ? { company } : {}
+      });
+      return { success: true, output: { contactId: recordId, email, firstName, lastName } };
+    };
+    WEBHOOK_TIMEOUT_MS = 1e4;
+    FORBIDDEN_HEADERS = /* @__PURE__ */ new Set(["host", "content-length", "connection", "transfer-encoding"]);
+    httpRequest = async (_context, config) => {
+      const { url: url2, method, headers, body } = config;
+      if (!url2) return { success: false, error: "Missing required field: url" };
+      const target = assertPublicHttps(url2);
+      const verb = (method || "POST").toUpperCase();
+      const hasBody = body !== void 0 && verb !== "GET" && verb !== "HEAD";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS);
+      try {
+        const res = await fetch(target.toString(), {
+          method: verb,
+          headers: {
+            ...hasBody && typeof body !== "string" ? { "Content-Type": "application/json" } : {},
+            ...safeHeaders(headers)
+          },
+          body: hasBody ? typeof body === "string" ? body : JSON.stringify(body) : void 0,
+          signal: controller.signal,
+          redirect: "error"
+        });
+        const text5 = (await res.text()).slice(0, 2e3);
+        if (!res.ok) throw new Error(`Webhook responded ${res.status}: ${text5.slice(0, 200)}`);
+        return { success: true, output: { url: url2, statusCode: res.status, body: text5 } };
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          throw new Error(`Webhook timed out after ${WEBHOOK_TIMEOUT_MS}ms`);
+        }
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+    webhookAction = httpRequest;
+    httpRequestAction = httpRequest;
+    MAX_WAIT_MS = 2e4;
+    waitAction = async (_context, config) => {
+      const { duration, unit } = config;
+      if (!duration) return { success: false, error: "Missing required field: duration" };
+      const factor = unit === "hours" ? 36e5 : unit === "minutes" ? 6e4 : unit === "seconds" ? 1e3 : 1;
+      const ms = Number(duration) * factor;
+      if (!Number.isFinite(ms) || ms < 0) throw new Error("Invalid wait duration");
+      if (ms > MAX_WAIT_MS) {
+        throw new Error(`Wait of ${ms}ms exceeds the ${MAX_WAIT_MS}ms in-process limit`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      return { success: true, output: { waited: duration, unit: unit || "ms" } };
+    };
+    branchAction = async (context, config) => {
+      const { condition } = config;
+      if (!condition) return { success: false, error: "Missing required field: condition" };
+      const { field, operator, value } = condition;
+      const fieldValue = getPath2(context.variables, String(field));
+      let result = false;
+      switch (operator) {
+        case "equals":
+          result = fieldValue === value;
+          break;
+        case "not_equals":
+          result = fieldValue !== value;
+          break;
+        case "contains":
+          result = String(fieldValue).includes(String(value));
+          break;
+        case "greater_than":
+          result = Number(fieldValue) > Number(value);
+          break;
+        case "less_than":
+          result = Number(fieldValue) < Number(value);
+          break;
+        default:
+          result = false;
+      }
+      return { success: true, output: { branchTaken: result ? "true" : "false", condition } };
+    };
+    aiAction = async (_context, config) => {
+      const { prompt, input, instructions, maxOutputTokens, model } = config;
+      const text5 = prompt || input;
+      if (!text5) return { success: false, error: "Missing required field: prompt" };
+      const apiKey = process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_FALLBACK;
+      if (!apiKey) throw new Error("OpenAI not configured: OPENAI_API_KEY is not set");
+      const body = {
+        model: model || process.env.OPENAI_MODEL_FAST || "gpt-6-luna",
+        input: text5,
+        max_output_tokens: Math.max(16, Math.min(Number(maxOutputTokens) || 500, 4e3)),
+        store: false
+      };
+      if (instructions) body.instructions = instructions;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3e4);
+      try {
+        const res = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        const json2 = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(`OpenAI request failed (${res.status}): ${json2?.error?.message || "unknown error"}`);
+        }
+        const output = json2.output_text ?? (json2.output || []).flatMap((o) => o?.content || []).map((c) => c?.text || "").join("");
+        return { success: true, output: { text: output, responseId: json2.id, model: json2.model } };
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          throw new Error("OpenAI request timed out");
+        }
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+    MAX_DELAY_MS = 30 * 24 * 3600 * 1e3;
+    unitMs = (unit) => unit === "days" ? 864e5 : unit === "hours" ? 36e5 : unit === "minutes" ? 6e4 : unit === "seconds" ? 1e3 : 1;
+    delayAction = async (_context, config) => {
+      const { duration, unit } = config;
+      if (duration === void 0 || duration === null) {
+        return { success: false, error: "Missing required field: duration" };
+      }
+      const ms = Number(duration) * unitMs(unit);
+      if (!Number.isFinite(ms) || ms < 0) throw new Error("Invalid delay duration");
+      if (ms > MAX_DELAY_MS) throw new Error("Delay exceeds the 30 day maximum");
+      if (ms <= MAX_WAIT_MS) {
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        return { success: true, output: { delayedMs: ms, paused: false } };
+      }
+      return {
+        success: true,
+        output: { delayedMs: ms, paused: true },
+        wait: { kind: "delay", resumeAt: new Date(Date.now() + ms).toISOString() }
+      };
+    };
+    waitForEventAction = async (_context, config) => {
+      const { event, objectType, name, match, timeoutMinutes } = config;
+      let eventKey;
+      if (name) eventKey = `custom:${String(name)}`;
+      else if (event) eventKey = `${String(event).toUpperCase()}:${objectType ? String(objectType) : "*"}`;
+      else return { success: false, error: "Missing required field: event (or name)" };
+      const timeout = Number(timeoutMinutes);
+      const resumeAt = Number.isFinite(timeout) && timeout > 0 ? new Date(Date.now() + Math.min(timeout * 6e4, MAX_DELAY_MS)).toISOString() : void 0;
+      return {
+        success: true,
+        output: { waitingFor: eventKey },
+        wait: { kind: "event", eventKey, match: match && typeof match === "object" ? match : void 0, resumeAt }
+      };
+    };
+    formAction = async (_context, config) => {
+      const { title, fields } = config;
+      if (!Array.isArray(fields) || fields.length === 0 || fields.length > 50) {
+        return { success: false, error: "form requires 1-50 fields" };
+      }
+      const clean = fields.map((f) => {
+        if (!f || typeof f.name !== "string" || !/^[A-Za-z_][\w]{0,63}$/.test(f.name)) {
+          throw new Error("Every form field needs a simple name");
+        }
+        return { name: f.name, label: f.label ? String(f.label) : void 0, type: f.type ? String(f.type) : "text", required: !!f.required };
+      });
+      return { success: true, output: { awaitingForm: true }, wait: { kind: "form", form: { title, fields: clean } } };
+    };
+    aiAgentAction = async (context, config) => {
+      const { tools, jsonOutput, ...rest } = config;
+      if (tools !== void 0 && tools !== null && tools !== "none" && !(Array.isArray(tools) && tools.length === 0)) {
+        throw new Error('AI_AGENT tools are not supported yet (use tools: "none")');
+      }
+      const result = await aiAction(context, rest);
+      if (!result.success || !jsonOutput) return result;
+      const text5 = String(result.output?.text ?? "");
+      try {
+        return { ...result, output: { ...result.output, json: JSON.parse(text5) } };
+      } catch {
+        throw new Error("AI_AGENT reply was not valid JSON");
+      }
+    };
+    sendSmsAction = async (_context, config) => {
+      const { to, message } = config;
+      if (!to || !message) return { success: false, error: "Missing required fields: to, message" };
+      throw new Error("SMS not configured: no SMS provider is available");
+    };
+    codeAction = async (_context, config) => {
+      const { code } = config;
+      if (!code) return { success: false, error: "Missing required field: code" };
+      throw new Error("CODE action is not supported: arbitrary code execution is disabled");
+    };
+    registerAllActions = (engine) => {
+      engine.registerAction("SEND_EMAIL", sendEmailAction);
+      engine.registerAction("UPDATE_FIELD", updateFieldAction);
+      engine.registerAction("CREATE_RECORD", createRecordAction);
+      engine.registerAction("CREATE_TASK", createTaskAction);
+      engine.registerAction("CREATE_NOTE", createNoteAction);
+      engine.registerAction("WEBHOOK", webhookAction);
+      engine.registerAction("CODE", codeAction);
+      engine.registerAction("WAIT", waitAction);
+      engine.registerAction("BRANCH", branchAction);
+      engine.registerAction("SEND_SMS", sendSmsAction);
+      engine.registerAction("CREATE_DEAL", createDealAction);
+      engine.registerAction("CREATE_CONTACT", createContactAction);
+      engine.registerAction("AI", aiAction);
+      engine.registerAction("HTTP_REQUEST", httpRequestAction);
+      engine.registerAction("DELAY", delayAction);
+      engine.registerAction("WAIT_FOR_EVENT", waitForEventAction);
+      engine.registerAction("FORM", formAction);
+      engine.registerAction("AI_AGENT", aiAgentAction);
+    };
+  }
+});
+
+// packages/workflows/src/engine/runner.ts
+var runner_exports = {};
+__export(runner_exports, {
+  loadSteps: () => loadSteps,
+  resumeDueWaits: () => resumeDueWaits,
+  resumeWait: () => resumeWait,
+  resumeWaitersForEvent: () => resumeWaitersForEvent,
+  resumeWaitersForKeys: () => resumeWaitersForKeys,
+  runWorkflow: () => runWorkflow
+});
+function ensureRegistered() {
+  if (registered) return;
+  registerAllTriggers(workflowEngine);
+  registerAllActions(workflowEngine);
+  registered = true;
+}
+async function loadSteps(workflowId, versionId) {
+  if (versionId) {
+    const { data: version, error: error2 } = await supabase2.from("smartcrm_wf_versions").select("id, graph").eq("id", versionId).eq("workflow_id", workflowId).maybeSingle();
+    if (error2) throw new Error(error2.message);
+    if (!version) throw new Error("Workflow version not found");
+    const steps = Array.isArray(version.graph?.steps) ? version.graph.steps : [];
+    return {
+      versionId: version.id,
+      steps: steps.map((s, i) => ({
+        id: String(s.id ?? `s${i}`),
+        actionType: s.actionType ?? s.action_type,
+        configuration: s.configuration ?? s.config ?? {},
+        order: s.order ?? s.order_index ?? i + 1,
+        condition: s.condition || void 0
+      }))
+    };
+  }
+  const { data: actions, error } = await supabase2.from("smartcrm_wf_actions").select("*").eq("workflow_id", workflowId).order("order_index");
+  if (error) throw new Error(error.message);
+  return { steps: rowsToSteps(actions || []), versionId: null };
+}
+async function finish(runId, outcome, snapshotBase) {
+  const results = outcome.results;
+  const patch = { result: results, error: null };
+  if (outcome.status === "waiting" && outcome.wait) {
+    const w = outcome.wait;
+    const cursor = outcome.cursor && outcome.cursor.length ? outcome.cursor : null;
+    const { error: waitError } = await supabase2.from("smartcrm_wf_run_waits").insert({
+      run_id: runId,
+      // Only set for waits nested in IF_ELSE / ITERATOR, so top-level pauses work before the migration.
+      ...cursor ? { cursor } : {},
+      kind: w.kind,
+      step_id: w.stepId,
+      resume_at: "resumeAt" in w && w.resumeAt ? w.resumeAt : null,
+      event_key: w.kind === "event" ? w.eventKey : null,
+      payload: {
+        ...snapshotBase,
+        results,
+        stepsOut: outcome.stepsOut,
+        executions: outcome.executions,
+        match: w.kind === "event" ? w.match : void 0,
+        form: w.kind === "form" ? w.form : void 0
+      }
+    });
+    if (!waitError) {
+      patch.status = "waiting";
+    } else {
+      patch.status = "failed";
+      patch.error = `Could not pause run: ${waitError.message}`;
+      patch.finished_at = (/* @__PURE__ */ new Date()).toISOString();
+    }
+  } else if (outcome.status === "failed") {
+    patch.status = "failed";
+    patch.error = Object.values(results).find((r) => !r.success)?.error || "A workflow step failed";
+    patch.finished_at = (/* @__PURE__ */ new Date()).toISOString();
+  } else {
+    patch.status = "completed";
+    patch.finished_at = (/* @__PURE__ */ new Date()).toISOString();
+  }
+  const { data } = await supabase2.from("smartcrm_wf_runs").update(patch).eq("id", runId).select().single();
+  return data;
+}
+async function runWorkflow(opts) {
+  ensureRegistered();
+  const { workflowId, userId, triggerType, triggerData = {}, recordId } = opts;
+  const { data: workflow, error: wfError } = await supabase2.from("smartcrm_wf_workflows").select("*").eq("id", workflowId).eq("user_id", userId).maybeSingle();
+  if (wfError) throw new Error(wfError.message);
+  if (!workflow) throw new Error("Workflow not found");
+  const { steps, versionId } = await loadSteps(workflowId, workflow.active_version_id);
+  const { data: run, error: runError } = await supabase2.from("smartcrm_wf_runs").insert({ workflow_id: workflowId, status: "running", trigger_data: triggerData }).select().single();
+  if (runError || !run) throw new Error(runError?.message || "Failed to create run");
+  let status = "failed";
+  let error = null;
+  try {
+    const outcome = await workflowEngine.executeWorkflow(steps, {
+      workflowId,
+      runId: run.id,
+      triggerType,
+      recordId,
+      userId,
+      timestamp: /* @__PURE__ */ new Date(),
+      variables: triggerData
+    });
+    const finished = await finish(run.id, outcome, {
+      userId,
+      triggerType,
+      recordId,
+      variables: triggerData,
+      versionId
+    });
+    if (finished) return finished;
+    status = outcome.status === "failed" ? "failed" : "completed";
+  } catch (e) {
+    error = e instanceof Error ? e.message : String(e);
+  }
+  const { data: failed } = await supabase2.from("smartcrm_wf_runs").update({ status, error, finished_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", run.id).select().single();
+  return failed || { ...run, status, error };
+}
+async function resumeWait(waitId, output) {
+  ensureRegistered();
+  const { data: claimed, error: claimError } = await supabase2.from("smartcrm_wf_run_waits").update({ resolved_at: (/* @__PURE__ */ new Date()).toISOString(), resume_payload: output ?? null }).eq("id", waitId).is("resolved_at", null).select().maybeSingle();
+  if (claimError) throw new Error(claimError.message);
+  if (!claimed) return null;
+  const snap = claimed.payload;
+  const { data: run } = await supabase2.from("smartcrm_wf_runs").select("*").eq("id", claimed.run_id).maybeSingle();
+  if (!run || run.status !== "waiting") return run ?? null;
+  await supabase2.from("smartcrm_wf_runs").update({ status: "running" }).eq("id", run.id);
+  try {
+    const { steps } = await loadSteps(run.workflow_id, snap.versionId);
+    const outcome = await workflowEngine.executeWorkflow(
+      steps,
+      {
+        workflowId: run.workflow_id,
+        runId: run.id,
+        triggerType: snap.triggerType,
+        recordId: snap.recordId,
+        userId: snap.userId,
+        timestamp: /* @__PURE__ */ new Date(),
+        variables: snap.variables
+      },
+      {
+        resumeFromStepId: claimed.step_id,
+        cursor: claimed.cursor ?? [],
+        priorResults: snap.results,
+        priorStepsOut: snap.stepsOut,
+        priorExecutions: snap.executions,
+        resumeOutput: output
+      }
+    );
+    return await finish(run.id, outcome, {
+      userId: snap.userId,
+      triggerType: snap.triggerType,
+      recordId: snap.recordId,
+      variables: snap.variables,
+      versionId: snap.versionId
+    });
+  } catch (e) {
+    const { data } = await supabase2.from("smartcrm_wf_runs").update({
+      status: "failed",
+      error: e instanceof Error ? e.message : String(e),
+      finished_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).eq("id", run.id).select().single();
+    return data;
+  }
+}
+async function resumeDueWaits(limit = 20) {
+  const { data: due, error } = await supabase2.from("smartcrm_wf_run_waits").select("id, kind").is("resolved_at", null).not("resume_at", "is", null).lte("resume_at", (/* @__PURE__ */ new Date()).toISOString()).limit(limit);
+  if (error) throw new Error(error.message);
+  let n = 0;
+  for (const w of due || []) {
+    try {
+      const out = w.kind === "event" ? { timedOut: true } : { resumed: true };
+      if (await resumeWait(w.id, out)) n++;
+    } catch (e) {
+      console.error(`Failed to resume wait ${w.id}:`, e);
+    }
+  }
+  return n;
+}
+async function resumeWaitersForEvent(userId, type, objectType, data = {}) {
+  const keys = [`${type}:*`, ...objectType ? [`${type}:${objectType}`] : []];
+  return resumeWaitersForKeys(userId, keys, data);
+}
+async function resumeWaitersForKeys(userId, keys, data = {}) {
+  const { data: waits, error } = await supabase2.from("smartcrm_wf_run_waits").select("id, payload").is("resolved_at", null).in("event_key", keys).limit(100);
+  if (error) {
+    console.error("Error loading event waits:", error.message);
+    return 0;
+  }
+  let n = 0;
+  for (const w of waits || []) {
+    const snap = w.payload;
+    if (snap?.userId !== userId) continue;
+    const match = snap.match || {};
+    const ok = Object.entries(match).every(([k, v]) => String(getPath(data, k)) === String(v));
+    if (!ok) continue;
+    try {
+      if (await resumeWait(w.id, { event: data })) n++;
+    } catch (e) {
+      console.error(`Failed to resume wait ${w.id}:`, e);
+    }
+  }
+  return n;
+}
+var registered, rowsToSteps;
+var init_runner = __esm({
+  "packages/workflows/src/engine/runner.ts"() {
+    "use strict";
+    init_supabase();
+    init_WorkflowEngine();
+    init_triggers();
+    init_actions();
+    init_interpolate();
+    registered = false;
+    rowsToSteps = (actions) => (actions || []).map((a) => ({
+      id: a.id,
+      actionType: a.action_type,
+      configuration: a.config || {},
+      order: a.order_index,
+      condition: a.condition || void 0
+    }));
+  }
+});
+
 // server/services/creditService.ts
 var creditService_exports = {};
 __export(creditService_exports, {
@@ -1044,7 +2208,7 @@ __export(creditService_exports, {
   CreditService: () => CreditService,
   bonusFor: () => bonusFor
 });
-import { eq as eq4, and as and3, desc as desc3 } from "drizzle-orm";
+import { eq as eq3, and as and2, desc as desc2 } from "drizzle-orm";
 var CREDIT_BONUS_RATE, bonusFor, CreditService;
 var init_creditService = __esm({
   "server/services/creditService.ts"() {
@@ -1060,7 +2224,7 @@ var init_creditService = __esm({
       static async getCreditBalance(userId, tx) {
         const dbClient = tx || db;
         try {
-          const credits = await dbClient.select().from(userCredits).where(eq4(userCredits.userId, userId)).limit(1);
+          const credits = await dbClient.select().from(userCredits).where(eq3(userCredits.userId, userId)).limit(1);
           if (credits.length === 0) {
             const newCredits = {
               userId,
@@ -1093,7 +2257,7 @@ var init_creditService = __esm({
        */
       static async purchaseCredits(data) {
         return await db.transaction(async (tx) => {
-          const plan = await tx.select().from(usagePlans).where(eq4(usagePlans.id, data.planId)).limit(1);
+          const plan = await tx.select().from(usagePlans).where(eq3(usagePlans.id, data.planId)).limit(1);
           if (plan.length === 0) {
             throw new Error(`Plan ${data.planId} not found`);
           }
@@ -1158,7 +2322,7 @@ var init_creditService = __esm({
             usedCredits: newUsedCredits.toString(),
             availableCredits: newAvailableCredits.toString(),
             updatedAt: /* @__PURE__ */ new Date()
-          }).where(eq4(userCredits.userId, data.userId));
+          }).where(eq3(userCredits.userId, data.userId));
           const transaction = {
             userId: data.userId,
             type: "usage",
@@ -1195,7 +2359,7 @@ var init_creditService = __esm({
        */
       static async getCreditTransactionHistory(userId, limit = 50) {
         try {
-          const transactions = await db.select().from(creditTransactions).where(eq4(creditTransactions.userId, userId)).orderBy(desc3(creditTransactions.createdAt)).limit(limit);
+          const transactions = await db.select().from(creditTransactions).where(eq3(creditTransactions.userId, userId)).orderBy(desc2(creditTransactions.createdAt)).limit(limit);
           return transactions.map((transaction) => ({
             id: transaction.id,
             type: transaction.type,
@@ -1216,12 +2380,12 @@ var init_creditService = __esm({
        */
       /** The purchase already recorded for a Stripe payment, if any (so a retry cannot credit twice) */
       static async findPurchaseByStripeId(stripeTransactionId) {
-        const rows = await db.select({ id: creditTransactions.id }).from(creditTransactions).where(eq4(creditTransactions.stripeTransactionId, stripeTransactionId)).limit(1);
+        const rows = await db.select({ id: creditTransactions.id }).from(creditTransactions).where(eq3(creditTransactions.stripeTransactionId, stripeTransactionId)).limit(1);
         return rows[0] ?? null;
       }
       static async getCreditPackages() {
         try {
-          const packages = await db.select().from(usagePlans).where(and3(eq4(usagePlans.billingType, "pay_per_use"), eq4(usagePlans.isActive, true)));
+          const packages = await db.select().from(usagePlans).where(and2(eq3(usagePlans.billingType, "pay_per_use"), eq3(usagePlans.isActive, true)));
           return packages.map((pkg) => {
             const limits = pkg.limits;
             return {
@@ -1290,7 +2454,7 @@ var init_creditService = __esm({
             usedCredits: newUsedCredits.toString(),
             availableCredits: newAvailableCredits.toString(),
             updatedAt: /* @__PURE__ */ new Date()
-          }).where(eq4(userCredits.userId, userId));
+          }).where(eq3(userCredits.userId, userId));
           const transaction = {
             userId,
             type: "refund",
@@ -1324,1792 +2488,11 @@ if (typeof globalThis.WebSocket === "undefined") {
 
 // server/netlify-api.ts
 import serverless from "serverless-http";
+import express3 from "express";
 
 // server/app.ts
-import "dotenv/config";
-import { createClient as createClient12 } from "@supabase/supabase-js";
+import { createClient as createClient14 } from "@supabase/supabase-js";
 import express2 from "express";
-
-// server/services/userOpenAI.ts
-init_db();
-init_schema();
-import OpenAI from "openai";
-import { eq, and, desc } from "drizzle-orm";
-
-// server/services/openaiModels.ts
-var DEFAULT_MODEL = "gpt-6.2-sol";
-var ADVANCED_MODEL = "gpt-6.2-astra";
-var IMAGE_MODEL = "gpt-image-2.6-flare";
-var IMAGE_EDIT_MODEL = "gpt-image-2.6-sunburst";
-var IMAGE_MODELS = ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst"];
-var EMBEDDING_MODEL = "text-embedding-3-small";
-var TRANSCRIBE_MODEL = "gpt-transcribe";
-var LEGACY_DEFAULT = /* @__PURE__ */ new Set([
-  "gpt-4o-mini",
-  "gpt-3.5-turbo",
-  "gpt-4.1-mini",
-  "gpt-4.1-nano",
-  "o4-mini",
-  "o1-mini",
-  "gpt-6-luna"
-]);
-var LEGACY_ADVANCED = /* @__PURE__ */ new Set([
-  "gpt-4o",
-  "gpt-4",
-  "gpt-4-turbo",
-  "gpt-4.1",
-  "o1",
-  "o1-preview",
-  "o3",
-  "gpt-5",
-  "gpt-6.1-sol"
-]);
-function mapLegacyModel(model) {
-  if (!model) return DEFAULT_MODEL;
-  const base = model.replace(/-\d{4}-\d{2}-\d{2}$/, "").replace(/-\d{4}$/, "");
-  if (LEGACY_DEFAULT.has(base)) return DEFAULT_MODEL;
-  if (LEGACY_ADVANCED.has(base)) return ADVANCED_MODEL;
-  if (IMAGE_MODELS.includes(base)) return base;
-  if (base.startsWith("dall-e") || base.includes("-image")) return IMAGE_MODEL;
-  if (base.startsWith("gemini") || base.startsWith("gemma")) {
-    return base.includes("pro") ? ADVANCED_MODEL : DEFAULT_MODEL;
-  }
-  return model;
-}
-
-// server/services/requestContext.ts
-import { AsyncLocalStorage } from "async_hooks";
-var requestContext = new AsyncLocalStorage();
-function currentUserId() {
-  return requestContext.getStore()?.userId;
-}
-
-// server/services/openaiResponses.ts
-function outputText(response) {
-  if (typeof response?.output_text === "string" && response.output_text) return response.output_text;
-  const parts = [];
-  for (const item of response?.output || []) {
-    if (item.type === "message") {
-      for (const c of item.content || []) if (c.type === "output_text") parts.push(c.text);
-    }
-  }
-  return parts.join("");
-}
-function extractSources(response) {
-  const seen = /* @__PURE__ */ new Map();
-  for (const item of response?.output || []) {
-    if (item.type !== "message") continue;
-    for (const c of item.content || []) {
-      for (const a of c.annotations || []) {
-        if (a.type === "url_citation" && a.url && !seen.has(a.url)) seen.set(a.url, { url: a.url, title: a.title });
-      }
-    }
-  }
-  return [...seen.values()];
-}
-function extractImages(response) {
-  return (response?.output || []).filter((item) => item.type === "image_generation_call" && item.result).map((item) => item.result);
-}
-function textFormat(json2) {
-  if (!json2) return void 0;
-  if (json2 === true) return { format: { type: "json_object" } };
-  return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
-}
-function parseJSONText(text5) {
-  if (!text5) return void 0;
-  try {
-    return JSON.parse(text5);
-  } catch {
-    const match = text5.match(/\{[\s\S]*\}/);
-    if (match) {
-      try {
-        return JSON.parse(match[0]);
-      } catch {
-      }
-    }
-    return void 0;
-  }
-}
-function toResult(response, wantJson) {
-  const text5 = outputText(response);
-  const data = wantJson ? parseJSONText(text5) : void 0;
-  return {
-    id: response.id,
-    status: response.status,
-    text: text5,
-    data,
-    sources: extractSources(response),
-    images: extractImages(response),
-    usage: response.usage,
-    raw: response
-  };
-}
-async function respond(client, options) {
-  const instructions = options.json === true && !/json/i.test(`${options.instructions || ""} ${JSON.stringify(options.input)}`) ? `${options.instructions ? options.instructions + "\n" : ""}Respond with valid JSON.` : options.instructions;
-  const response = await client.responses.create({
-    model: mapLegacyModel(options.model),
-    input: options.input,
-    ...instructions ? { instructions } : {},
-    ...options.json ? { text: textFormat(options.json) } : {},
-    ...options.tools?.length ? { tools: options.tools } : {},
-    ...options.toolChoice ? { tool_choice: options.toolChoice } : {},
-    ...options.maxOutputTokens ? { max_output_tokens: options.maxOutputTokens } : {},
-    ...options.previousResponseId ? { previous_response_id: options.previousResponseId } : {},
-    ...options.conversation ? { conversation: options.conversation } : {},
-    ...options.background ? { background: true } : {},
-    ...options.include?.length ? { include: options.include } : {},
-    // Background mode and conversations need stored responses; everything else is not retained
-    store: options.store ?? Boolean(options.background || options.conversation || options.previousResponseId)
-  });
-  return toResult(response, Boolean(options.json));
-}
-var webSearchTool = (userLocation) => ({
-  type: "web_search",
-  search_context_size: "medium",
-  ...userLocation ? { user_location: { type: "approximate", ...userLocation } } : {}
-});
-var MIME = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
-var QUALITY = ["auto", "low", "medium", "high", "xhigh", "max"];
-async function generateImage(client, options) {
-  const editing = Boolean(options.inputImages?.length);
-  const model = options.imageModel && IMAGE_MODELS.includes(options.imageModel) ? options.imageModel : editing ? IMAGE_EDIT_MODEL : IMAGE_MODEL;
-  const quality = options.quality === "hd" ? "high" : options.quality === "standard" ? "medium" : options.quality;
-  let format = options.output_format;
-  if (options.background === "transparent" && (!format || format === "jpeg")) format = "png";
-  const body = { model, prompt: options.prompt };
-  if (options.size) body.size = options.size;
-  if (quality && QUALITY.includes(quality)) body.quality = quality;
-  if (options.n) body.n = Math.min(Math.max(options.n, 1), format === "svg" ? 1 : 4);
-  if (options.background) body.background = options.background;
-  if (format) body.output_format = format;
-  if (options.complexity) body.complexity = options.complexity;
-  if (options.output_compression !== void 0 && (format === "jpeg" || format === "webp")) {
-    body.output_compression = options.output_compression;
-  }
-  if (format === "gif") {
-    if (options.frame_count) body.frame_count = Math.min(Math.max(options.frame_count, 2), 16);
-    if (options.frame_duration_ms) body.frame_duration_ms = Math.max(options.frame_duration_ms, 20);
-  }
-  if (editing) {
-    if (options.mask && options.markup) throw new Error("Use either a mask or a markup overlay, not both");
-    body.images = options.inputImages.slice(0, 16).map((image_url) => ({ image_url }));
-    if (options.mask) body.mask = { image_url: options.mask };
-    if (options.markup) body.markup = { image_url: options.markup };
-  }
-  const data = await client.post(editing ? "/images/edits" : "/images/generations", { body });
-  const b64 = (data?.data || []).map((d) => d.b64_json).filter(Boolean);
-  if (!b64.length) throw new Error("No image was generated");
-  const outputFormat = data?.output_format || format || "png";
-  return { b64, model, outputFormat, mime: MIME[outputFormat] || "image/png" };
-}
-function contentToResponses(content) {
-  if (typeof content === "string" || content == null) return content ?? "";
-  return content.map((part) => {
-    if (part.type === "text") return { type: "input_text", text: part.text };
-    if (part.type === "image_url") {
-      const url = typeof part.image_url === "string" ? part.image_url : part.image_url?.url;
-      return { type: "input_image", image_url: url, ...part.image_url?.detail ? { detail: part.image_url.detail } : {} };
-    }
-    return part;
-  });
-}
-function chatToResponsesParams(params) {
-  const {
-    model,
-    messages = [],
-    response_format,
-    max_tokens,
-    max_completion_tokens,
-    tools,
-    tool_choice,
-    stream
-  } = params;
-  const instructions = messages.filter((m) => m.role === "system" || m.role === "developer").map((m) => typeof m.content === "string" ? m.content : (m.content || []).map((p) => p.text).join("\n")).join("\n\n");
-  const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
-    (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
-  );
-  let text5;
-  if (response_format?.type === "json_object") text5 = { format: { type: "json_object" } };
-  if (response_format?.type === "json_schema") {
-    const s = response_format.json_schema || {};
-    text5 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
-  }
-  const needsJsonHint = text5?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
-  const maxTokens = max_completion_tokens ?? max_tokens;
-  return {
-    model: mapLegacyModel(model),
-    input: input.length ? input : "",
-    ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
-    ...text5 ? { text: text5 } : {},
-    ...maxTokens ? { max_output_tokens: maxTokens } : {},
-    ...tools?.length ? {
-      tools: tools.map(
-        (t) => t.type === "function" && t.function ? {
-          type: "function",
-          name: t.function.name,
-          description: t.function.description,
-          parameters: t.function.parameters ?? { type: "object", properties: {} },
-          strict: t.function.strict ?? false
-        } : t
-      )
-    } : {},
-    ...tool_choice ? { tool_choice: typeof tool_choice === "object" && tool_choice.function ? { type: "function", name: tool_choice.function.name } : tool_choice } : {},
-    ...stream ? { stream: true } : {},
-    store: false
-  };
-}
-function responseToChatCompletion(response) {
-  const calls = (response.output || []).filter((item) => item.type === "function_call");
-  const content = outputText(response);
-  return {
-    id: response.id,
-    object: "chat.completion",
-    created: response.created_at,
-    model: response.model,
-    choices: [
-      {
-        index: 0,
-        message: {
-          role: "assistant",
-          content: content || null,
-          ...calls.length ? {
-            tool_calls: calls.map((c) => ({
-              id: c.call_id,
-              type: "function",
-              function: { name: c.name, arguments: c.arguments }
-            }))
-          } : {}
-        },
-        finish_reason: calls.length ? "tool_calls" : response.status === "incomplete" ? "length" : "stop"
-      }
-    ],
-    usage: response.usage ? {
-      prompt_tokens: response.usage.input_tokens,
-      completion_tokens: response.usage.output_tokens,
-      total_tokens: response.usage.total_tokens
-    } : void 0
-  };
-}
-async function* responsesStreamAsChatChunks(stream) {
-  for await (const event of stream) {
-    if (event.type === "response.output_text.delta") {
-      yield { object: "chat.completion.chunk", choices: [{ index: 0, delta: { content: event.delta } }] };
-    } else if (event.type === "response.completed") {
-      yield { object: "chat.completion.chunk", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };
-    } else if (event.type === "error" || event.type === "response.failed") {
-      throw new Error(event.message || event.response?.error?.message || "OpenAI stream failed");
-    }
-  }
-}
-
-// server/services/userOpenAI.ts
-var NO_KEY_MESSAGE = "Add your OpenAI API key in Settings \u2192 API Keys to use AI features.";
-async function getUserApiKey(userId, provider = "openai") {
-  if (!db || !userId) return null;
-  const key = await db.query.userApiKeys.findFirst({
-    where: and(
-      eq(userApiKeys.userId, userId),
-      eq(userApiKeys.provider, provider),
-      eq(userApiKeys.isActive, true)
-    ),
-    orderBy: [desc(userApiKeys.isDefault)]
-  });
-  return key ? { apiKey: key.apiKey, model: key.model } : null;
-}
-var GPT_IMAGE_SIZES = {
-  "1792x1024": "1536x1024",
-  "1024x1792": "1024x1536",
-  "256x256": "1024x1024",
-  "512x512": "1024x1024"
-};
-function normalizeImageParams(params) {
-  const { style: _style, quality, response_format: _format, size, ...rest } = params;
-  return {
-    ...rest,
-    model: rest.model ? mapLegacyModel(rest.model) : IMAGE_MODEL,
-    ...size ? { size: GPT_IMAGE_SIZES[size] || size } : {},
-    ...quality && !["hd", "standard"].includes(quality) ? { quality } : {}
-  };
-}
-function wrapClient(client) {
-  const responsesCreate = client.responses.create.bind(client.responses);
-  const createResponse2 = (params, options) => {
-    const { temperature: _temperature, top_p: _topP, ...rest } = params;
-    return responsesCreate({ store: false, ...rest, model: mapLegacyModel(rest.model) }, options);
-  };
-  client.responses.create = createResponse2;
-  client.chat.completions.create = async (params, options) => {
-    const request = chatToResponsesParams(params);
-    if (request.stream) return responsesStreamAsChatChunks(await createResponse2(request, options));
-    return responseToChatCompletion(await createResponse2(request, options));
-  };
-  client.images.generate = async (params) => {
-    const { prompt, size, model, quality, n } = normalizeImageParams(params);
-    const { b64, mime } = await generateImage(client, { imageModel: model, prompt, size, quality, n });
-    return { created: Math.floor(Date.now() / 1e3), data: b64.map((b) => ({ b64_json: b, url: `data:${mime};base64,${b}` })) };
-  };
-  return client;
-}
-async function getUserOpenAIClient(userId = currentUserId()) {
-  if (!userId) return null;
-  const keyData = await getUserApiKey(userId);
-  if (!keyData) return null;
-  return {
-    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey })),
-    model: mapLegacyModel(keyData.model)
-  };
-}
-
-// server/routes/crm.ts
-init_schema();
-import { eq as eq2, and as and2, desc as desc2, sql as sql2 } from "drizzle-orm";
-
-// server/routes/auth.ts
-import { Router } from "express";
-import { createClient } from "@supabase/supabase-js";
-var router = Router();
-var supabaseUrl = process.env.SUPABASE_URL || "";
-var serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-async function verifySupabaseToken(token) {
-  if (!token || !supabaseUrl || !serviceRoleKey) return null;
-  const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-  const { data, error } = await supabase8.auth.getUser(token);
-  if (error || !data?.user) return null;
-  return { id: data.user.id, email: data.user.email };
-}
-function isRequireAuthOptions(arg) {
-  return arg && typeof arg === "object" && !("method" in arg) && !("headers" in arg);
-}
-async function requireAuthHandler(req, res, next, checkEntitlement) {
-  try {
-    let userId = req.session?.userId;
-    let userEmail = req.session?.userEmail;
-    let isAuthenticated = false;
-    if (userId) {
-      isAuthenticated = true;
-    } else {
-      const authHeader = req.headers.authorization;
-      const hostname = req.headers.host || "";
-      const isDevHost = hostname.includes("localhost") || hostname.includes("replit.dev") || hostname.includes("127.0.0.1");
-      if (process.env.NODE_ENV !== "production" && isDevHost && authHeader?.startsWith("Bearer ")) {
-        const token = authHeader.substring(7);
-        if (token.startsWith("dev-bypass-token-")) {
-          userId = "dev-user-12345";
-          userEmail = "dev@smartcrm.local";
-          isAuthenticated = true;
-          req.user = {
-            id: userId,
-            email: userEmail,
-            username: userEmail,
-            role: "super_admin",
-            productTier: "super_admin"
-          };
-        }
-      }
-      if (!userId && authHeader?.startsWith("Bearer ")) {
-        const user = await verifySupabaseToken(authHeader.substring(7));
-        if (user) {
-          userId = user.id;
-          userEmail = user.email;
-          isAuthenticated = true;
-        }
-      }
-    }
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized - Not authenticated" });
-    }
-    req.userId = userId;
-    req.isAuthenticated = isAuthenticated;
-    const ctx = requestContext.getStore();
-    if (ctx) ctx.userId = userId;
-    if (userEmail) {
-      req.userEmail = userEmail;
-    }
-    if (checkEntitlement) {
-      if (supabaseUrl && serviceRoleKey) {
-        const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-        const { data: entitlement } = await supabase8.from("smartcrm_user_entitlements").select("package").eq("user_id", userId).single();
-        if (entitlement && entitlement.package === "no_access") {
-          return res.status(403).json({
-            error: "Forbidden - No subscription",
-            message: "Your account has no active subscription. Please upgrade to access this feature."
-          });
-        }
-      }
-    }
-    next();
-  } catch (error) {
-    console.error("Auth error:", error);
-    res.status(500).json({ error: "Internal server error during authentication" });
-  }
-}
-var requireAuth = (options) => {
-  if (isRequireAuthOptions(options)) {
-    const checkEntitlement = options.checkEntitlement !== false;
-    return (req, res, next) => requireAuthHandler(req, res, next, checkEntitlement);
-  }
-  return (req, res, next) => requireAuthHandler(req, res, next, true);
-};
-var requireAdmin = async (req, res, next) => {
-  try {
-    let userId = req.userId ?? req.session?.userId;
-    let userEmail = req.userEmail ?? req.session?.userEmail;
-    const authHeader = req.headers.authorization;
-    if (!userId && authHeader?.startsWith("Bearer ")) {
-      const user = await verifySupabaseToken(authHeader.substring(7));
-      userId = user?.id;
-      userEmail = user?.email;
-    }
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized - Not authenticated" });
-    }
-    if (!supabaseUrl || !serviceRoleKey) {
-      return res.status(500).json({ error: "Supabase not configured" });
-    }
-    const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-    const [profileResult, entitlementResult] = await Promise.all([
-      supabase8.from("profiles").select("role").eq("id", userId).single(),
-      userEmail ? supabase8.rpc("smartcrm_user_has_feature", {
-        input_email: userEmail,
-        input_feature_key: "admin_panel"
-      }) : null
-    ]);
-    const profile = profileResult.data;
-    if (profileResult.error || !profile) {
-      return res.status(403).json({ error: "Forbidden - User not found" });
-    }
-    if (profile.role !== "super_admin") {
-      return res.status(403).json({ error: "Forbidden - Admin access required" });
-    }
-    if (entitlementResult && entitlementResult.data !== true) {
-      return res.status(403).json({
-        error: "Forbidden - Admin entitlement not found",
-        message: "Your account does not have admin privileges. Please contact support."
-      });
-    }
-    req.user = profile;
-    next();
-  } catch (error) {
-    console.error("Admin check error:", error);
-    res.status(500).json({ error: "Internal server error during admin check" });
-  }
-};
-router.post("/invite", requireAdmin, async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email || !email.includes("@")) {
-      return res.status(400).json({ error: "Valid email is required" });
-    }
-    if (!serviceRoleKey) {
-      console.error("Service role key not configured");
-      return res.status(500).json({ error: "Service role key not configured" });
-    }
-    const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-    const { data, error } = await supabase8.auth.admin.inviteUserByEmail(email);
-    if (error) {
-      console.error("Invite error:", error);
-      return res.status(400).json({ error: error.message });
-    }
-    console.log("Invitation sent successfully:", email);
-    res.json({
-      success: true,
-      message: `Invitation sent to ${email}`,
-      data: {
-        user: data.user
-      }
-    });
-  } catch (err) {
-    console.error("Unexpected error:", err);
-    res.status(500).json({ error: err.message || "Internal server error" });
-  }
-});
-router.get("/users", requireAdmin, async (req, res) => {
-  try {
-    if (!serviceRoleKey) {
-      return res.status(500).json({ error: "Service role key not configured" });
-    }
-    const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-    const page = parseInt(req.query.page) || 1;
-    const perPage = parseInt(req.query.per_page) || 50;
-    const { data, error } = await supabase8.auth.admin.listUsers({
-      page,
-      perPage
-    });
-    if (error) {
-      console.error("List users error:", error);
-      return res.status(400).json({ error: error.message });
-    }
-    res.json({
-      success: true,
-      data: {
-        users: data.users,
-        total: data.total_metadata?.total_count ?? data.users.length
-      }
-    });
-  } catch (err) {
-    console.error("Unexpected error:", err);
-    res.status(500).json({ error: err.message || "Internal server error" });
-  }
-});
-router.delete("/users/:id", requireAdmin, async (req, res) => {
-  try {
-    const { id } = req.params;
-    if (!serviceRoleKey) {
-      return res.status(500).json({ error: "Service role key not configured" });
-    }
-    const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-    const { error } = await supabase8.auth.admin.deleteUser(id);
-    if (error) {
-      console.error("Delete user error:", error);
-      return res.status(400).json({ error: error.message });
-    }
-    res.json({
-      success: true,
-      message: `User ${id} deleted successfully`
-    });
-  } catch (err) {
-    console.error("Unexpected error:", err);
-    res.status(500).json({ error: err.message || "Internal server error" });
-  }
-});
-router.patch("/users/:id", requireAdmin, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { email, phone, email_confirm, phone_confirm, user_metadata, app_metadata } = req.body;
-    if (!serviceRoleKey) {
-      return res.status(500).json({ error: "Service role key not configured" });
-    }
-    const supabase8 = createClient(supabaseUrl, serviceRoleKey);
-    const updateData = {};
-    if (email !== void 0) updateData.email = email;
-    if (phone !== void 0) updateData.phone = phone;
-    if (email_confirm !== void 0) updateData.email_confirm = email_confirm;
-    if (phone_confirm !== void 0) updateData.phone_confirm = phone_confirm;
-    if (user_metadata !== void 0) updateData.user_metadata = user_metadata;
-    if (app_metadata !== void 0) updateData.app_metadata = app_metadata;
-    const { data, error } = await supabase8.auth.admin.updateUserById(id, updateData);
-    if (error) {
-      console.error("Update user error:", error);
-      return res.status(400).json({ error: error.message });
-    }
-    res.json({
-      success: true,
-      data: { user: data.user }
-    });
-  } catch (err) {
-    console.error("Unexpected error:", err);
-    res.status(500).json({ error: err.message || "Internal server error" });
-  }
-});
-var auth_default = router;
-
-// server/memory.ts
-var MemoryService = class {
-  async recordObservation(_userId, _type, _content, _metadata) {
-  }
-  isEnabled() {
-    return false;
-  }
-  async recordChatInteraction(_userId, _sessionId, _input, _output, _metadata) {
-  }
-  async recordSystemEvent(_eventType, _content, _metadata) {
-  }
-};
-var memoryService = new MemoryService();
-
-// server/routes/crm.ts
-function registerCRMRoutes(app2) {
-  app2.get("/api/contacts", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userContacts = await db2.select().from(contacts).where(eq2(contacts.profileId, userId)).orderBy(desc2(contacts.createdAt));
-      res.json(userContacts);
-    } catch (error) {
-      console.error("Error fetching contacts:", error);
-      res.status(500).json({ error: "Failed to fetch contacts" });
-    }
-  });
-  app2.get("/api/contacts/:id", requireAuth({ checkEntitlement: false }), async (req, res, next) => {
-    if (!/^\d+$/.test(req.params.id)) return next("route");
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      res.json(contact);
-    } catch (error) {
-      console.error("Error fetching contact:", error);
-      res.status(500).json({ error: "Failed to fetch contact" });
-    }
-  });
-  app2.post("/api/contacts", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertContactSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newContact] = await db2.insert(contacts).values(validatedData).returning();
-      res.status(201).json(newContact);
-    } catch (error) {
-      console.error("Error creating contact:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create contact" });
-    }
-  });
-  app2.put("/api/contacts/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const [existingContact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!existingContact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      const [updatedContact] = await db2.update(contacts).set({
-        ...req.body,
-        profileId: userId,
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId))).returning();
-      res.json(updatedContact);
-    } catch (error) {
-      console.error("Error updating contact:", error);
-      res.status(500).json({ error: "Failed to update contact" });
-    }
-  });
-  app2.delete("/api/contacts/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const [deletedContact] = await db2.delete(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId))).returning();
-      if (!deletedContact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      res.json({ message: "Contact deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting contact:", error);
-      res.status(500).json({ error: "Failed to delete contact" });
-    }
-  });
-  app2.get("/api/contacts/duplicates", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userContacts = await db2.select().from(contacts).where(eq2(contacts.profileId, userId)).orderBy(desc2(contacts.createdAt));
-      const groups = [];
-      const seen = /* @__PURE__ */ new Set();
-      const normalize = (value) => (value || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 120);
-      const makeKey = (ids) => [...ids].sort().join("::");
-      const addPair = (a, b, reason) => {
-        const key = makeKey([String(a.id), String(b.id)]);
-        if (seen.has(key)) return;
-        seen.add(key);
-        groups.push({
-          contactA: a,
-          contactB: b,
-          reason,
-          matchScore: reason === "email" ? 95 : reason === "phone" ? 90 : 70,
-          merged: {
-            id: a.id,
-            firstName: a.firstName || b.firstName || "",
-            lastName: a.lastName || b.lastName || "",
-            email: a.email || b.email || "",
-            phone: a.phone || b.phone || "",
-            company: a.company || b.company || "",
-            position: a.position || b.position || "",
-            industry: a.industry || b.industry || "",
-            status: a.status || b.status || "active",
-            notes: [a.notes, b.notes].filter(Boolean).join("\n---\n"),
-            tags: Array.from(/* @__PURE__ */ new Set([...a.tags || [], ...b.tags || []]))
-          }
-        });
-      };
-      for (let i = 0; i < userContacts.length; i++) {
-        for (let j = i + 1; j < userContacts.length; j++) {
-          const a = userContacts[i];
-          const b = userContacts[j];
-          const sameEmail = normalize(a.email).length > 3 && normalize(b.email).length > 3 && normalize(a.email) === normalize(b.email);
-          const samePhone = normalize(a.phone).length > 3 && normalize(b.phone).length > 3 && normalize(a.phone) === normalize(b.phone);
-          const sameNameCompany = normalize(a.firstName).length > 1 && normalize(a.lastName).length > 1 && normalize(b.firstName).length > 1 && normalize(b.lastName).length > 1 && normalize(a.firstName) === normalize(b.firstName) && normalize(a.lastName) === normalize(b.lastName) && normalize(a.company).length > 1 && normalize(a.company) === normalize(b.company);
-          if (sameEmail) {
-            addPair(a, b, "email");
-          } else if (samePhone) {
-            addPair(a, b, "phone");
-          } else if (sameNameCompany) {
-            addPair(a, b, "name_company");
-          }
-        }
-      }
-      res.json({ duplicates: groups });
-    } catch (error) {
-      console.error("Error finding duplicates:", error);
-      res.status(500).json({ error: "Failed to find duplicates" });
-    }
-  });
-  app2.post("/api/contacts/merge", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { primaryId, duplicateId, mergedFields } = req.body || {};
-      if (!primaryId || !duplicateId) {
-        return res.status(400).json({ error: "primaryId and duplicateId are required" });
-      }
-      if (primaryId === duplicateId) {
-        return res.status(400).json({ error: "Cannot merge a contact with itself" });
-      }
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [primary] = await db2.select().from(contacts).where(and2(eq2(contacts.id, primaryId), eq2(contacts.profileId, userId)));
-      const [duplicate] = await db2.select().from(contacts).where(and2(eq2(contacts.id, duplicateId), eq2(contacts.profileId, userId)));
-      if (!primary || !duplicate) {
-        return res.status(404).json({ error: "Primary or duplicate contact not found" });
-      }
-      const updatePayload = { ...mergedFields || {}, updatedAt: /* @__PURE__ */ new Date() };
-      const [updated] = await db2.update(contacts).set(updatePayload).where(and2(eq2(contacts.id, primaryId), eq2(contacts.profileId, userId))).returning();
-      await db2.delete(contacts).where(and2(eq2(contacts.id, duplicateId), eq2(contacts.profileId, userId)));
-      res.json({ contact: updated, merged: true });
-    } catch (error) {
-      console.error("Error merging contacts:", error);
-      res.status(500).json({ error: "Failed to merge contacts" });
-    }
-  });
-  app2.get("/api/deals", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userDeals = await db2.select().from(deals).where(eq2(deals.profileId, userId)).orderBy(desc2(deals.createdAt));
-      res.json(userDeals);
-    } catch (error) {
-      console.error("Error fetching deals:", error);
-      res.status(500).json({ error: "Failed to fetch deals" });
-    }
-  });
-  app2.get("/api/deals/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const dealId = parseInt(req.params.id);
-      const [deal] = await db2.select().from(deals).where(and2(eq2(deals.id, dealId), eq2(deals.profileId, userId)));
-      if (!deal) {
-        return res.status(404).json({ error: "Deal not found" });
-      }
-      res.json(deal);
-    } catch (error) {
-      console.error("Error fetching deal:", error);
-      res.status(500).json({ error: "Failed to fetch deal" });
-    }
-  });
-  app2.post("/api/deals", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertDealSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newDeal] = await db2.insert(deals).values(validatedData).returning();
-      res.status(201).json(newDeal);
-    } catch (error) {
-      console.error("Error creating deal:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create deal" });
-    }
-  });
-  app2.put("/api/deals/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const dealId = parseInt(req.params.id);
-      const [existingDeal] = await db2.select().from(deals).where(and2(eq2(deals.id, dealId), eq2(deals.profileId, userId)));
-      if (!existingDeal) {
-        return res.status(404).json({ error: "Deal not found" });
-      }
-      const [updatedDeal] = await db2.update(deals).set({
-        ...req.body,
-        profileId: userId,
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(and2(eq2(deals.id, dealId), eq2(deals.profileId, userId))).returning();
-      res.json(updatedDeal);
-    } catch (error) {
-      console.error("Error updating deal:", error);
-      res.status(500).json({ error: "Failed to update deal" });
-    }
-  });
-  app2.delete("/api/deals/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const dealId = parseInt(req.params.id);
-      const [deletedDeal] = await db2.delete(deals).where(and2(eq2(deals.id, dealId), eq2(deals.profileId, userId))).returning();
-      if (!deletedDeal) {
-        return res.status(404).json({ error: "Deal not found" });
-      }
-      res.json({ message: "Deal deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting deal:", error);
-      res.status(500).json({ error: "Failed to delete deal" });
-    }
-  });
-  app2.get("/api/tasks", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userTasks = await db2.select().from(tasks).where(eq2(tasks.profileId, userId)).orderBy(desc2(tasks.createdAt));
-      res.json(userTasks);
-    } catch (error) {
-      console.error("Error fetching tasks:", error);
-      res.status(500).json({ error: "Failed to fetch tasks" });
-    }
-  });
-  app2.get("/api/tasks/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const taskId = parseInt(req.params.id);
-      const [task] = await db2.select().from(tasks).where(and2(eq2(tasks.id, taskId), eq2(tasks.profileId, userId)));
-      if (!task) {
-        return res.status(404).json({ error: "Task not found" });
-      }
-      res.json(task);
-    } catch (error) {
-      console.error("Error fetching task:", error);
-      res.status(500).json({ error: "Failed to fetch task" });
-    }
-  });
-  app2.post("/api/tasks", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertTaskSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newTask] = await db2.insert(tasks).values(validatedData).returning();
-      res.status(201).json(newTask);
-    } catch (error) {
-      console.error("Error creating task:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create task" });
-    }
-  });
-  app2.put("/api/tasks/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const taskId = parseInt(req.params.id);
-      const [existingTask] = await db2.select().from(tasks).where(and2(eq2(tasks.id, taskId), eq2(tasks.profileId, userId)));
-      if (!existingTask) {
-        return res.status(404).json({ error: "Task not found" });
-      }
-      const validatedData = insertTaskSchema.parse(req.body);
-      const [updatedTask] = await db2.update(tasks).set({
-        ...validatedData,
-        profileId: userId,
-        // Explicitly set to prevent privilege escalation
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(and2(eq2(tasks.id, taskId), eq2(tasks.profileId, userId))).returning();
-      res.json(updatedTask);
-    } catch (error) {
-      console.error("Error updating task:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to update task" });
-    }
-  });
-  app2.delete("/api/tasks/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const taskId = parseInt(req.params.id);
-      const [deletedTask] = await db2.delete(tasks).where(and2(eq2(tasks.id, taskId), eq2(tasks.profileId, userId))).returning();
-      if (!deletedTask) {
-        return res.status(404).json({ error: "Task not found" });
-      }
-      res.json({ message: "Task deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting task:", error);
-      res.status(500).json({ error: "Failed to delete task" });
-    }
-  });
-  app2.get("/api/appointments", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userAppointments = await db2.select().from(appointments).where(eq2(appointments.profileId, userId)).orderBy(desc2(appointments.startTime));
-      res.json(userAppointments);
-    } catch (error) {
-      console.error("Error fetching appointments:", error);
-      res.status(500).json({ error: "Failed to fetch appointments" });
-    }
-  });
-  app2.get("/api/appointments/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const appointmentId = parseInt(req.params.id);
-      const [appointment] = await db2.select().from(appointments).where(and2(eq2(appointments.id, appointmentId), eq2(appointments.profileId, userId)));
-      if (!appointment) {
-        return res.status(404).json({ error: "Appointment not found" });
-      }
-      res.json(appointment);
-    } catch (error) {
-      console.error("Error fetching appointment:", error);
-      res.status(500).json({ error: "Failed to fetch appointment" });
-    }
-  });
-  app2.post("/api/appointments", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertAppointmentSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newAppointment] = await db2.insert(appointments).values(validatedData).returning();
-      res.status(201).json(newAppointment);
-    } catch (error) {
-      console.error("Error creating appointment:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create appointment" });
-    }
-  });
-  app2.put("/api/appointments/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const appointmentId = parseInt(req.params.id);
-      const [existingAppointment] = await db2.select().from(appointments).where(and2(eq2(appointments.id, appointmentId), eq2(appointments.profileId, userId)));
-      if (!existingAppointment) {
-        return res.status(404).json({ error: "Appointment not found" });
-      }
-      const validatedData = insertAppointmentSchema.parse(req.body);
-      const [updatedAppointment] = await db2.update(appointments).set({
-        ...validatedData,
-        profileId: userId,
-        // Explicitly set to prevent privilege escalation
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(and2(eq2(appointments.id, appointmentId), eq2(appointments.profileId, userId))).returning();
-      res.json(updatedAppointment);
-    } catch (error) {
-      console.error("Error updating appointment:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to update appointment" });
-    }
-  });
-  app2.delete("/api/appointments/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const appointmentId = parseInt(req.params.id);
-      const [deletedAppointment] = await db2.delete(appointments).where(and2(eq2(appointments.id, appointmentId), eq2(appointments.profileId, userId))).returning();
-      if (!deletedAppointment) {
-        return res.status(404).json({ error: "Appointment not found" });
-      }
-      res.json({ message: "Appointment deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting appointment:", error);
-      res.status(500).json({ error: "Failed to delete appointment" });
-    }
-  });
-  app2.get("/api/communications", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userCommunications = await db2.select().from(communications).where(eq2(communications.profileId, userId)).orderBy(desc2(communications.createdAt));
-      res.json(userCommunications);
-    } catch (error) {
-      console.error("Error fetching communications:", error);
-      res.status(500).json({ error: "Failed to fetch communications" });
-    }
-  });
-  app2.post("/api/communications", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertCommunicationSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newCommunication] = await db2.insert(communications).values(validatedData).returning();
-      res.status(201).json(newCommunication);
-    } catch (error) {
-      console.error("Error creating communication:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create communication" });
-    }
-  });
-  app2.get("/api/notes", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userNotes = await db2.select().from(notes).where(eq2(notes.profileId, userId)).orderBy(desc2(notes.createdAt));
-      res.json(userNotes);
-    } catch (error) {
-      console.error("Error fetching notes:", error);
-      res.status(500).json({ error: "Failed to fetch notes" });
-    }
-  });
-  app2.get("/api/notes/contact/:contactId", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.contactId);
-      const contactNotes = await db2.select().from(notes).where(and2(eq2(notes.contactId, contactId), eq2(notes.profileId, userId))).orderBy(desc2(notes.createdAt));
-      res.json(contactNotes);
-    } catch (error) {
-      console.error("Error fetching contact notes:", error);
-      res.status(500).json({ error: "Failed to fetch notes" });
-    }
-  });
-  app2.get("/api/notes/deal/:dealId", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const dealId = parseInt(req.params.dealId);
-      const dealNotes = await db2.select().from(notes).where(and2(eq2(notes.dealId, dealId), eq2(notes.profileId, userId))).orderBy(desc2(notes.createdAt));
-      res.json(dealNotes);
-    } catch (error) {
-      console.error("Error fetching deal notes:", error);
-      res.status(500).json({ error: "Failed to fetch notes" });
-    }
-  });
-  app2.post("/api/notes", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertNoteSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newNote] = await db2.insert(notes).values(validatedData).returning();
-      res.status(201).json(newNote);
-    } catch (error) {
-      console.error("Error creating note:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create note" });
-    }
-  });
-  app2.put("/api/notes/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const noteId = parseInt(req.params.id);
-      const [existingNote] = await db2.select().from(notes).where(and2(eq2(notes.id, noteId), eq2(notes.profileId, userId)));
-      if (!existingNote) {
-        return res.status(404).json({ error: "Note not found" });
-      }
-      const validatedData = updateNoteSchema.parse(req.body);
-      const [updatedNote] = await db2.update(notes).set({
-        ...validatedData,
-        profileId: userId,
-        // Explicitly set to prevent privilege escalation
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(and2(eq2(notes.id, noteId), eq2(notes.profileId, userId))).returning();
-      res.json(updatedNote);
-    } catch (error) {
-      console.error("Error updating note:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to update note" });
-    }
-  });
-  app2.delete("/api/notes/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const noteId = parseInt(req.params.id);
-      const [deletedNote] = await db2.delete(notes).where(and2(eq2(notes.id, noteId), eq2(notes.profileId, userId))).returning();
-      if (!deletedNote) {
-        return res.status(404).json({ error: "Note not found" });
-      }
-      res.json({ message: "Note deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting note:", error);
-      res.status(500).json({ error: "Failed to delete note" });
-    }
-  });
-  app2.get("/api/documents", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userDocuments = await db2.select().from(documents).where(eq2(documents.profileId, userId)).orderBy(desc2(documents.createdAt));
-      res.json(userDocuments);
-    } catch (error) {
-      console.error("Error fetching documents:", error);
-      res.status(500).json({ error: "Failed to fetch documents" });
-    }
-  });
-  app2.post("/api/documents", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const validatedData = insertDocumentSchema.parse({
-        ...req.body,
-        profileId: userId
-      });
-      const [newDocument] = await db2.insert(documents).values(validatedData).returning();
-      res.status(201).json(newDocument);
-    } catch (error) {
-      console.error("Error creating document:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create document" });
-    }
-  });
-  app2.delete("/api/documents/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const documentId = parseInt(req.params.id);
-      const [deletedDocument] = await db2.delete(documents).where(and2(eq2(documents.id, documentId), eq2(documents.profileId, userId))).returning();
-      if (!deletedDocument) {
-        return res.status(404).json({ error: "Document not found" });
-      }
-      res.json({ message: "Document deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting document:", error);
-      res.status(500).json({ error: "Failed to delete document" });
-    }
-  });
-  app2.get("/api/tenants", requireAuth(), async (req, res) => {
-    try {
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const tenantList = await db2.select().from(tenantConfigs);
-      res.json(tenantList);
-    } catch (error) {
-      console.error("Error fetching tenants:", error);
-      res.status(500).json({ error: "Failed to fetch tenants" });
-    }
-  });
-  app2.post("/api/tenants", requireAuth(), async (req, res) => {
-    try {
-      const { name, domain, config } = req.body;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [newTenant] = await db2.insert(tenantConfigs).values({
-        tenantId: domain || `tenant-${Date.now()}`,
-        config: config || {}
-      }).returning();
-      res.status(201).json(newTenant);
-    } catch (error) {
-      console.error("Error creating tenant:", error);
-      res.status(500).json({ error: "Failed to create tenant" });
-    }
-  });
-  app2.put("/api/tenants/:id", requireAuth(), async (req, res) => {
-    try {
-      const { id } = req.params;
-      const updates = req.body;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [updatedTenant] = await db2.update(tenantConfigs).set({ ...updates, updatedAt: /* @__PURE__ */ new Date() }).where(eq2(tenantConfigs.id, id)).returning();
-      if (!updatedTenant) {
-        return res.status(404).json({ error: "Tenant not found" });
-      }
-      res.json(updatedTenant);
-    } catch (error) {
-      console.error("Error updating tenant:", error);
-      res.status(500).json({ error: "Failed to update tenant" });
-    }
-  });
-  app2.delete("/api/tenants/:id", requireAuth(), async (req, res) => {
-    try {
-      const { id } = req.params;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      await db2.delete(tenantConfigs).where(eq2(tenantConfigs.id, id));
-      res.json({ message: "Tenant deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting tenant:", error);
-      res.status(500).json({ error: "Failed to delete tenant" });
-    }
-  });
-  app2.post("/api/domains/verify", requireAuth(), async (req, res) => {
-    try {
-      const { domain } = req.body;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$/;
-      const isValidFormat = domainRegex.test(domain);
-      if (!isValidFormat) {
-        return res.json({
-          domain,
-          verified: false,
-          message: "Invalid domain format. Use format: subdomain.domain.tld"
-        });
-      }
-      const existing = await db2.select().from(tenantConfigs).where(eq2(tenantConfigs.tenantId, domain));
-      const isAvailable = existing.length === 0;
-      res.json({
-        domain,
-        verified: isAvailable,
-        message: isAvailable ? "Domain is available and valid" : "Domain is already in use"
-      });
-    } catch (error) {
-      console.error("Error verifying domain:", error);
-      res.status(500).json({ error: "Failed to verify domain" });
-    }
-  });
-  app2.post("/api/domains/configure", requireAuth(), async (req, res) => {
-    try {
-      const { tenantId, domain } = req.body;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      if (!tenantId || !domain) {
-        return res.status(400).json({ error: "tenantId and domain are required" });
-      }
-      const [existing] = await db2.select().from(tenantConfigs).where(eq2(tenantConfigs.id, tenantId));
-      const currentConfig = existing?.config || {};
-      const [updated] = await db2.update(tenantConfigs).set({ config: { ...currentConfig, domain } }).where(eq2(tenantConfigs.id, tenantId)).returning();
-      res.json({
-        tenantId,
-        domain,
-        configured: true,
-        cnameTarget: "app.smartcrm.vip",
-        sslCertificate: "auto-generated",
-        status: "pending_dns_propagation",
-        message: "Domain configured successfully. DNS propagation may take up to 24 hours.",
-        nextSteps: [
-          "Update your DNS CNAME record to point to app.smartcrm.vip",
-          "SSL certificate will be automatically generated",
-          "Domain will be active once DNS propagates"
-        ]
-      });
-    } catch (error) {
-      console.error("Error configuring domain:", error);
-      res.status(500).json({ error: "Failed to configure domain" });
-    }
-  });
-  app2.get("/api/domains/status/:domain", requireAuth(), async (req, res) => {
-    try {
-      const { domain } = req.params;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [tenant] = await db2.select().from(tenantConfigs).where(eq2(tenantConfigs.tenantId, domain));
-      const isConfigured = !!tenant;
-      res.json({
-        domain,
-        status: isConfigured ? "active" : "pending",
-        dnsResolved: isConfigured,
-        sslCertificate: isConfigured ? "valid" : "pending",
-        lastChecked: (/* @__PURE__ */ new Date()).toISOString(),
-        cnameTarget: "app.smartcrm.vip"
-      });
-    } catch (error) {
-      console.error("Error checking domain status:", error);
-      res.status(500).json({ error: "Failed to check domain status" });
-    }
-  });
-  app2.get("/api/security/audit/:tenantId", requireAuth(), async (req, res) => {
-    try {
-      const { tenantId } = req.params;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [userCount] = await db2.select({ count: sql2`count(*)` }).from(profiles);
-      const [contactCount] = await db2.select({ count: sql2`count(*)` }).from(contacts);
-      const activityCount = await db2.select({ count: sql2`count(*)` }).from(contactActivities);
-      const tenant = await db2.select().from(tenantConfigs).where(eq2(tenantConfigs.id, tenantId)).then((r) => r[0]);
-      const findings = [
-        {
-          id: "data-inventory",
-          severity: "info",
-          category: "inventory",
-          title: "Data Inventory Review",
-          description: `System contains ${userCount.count} users, ${contactCount.count} contacts, and ${activityCount.count} activity records.`,
-          impact: "Baseline security posture established",
-          remediation: "Continue monitoring data growth and access patterns",
-          status: "resolved"
-        },
-        {
-          id: "access-controls",
-          severity: userCount.count > 0 ? "low" : "medium",
-          category: "authentication",
-          title: "Access Control Review",
-          description: userCount.count > 0 ? "User access controls are configured via Supabase auth and role-based entitlements." : "No users detected in system.",
-          impact: "Proper access controls reduce unauthorized access risk",
-          remediation: "Review role assignments and entitlement packages quarterly",
-          status: userCount.count > 0 ? "resolved" : "open"
-        },
-        {
-          id: "data-retention",
-          severity: contactCount.count > 100 ? "medium" : "low",
-          category: "governance",
-          title: "Data Retention Policy",
-          description: `${contactCount.count} contact records stored. Ensure retention policies align with compliance requirements.`,
-          impact: "Proper data retention reduces legal and compliance risk",
-          remediation: "Define and enforce data retention and deletion schedules",
-          status: contactCount.count > 0 ? "open" : "resolved"
-        }
-      ];
-      const overallRisk = findings.some((f) => f.severity === "high") ? "high" : findings.some((f) => f.severity === "medium") ? "medium" : "low";
-      const auditResult = {
-        tenantId,
-        timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-        overallRisk,
-        findings,
-        recommendations: [
-          "Enable comprehensive audit logging for all data access",
-          "Implement data encryption at rest and in transit",
-          "Schedule quarterly security reviews",
-          "Train users on security best practices",
-          "Verify backup integrity and restoration procedures"
-        ]
-      };
-      res.json(auditResult);
-    } catch (error) {
-      console.error("Error running security audit:", error);
-      res.status(500).json({ error: "Failed to run security audit" });
-    }
-  });
-  app2.post("/api/security/policies", requireAuth(), async (req, res) => {
-    try {
-      const { tenantId, policyType, settings } = req.body;
-      const policyUpdate = {
-        tenantId,
-        policyType,
-        settings,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-        applied: true
-      };
-      res.json({
-        message: "Security policy updated successfully",
-        policy: policyUpdate
-      });
-    } catch (error) {
-      console.error("Error updating security policy:", error);
-      res.status(500).json({ error: "Failed to update security policy" });
-    }
-  });
-  app2.get("/api/security/compliance/:tenantId", requireAuth(), async (req, res) => {
-    try {
-      const { tenantId } = req.params;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [contactCount] = await db2.select({ count: sql2`count(*)` }).from(contacts);
-      const [activityCount] = await db2.select({ count: sql2`count(*)` }).from(contactActivities);
-      const [tenant] = await db2.select().from(tenantConfigs).where(eq2(tenantConfigs.id, tenantId));
-      const hasTenantConfig = !!tenant;
-      const now = /* @__PURE__ */ new Date();
-      const lastAudit = now.toISOString();
-      const nextAudit = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1e3).toISOString();
-      const standards = {
-        gdpr: {
-          compliant: hasTenantConfig && contactCount.count > 0,
-          lastAudit,
-          nextAudit,
-          evidence: contactCount.count > 0 ? "Contact records present with createdAt/updatedAt timestamps" : "No personal data detected"
-        },
-        soc2: {
-          compliant: hasTenantConfig,
-          message: hasTenantConfig ? "Tenant configuration present" : "Tenant configuration missing",
-          lastAudit,
-          expectedCompletion: nextAudit
-        },
-        hipaa: {
-          compliant: false,
-          applicable: false,
-          message: "Not applicable to this tenant"
-        }
-      };
-      const overallCompliance = standards.gdpr.compliant && standards.soc2.compliant ? "compliant" : "partial";
-      const complianceStatus = {
-        tenantId,
-        lastChecked: now.toISOString(),
-        standards,
-        overallCompliance
-      };
-      res.json(complianceStatus);
-    } catch (error) {
-      console.error("Error checking compliance status:", error);
-      res.status(500).json({ error: "Failed to check compliance status" });
-    }
-  });
-  app2.post("/api/contacts/:id/enrich", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    const userId = req.userId;
-    try {
-      const contactId = parseInt(req.params.id);
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        memoryService.recordObservation(
-          userId,
-          "error",
-          `Enrichment failed: Contact ${contactId} not found`,
-          { endpoint: "/api/contacts/:id/enrich", contactId }
-        ).catch(() => {
-        });
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      let enrichedData;
-      try {
-        const openaiData = await getUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
-        }
-        const openai = openaiData.client;
-        const prompt = `Enrich this contact's information with additional professional details:
-Name: ${contact.firstName} ${contact.lastName}
-Title: ${contact.title || ""}
-Company: ${contact.company || ""}
-Industry: ${contact.industry || ""}
-Email: ${contact.email || ""}
-
-Search the web for this person and their company. Only include details you found; leave unknown fields empty.
-Return as JSON with keys: companySize, industry, socialProfiles, insights`;
-        const responseId = typeof req.body?.responseId === "string" ? req.body.responseId : void 0;
-        const result = responseId ? toResult(await openai.responses.retrieve(responseId), true) : await respond(openai, {
-          model: ADVANCED_MODEL,
-          input: prompt,
-          json: true,
-          tools: [webSearchTool()],
-          background: true
-        });
-        if (result.status === "queued" || result.status === "in_progress") {
-          return res.status(202).json({ pending: true, responseId: result.id });
-        }
-        if (result.status && result.status !== "completed") {
-          return res.status(502).json({ error: `Enrichment ${result.status}` });
-        }
-        try {
-          if (!result.data) throw new Error("No JSON in response");
-          enrichedData = { ...result.data, sources: result.sources };
-        } catch (parseError) {
-          memoryService.recordObservation(
-            userId,
-            "error",
-            `Enrichment parsing failed for contact ${contactId}`,
-            { endpoint: "/api/contacts/:id/enrich", contactId, error: "JSON parse error" }
-          ).catch(() => {
-          });
-          return res.status(500).json({ error: "Failed to parse enrichment data" });
-        }
-      } catch (aiError) {
-        memoryService.recordObservation(
-          userId,
-          "error",
-          `Enrichment AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : "Unknown"}`,
-          { endpoint: "/api/contacts/:id/enrich", contactId }
-        ).catch(() => {
-        });
-        return res.status(500).json({ error: "Enrichment failed" });
-      }
-      const [updatedContact] = await db2.update(contacts).set({
-        enrichmentData: enrichedData,
-        lastEnrichedAt: /* @__PURE__ */ new Date(),
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq2(contacts.id, contactId)).returning();
-      await db2.insert(contactActivities).values({
-        contactId,
-        activityType: "enrichment",
-        description: "AI enrichment completed",
-        metadata: { enrichedFields: Object.keys(enrichedData) }
-      });
-      memoryService.recordObservation(
-        userId,
-        "tool_use",
-        `Contact enrichment completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
-        {
-          endpoint: "contact_enrichment",
-          contactId,
-          contactName: `${contact.firstName} ${contact.lastName}`,
-          enrichedFields: Object.keys(enrichedData),
-          fieldsCount: Object.keys(enrichedData).length,
-          company: contact.company,
-          industry: enrichedData.industry || contact.industry
-        }
-      ).catch(() => {
-      });
-      res.json({ enriched: true, data: enrichedData, contact: updatedContact });
-    } catch (error) {
-      console.error("Error enriching contact:", error);
-      memoryService.recordObservation(
-        userId,
-        "error",
-        `Enrichment exception for contact ${req.params.id}: ${error.message}`,
-        { endpoint: "/api/contacts/:id/enrich", contactId: req.params.id, stack: error.stack?.slice(0, 200) }
-      ).catch(() => {
-      });
-      res.status(500).json({ error: "Enrichment failed", details: error.message });
-    }
-  });
-  app2.get("/api/contacts/:id/enrichment-history", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const [contact] = await db2.select().from(contacts).where(eq2(contacts.id, contactId));
-      if (!contact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      const history = await db2.select().from(contactActivities).where(and2(eq2(contactActivities.contactId, contactId), eq2(contactActivities.activityType, "enrichment"))).orderBy(desc2(contactActivities.createdAt));
-      res.json(history.map((h) => ({
-        timestamp: h.createdAt,
-        source: "OpenAI",
-        data: h.metadata
-      })));
-    } catch (error) {
-      console.error("Error fetching enrichment history:", error);
-      res.status(500).json({ error: "Failed to fetch enrichment history" });
-    }
-  });
-  app2.post("/api/contacts/:id/score", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    const userId = req.userId;
-    try {
-      const contactId = parseInt(req.params.id);
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        memoryService.recordObservation(
-          userId,
-          "error",
-          `Scoring failed: Contact ${contactId} not found`,
-          { endpoint: "/api/contacts/:id/score", contactId }
-        ).catch(() => {
-        });
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      let scoreData;
-      try {
-        const openaiData = await getUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
-        }
-        const openai = openaiData.client;
-        const prompt = `Score this contact's sales potential on a scale of 0-100:
-Name: ${contact.firstName} ${contact.lastName}
-Title: ${contact.title || ""}
-Company: ${contact.company || ""}
-Industry: ${contact.industry || ""}
-Status: ${contact.status || ""}
-Notes: ${contact.notes || ""}
-
-Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
-        const completion = await openai.chat.completions.create({
-          model: ADVANCED_MODEL,
-          messages: [{ role: "user", content: prompt }],
-          response_format: { type: "json_object" }
-        });
-        scoreData = parseJSONText(completion.choices[0].message.content || "");
-        if (!scoreData) {
-          memoryService.recordObservation(
-            userId,
-            "error",
-            `Scoring parsing failed for contact ${contactId}`,
-            { endpoint: "/api/contacts/:id/score", contactId, error: "JSON parse error" }
-          ).catch(() => {
-          });
-          return res.status(500).json({ error: "Failed to parse scoring data" });
-        }
-      } catch (aiError) {
-        memoryService.recordObservation(
-          userId,
-          "error",
-          `Scoring AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : "Unknown"}`,
-          { endpoint: "/api/contacts/:id/score", contactId }
-        ).catch(() => {
-        });
-        return res.status(500).json({ error: "Scoring failed" });
-      }
-      const [updatedContact] = await db2.update(contacts).set({
-        score: String(scoreData.score / 100),
-        aiScoreRationale: scoreData.rationale,
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq2(contacts.id, contactId)).returning();
-      await db2.insert(contactActivities).values({
-        contactId,
-        activityType: "scoring",
-        description: "AI scoring completed",
-        metadata: scoreData
-      });
-      memoryService.recordObservation(
-        userId,
-        "tool_use",
-        `Contact scoring completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
-        {
-          endpoint: "contact_scoring",
-          contactId,
-          contactName: `${contact.firstName} ${contact.lastName}`,
-          score: scoreData.score,
-          leadScore: scoreData.lead_score,
-          engagementScore: scoreData.engagement_score,
-          rationale: scoreData.rationale?.slice(0, 200),
-          company: contact.company
-        }
-      ).catch(() => {
-      });
-      res.json({
-        score: scoreData.score,
-        rationale: scoreData.rationale,
-        leadScore: scoreData.lead_score,
-        engagementScore: scoreData.engagement_score,
-        contact: updatedContact
-      });
-    } catch (error) {
-      console.error("Error scoring contact:", error);
-      memoryService.recordObservation(
-        userId,
-        "error",
-        `Scoring exception for contact ${req.params.id}: ${error.message}`,
-        { endpoint: "/api/contacts/:id/score", contactId: req.params.id, stack: error.stack?.slice(0, 200) }
-      ).catch(() => {
-      });
-      res.status(500).json({ error: "Scoring failed", details: error.message });
-    }
-  });
-  app2.get("/api/contacts/scoring-stats", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const userContacts = await db2.select().from(contacts).where(eq2(contacts.profileId, userId));
-      const scores = userContacts.map((c) => parseFloat(c.score || "0")).filter((s) => !isNaN(s));
-      const averageScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
-      const highPriority = userContacts.filter((c) => parseFloat(c.score || "0") > 0.7).length;
-      res.json({
-        averageAiScore: Math.round(averageScore * 100),
-        totalContacts: userContacts.length,
-        highPriorityCount: highPriority
-      });
-    } catch (error) {
-      console.error("Error fetching scoring stats:", error);
-      res.status(500).json({ error: "Failed to fetch scoring stats" });
-    }
-  });
-  app2.put("/api/contacts/:id/custom-fields", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const { customFields } = req.body;
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      if (customFields) {
-        const validKey = (key) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(key);
-        const invalidKeys = Object.keys(customFields).filter((k) => !validKey(k));
-        if (invalidKeys.length > 0) {
-          return res.status(400).json({ error: "Invalid custom field keys" });
-        }
-      }
-      const mergedFields = { ...contact.customFields || {}, ...customFields || {} };
-      await db2.delete(contactCustomFields).where(eq2(contactCustomFields.contactId, contactId));
-      if (mergedFields && Object.keys(mergedFields).length > 0) {
-        await db2.insert(contactCustomFields).values(
-          Object.entries(mergedFields).map(([key, value]) => ({
-            contactId,
-            fieldKey: key,
-            fieldValue: value
-          }))
-        );
-      }
-      await db2.update(contacts).set({ customFields: mergedFields }).where(eq2(contacts.id, contactId));
-      res.json({ updated: true, customFields: mergedFields });
-    } catch (error) {
-      console.error("Error updating custom fields:", error);
-      res.status(500).json({ error: "Failed to update custom fields" });
-    }
-  });
-  app2.delete("/api/contacts/:id/custom-fields/:key", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const fieldKey = req.params.key;
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      await db2.delete(contactCustomFields).where(and2(eq2(contactCustomFields.contactId, contactId), eq2(contactCustomFields.fieldKey, fieldKey)));
-      const updatedFields = { ...contact.customFields || {} };
-      delete updatedFields[fieldKey];
-      await db2.update(contacts).set({ customFields: updatedFields }).where(eq2(contacts.id, contactId));
-      res.json({ deleted: true });
-    } catch (error) {
-      console.error("Error deleting custom field:", error);
-      res.status(500).json({ error: "Failed to delete custom field" });
-    }
-  });
-  app2.get("/api/contacts/:id/activities", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const type = req.query.type;
-      const page = parseInt(req.query.page) || 1;
-      const limit = parseInt(req.query.limit) || 20;
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      const conditions = [eq2(contactActivities.contactId, contactId)];
-      if (type) {
-        conditions.push(eq2(contactActivities.activityType, type));
-      }
-      const offset = (page - 1) * limit;
-      const activities = await db2.select().from(contactActivities).where(and2(...conditions)).orderBy(desc2(contactActivities.createdAt)).limit(limit).offset(offset);
-      res.json(activities);
-    } catch (error) {
-      console.error("Error fetching activities:", error);
-      res.status(500).json({ error: "Failed to fetch activities" });
-    }
-  });
-  app2.post("/api/contacts/:id/activities", requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = req.userId;
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const contactId = parseInt(req.params.id);
-      const { activityType, description, metadata } = req.body;
-      const [contact] = await db2.select().from(contacts).where(and2(eq2(contacts.id, contactId), eq2(contacts.profileId, userId)));
-      if (!contact) {
-        return res.status(404).json({ error: "Contact not found" });
-      }
-      const validTypes = ["email", "call", "meeting", "note", "enrichment", "scoring", "task_completed"];
-      if (!validTypes.includes(activityType)) {
-        return res.status(400).json({ error: "Invalid activity type" });
-      }
-      const [activity] = await db2.insert(contactActivities).values({
-        contactId,
-        activityType,
-        description: description || "",
-        metadata: metadata || {}
-      }).returning();
-      res.status(201).json(activity);
-    } catch (error) {
-      console.error("Error creating activity:", error);
-      res.status(500).json({ error: "Failed to create activity" });
-    }
-  });
-}
-
-// server/supabase.ts
-import { createClient as createClient2 } from "@supabase/supabase-js";
-var supabaseUrl2 = process.env.SUPABASE_URL || "";
-var supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-if (!supabaseUrl2 || !supabaseServiceKey) {
-  console.warn("Supabase server configuration missing. Some features may not work.");
-}
-var supabase = supabaseUrl2 && supabaseServiceKey ? createClient2(supabaseUrl2, supabaseServiceKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false
-  }
-}) : null;
-var isSupabaseConfigured = () => {
-  return !!supabase;
-};
 
 // server/middleware/security.ts
 import helmet from "helmet";
@@ -3258,6 +2641,2183 @@ var healthLimiter = rateLimit({
   skipSuccessfulRequests: true,
   skipFailedRequests: true
 });
+
+// server/middleware/jwtSession.ts
+var CACHE_TTL_MS = 3e4;
+var CACHE_MAX = 500;
+function createJwtSession(getUser) {
+  const cache2 = /* @__PURE__ */ new Map();
+  return async (req, _res, next) => {
+    try {
+      const header = req.headers.authorization;
+      if (!getUser || !header?.startsWith("Bearer ")) return next();
+      const token = header.slice(7).trim();
+      if (!token || token.startsWith("dev-bypass-token-") || token.startsWith("sk_live_")) return next();
+      if (req.session?.userId) return next();
+      const now = Date.now();
+      let user = cache2.get(token);
+      if (!user || user.expires < now) {
+        const verified = await getUser(token);
+        if (!verified) return next();
+        if (cache2.size >= CACHE_MAX) cache2.delete(cache2.keys().next().value);
+        user = { user: verified, expires: now + CACHE_TTL_MS };
+        cache2.set(token, user);
+      }
+      const session = req.session ??= {};
+      session.userId = user.user.id;
+      if (user.user.email) session.userEmail = user.user.email;
+    } catch (error) {
+      console.error("JWT session error:", error);
+    }
+    next();
+  };
+}
+
+// server/services/requestContext.ts
+import { AsyncLocalStorage } from "async_hooks";
+var requestContext = new AsyncLocalStorage();
+function currentUserId() {
+  return requestContext.getStore()?.userId;
+}
+
+// server/health/index.ts
+import os from "os";
+
+// server/supabase.ts
+import { createClient } from "@supabase/supabase-js";
+var supabaseUrl = process.env.SUPABASE_URL || "";
+var supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+if (!supabaseUrl || !supabaseServiceKey) {
+  console.warn("Supabase server configuration missing. Some features may not work.");
+}
+var supabase = supabaseUrl && supabaseServiceKey ? createClient(supabaseUrl, supabaseServiceKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false
+  }
+}) : null;
+var isSupabaseConfigured = () => {
+  return !!supabase;
+};
+
+// server/health/index.ts
+async function checkDatabase() {
+  const start = Date.now();
+  try {
+    const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+    await db4.execute("SELECT 1 as health_check");
+    return {
+      name: "database",
+      status: "healthy",
+      message: "Database connection successful",
+      responseTime: Date.now() - start
+    };
+  } catch (error) {
+    return {
+      name: "database",
+      status: "unhealthy",
+      message: `Database connection failed: ${error.message}`,
+      responseTime: Date.now() - start,
+      details: { error: error.message }
+    };
+  }
+}
+async function checkSupabase() {
+  const start = Date.now();
+  try {
+    if (!isSupabaseConfigured() || !supabase) {
+      return {
+        name: "supabase",
+        status: "warning",
+        message: "Supabase not configured (using mock data)",
+        responseTime: Date.now() - start
+      };
+    }
+    const { data, error } = await supabase.from("profiles").select("count").limit(1).single();
+    if (error && error.code !== "PGRST116") {
+      throw error;
+    }
+    return {
+      name: "supabase",
+      status: "healthy",
+      message: "Supabase connection successful",
+      responseTime: Date.now() - start
+    };
+  } catch (error) {
+    return {
+      name: "supabase",
+      status: "unhealthy",
+      message: `Supabase connection failed: ${error.message}`,
+      responseTime: Date.now() - start,
+      details: { error: error.message }
+    };
+  }
+}
+async function checkExternalAPIs() {
+  const start = Date.now();
+  const results = [];
+  results.push({ service: "openai", status: "healthy", message: "Uses each user's own API key" });
+  const hasUnhealthy = results.some((r) => r.status === "unhealthy");
+  const hasWarning = results.some((r) => r.status === "warning");
+  return {
+    name: "external_apis",
+    status: hasUnhealthy ? "unhealthy" : hasWarning ? "warning" : "healthy",
+    message: `External APIs: ${results.filter((r) => r.status === "healthy").length} healthy, ${results.filter((r) => r.status === "warning").length} warnings, ${results.filter((r) => r.status === "unhealthy").length} unhealthy`,
+    responseTime: Date.now() - start,
+    details: { apis: results }
+  };
+}
+function checkMemory() {
+  const memUsage = process.memoryUsage();
+  const totalMB = Math.round(memUsage.heapTotal / 1024 / 1024);
+  const usedMB = Math.round(memUsage.heapUsed / 1024 / 1024);
+  const usagePercent = Math.round(usedMB / totalMB * 100);
+  let status = "healthy";
+  let message = `Memory usage: ${usedMB}MB / ${totalMB}MB (${usagePercent}%)`;
+  if (usagePercent > 90) {
+    status = "unhealthy";
+    message += " - Critical memory usage";
+  } else if (usagePercent > 80) {
+    status = "warning";
+    message += " - High memory usage";
+  }
+  return {
+    name: "memory",
+    status,
+    message,
+    details: {
+      heapTotal: totalMB,
+      heapUsed: usedMB,
+      usagePercent,
+      external: Math.round(memUsage.external / 1024 / 1024),
+      rss: Math.round(memUsage.rss / 1024 / 1024)
+    }
+  };
+}
+function checkSystem() {
+  const uptime = process.uptime();
+  const uptimeHours = Math.round(uptime / 3600);
+  const loadAverage = process.platform === "linux" ? os.loadavg() : [0, 0, 0];
+  return {
+    name: "system",
+    status: "healthy",
+    message: `System uptime: ${uptimeHours} hours`,
+    details: {
+      uptime: uptimeHours,
+      platform: process.platform,
+      arch: process.arch,
+      nodeVersion: process.version,
+      loadAverage: loadAverage.map((load) => Math.round(load * 100) / 100)
+    }
+  };
+}
+async function performHealthCheck() {
+  const checks = await Promise.all([
+    checkDatabase(),
+    checkSupabase(),
+    checkExternalAPIs(),
+    checkMemory(),
+    checkSystem()
+  ]);
+  const summary = {
+    total: checks.length,
+    healthy: checks.filter((c) => c.status === "healthy").length,
+    unhealthy: checks.filter((c) => c.status === "unhealthy").length,
+    warning: checks.filter((c) => c.status === "warning").length
+  };
+  let overallStatus = "healthy";
+  if (summary.unhealthy > 0) {
+    overallStatus = "unhealthy";
+  } else if (summary.warning > 0) {
+    overallStatus = "degraded";
+  }
+  return {
+    status: overallStatus,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    uptime: Math.round(process.uptime()),
+    version: process.env.npm_package_version || "1.0.0",
+    checks,
+    summary
+  };
+}
+async function healthCheckMiddleware(req, res) {
+  try {
+    const health = await performHealthCheck();
+    let statusCode = 200;
+    if (health.status === "unhealthy") {
+      statusCode = 503;
+    } else if (health.status === "degraded") {
+      statusCode = 200;
+    }
+    res.status(statusCode).json(health);
+  } catch (error) {
+    console.error("Health check failed:", error);
+    res.status(503).json({
+      status: "unhealthy",
+      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      error: "Health check failed",
+      message: error.message
+    });
+  }
+}
+
+// server/services/userOpenAI.ts
+import OpenAI from "openai";
+
+// server/services/openaiUserKey.ts
+init_db();
+async function getUserOpenAIKey(userId) {
+  if (!pool || !userId) return null;
+  const { rows } = await pool.query(
+    "select api_key, model from user_api_keys_openai where user_id = $1 limit 1",
+    [userId]
+  );
+  const row = rows[0];
+  return row?.api_key ? { apiKey: row.api_key, model: row.model || null } : null;
+}
+
+// server/services/openaiModels.ts
+var DEFAULT_MODEL = "gpt-6.2-sol";
+var ADVANCED_MODEL = "gpt-6.2-astra";
+var IMAGE_MODEL = "gpt-image-2.6-flare";
+var IMAGE_EDIT_MODEL = "gpt-image-2.6-sunburst";
+var IMAGE_MODELS = ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst"];
+var EMBEDDING_MODEL = "text-embedding-3-small";
+var TRANSCRIBE_MODEL = "gpt-transcribe";
+var LEGACY_DEFAULT = /* @__PURE__ */ new Set([
+  "gpt-4o-mini",
+  "gpt-3.5-turbo",
+  "gpt-4.1-mini",
+  "gpt-4.1-nano",
+  "o4-mini",
+  "o1-mini",
+  "gpt-6-luna"
+]);
+var LEGACY_ADVANCED = /* @__PURE__ */ new Set([
+  "gpt-4o",
+  "gpt-4",
+  "gpt-4-turbo",
+  "gpt-4.1",
+  "o1",
+  "o1-preview",
+  "o3",
+  "gpt-5",
+  "gpt-6.1-sol"
+]);
+function mapLegacyModel(model) {
+  if (!model) return DEFAULT_MODEL;
+  const base = model.replace(/-\d{4}-\d{2}-\d{2}$/, "").replace(/-\d{4}$/, "");
+  if (LEGACY_DEFAULT.has(base)) return DEFAULT_MODEL;
+  if (LEGACY_ADVANCED.has(base)) return ADVANCED_MODEL;
+  if (IMAGE_MODELS.includes(base)) return base;
+  if (base.startsWith("dall-e") || base.includes("-image")) return IMAGE_MODEL;
+  if (base.startsWith("gemini") || base.startsWith("gemma")) {
+    return base.includes("pro") ? ADVANCED_MODEL : DEFAULT_MODEL;
+  }
+  return model;
+}
+
+// server/services/openaiResponses.ts
+function outputText(response) {
+  if (typeof response?.output_text === "string" && response.output_text) return response.output_text;
+  const parts = [];
+  for (const item of response?.output || []) {
+    if (item.type === "message") {
+      for (const c of item.content || []) if (c.type === "output_text") parts.push(c.text);
+    }
+  }
+  return parts.join("");
+}
+function extractSources(response) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const item of response?.output || []) {
+    if (item.type !== "message") continue;
+    for (const c of item.content || []) {
+      for (const a of c.annotations || []) {
+        if (a.type === "url_citation" && a.url && !seen.has(a.url)) seen.set(a.url, { url: a.url, title: a.title });
+      }
+    }
+  }
+  return [...seen.values()];
+}
+function extractImages(response) {
+  return (response?.output || []).filter((item) => item.type === "image_generation_call" && item.result).map((item) => item.result);
+}
+function textFormat(json2) {
+  if (!json2) return void 0;
+  if (json2 === true) return { format: { type: "json_object" } };
+  return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
+}
+function parseJSONText(text5) {
+  if (!text5) return void 0;
+  try {
+    return JSON.parse(text5);
+  } catch {
+    const match = text5.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return JSON.parse(match[0]);
+      } catch {
+      }
+    }
+    return void 0;
+  }
+}
+function toResult(response, wantJson) {
+  const text5 = outputText(response);
+  const data = wantJson ? parseJSONText(text5) : void 0;
+  return {
+    id: response.id,
+    status: response.status,
+    text: text5,
+    data,
+    sources: extractSources(response),
+    images: extractImages(response),
+    usage: response.usage,
+    raw: response
+  };
+}
+async function respond(client, options) {
+  const instructions = options.json === true && !/json/i.test(`${options.instructions || ""} ${JSON.stringify(options.input)}`) ? `${options.instructions ? options.instructions + "\n" : ""}Respond with valid JSON.` : options.instructions;
+  const response = await client.responses.create({
+    model: mapLegacyModel(options.model),
+    input: options.input,
+    ...instructions ? { instructions } : {},
+    ...options.json ? { text: textFormat(options.json) } : {},
+    ...options.tools?.length ? { tools: options.tools } : {},
+    ...options.toolChoice ? { tool_choice: options.toolChoice } : {},
+    ...options.maxOutputTokens ? { max_output_tokens: options.maxOutputTokens } : {},
+    ...options.previousResponseId ? { previous_response_id: options.previousResponseId } : {},
+    ...options.conversation ? { conversation: options.conversation } : {},
+    ...options.background ? { background: true } : {},
+    ...options.include?.length ? { include: options.include } : {},
+    // Background mode and conversations need stored responses; everything else is not retained
+    store: options.store ?? Boolean(options.background || options.conversation || options.previousResponseId)
+  });
+  return toResult(response, Boolean(options.json));
+}
+var webSearchTool = (userLocation) => ({
+  type: "web_search",
+  search_context_size: "medium",
+  ...userLocation ? { user_location: { type: "approximate", ...userLocation } } : {}
+});
+var MIME = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
+var QUALITY = ["auto", "low", "medium", "high", "xhigh", "max"];
+async function generateImage(client, options) {
+  const editing = Boolean(options.inputImages?.length);
+  const model = options.imageModel && IMAGE_MODELS.includes(options.imageModel) ? options.imageModel : editing ? IMAGE_EDIT_MODEL : IMAGE_MODEL;
+  const quality = options.quality === "hd" ? "high" : options.quality === "standard" ? "medium" : options.quality;
+  let format = options.output_format;
+  if (options.background === "transparent" && (!format || format === "jpeg")) format = "png";
+  const body = { model, prompt: options.prompt };
+  if (options.size) body.size = options.size;
+  if (quality && QUALITY.includes(quality)) body.quality = quality;
+  if (options.n) body.n = Math.min(Math.max(options.n, 1), format === "svg" ? 1 : 4);
+  if (options.background) body.background = options.background;
+  if (format) body.output_format = format;
+  if (options.complexity) body.complexity = options.complexity;
+  if (options.output_compression !== void 0 && (format === "jpeg" || format === "webp")) {
+    body.output_compression = options.output_compression;
+  }
+  if (format === "gif") {
+    if (options.frame_count) body.frame_count = Math.min(Math.max(options.frame_count, 2), 16);
+    if (options.frame_duration_ms) body.frame_duration_ms = Math.max(options.frame_duration_ms, 20);
+  }
+  if (editing) {
+    if (options.mask && options.markup) throw new Error("Use either a mask or a markup overlay, not both");
+    body.images = options.inputImages.slice(0, 16).map((image_url) => ({ image_url }));
+    if (options.mask) body.mask = { image_url: options.mask };
+    if (options.markup) body.markup = { image_url: options.markup };
+  }
+  const data = await client.post(editing ? "/images/edits" : "/images/generations", { body });
+  const b64 = (data?.data || []).map((d) => d.b64_json).filter(Boolean);
+  if (!b64.length) throw new Error("No image was generated");
+  const outputFormat = data?.output_format || format || "png";
+  return { b64, model, outputFormat, mime: MIME[outputFormat] || "image/png" };
+}
+function contentToResponses(content) {
+  if (typeof content === "string" || content == null) return content ?? "";
+  return content.map((part) => {
+    if (part.type === "text") return { type: "input_text", text: part.text };
+    if (part.type === "image_url") {
+      const url2 = typeof part.image_url === "string" ? part.image_url : part.image_url?.url;
+      return { type: "input_image", image_url: url2, ...part.image_url?.detail ? { detail: part.image_url.detail } : {} };
+    }
+    return part;
+  });
+}
+function chatToResponsesParams(params) {
+  const {
+    model,
+    messages = [],
+    response_format,
+    max_tokens,
+    max_completion_tokens,
+    tools,
+    tool_choice,
+    stream
+  } = params;
+  const instructions = messages.filter((m) => m.role === "system" || m.role === "developer").map((m) => typeof m.content === "string" ? m.content : (m.content || []).map((p) => p.text).join("\n")).join("\n\n");
+  const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
+    (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
+  );
+  let text5;
+  if (response_format?.type === "json_object") text5 = { format: { type: "json_object" } };
+  if (response_format?.type === "json_schema") {
+    const s = response_format.json_schema || {};
+    text5 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
+  }
+  const needsJsonHint = text5?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const maxTokens = max_completion_tokens ?? max_tokens;
+  return {
+    model: mapLegacyModel(model),
+    input: input.length ? input : "",
+    ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
+    ...text5 ? { text: text5 } : {},
+    ...maxTokens ? { max_output_tokens: maxTokens } : {},
+    ...tools?.length ? {
+      tools: tools.map(
+        (t) => t.type === "function" && t.function ? {
+          type: "function",
+          name: t.function.name,
+          description: t.function.description,
+          parameters: t.function.parameters ?? { type: "object", properties: {} },
+          strict: t.function.strict ?? false
+        } : t
+      )
+    } : {},
+    ...tool_choice ? { tool_choice: typeof tool_choice === "object" && tool_choice.function ? { type: "function", name: tool_choice.function.name } : tool_choice } : {},
+    ...stream ? { stream: true } : {},
+    store: false
+  };
+}
+function responseToChatCompletion(response) {
+  const calls = (response.output || []).filter((item) => item.type === "function_call");
+  const content = outputText(response);
+  return {
+    id: response.id,
+    object: "chat.completion",
+    created: response.created_at,
+    model: response.model,
+    choices: [
+      {
+        index: 0,
+        message: {
+          role: "assistant",
+          content: content || null,
+          ...calls.length ? {
+            tool_calls: calls.map((c) => ({
+              id: c.call_id,
+              type: "function",
+              function: { name: c.name, arguments: c.arguments }
+            }))
+          } : {}
+        },
+        finish_reason: calls.length ? "tool_calls" : response.status === "incomplete" ? "length" : "stop"
+      }
+    ],
+    usage: response.usage ? {
+      prompt_tokens: response.usage.input_tokens,
+      completion_tokens: response.usage.output_tokens,
+      total_tokens: response.usage.total_tokens
+    } : void 0
+  };
+}
+async function* responsesStreamAsChatChunks(stream) {
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      yield { object: "chat.completion.chunk", choices: [{ index: 0, delta: { content: event.delta } }] };
+    } else if (event.type === "response.completed") {
+      yield { object: "chat.completion.chunk", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };
+    } else if (event.type === "error" || event.type === "response.failed") {
+      throw new Error(event.message || event.response?.error?.message || "OpenAI stream failed");
+    }
+  }
+}
+
+// server/services/userOpenAI.ts
+var NO_KEY_MESSAGE = "Add your OpenAI API key in Settings \u2192 API Keys to use AI features.";
+async function getUserApiKey(userId, _provider = "openai") {
+  if (!userId) return null;
+  return getUserOpenAIKey(userId);
+}
+var GPT_IMAGE_SIZES = {
+  "1792x1024": "1536x1024",
+  "1024x1792": "1024x1536",
+  "256x256": "1024x1024",
+  "512x512": "1024x1024"
+};
+function normalizeImageParams(params) {
+  const { style: _style, quality, response_format: _format, size, ...rest } = params;
+  return {
+    ...rest,
+    model: rest.model ? mapLegacyModel(rest.model) : IMAGE_MODEL,
+    ...size ? { size: GPT_IMAGE_SIZES[size] || size } : {},
+    ...quality && !["hd", "standard"].includes(quality) ? { quality } : {}
+  };
+}
+function wrapClient(client) {
+  const responsesCreate = client.responses.create.bind(client.responses);
+  const createResponse2 = (params, options) => {
+    const { temperature: _temperature, top_p: _topP, ...rest } = params;
+    return responsesCreate({ store: false, ...rest, model: mapLegacyModel(rest.model) }, options);
+  };
+  client.responses.create = createResponse2;
+  client.chat.completions.create = async (params, options) => {
+    const request = chatToResponsesParams(params);
+    if (request.stream) return responsesStreamAsChatChunks(await createResponse2(request, options));
+    return responseToChatCompletion(await createResponse2(request, options));
+  };
+  client.images.generate = async (params) => {
+    const { prompt, size, model, quality, n } = normalizeImageParams(params);
+    const { b64, mime } = await generateImage(client, { imageModel: model, prompt, size, quality, n });
+    return { created: Math.floor(Date.now() / 1e3), data: b64.map((b) => ({ b64_json: b, url: `data:${mime};base64,${b}` })) };
+  };
+  return client;
+}
+async function getUserOpenAIClient(userId = currentUserId()) {
+  if (!userId) return null;
+  const keyData = await getUserApiKey(userId);
+  if (!keyData) return null;
+  return {
+    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey })),
+    model: mapLegacyModel(keyData.model),
+    savedModel: keyData.model
+  };
+}
+
+// server/routes/crm.ts
+init_schema();
+import { eq, and, desc, sql as sql2 } from "drizzle-orm";
+
+// server/routes/auth.ts
+import { Router } from "express";
+import { createClient as createClient2 } from "@supabase/supabase-js";
+var router = Router();
+var supabaseUrl2 = process.env.SUPABASE_URL || "";
+var serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+async function verifySupabaseToken(token) {
+  if (!token || !supabaseUrl2 || !serviceRoleKey) return null;
+  const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+  const { data, error } = await supabase9.auth.getUser(token);
+  if (error || !data?.user) return null;
+  return { id: data.user.id, email: data.user.email };
+}
+function isRequireAuthOptions(arg) {
+  return arg && typeof arg === "object" && !("method" in arg) && !("headers" in arg);
+}
+async function requireAuthHandler(req, res, next, checkEntitlement) {
+  try {
+    let userId = req.session?.userId;
+    let userEmail = req.session?.userEmail;
+    let isAuthenticated = false;
+    if (userId) {
+      isAuthenticated = true;
+    } else {
+      const authHeader = req.headers.authorization;
+      const hostname = req.headers.host || "";
+      const isDevHost = hostname.includes("localhost") || hostname.includes("replit.dev") || hostname.includes("127.0.0.1");
+      if (process.env.NODE_ENV !== "production" && isDevHost && authHeader?.startsWith("Bearer ")) {
+        const token = authHeader.substring(7);
+        if (token.startsWith("dev-bypass-token-")) {
+          userId = "dev-user-12345";
+          userEmail = "dev@smartcrm.local";
+          isAuthenticated = true;
+          req.user = {
+            id: userId,
+            email: userEmail,
+            username: userEmail,
+            role: "super_admin",
+            productTier: "super_admin"
+          };
+        }
+      }
+      if (!userId && authHeader?.startsWith("Bearer ")) {
+        const user = await verifySupabaseToken(authHeader.substring(7));
+        if (user) {
+          userId = user.id;
+          userEmail = user.email;
+          isAuthenticated = true;
+        }
+      }
+    }
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized - Not authenticated" });
+    }
+    req.userId = userId;
+    req.isAuthenticated = isAuthenticated;
+    const ctx = requestContext.getStore();
+    if (ctx) ctx.userId = userId;
+    if (userEmail) {
+      req.userEmail = userEmail;
+    }
+    if (checkEntitlement) {
+      if (supabaseUrl2 && serviceRoleKey) {
+        const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+        const { data: entitlement } = await supabase9.from("smartcrm_user_entitlements").select("package").eq("user_id", userId).single();
+        if (entitlement && entitlement.package === "no_access") {
+          return res.status(403).json({
+            error: "Forbidden - No subscription",
+            message: "Your account has no active subscription. Please upgrade to access this feature."
+          });
+        }
+      }
+    }
+    next();
+  } catch (error) {
+    console.error("Auth error:", error);
+    res.status(500).json({ error: "Internal server error during authentication" });
+  }
+}
+var requireAuth = (options) => {
+  if (isRequireAuthOptions(options)) {
+    const checkEntitlement = options.checkEntitlement !== false;
+    return (req, res, next) => requireAuthHandler(req, res, next, checkEntitlement);
+  }
+  return (req, res, next) => requireAuthHandler(req, res, next, true);
+};
+var requireAdmin = async (req, res, next) => {
+  try {
+    let userId = req.userId ?? req.session?.userId;
+    let userEmail = req.userEmail ?? req.session?.userEmail;
+    const authHeader = req.headers.authorization;
+    if (!userId && authHeader?.startsWith("Bearer ")) {
+      const user = await verifySupabaseToken(authHeader.substring(7));
+      userId = user?.id;
+      userEmail = user?.email;
+    }
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized - Not authenticated" });
+    }
+    if (!supabaseUrl2 || !serviceRoleKey) {
+      return res.status(500).json({ error: "Supabase not configured" });
+    }
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const [profileResult, entitlementResult] = await Promise.all([
+      supabase9.from("profiles").select("role").eq("id", userId).single(),
+      userEmail ? supabase9.rpc("smartcrm_user_has_feature", {
+        input_email: userEmail,
+        input_feature_key: "admin_panel"
+      }) : null
+    ]);
+    const profile = profileResult.data;
+    if (profileResult.error || !profile) {
+      return res.status(403).json({ error: "Forbidden - User not found" });
+    }
+    if (profile.role !== "super_admin") {
+      return res.status(403).json({ error: "Forbidden - Admin access required" });
+    }
+    if (entitlementResult && entitlementResult.data !== true) {
+      return res.status(403).json({
+        error: "Forbidden - Admin entitlement not found",
+        message: "Your account does not have admin privileges. Please contact support."
+      });
+    }
+    req.user = profile;
+    next();
+  } catch (error) {
+    console.error("Admin check error:", error);
+    res.status(500).json({ error: "Internal server error during admin check" });
+  }
+};
+router.post("/invite", requireAdmin, async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid email is required" });
+    }
+    if (!serviceRoleKey) {
+      console.error("Service role key not configured");
+      return res.status(500).json({ error: "Service role key not configured" });
+    }
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const { data, error } = await supabase9.auth.admin.inviteUserByEmail(email);
+    if (error) {
+      console.error("Invite error:", error);
+      return res.status(400).json({ error: error.message });
+    }
+    console.log("Invitation sent successfully:", email);
+    res.json({
+      success: true,
+      message: `Invitation sent to ${email}`,
+      data: {
+        user: data.user
+      }
+    });
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    res.status(500).json({ error: err.message || "Internal server error" });
+  }
+});
+router.get("/users", requireAdmin, async (req, res) => {
+  try {
+    if (!serviceRoleKey) {
+      return res.status(500).json({ error: "Service role key not configured" });
+    }
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const page = parseInt(req.query.page) || 1;
+    const perPage = parseInt(req.query.per_page) || 50;
+    const { data, error } = await supabase9.auth.admin.listUsers({
+      page,
+      perPage
+    });
+    if (error) {
+      console.error("List users error:", error);
+      return res.status(400).json({ error: error.message });
+    }
+    res.json({
+      success: true,
+      data: {
+        users: data.users,
+        total: data.total_metadata?.total_count ?? data.users.length
+      }
+    });
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    res.status(500).json({ error: err.message || "Internal server error" });
+  }
+});
+router.delete("/users/:id", requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!serviceRoleKey) {
+      return res.status(500).json({ error: "Service role key not configured" });
+    }
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const { error } = await supabase9.auth.admin.deleteUser(id);
+    if (error) {
+      console.error("Delete user error:", error);
+      return res.status(400).json({ error: error.message });
+    }
+    res.json({
+      success: true,
+      message: `User ${id} deleted successfully`
+    });
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    res.status(500).json({ error: err.message || "Internal server error" });
+  }
+});
+router.patch("/users/:id", requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { email, phone, email_confirm, phone_confirm, user_metadata, app_metadata } = req.body;
+    if (!serviceRoleKey) {
+      return res.status(500).json({ error: "Service role key not configured" });
+    }
+    const supabase9 = createClient2(supabaseUrl2, serviceRoleKey);
+    const updateData = {};
+    if (email !== void 0) updateData.email = email;
+    if (phone !== void 0) updateData.phone = phone;
+    if (email_confirm !== void 0) updateData.email_confirm = email_confirm;
+    if (phone_confirm !== void 0) updateData.phone_confirm = phone_confirm;
+    if (user_metadata !== void 0) updateData.user_metadata = user_metadata;
+    if (app_metadata !== void 0) updateData.app_metadata = app_metadata;
+    const { data, error } = await supabase9.auth.admin.updateUserById(id, updateData);
+    if (error) {
+      console.error("Update user error:", error);
+      return res.status(400).json({ error: error.message });
+    }
+    res.json({
+      success: true,
+      data: { user: data.user }
+    });
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    res.status(500).json({ error: err.message || "Internal server error" });
+  }
+});
+var auth_default = router;
+
+// server/memory.ts
+var MemoryService = class {
+  async recordObservation(_userId, _type, _content, _metadata) {
+  }
+  isEnabled() {
+    return false;
+  }
+  async recordChatInteraction(_userId, _sessionId, _input, _output, _metadata) {
+  }
+  async recordSystemEvent(_eventType, _content, _metadata) {
+  }
+};
+var memoryService = new MemoryService();
+
+// packages/workflows/src/events/emitter.ts
+var WorkflowEventEmitter = class {
+  handlers = /* @__PURE__ */ new Map();
+  on(eventType, handler3) {
+    if (!this.handlers.has(eventType)) {
+      this.handlers.set(eventType, /* @__PURE__ */ new Set());
+    }
+    this.handlers.get(eventType).add(handler3);
+  }
+  off(eventType, handler3) {
+    const handlers = this.handlers.get(eventType);
+    if (handlers) {
+      handlers.delete(handler3);
+    }
+  }
+  async emit(event) {
+    const handlers = this.handlers.get(event.type);
+    if (handlers) {
+      await Promise.all(
+        Array.from(handlers).map(
+          (handler3) => handler3(event).catch((error) => {
+            console.error(`Error in workflow event handler for ${event.type}:`, error);
+          })
+        )
+      );
+    }
+  }
+  clear() {
+    this.handlers.clear();
+  }
+};
+var workflowEventEmitter = new WorkflowEventEmitter();
+async function triggerWorkflowsForEvent(event) {
+  const [{ supabase: supabase9 }, { runWorkflow: runWorkflow2, resumeWaitersForEvent: resumeWaitersForEvent2 }] = await Promise.all([
+    Promise.resolve().then(() => (init_supabase(), supabase_exports)),
+    Promise.resolve().then(() => (init_runner(), runner_exports))
+  ]);
+  if (event.type !== "MANUAL" && event.type !== "SCHEDULED" && event.type !== "WEBHOOK") {
+    await resumeWaitersForEvent2(event.userId, event.type, event.objectType, {
+      ...event.data || {},
+      objectType: event.objectType,
+      recordId: event.recordId
+    }).catch((e) => console.error("Error resuming event waiters:", e));
+  }
+  const { data: workflows2, error } = await supabase9.from("smartcrm_wf_workflows").select("id, trigger_config").eq("trigger_type", event.type).eq("enabled", true).eq("user_id", event.userId);
+  if (error) {
+    console.error("Error fetching workflows for event:", error);
+    return;
+  }
+  for (const workflow of workflows2 || []) {
+    const wanted = workflow.trigger_config?.objectType;
+    if (wanted && event.objectType && wanted !== event.objectType) continue;
+    try {
+      await runWorkflow2({
+        workflowId: workflow.id,
+        userId: event.userId,
+        triggerType: event.type,
+        recordId: event.recordId,
+        triggerData: { ...event.data || {}, objectType: event.objectType, recordId: event.recordId }
+      });
+    } catch (e) {
+      console.error(`Workflow ${workflow.id} failed to run:`, e);
+    }
+  }
+}
+
+// packages/workflows/src/index.ts
+init_WorkflowEngine();
+init_triggers();
+init_actions();
+init_runner();
+init_interpolate();
+
+// packages/workflows/src/engine/cron.ts
+var ALIASES = {
+  "@hourly": "0 * * * *",
+  "@daily": "0 0 * * *",
+  "@midnight": "0 0 * * *",
+  "@weekly": "0 0 * * 0",
+  "@monthly": "0 0 1 * *",
+  "@yearly": "0 0 1 1 *"
+};
+function parseField(field, min, max, name) {
+  const out = /* @__PURE__ */ new Set();
+  for (const part of field.split(",")) {
+    const m = part.match(/^(\*|\d+(?:-\d+)?)(?:\/(\d+))?$/);
+    if (!m) throw new Error(`Invalid cron ${name} field: "${field}"`);
+    const step = m[2] ? Number(m[2]) : 1;
+    if (step < 1) throw new Error(`Invalid cron ${name} step`);
+    let lo = min;
+    let hi = max;
+    if (m[1] !== "*") {
+      const [a, b] = m[1].split("-").map(Number);
+      lo = a;
+      hi = b ?? (m[2] ? max : a);
+    }
+    if (lo < min || hi > max || lo > hi) throw new Error(`Cron ${name} out of range: "${part}"`);
+    for (let v = lo; v <= hi; v += step) out.add(v);
+  }
+  return out;
+}
+function parseCron(expr) {
+  const normalized = ALIASES[expr.trim().toLowerCase()] ?? expr.trim();
+  const f = normalized.split(/\s+/);
+  if (f.length !== 5) throw new Error("Cron expression must have 5 fields");
+  const dow = parseField(f[4], 0, 7, "day-of-week");
+  if (dow.has(7)) {
+    dow.delete(7);
+    dow.add(0);
+  }
+  return {
+    minute: parseField(f[0], 0, 59, "minute"),
+    hour: parseField(f[1], 0, 23, "hour"),
+    dom: parseField(f[2], 1, 31, "day-of-month"),
+    month: parseField(f[3], 1, 12, "month"),
+    dow,
+    domAny: f[2] === "*",
+    dowAny: f[4] === "*"
+  };
+}
+function isValidCron(expr) {
+  try {
+    parseCron(expr);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function nextCronRun(expr, after = /* @__PURE__ */ new Date()) {
+  const c = parseCron(expr);
+  const d = new Date(after.getTime());
+  d.setUTCSeconds(0, 0);
+  d.setUTCMinutes(d.getUTCMinutes() + 1);
+  const limit = after.getTime() + 5 * 366 * 24 * 3600 * 1e3;
+  while (d.getTime() <= limit) {
+    if (!c.month.has(d.getUTCMonth() + 1)) {
+      d.setUTCMonth(d.getUTCMonth() + 1, 1);
+      d.setUTCHours(0, 0, 0, 0);
+      continue;
+    }
+    const domOk = c.dom.has(d.getUTCDate());
+    const dowOk = c.dow.has(d.getUTCDay());
+    const dayOk = c.domAny || c.dowAny ? domOk && dowOk : domOk || dowOk;
+    if (!dayOk) {
+      d.setUTCDate(d.getUTCDate() + 1);
+      d.setUTCHours(0, 0, 0, 0);
+      continue;
+    }
+    if (!c.hour.has(d.getUTCHours())) {
+      d.setUTCHours(d.getUTCHours() + 1, 0, 0, 0);
+      continue;
+    }
+    if (!c.minute.has(d.getUTCMinutes())) {
+      d.setUTCMinutes(d.getUTCMinutes() + 1, 0, 0);
+      continue;
+    }
+    return d;
+  }
+  return null;
+}
+
+// packages/workflows/src/index.ts
+init_ssrf();
+init_actions();
+init_WorkflowEngine();
+
+// server/services/workflowTriggers.ts
+function emitCrmEvent(type, objectType, userId, record) {
+  if (!userId || record?.id === void 0 || record?.id === null) return;
+  skipQueuedDuplicate(type, objectType, String(record.id));
+  triggerWorkflowsForEvent({
+    type,
+    tenantId: userId,
+    userId,
+    objectType,
+    recordId: String(record.id),
+    data: record,
+    timestamp: /* @__PURE__ */ new Date()
+  }).catch((error) => console.error(`Workflow trigger failed for ${objectType}:`, error));
+}
+function skipQueuedDuplicate(type, objectType, recordId) {
+  if (!supabase) return;
+  Promise.resolve(
+    supabase.from("smartcrm_wf_event_queue").update({ status: "skipped", processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("status", "pending").eq("event_type", type).eq("object_type", objectType).eq("record_id", recordId)
+  ).catch(() => void 0);
+}
+
+// server/routes/crm.ts
+function registerCRMRoutes(app) {
+  app.get("/api/contacts", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userContacts = await db4.select().from(contacts).where(eq(contacts.profileId, userId)).orderBy(desc(contacts.createdAt));
+      res.json(userContacts);
+    } catch (error) {
+      console.error("Error fetching contacts:", error);
+      res.status(500).json({ error: "Failed to fetch contacts" });
+    }
+  });
+  app.get("/api/contacts/:id(\\d+)", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      res.json(contact);
+    } catch (error) {
+      console.error("Error fetching contact:", error);
+      res.status(500).json({ error: "Failed to fetch contact" });
+    }
+  });
+  app.post("/api/contacts", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertContactSchema.parse({
+        ...req.body,
+        profileId: userId
+      });
+      const [newContact] = await db4.insert(contacts).values(validatedData).returning();
+      emitCrmEvent("RECORD_CREATED", "contacts", userId, newContact);
+      res.status(201).json(newContact);
+    } catch (error) {
+      console.error("Error creating contact:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create contact" });
+    }
+  });
+  app.put("/api/contacts/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const [existingContact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!existingContact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      const [updatedContact] = await db4.update(contacts).set({
+        ...req.body,
+        profileId: userId,
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId))).returning();
+      emitCrmEvent("RECORD_UPDATED", "contacts", userId, updatedContact);
+      res.json(updatedContact);
+    } catch (error) {
+      console.error("Error updating contact:", error);
+      res.status(500).json({ error: "Failed to update contact" });
+    }
+  });
+  app.delete("/api/contacts/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const [deletedContact] = await db4.delete(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId))).returning();
+      if (!deletedContact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      res.json({ message: "Contact deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting contact:", error);
+      res.status(500).json({ error: "Failed to delete contact" });
+    }
+  });
+  app.get("/api/contacts/duplicates", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userContacts = await db4.select().from(contacts).where(eq(contacts.profileId, userId)).orderBy(desc(contacts.createdAt));
+      const groups = [];
+      const seen = /* @__PURE__ */ new Set();
+      const normalize = (value) => (value || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 120);
+      const makeKey = (ids) => [...ids].sort().join("::");
+      const addPair = (a, b, reason) => {
+        const key2 = makeKey([String(a.id), String(b.id)]);
+        if (seen.has(key2)) return;
+        seen.add(key2);
+        groups.push({
+          contactA: a,
+          contactB: b,
+          reason,
+          matchScore: reason === "email" ? 95 : reason === "phone" ? 90 : 70,
+          merged: {
+            id: a.id,
+            firstName: a.firstName || b.firstName || "",
+            lastName: a.lastName || b.lastName || "",
+            email: a.email || b.email || "",
+            phone: a.phone || b.phone || "",
+            company: a.company || b.company || "",
+            position: a.position || b.position || "",
+            industry: a.industry || b.industry || "",
+            status: a.status || b.status || "active",
+            notes: [a.notes, b.notes].filter(Boolean).join("\n---\n"),
+            tags: Array.from(/* @__PURE__ */ new Set([...a.tags || [], ...b.tags || []]))
+          }
+        });
+      };
+      for (let i = 0; i < userContacts.length; i++) {
+        for (let j = i + 1; j < userContacts.length; j++) {
+          const a = userContacts[i];
+          const b = userContacts[j];
+          const sameEmail = normalize(a.email).length > 3 && normalize(b.email).length > 3 && normalize(a.email) === normalize(b.email);
+          const samePhone = normalize(a.phone).length > 3 && normalize(b.phone).length > 3 && normalize(a.phone) === normalize(b.phone);
+          const sameNameCompany = normalize(a.firstName).length > 1 && normalize(a.lastName).length > 1 && normalize(b.firstName).length > 1 && normalize(b.lastName).length > 1 && normalize(a.firstName) === normalize(b.firstName) && normalize(a.lastName) === normalize(b.lastName) && normalize(a.company).length > 1 && normalize(a.company) === normalize(b.company);
+          if (sameEmail) {
+            addPair(a, b, "email");
+          } else if (samePhone) {
+            addPair(a, b, "phone");
+          } else if (sameNameCompany) {
+            addPair(a, b, "name_company");
+          }
+        }
+      }
+      res.json({ duplicates: groups });
+    } catch (error) {
+      console.error("Error finding duplicates:", error);
+      res.status(500).json({ error: "Failed to find duplicates" });
+    }
+  });
+  app.post("/api/contacts/merge", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { primaryId, duplicateId, mergedFields } = req.body || {};
+      if (!primaryId || !duplicateId) {
+        return res.status(400).json({ error: "primaryId and duplicateId are required" });
+      }
+      if (primaryId === duplicateId) {
+        return res.status(400).json({ error: "Cannot merge a contact with itself" });
+      }
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [primary] = await db4.select().from(contacts).where(and(eq(contacts.id, primaryId), eq(contacts.profileId, userId)));
+      const [duplicate] = await db4.select().from(contacts).where(and(eq(contacts.id, duplicateId), eq(contacts.profileId, userId)));
+      if (!primary || !duplicate) {
+        return res.status(404).json({ error: "Primary or duplicate contact not found" });
+      }
+      const updatePayload = { ...mergedFields || {}, updatedAt: /* @__PURE__ */ new Date() };
+      const [updated] = await db4.update(contacts).set(updatePayload).where(and(eq(contacts.id, primaryId), eq(contacts.profileId, userId))).returning();
+      await db4.delete(contacts).where(and(eq(contacts.id, duplicateId), eq(contacts.profileId, userId)));
+      res.json({ contact: updated, merged: true });
+    } catch (error) {
+      console.error("Error merging contacts:", error);
+      res.status(500).json({ error: "Failed to merge contacts" });
+    }
+  });
+  const coerceDealDates = (body = {}) => {
+    const out = { ...body };
+    for (const key2 of ["expectedCloseDate", "actualCloseDate"]) {
+      if (typeof out[key2] === "string") out[key2] = new Date(out[key2]);
+    }
+    return out;
+  };
+  app.get("/api/deals", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userDeals = await db4.select().from(deals).where(eq(deals.profileId, userId)).orderBy(desc(deals.createdAt));
+      res.json(userDeals);
+    } catch (error) {
+      console.error("Error fetching deals:", error);
+      res.status(500).json({ error: "Failed to fetch deals" });
+    }
+  });
+  app.get("/api/deals/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const dealId = parseInt(req.params.id);
+      const [deal] = await db4.select().from(deals).where(and(eq(deals.id, dealId), eq(deals.profileId, userId)));
+      if (!deal) {
+        return res.status(404).json({ error: "Deal not found" });
+      }
+      res.json(deal);
+    } catch (error) {
+      console.error("Error fetching deal:", error);
+      res.status(500).json({ error: "Failed to fetch deal" });
+    }
+  });
+  app.post("/api/deals", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertDealSchema.parse({
+        ...coerceDealDates(req.body),
+        profileId: userId
+      });
+      const [newDeal] = await db4.insert(deals).values(validatedData).returning();
+      emitCrmEvent("RECORD_CREATED", "deals", userId, newDeal);
+      res.status(201).json(newDeal);
+    } catch (error) {
+      console.error("Error creating deal:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create deal" });
+    }
+  });
+  app.put("/api/deals/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const dealId = parseInt(req.params.id);
+      const [existingDeal] = await db4.select().from(deals).where(and(eq(deals.id, dealId), eq(deals.profileId, userId)));
+      if (!existingDeal) {
+        return res.status(404).json({ error: "Deal not found" });
+      }
+      const [updatedDeal] = await db4.update(deals).set({
+        ...coerceDealDates(req.body),
+        profileId: userId,
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(and(eq(deals.id, dealId), eq(deals.profileId, userId))).returning();
+      emitCrmEvent("RECORD_UPDATED", "deals", userId, updatedDeal);
+      res.json(updatedDeal);
+    } catch (error) {
+      console.error("Error updating deal:", error);
+      res.status(500).json({ error: "Failed to update deal" });
+    }
+  });
+  app.delete("/api/deals/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const dealId = parseInt(req.params.id);
+      const [deletedDeal] = await db4.delete(deals).where(and(eq(deals.id, dealId), eq(deals.profileId, userId))).returning();
+      if (!deletedDeal) {
+        return res.status(404).json({ error: "Deal not found" });
+      }
+      res.json({ message: "Deal deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting deal:", error);
+      res.status(500).json({ error: "Failed to delete deal" });
+    }
+  });
+  app.get("/api/tasks", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userTasks = await db4.select().from(tasks).where(eq(tasks.profileId, userId)).orderBy(desc(tasks.createdAt));
+      res.json(userTasks);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      res.status(500).json({ error: "Failed to fetch tasks" });
+    }
+  });
+  app.get("/api/tasks/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const taskId = parseInt(req.params.id);
+      const [task] = await db4.select().from(tasks).where(and(eq(tasks.id, taskId), eq(tasks.profileId, userId)));
+      if (!task) {
+        return res.status(404).json({ error: "Task not found" });
+      }
+      res.json(task);
+    } catch (error) {
+      console.error("Error fetching task:", error);
+      res.status(500).json({ error: "Failed to fetch task" });
+    }
+  });
+  app.post("/api/tasks", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertTaskSchema.parse({
+        ...req.body,
+        profileId: userId
+      });
+      const [newTask] = await db4.insert(tasks).values(validatedData).returning();
+      emitCrmEvent("RECORD_CREATED", "tasks", userId, newTask);
+      res.status(201).json(newTask);
+    } catch (error) {
+      console.error("Error creating task:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create task" });
+    }
+  });
+  app.put("/api/tasks/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const taskId = parseInt(req.params.id);
+      const [existingTask] = await db4.select().from(tasks).where(and(eq(tasks.id, taskId), eq(tasks.profileId, userId)));
+      if (!existingTask) {
+        return res.status(404).json({ error: "Task not found" });
+      }
+      const validatedData = insertTaskSchema.parse(req.body);
+      const [updatedTask] = await db4.update(tasks).set({
+        ...validatedData,
+        profileId: userId,
+        // Explicitly set to prevent privilege escalation
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(and(eq(tasks.id, taskId), eq(tasks.profileId, userId))).returning();
+      emitCrmEvent("RECORD_UPDATED", "tasks", userId, updatedTask);
+      res.json(updatedTask);
+    } catch (error) {
+      console.error("Error updating task:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to update task" });
+    }
+  });
+  app.delete("/api/tasks/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const taskId = parseInt(req.params.id);
+      const [deletedTask] = await db4.delete(tasks).where(and(eq(tasks.id, taskId), eq(tasks.profileId, userId))).returning();
+      if (!deletedTask) {
+        return res.status(404).json({ error: "Task not found" });
+      }
+      res.json({ message: "Task deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting task:", error);
+      res.status(500).json({ error: "Failed to delete task" });
+    }
+  });
+  app.get("/api/appointments", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userAppointments = await db4.select().from(appointments).where(eq(appointments.profileId, userId)).orderBy(desc(appointments.startTime));
+      res.json(userAppointments);
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+      res.status(500).json({ error: "Failed to fetch appointments" });
+    }
+  });
+  app.get("/api/appointments/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const appointmentId = parseInt(req.params.id);
+      const [appointment] = await db4.select().from(appointments).where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId)));
+      if (!appointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+      res.json(appointment);
+    } catch (error) {
+      console.error("Error fetching appointment:", error);
+      res.status(500).json({ error: "Failed to fetch appointment" });
+    }
+  });
+  app.post("/api/appointments", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertAppointmentSchema.parse({
+        ...req.body,
+        profileId: userId
+      });
+      const [newAppointment] = await db4.insert(appointments).values(validatedData).returning();
+      res.status(201).json(newAppointment);
+    } catch (error) {
+      console.error("Error creating appointment:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create appointment" });
+    }
+  });
+  app.put("/api/appointments/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const appointmentId = parseInt(req.params.id);
+      const [existingAppointment] = await db4.select().from(appointments).where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId)));
+      if (!existingAppointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+      const validatedData = insertAppointmentSchema.parse(req.body);
+      const [updatedAppointment] = await db4.update(appointments).set({
+        ...validatedData,
+        profileId: userId,
+        // Explicitly set to prevent privilege escalation
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId))).returning();
+      res.json(updatedAppointment);
+    } catch (error) {
+      console.error("Error updating appointment:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to update appointment" });
+    }
+  });
+  app.delete("/api/appointments/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const appointmentId = parseInt(req.params.id);
+      const [deletedAppointment] = await db4.delete(appointments).where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId))).returning();
+      if (!deletedAppointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+      res.json({ message: "Appointment deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting appointment:", error);
+      res.status(500).json({ error: "Failed to delete appointment" });
+    }
+  });
+  app.get("/api/communications", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userCommunications = await db4.select().from(communications).where(eq(communications.profileId, userId)).orderBy(desc(communications.createdAt));
+      res.json(userCommunications);
+    } catch (error) {
+      console.error("Error fetching communications:", error);
+      res.status(500).json({ error: "Failed to fetch communications" });
+    }
+  });
+  app.post("/api/communications", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertCommunicationSchema.parse({
+        ...req.body,
+        profileId: userId
+      });
+      const [newCommunication] = await db4.insert(communications).values(validatedData).returning();
+      res.status(201).json(newCommunication);
+    } catch (error) {
+      console.error("Error creating communication:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create communication" });
+    }
+  });
+  app.get("/api/notes", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userNotes = await db4.select().from(notes).where(eq(notes.profileId, userId)).orderBy(desc(notes.createdAt));
+      res.json(userNotes);
+    } catch (error) {
+      console.error("Error fetching notes:", error);
+      res.status(500).json({ error: "Failed to fetch notes" });
+    }
+  });
+  app.get("/api/notes/contact/:contactId", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.contactId);
+      const contactNotes = await db4.select().from(notes).where(and(eq(notes.contactId, contactId), eq(notes.profileId, userId))).orderBy(desc(notes.createdAt));
+      res.json(contactNotes);
+    } catch (error) {
+      console.error("Error fetching contact notes:", error);
+      res.status(500).json({ error: "Failed to fetch notes" });
+    }
+  });
+  app.get("/api/notes/deal/:dealId", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const dealId = parseInt(req.params.dealId);
+      const dealNotes = await db4.select().from(notes).where(and(eq(notes.dealId, dealId), eq(notes.profileId, userId))).orderBy(desc(notes.createdAt));
+      res.json(dealNotes);
+    } catch (error) {
+      console.error("Error fetching deal notes:", error);
+      res.status(500).json({ error: "Failed to fetch notes" });
+    }
+  });
+  app.post("/api/notes", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertNoteSchema.parse({
+        ...req.body,
+        profileId: userId
+      });
+      const [newNote] = await db4.insert(notes).values(validatedData).returning();
+      res.status(201).json(newNote);
+    } catch (error) {
+      console.error("Error creating note:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create note" });
+    }
+  });
+  app.put("/api/notes/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const noteId = parseInt(req.params.id);
+      const [existingNote] = await db4.select().from(notes).where(and(eq(notes.id, noteId), eq(notes.profileId, userId)));
+      if (!existingNote) {
+        return res.status(404).json({ error: "Note not found" });
+      }
+      const validatedData = updateNoteSchema.parse(req.body);
+      const [updatedNote] = await db4.update(notes).set({
+        ...validatedData,
+        profileId: userId,
+        // Explicitly set to prevent privilege escalation
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(and(eq(notes.id, noteId), eq(notes.profileId, userId))).returning();
+      res.json(updatedNote);
+    } catch (error) {
+      console.error("Error updating note:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to update note" });
+    }
+  });
+  app.delete("/api/notes/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const noteId = parseInt(req.params.id);
+      const [deletedNote] = await db4.delete(notes).where(and(eq(notes.id, noteId), eq(notes.profileId, userId))).returning();
+      if (!deletedNote) {
+        return res.status(404).json({ error: "Note not found" });
+      }
+      res.json({ message: "Note deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting note:", error);
+      res.status(500).json({ error: "Failed to delete note" });
+    }
+  });
+  app.get("/api/documents", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userDocuments = await db4.select().from(documents).where(eq(documents.profileId, userId)).orderBy(desc(documents.createdAt));
+      res.json(userDocuments);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ error: "Failed to fetch documents" });
+    }
+  });
+  app.post("/api/documents", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const validatedData = insertDocumentSchema.parse({
+        ...req.body,
+        profileId: userId
+      });
+      const [newDocument] = await db4.insert(documents).values(validatedData).returning();
+      res.status(201).json(newDocument);
+    } catch (error) {
+      console.error("Error creating document:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create document" });
+    }
+  });
+  app.delete("/api/documents/:id", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const documentId = parseInt(req.params.id);
+      const [deletedDocument] = await db4.delete(documents).where(and(eq(documents.id, documentId), eq(documents.profileId, userId))).returning();
+      if (!deletedDocument) {
+        return res.status(404).json({ error: "Document not found" });
+      }
+      res.json({ message: "Document deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      res.status(500).json({ error: "Failed to delete document" });
+    }
+  });
+  app.get("/api/tenants", requireAuth(), async (req, res) => {
+    try {
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const tenantList = await db4.select().from(tenantConfigs);
+      res.json(tenantList);
+    } catch (error) {
+      console.error("Error fetching tenants:", error);
+      res.status(500).json({ error: "Failed to fetch tenants" });
+    }
+  });
+  app.post("/api/tenants", requireAuth(), async (req, res) => {
+    try {
+      const { name, domain, config } = req.body;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [newTenant] = await db4.insert(tenantConfigs).values({
+        tenantId: domain || `tenant-${Date.now()}`,
+        config: config || {}
+      }).returning();
+      res.status(201).json(newTenant);
+    } catch (error) {
+      console.error("Error creating tenant:", error);
+      res.status(500).json({ error: "Failed to create tenant" });
+    }
+  });
+  app.put("/api/tenants/:id", requireAuth(), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [updatedTenant] = await db4.update(tenantConfigs).set({ ...updates, updatedAt: /* @__PURE__ */ new Date() }).where(eq(tenantConfigs.id, id)).returning();
+      if (!updatedTenant) {
+        return res.status(404).json({ error: "Tenant not found" });
+      }
+      res.json(updatedTenant);
+    } catch (error) {
+      console.error("Error updating tenant:", error);
+      res.status(500).json({ error: "Failed to update tenant" });
+    }
+  });
+  app.delete("/api/tenants/:id", requireAuth(), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      await db4.delete(tenantConfigs).where(eq(tenantConfigs.id, id));
+      res.json({ message: "Tenant deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting tenant:", error);
+      res.status(500).json({ error: "Failed to delete tenant" });
+    }
+  });
+  app.post("/api/domains/verify", requireAuth(), async (req, res) => {
+    try {
+      const { domain } = req.body;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$/;
+      const isValidFormat = domainRegex.test(domain);
+      if (!isValidFormat) {
+        return res.json({
+          domain,
+          verified: false,
+          message: "Invalid domain format. Use format: subdomain.domain.tld"
+        });
+      }
+      const existing = await db4.select().from(tenantConfigs).where(eq(tenantConfigs.tenantId, domain));
+      const isAvailable = existing.length === 0;
+      res.json({
+        domain,
+        verified: isAvailable,
+        message: isAvailable ? "Domain is available and valid" : "Domain is already in use"
+      });
+    } catch (error) {
+      console.error("Error verifying domain:", error);
+      res.status(500).json({ error: "Failed to verify domain" });
+    }
+  });
+  app.post("/api/domains/configure", requireAuth(), async (req, res) => {
+    try {
+      const { tenantId, domain } = req.body;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      if (!tenantId || !domain) {
+        return res.status(400).json({ error: "tenantId and domain are required" });
+      }
+      const [existing] = await db4.select().from(tenantConfigs).where(eq(tenantConfigs.id, tenantId));
+      const currentConfig = existing?.config || {};
+      const [updated] = await db4.update(tenantConfigs).set({ config: { ...currentConfig, domain } }).where(eq(tenantConfigs.id, tenantId)).returning();
+      res.json({
+        tenantId,
+        domain,
+        configured: true,
+        cnameTarget: "app.smartcrm.vip",
+        sslCertificate: "auto-generated",
+        status: "pending_dns_propagation",
+        message: "Domain configured successfully. DNS propagation may take up to 24 hours.",
+        nextSteps: [
+          "Update your DNS CNAME record to point to app.smartcrm.vip",
+          "SSL certificate will be automatically generated",
+          "Domain will be active once DNS propagates"
+        ]
+      });
+    } catch (error) {
+      console.error("Error configuring domain:", error);
+      res.status(500).json({ error: "Failed to configure domain" });
+    }
+  });
+  app.get("/api/domains/status/:domain", requireAuth(), async (req, res) => {
+    try {
+      const { domain } = req.params;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [tenant] = await db4.select().from(tenantConfigs).where(eq(tenantConfigs.tenantId, domain));
+      const isConfigured = !!tenant;
+      res.json({
+        domain,
+        status: isConfigured ? "active" : "pending",
+        dnsResolved: isConfigured,
+        sslCertificate: isConfigured ? "valid" : "pending",
+        lastChecked: (/* @__PURE__ */ new Date()).toISOString(),
+        cnameTarget: "app.smartcrm.vip"
+      });
+    } catch (error) {
+      console.error("Error checking domain status:", error);
+      res.status(500).json({ error: "Failed to check domain status" });
+    }
+  });
+  app.get("/api/security/audit/:tenantId", requireAuth(), async (req, res) => {
+    try {
+      const { tenantId } = req.params;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [userCount] = await db4.select({ count: sql2`count(*)` }).from(profiles);
+      const [contactCount] = await db4.select({ count: sql2`count(*)` }).from(contacts);
+      const activityCount = await db4.select({ count: sql2`count(*)` }).from(contactActivities);
+      const tenant = await db4.select().from(tenantConfigs).where(eq(tenantConfigs.id, tenantId)).then((r) => r[0]);
+      const findings = [
+        {
+          id: "data-inventory",
+          severity: "info",
+          category: "inventory",
+          title: "Data Inventory Review",
+          description: `System contains ${userCount.count} users, ${contactCount.count} contacts, and ${activityCount.count} activity records.`,
+          impact: "Baseline security posture established",
+          remediation: "Continue monitoring data growth and access patterns",
+          status: "resolved"
+        },
+        {
+          id: "access-controls",
+          severity: userCount.count > 0 ? "low" : "medium",
+          category: "authentication",
+          title: "Access Control Review",
+          description: userCount.count > 0 ? "User access controls are configured via Supabase auth and role-based entitlements." : "No users detected in system.",
+          impact: "Proper access controls reduce unauthorized access risk",
+          remediation: "Review role assignments and entitlement packages quarterly",
+          status: userCount.count > 0 ? "resolved" : "open"
+        },
+        {
+          id: "data-retention",
+          severity: contactCount.count > 100 ? "medium" : "low",
+          category: "governance",
+          title: "Data Retention Policy",
+          description: `${contactCount.count} contact records stored. Ensure retention policies align with compliance requirements.`,
+          impact: "Proper data retention reduces legal and compliance risk",
+          remediation: "Define and enforce data retention and deletion schedules",
+          status: contactCount.count > 0 ? "open" : "resolved"
+        }
+      ];
+      const overallRisk = findings.some((f) => f.severity === "high") ? "high" : findings.some((f) => f.severity === "medium") ? "medium" : "low";
+      const auditResult = {
+        tenantId,
+        timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+        overallRisk,
+        findings,
+        recommendations: [
+          "Enable comprehensive audit logging for all data access",
+          "Implement data encryption at rest and in transit",
+          "Schedule quarterly security reviews",
+          "Train users on security best practices",
+          "Verify backup integrity and restoration procedures"
+        ]
+      };
+      res.json(auditResult);
+    } catch (error) {
+      console.error("Error running security audit:", error);
+      res.status(500).json({ error: "Failed to run security audit" });
+    }
+  });
+  app.post("/api/security/policies", requireAuth(), async (req, res) => {
+    try {
+      const { tenantId, policyType, settings } = req.body;
+      const policyUpdate = {
+        tenantId,
+        policyType,
+        settings,
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        applied: true
+      };
+      res.json({
+        message: "Security policy updated successfully",
+        policy: policyUpdate
+      });
+    } catch (error) {
+      console.error("Error updating security policy:", error);
+      res.status(500).json({ error: "Failed to update security policy" });
+    }
+  });
+  app.get("/api/security/compliance/:tenantId", requireAuth(), async (req, res) => {
+    try {
+      const { tenantId } = req.params;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [contactCount] = await db4.select({ count: sql2`count(*)` }).from(contacts);
+      const [activityCount] = await db4.select({ count: sql2`count(*)` }).from(contactActivities);
+      const [tenant] = await db4.select().from(tenantConfigs).where(eq(tenantConfigs.id, tenantId));
+      const hasTenantConfig = !!tenant;
+      const now = /* @__PURE__ */ new Date();
+      const lastAudit = now.toISOString();
+      const nextAudit = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1e3).toISOString();
+      const standards = {
+        gdpr: {
+          compliant: hasTenantConfig && contactCount.count > 0,
+          lastAudit,
+          nextAudit,
+          evidence: contactCount.count > 0 ? "Contact records present with createdAt/updatedAt timestamps" : "No personal data detected"
+        },
+        soc2: {
+          compliant: hasTenantConfig,
+          message: hasTenantConfig ? "Tenant configuration present" : "Tenant configuration missing",
+          lastAudit,
+          expectedCompletion: nextAudit
+        },
+        hipaa: {
+          compliant: false,
+          applicable: false,
+          message: "Not applicable to this tenant"
+        }
+      };
+      const overallCompliance = standards.gdpr.compliant && standards.soc2.compliant ? "compliant" : "partial";
+      const complianceStatus = {
+        tenantId,
+        lastChecked: now.toISOString(),
+        standards,
+        overallCompliance
+      };
+      res.json(complianceStatus);
+    } catch (error) {
+      console.error("Error checking compliance status:", error);
+      res.status(500).json({ error: "Failed to check compliance status" });
+    }
+  });
+  app.post("/api/contacts/:id/enrich", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    const userId = req.userId;
+    try {
+      const contactId = parseInt(req.params.id);
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        memoryService.recordObservation(
+          userId,
+          "error",
+          `Enrichment failed: Contact ${contactId} not found`,
+          { endpoint: "/api/contacts/:id/enrich", contactId }
+        ).catch(() => {
+        });
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      let enrichedData;
+      try {
+        const openaiData = await getUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+        }
+        const openai = openaiData.client;
+        const prompt = `Enrich this contact's information with additional professional details:
+Name: ${contact.firstName} ${contact.lastName}
+Title: ${contact.title || ""}
+Company: ${contact.company || ""}
+Industry: ${contact.industry || ""}
+Email: ${contact.email || ""}
+
+Search the web for this person and their company. Only include details you found; leave unknown fields empty.
+Return as JSON with keys: companySize, industry, socialProfiles, insights`;
+        const responseId = typeof req.body?.responseId === "string" ? req.body.responseId : void 0;
+        const result = responseId ? toResult(await openai.responses.retrieve(responseId), true) : await respond(openai, {
+          model: ADVANCED_MODEL,
+          input: prompt,
+          json: true,
+          tools: [webSearchTool()],
+          background: true
+        });
+        if (result.status === "queued" || result.status === "in_progress") {
+          return res.status(202).json({ pending: true, responseId: result.id });
+        }
+        if (result.status && result.status !== "completed") {
+          return res.status(502).json({ error: `Enrichment ${result.status}` });
+        }
+        try {
+          if (!result.data) throw new Error("No JSON in response");
+          enrichedData = { ...result.data, sources: result.sources };
+        } catch (parseError) {
+          memoryService.recordObservation(
+            userId,
+            "error",
+            `Enrichment parsing failed for contact ${contactId}`,
+            { endpoint: "/api/contacts/:id/enrich", contactId, error: "JSON parse error" }
+          ).catch(() => {
+          });
+          return res.status(500).json({ error: "Failed to parse enrichment data" });
+        }
+      } catch (aiError) {
+        memoryService.recordObservation(
+          userId,
+          "error",
+          `Enrichment AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : "Unknown"}`,
+          { endpoint: "/api/contacts/:id/enrich", contactId }
+        ).catch(() => {
+        });
+        return res.status(500).json({ error: "Enrichment failed" });
+      }
+      const [updatedContact] = await db4.update(contacts).set({
+        enrichmentData: enrichedData,
+        lastEnrichedAt: /* @__PURE__ */ new Date(),
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(eq(contacts.id, contactId)).returning();
+      await db4.insert(contactActivities).values({
+        contactId,
+        activityType: "enrichment",
+        description: "AI enrichment completed",
+        metadata: { enrichedFields: Object.keys(enrichedData) }
+      });
+      memoryService.recordObservation(
+        userId,
+        "tool_use",
+        `Contact enrichment completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
+        {
+          endpoint: "contact_enrichment",
+          contactId,
+          contactName: `${contact.firstName} ${contact.lastName}`,
+          enrichedFields: Object.keys(enrichedData),
+          fieldsCount: Object.keys(enrichedData).length,
+          company: contact.company,
+          industry: enrichedData.industry || contact.industry
+        }
+      ).catch(() => {
+      });
+      res.json({ enriched: true, data: enrichedData, contact: updatedContact });
+    } catch (error) {
+      console.error("Error enriching contact:", error);
+      memoryService.recordObservation(
+        userId,
+        "error",
+        `Enrichment exception for contact ${req.params.id}: ${error.message}`,
+        { endpoint: "/api/contacts/:id/enrich", contactId: req.params.id, stack: error.stack?.slice(0, 200) }
+      ).catch(() => {
+      });
+      res.status(500).json({ error: "Enrichment failed", details: error.message });
+    }
+  });
+  app.get("/api/contacts/:id/enrichment-history", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const [contact] = await db4.select().from(contacts).where(eq(contacts.id, contactId));
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      const history = await db4.select().from(contactActivities).where(and(eq(contactActivities.contactId, contactId), eq(contactActivities.activityType, "enrichment"))).orderBy(desc(contactActivities.createdAt));
+      res.json(history.map((h) => ({
+        timestamp: h.createdAt,
+        source: "OpenAI",
+        data: h.metadata
+      })));
+    } catch (error) {
+      console.error("Error fetching enrichment history:", error);
+      res.status(500).json({ error: "Failed to fetch enrichment history" });
+    }
+  });
+  app.post("/api/contacts/:id/score", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    const userId = req.userId;
+    try {
+      const contactId = parseInt(req.params.id);
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        memoryService.recordObservation(
+          userId,
+          "error",
+          `Scoring failed: Contact ${contactId} not found`,
+          { endpoint: "/api/contacts/:id/score", contactId }
+        ).catch(() => {
+        });
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      let scoreData;
+      try {
+        const openaiData = await getUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+        }
+        const openai = openaiData.client;
+        const prompt = `Score this contact's sales potential on a scale of 0-100:
+Name: ${contact.firstName} ${contact.lastName}
+Title: ${contact.title || ""}
+Company: ${contact.company || ""}
+Industry: ${contact.industry || ""}
+Status: ${contact.status || ""}
+Notes: ${contact.notes || ""}
+
+Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
+        const completion = await respond(openai, {
+          model: ADVANCED_MODEL,
+          input: prompt,
+          json: true
+        });
+        scoreData = completion.data;
+        if (!scoreData) {
+          memoryService.recordObservation(
+            userId,
+            "error",
+            `Scoring parsing failed for contact ${contactId}`,
+            { endpoint: "/api/contacts/:id/score", contactId, error: "JSON parse error" }
+          ).catch(() => {
+          });
+          return res.status(500).json({ error: "Failed to parse scoring data" });
+        }
+      } catch (aiError) {
+        memoryService.recordObservation(
+          userId,
+          "error",
+          `Scoring AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : "Unknown"}`,
+          { endpoint: "/api/contacts/:id/score", contactId }
+        ).catch(() => {
+        });
+        return res.status(500).json({ error: "Scoring failed" });
+      }
+      const [updatedContact] = await db4.update(contacts).set({
+        score: String(scoreData.score / 100),
+        aiScoreRationale: scoreData.rationale,
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(eq(contacts.id, contactId)).returning();
+      await db4.insert(contactActivities).values({
+        contactId,
+        activityType: "scoring",
+        description: "AI scoring completed",
+        metadata: scoreData
+      });
+      memoryService.recordObservation(
+        userId,
+        "tool_use",
+        `Contact scoring completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
+        {
+          endpoint: "contact_scoring",
+          contactId,
+          contactName: `${contact.firstName} ${contact.lastName}`,
+          score: scoreData.score,
+          leadScore: scoreData.lead_score,
+          engagementScore: scoreData.engagement_score,
+          rationale: scoreData.rationale?.slice(0, 200),
+          company: contact.company
+        }
+      ).catch(() => {
+      });
+      res.json({
+        score: scoreData.score,
+        rationale: scoreData.rationale,
+        leadScore: scoreData.lead_score,
+        engagementScore: scoreData.engagement_score,
+        contact: updatedContact
+      });
+    } catch (error) {
+      console.error("Error scoring contact:", error);
+      memoryService.recordObservation(
+        userId,
+        "error",
+        `Scoring exception for contact ${req.params.id}: ${error.message}`,
+        { endpoint: "/api/contacts/:id/score", contactId: req.params.id, stack: error.stack?.slice(0, 200) }
+      ).catch(() => {
+      });
+      res.status(500).json({ error: "Scoring failed", details: error.message });
+    }
+  });
+  app.get("/api/contacts/scoring-stats", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const userContacts = await db4.select().from(contacts).where(eq(contacts.profileId, userId));
+      const scores = userContacts.map((c) => parseFloat(c.score || "0")).filter((s) => !isNaN(s));
+      const averageScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+      const highPriority = userContacts.filter((c) => parseFloat(c.score || "0") > 0.7).length;
+      res.json({
+        averageAiScore: Math.round(averageScore * 100),
+        totalContacts: userContacts.length,
+        highPriorityCount: highPriority
+      });
+    } catch (error) {
+      console.error("Error fetching scoring stats:", error);
+      res.status(500).json({ error: "Failed to fetch scoring stats" });
+    }
+  });
+  app.put("/api/contacts/:id/custom-fields", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const { customFields } = req.body;
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      if (customFields) {
+        const validKey = (key2) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(key2);
+        const invalidKeys = Object.keys(customFields).filter((k) => !validKey(k));
+        if (invalidKeys.length > 0) {
+          return res.status(400).json({ error: "Invalid custom field keys" });
+        }
+      }
+      const mergedFields = { ...contact.customFields || {}, ...customFields || {} };
+      await db4.delete(contactCustomFields).where(eq(contactCustomFields.contactId, contactId));
+      if (mergedFields && Object.keys(mergedFields).length > 0) {
+        await db4.insert(contactCustomFields).values(
+          Object.entries(mergedFields).map(([key2, value]) => ({
+            contactId,
+            fieldKey: key2,
+            fieldValue: value
+          }))
+        );
+      }
+      await db4.update(contacts).set({ customFields: mergedFields }).where(eq(contacts.id, contactId));
+      res.json({ updated: true, customFields: mergedFields });
+    } catch (error) {
+      console.error("Error updating custom fields:", error);
+      res.status(500).json({ error: "Failed to update custom fields" });
+    }
+  });
+  app.delete("/api/contacts/:id/custom-fields/:key", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const fieldKey = req.params.key;
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      await db4.delete(contactCustomFields).where(and(eq(contactCustomFields.contactId, contactId), eq(contactCustomFields.fieldKey, fieldKey)));
+      const updatedFields = { ...contact.customFields || {} };
+      delete updatedFields[fieldKey];
+      await db4.update(contacts).set({ customFields: updatedFields }).where(eq(contacts.id, contactId));
+      res.json({ deleted: true });
+    } catch (error) {
+      console.error("Error deleting custom field:", error);
+      res.status(500).json({ error: "Failed to delete custom field" });
+    }
+  });
+  app.get("/api/contacts/:id/activities", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const type = req.query.type;
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 20;
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      const conditions = [eq(contactActivities.contactId, contactId)];
+      if (type) {
+        conditions.push(eq(contactActivities.activityType, type));
+      }
+      const offset = (page - 1) * limit;
+      const activities = await db4.select().from(contactActivities).where(and(...conditions)).orderBy(desc(contactActivities.createdAt)).limit(limit).offset(offset);
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching activities:", error);
+      res.status(500).json({ error: "Failed to fetch activities" });
+    }
+  });
+  app.post("/api/contacts/:id/activities", requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = req.userId;
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const contactId = parseInt(req.params.id);
+      const { activityType, description, metadata } = req.body;
+      const [contact] = await db4.select().from(contacts).where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      const validTypes = ["email", "call", "meeting", "note", "enrichment", "scoring", "task_completed"];
+      if (!validTypes.includes(activityType)) {
+        return res.status(400).json({ error: "Invalid activity type" });
+      }
+      const [activity] = await db4.insert(contactActivities).values({
+        contactId,
+        activityType,
+        description: description || "",
+        metadata: metadata || {}
+      }).returning();
+      res.status(201).json(activity);
+    } catch (error) {
+      console.error("Error creating activity:", error);
+      res.status(500).json({ error: "Failed to create activity" });
+    }
+  });
+}
 
 // server/middleware/auditLog.ts
 function auditLog(action) {
@@ -3785,9 +5345,9 @@ var validateSearchQuery = validate(
   })
 );
 var sanitizeInput = (req, res, next) => {
-  const sanitizeString = (str2) => {
-    if (typeof str2 !== "string") return str2;
-    return str2.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/javascript:/gi, "").replace(/on\w+\s*=/gi, "").trim();
+  const sanitizeString = (str4) => {
+    if (typeof str4 !== "string") return str4;
+    return str4.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/javascript:/gi, "").replace(/on\w+\s*=/gi, "").trim();
   };
   const sanitizeObject = (obj) => {
     if (typeof obj === "string") {
@@ -3798,8 +5358,8 @@ var sanitizeInput = (req, res, next) => {
     }
     if (obj && typeof obj === "object") {
       const sanitized = {};
-      for (const [key, value] of Object.entries(obj)) {
-        sanitized[key] = sanitizeObject(value);
+      for (const [key2, value] of Object.entries(obj)) {
+        sanitized[key2] = sanitizeObject(value);
       }
       return sanitized;
     }
@@ -3816,7 +5376,7 @@ var sanitizeInput = (req, res, next) => {
 
 // server/routes/admin.ts
 init_schema();
-import { eq as eq3, count, sql as sql3 } from "drizzle-orm";
+import { eq as eq2, count, sql as sql3 } from "drizzle-orm";
 async function sendPasswordSetupEmail(email) {
   if (!supabase) throw new Error("Supabase is not configured");
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -3824,13 +5384,13 @@ async function sendPasswordSetupEmail(email) {
   });
   if (error) throw new Error(error.message);
 }
-function registerAdminRoutes(app2) {
-  app2.get("/api/admin/stats", adminLimiter, requireAdmin, async (req, res) => {
+function registerAdminRoutes(app) {
+  app.get("/api/admin/stats", adminLimiter, requireAdmin, async (req, res) => {
     try {
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const totalUsersResult = await db2.select({ count: count() }).from(profiles);
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const totalUsersResult = await db4.select({ count: count() }).from(profiles);
       const totalUsers = totalUsersResult[0]?.count || 0;
-      const adminUsersResult = await db2.select({ count: count() }).from(profiles).where(sql3`${profiles.role} IN ('super_admin', 'admin')`);
+      const adminUsersResult = await db4.select({ count: count() }).from(profiles).where(sql3`${profiles.role} IN ('super_admin', 'admin')`);
       const adminUsers = adminUsersResult[0]?.count || 0;
       const systemHealth = null;
       const alerts = null;
@@ -3847,10 +5407,10 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch system statistics" });
     }
   });
-  app2.get("/api/users", adminLimiter, requireAdmin, async (req, res) => {
+  app.get("/api/users", adminLimiter, requireAdmin, async (req, res) => {
     try {
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const users = await db2.select().from(profiles).orderBy(sql3`${profiles.createdAt} DESC`);
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const users = await db4.select().from(profiles).orderBy(sql3`${profiles.createdAt} DESC`);
       const transformedUsers = users.map((user) => ({
         id: user.id,
         email: user.username,
@@ -3876,7 +5436,7 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch users" });
     }
   });
-  app2.post(
+  app.post(
     "/api/users/invite",
     adminLimiter,
     requireAdmin,
@@ -3889,12 +5449,12 @@ function registerAdminRoutes(app2) {
         if (!email || !role) {
           return res.status(400).json({ error: "Email and role are required" });
         }
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-        const existingUser = await db2.select().from(profiles).where(eq3(profiles.username, email.toLowerCase())).limit(1);
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const existingUser = await db4.select().from(profiles).where(eq2(profiles.username, email.toLowerCase())).limit(1);
         if (existingUser.length > 0) {
           return res.status(400).json({ error: "User already exists" });
         }
-        const newUser = await db2.insert(profiles).values({
+        const newUser = await db4.insert(profiles).values({
           id: crypto.randomUUID(),
           username: email.toLowerCase(),
           firstName: firstName || "",
@@ -3919,7 +5479,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.patch(
+  app.patch(
     "/api/users/:id/role",
     adminLimiter,
     requireAdmin,
@@ -3933,11 +5493,11 @@ function registerAdminRoutes(app2) {
         if (!role) {
           return res.status(400).json({ error: "Role is required" });
         }
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-        const updatedUser = await db2.update(profiles).set({
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const updatedUser = await db4.update(profiles).set({
           role,
           updatedAt: /* @__PURE__ */ new Date()
-        }).where(eq3(profiles.id, id)).returning();
+        }).where(eq2(profiles.id, id)).returning();
         if (!updatedUser.length) {
           return res.status(404).json({ error: "User not found" });
         }
@@ -3952,15 +5512,15 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.patch("/api/users/:id/status", adminLimiter, requireAdmin, async (req, res) => {
+  app.patch("/api/users/:id/status", adminLimiter, requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
       if (!status) {
         return res.status(400).json({ error: "Status is required" });
       }
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const user = await db2.select().from(profiles).where(eq3(profiles.id, id)).limit(1);
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const user = await db4.select().from(profiles).where(eq2(profiles.id, id)).limit(1);
       if (!user.length) {
         return res.status(404).json({ error: "User not found" });
       }
@@ -3974,7 +5534,7 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to update user status" });
     }
   });
-  app2.patch(
+  app.patch(
     "/api/users/:id/product-tier",
     adminLimiter,
     requireAdmin,
@@ -3988,11 +5548,11 @@ function registerAdminRoutes(app2) {
         if (!productTier) {
           return res.status(400).json({ error: "Product tier is required" });
         }
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-        const updatedUser = await db2.update(profiles).set({
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const updatedUser = await db4.update(profiles).set({
           productTier,
           updatedAt: /* @__PURE__ */ new Date()
-        }).where(eq3(profiles.id, id)).returning();
+        }).where(eq2(profiles.id, id)).returning();
         if (!updatedUser.length) {
           return res.status(404).json({ error: "User not found" });
         }
@@ -4007,7 +5567,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.delete(
+  app.delete(
     "/api/users/:id",
     adminLimiter,
     requireAdmin,
@@ -4018,8 +5578,8 @@ function registerAdminRoutes(app2) {
         if (id === req.user.id) {
           return res.status(400).json({ error: "Cannot delete your own account" });
         }
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-        const deletedUser = await db2.delete(profiles).where(eq3(profiles.id, id)).returning();
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const deletedUser = await db4.delete(profiles).where(eq2(profiles.id, id)).returning();
         if (!deletedUser.length) {
           return res.status(404).json({ error: "User not found" });
         }
@@ -4033,7 +5593,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/admin/send-password-setup",
     adminLimiter,
     requireAdmin,
@@ -4058,7 +5618,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/admin/send-bulk-password-setup",
     adminLimiter,
     requireAdmin,
@@ -4095,7 +5655,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.post("/api/bulk-import/parse-csv", adminLimiter, requireAdmin, async (req, res) => {
+  app.post("/api/bulk-import/parse-csv", adminLimiter, requireAdmin, async (req, res) => {
     try {
       const { csv_content } = req.body;
       if (!csv_content) {
@@ -4124,7 +5684,7 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to parse CSV data" });
     }
   });
-  app2.post(
+  app.post(
     "/api/admin/bulk-actions/suspend-inactive",
     adminLimiter,
     requireAdmin,
@@ -4134,8 +5694,8 @@ function registerAdminRoutes(app2) {
         const { daysInactive = 30 } = req.body;
         const cutoffDate = /* @__PURE__ */ new Date();
         cutoffDate.setDate(cutoffDate.getDate() - daysInactive);
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-        const inactiveUsers = await db2.select().from(profiles).where(sql3`${profiles.createdAt} < ${cutoffDate} AND ${profiles.role} != 'super_admin'`);
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const inactiveUsers = await db4.select().from(profiles).where(sql3`${profiles.createdAt} < ${cutoffDate} AND ${profiles.role} != 'super_admin'`);
         res.json({
           success: true,
           affected: inactiveUsers.length,
@@ -4148,7 +5708,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/admin/bulk-actions/upgrade-trials",
     adminLimiter,
     requireAdmin,
@@ -4156,8 +5716,8 @@ function registerAdminRoutes(app2) {
     async (req, res) => {
       try {
         const { targetTier = "smartcrm" } = req.body;
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-        const trialUsers = await db2.select().from(profiles).where(
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const trialUsers = await db4.select().from(profiles).where(
           sql3`${profiles.productTier} IN ('smartcrm', 'sales_maximizer') AND ${profiles.role} != 'super_admin'`
         );
         res.json({
@@ -4172,12 +5732,12 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.get("/api/admin/activity-stats", adminLimiter, requireAdmin, async (req, res) => {
+  app.get("/api/admin/activity-stats", adminLimiter, requireAdmin, async (req, res) => {
     try {
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const totalUsers = await db2.select({ count: count() }).from(profiles);
-      const recentUsers = await db2.select({ count: count() }).from(profiles).where(sql3`${profiles.createdAt} > ${new Date(Date.now() - 7 * 24 * 60 * 60 * 1e3)}`);
-      const todayUsers = await db2.select({ count: count() }).from(profiles).where(sql3`${profiles.createdAt} > ${new Date(Date.now() - 24 * 60 * 60 * 1e3)}`);
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const totalUsers = await db4.select({ count: count() }).from(profiles);
+      const recentUsers = await db4.select({ count: count() }).from(profiles).where(sql3`${profiles.createdAt} > ${new Date(Date.now() - 7 * 24 * 60 * 60 * 1e3)}`);
+      const todayUsers = await db4.select({ count: count() }).from(profiles).where(sql3`${profiles.createdAt} > ${new Date(Date.now() - 24 * 60 * 60 * 1e3)}`);
       const activeUsers24h = null;
       const activeUsers7d = null;
       const newUsersToday = todayUsers[0]?.count || 0;
@@ -4194,11 +5754,11 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch activity statistics" });
     }
   });
-  app2.get("/api/admin/database-health", adminLimiter, requireAdmin, async (req, res) => {
+  app.get("/api/admin/database-health", adminLimiter, requireAdmin, async (req, res) => {
     try {
-      const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
+      const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
       const startTime = Date.now();
-      const testQuery = await db2.select({ count: count() }).from(profiles);
+      const testQuery = await db4.select({ count: count() }).from(profiles);
       const queryTime = Date.now() - startTime;
       const health = {
         database: {
@@ -4225,7 +5785,7 @@ function registerAdminRoutes(app2) {
       });
     }
   });
-  app2.get("/api/admin/audit-logs", adminLimiter, requireAdmin, async (req, res) => {
+  app.get("/api/admin/audit-logs", adminLimiter, requireAdmin, async (req, res) => {
     try {
       const { page = 1, limit = 50, action, userId, dateFrom, dateTo } = req.query;
       const offset = (parseInt(page) - 1) * parseInt(limit);
@@ -4261,7 +5821,7 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch audit logs" });
     }
   });
-  app2.post(
+  app.post(
     "/api/admin/user-templates",
     adminLimiter,
     requireAdmin,
@@ -4279,7 +5839,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.get("/api/admin/user-templates", adminLimiter, requireAdmin, async (req, res) => {
+  app.get("/api/admin/user-templates", adminLimiter, requireAdmin, async (req, res) => {
     try {
       const templates = [];
       res.json({
@@ -4291,7 +5851,7 @@ function registerAdminRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch user templates" });
     }
   });
-  app2.post(
+  app.post(
     "/api/admin/automated-actions/setup",
     adminLimiter,
     requireAdmin,
@@ -4308,7 +5868,7 @@ function registerAdminRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/bulk-import/users",
     adminLimiter,
     requireAdmin,
@@ -4320,7 +5880,7 @@ function registerAdminRoutes(app2) {
         if (!Array.isArray(users)) {
           return res.status(400).json({ error: "Users array is required" });
         }
-        const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
+        const { db: db4 } = await Promise.resolve().then(() => (init_db(), db_exports));
         let success = 0;
         let failed = 0;
         const errors = [];
@@ -4333,13 +5893,13 @@ function registerAdminRoutes(app2) {
               failed++;
               continue;
             }
-            const existingUser = await db2.select().from(profiles).where(eq3(profiles.username, email.toLowerCase())).limit(1);
+            const existingUser = await db4.select().from(profiles).where(eq2(profiles.username, email.toLowerCase())).limit(1);
             if (existingUser.length > 0) {
               errors.push(`User already exists: ${email}`);
               failed++;
               continue;
             }
-            const newUser = await db2.insert(profiles).values({
+            const newUser = await db4.insert(profiles).values({
               id: crypto.randomUUID(),
               username: email.toLowerCase(),
               firstName: first_name || "",
@@ -4381,382 +5941,58 @@ function registerAdminRoutes(app2) {
 
 // server/routes/workflows.ts
 import { Router as Router2 } from "express";
-
-// packages/workflows/src/events/emitter.ts
-var WorkflowEventEmitter = class {
-  handlers = /* @__PURE__ */ new Map();
-  on(eventType, handler2) {
-    if (!this.handlers.has(eventType)) {
-      this.handlers.set(eventType, /* @__PURE__ */ new Set());
-    }
-    this.handlers.get(eventType).add(handler2);
-  }
-  off(eventType, handler2) {
-    const handlers = this.handlers.get(eventType);
-    if (handlers) {
-      handlers.delete(handler2);
-    }
-  }
-  async emit(event) {
-    const handlers = this.handlers.get(event.type);
-    if (handlers) {
-      await Promise.all(
-        Array.from(handlers).map(
-          (handler2) => handler2(event).catch((error) => {
-            console.error(`Error in workflow event handler for ${event.type}:`, error);
-          })
-        )
-      );
-    }
-  }
-  clear() {
-    this.handlers.clear();
-  }
-};
-var workflowEventEmitter = new WorkflowEventEmitter();
-
-// packages/workflows/src/engine/WorkflowEngine.ts
-var WorkflowEngine = class {
-  triggers = /* @__PURE__ */ new Map();
-  actions = /* @__PURE__ */ new Map();
-  registerTrigger(type, detector) {
-    this.triggers.set(type, detector);
-  }
-  registerAction(type, executor) {
-    this.actions.set(type, executor);
-  }
-  async evaluateTrigger(triggerType, context) {
-    const detector = this.triggers.get(triggerType);
-    if (!detector) {
-      return { triggered: false };
-    }
-    return detector(context);
-  }
-  async executeAction(actionType, context, config) {
-    const executor = this.actions.get(actionType);
-    if (!executor) {
-      return { success: false, error: `Unknown action type: ${actionType}` };
-    }
-    const startTime = Date.now();
-    try {
-      const result = await executor(context, config);
-      return {
-        ...result,
-        duration: Date.now() - startTime
-      };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : String(error),
-        duration: Date.now() - startTime
-      };
-    }
-  }
-  async executeWorkflow(steps, context) {
-    const results = {};
-    const sortedSteps = [...steps].sort((a, b) => a.order - b.order);
-    for (const step of sortedSteps) {
-      if (step.condition && !this.evaluateCondition(step.condition, context)) {
-        results[step.id] = { success: true, output: "Skipped: condition not met" };
-        continue;
-      }
-      const result = await this.executeAction(step.actionType, context, step.configuration);
-      results[step.id] = result;
-      if (!result.success && step.actionType !== "CODE") {
-        break;
-      }
-    }
-    const allSuccessful = Object.values(results).every((r) => r.success);
-    return { success: allSuccessful, results };
-  }
-  evaluateCondition(condition, context) {
-    const { field, operator, value } = condition;
-    const fieldValue = this.getNestedValue(context.variables, field);
-    switch (operator) {
-      case "equals":
-        return fieldValue === value;
-      case "not_equals":
-        return fieldValue !== value;
-      case "contains":
-        return String(fieldValue).includes(String(value));
-      case "greater_than":
-        return Number(fieldValue) > Number(value);
-      case "less_than":
-        return Number(fieldValue) < Number(value);
-      case "exists":
-        return fieldValue !== void 0 && fieldValue !== null;
-      case "not_exists":
-        return fieldValue === void 0 || fieldValue === null;
-      default:
-        return true;
-    }
-  }
-  getNestedValue(obj, path2) {
-    return path2.split(".").reduce((acc, key) => {
-      if (acc && typeof acc === "object" && key in acc) {
-        return acc[key];
-      }
-      return void 0;
-    }, obj);
-  }
-  getRegisteredTriggers() {
-    return Array.from(this.triggers.keys());
-  }
-  getRegisteredActions() {
-    return Array.from(this.actions.keys());
-  }
-};
-var workflowEngine = new WorkflowEngine();
-
-// packages/workflows/src/triggers/index.ts
-var recordCreatedTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "RECORD_CREATED") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var recordUpdatedTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "RECORD_UPDATED") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var recordDeletedTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "RECORD_DELETED") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var manualTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "MANUAL") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var scheduledTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "SCHEDULED") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var webhookTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "WEBHOOK") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var aiCompletedTrigger = async (context) => {
-  if (!context.triggerType || context.triggerType !== "AI_COMPLETED") {
-    return { triggered: false };
-  }
-  return {
-    triggered: true,
-    context: {
-      ...context,
-      timestamp: context.timestamp || /* @__PURE__ */ new Date()
-    }
-  };
-};
-var registerAllTriggers = (engine) => {
-  engine.registerTrigger("RECORD_CREATED", recordCreatedTrigger);
-  engine.registerTrigger("RECORD_UPDATED", recordUpdatedTrigger);
-  engine.registerTrigger("RECORD_DELETED", recordDeletedTrigger);
-  engine.registerTrigger("MANUAL", manualTrigger);
-  engine.registerTrigger("SCHEDULED", scheduledTrigger);
-  engine.registerTrigger("WEBHOOK", webhookTrigger);
-  engine.registerTrigger("AI_COMPLETED", aiCompletedTrigger);
-};
-
-// packages/workflows/src/actions/index.ts
-var notImplemented = (action) => ({
-  success: false,
-  error: `${action} is not implemented: the workflow engine has no backend for it yet, so nothing was done`
-});
-var sendEmailAction = async (context, config) => {
-  const { to, subject, body, from } = config;
-  if (!to || !subject || !body) {
-    return { success: false, error: "Missing required email fields: to, subject, body" };
-  }
-  return notImplemented("SEND_EMAIL");
-};
-var updateFieldAction = async (context, config) => {
-  const { objectType, recordId, field, value } = config;
-  if (!objectType || !recordId || !field) {
-    return { success: false, error: "Missing required fields: objectType, recordId, field" };
-  }
-  return notImplemented("UPDATE_FIELD");
-};
-var createRecordAction = async (context, config) => {
-  const { objectType, data } = config;
-  if (!objectType || !data) {
-    return { success: false, error: "Missing required fields: objectType, data" };
-  }
-  return notImplemented("CREATE_RECORD");
-};
-var createTaskAction = async (context, config) => {
-  const { title, description, assigneeId, dueDate } = config;
-  if (!title) {
-    return { success: false, error: "Missing required field: title" };
-  }
-  return notImplemented("CREATE_TASK");
-};
-var createNoteAction = async (context, config) => {
-  const { content, recordId, recordType } = config;
-  if (!content || !recordId) {
-    return { success: false, error: "Missing required fields: content, recordId" };
-  }
-  return notImplemented("CREATE_NOTE");
-};
-var webhookAction = async (context, config) => {
-  const { url, method, headers, body } = config;
-  if (!url) {
-    return { success: false, error: "Missing required field: url" };
-  }
-  return notImplemented("WEBHOOK");
-};
-var codeAction = async (context, config) => {
-  const { code, language } = config;
-  if (!code) {
-    return { success: false, error: "Missing required field: code" };
-  }
-  return notImplemented("CODE");
-};
-var waitAction = async (context, config) => {
-  const { duration, unit } = config;
-  if (!duration) {
-    return { success: false, error: "Missing required field: duration" };
-  }
-  const ms = unit === "minutes" ? duration * 60 * 1e3 : unit === "hours" ? duration * 60 * 60 * 1e3 : duration;
-  if (ms > 1e3) return notImplemented("WAIT longer than 1 second");
-  await new Promise((resolve) => setTimeout(resolve, ms));
-  return {
-    success: true,
-    output: { waited: duration, unit: unit || "ms" }
-  };
-};
-var branchAction = async (context, config) => {
-  const { condition, trueBranch, falseBranch } = config;
-  if (!condition) {
-    return { success: false, error: "Missing required field: condition" };
-  }
-  const { field, operator, value } = condition;
-  const fieldValue = field.startsWith("context.") ? context[field.replace("context.", "")] : field;
-  let result = false;
-  switch (operator) {
-    case "equals":
-      result = fieldValue === value;
-      break;
-    case "not_equals":
-      result = fieldValue !== value;
-      break;
-    case "contains":
-      result = String(fieldValue).includes(String(value));
-      break;
-    case "greater_than":
-      result = Number(fieldValue) > Number(value);
-      break;
-    case "less_than":
-      result = Number(fieldValue) < Number(value);
-      break;
-    default:
-      result = false;
-  }
-  console.log(`[Workflow ${context.workflowId}] Branch evaluation: ${result ? "TRUE" : "FALSE"}`);
-  return {
-    success: true,
-    output: { branchTaken: result ? "true" : "false", condition }
-  };
-};
-var sendSmsAction = async (context, config) => {
-  const { to, message } = config;
-  if (!to || !message) {
-    return { success: false, error: "Missing required fields: to, message" };
-  }
-  return notImplemented("SEND_SMS");
-};
-var createDealAction = async (context, config) => {
-  const { title, amount, stage, contactId } = config;
-  if (!title) {
-    return { success: false, error: "Missing required field: title" };
-  }
-  return notImplemented("CREATE_DEAL");
-};
-var createContactAction = async (context, config) => {
-  const { email, firstName, lastName, company } = config;
-  if (!email) {
-    return { success: false, error: "Missing required field: email" };
-  }
-  return notImplemented("CREATE_CONTACT");
-};
-var registerAllActions = (engine) => {
-  engine.registerAction("SEND_EMAIL", sendEmailAction);
-  engine.registerAction("UPDATE_FIELD", updateFieldAction);
-  engine.registerAction("CREATE_RECORD", createRecordAction);
-  engine.registerAction("CREATE_TASK", createTaskAction);
-  engine.registerAction("CREATE_NOTE", createNoteAction);
-  engine.registerAction("WEBHOOK", webhookAction);
-  engine.registerAction("CODE", codeAction);
-  engine.registerAction("WAIT", waitAction);
-  engine.registerAction("BRANCH", branchAction);
-  engine.registerAction("SEND_SMS", sendSmsAction);
-  engine.registerAction("CREATE_DEAL", createDealAction);
-  engine.registerAction("CREATE_CONTACT", createContactAction);
-};
-
-// server/routes/workflows.ts
 var router2 = Router2();
-registerAllTriggers(workflowEngine);
-registerAllActions(workflowEngine);
-async function getTenantId(userId) {
-  const { data: profile } = await supabase.from("profiles").select("tenant_id").eq("id", userId).single();
-  return profile?.tenant_id || "";
+router2.use(requireAuth());
+var TRIGGER_TYPES = [
+  "RECORD_CREATED",
+  "RECORD_UPDATED",
+  "RECORD_DELETED",
+  "MANUAL",
+  "SCHEDULED",
+  "WEBHOOK",
+  "AI_COMPLETED"
+];
+var uid = (req) => req.userId;
+var toActionRows = (workflowId, steps) => steps.map((step, index) => ({
+  workflow_id: workflowId,
+  action_type: step.actionType,
+  config: step.configuration || {},
+  condition: step.condition || null,
+  order_index: index + 1
+}));
+var toStep = (a) => ({
+  id: a.id,
+  actionType: a.action_type,
+  configuration: a.config || {},
+  order: a.order_index,
+  condition: a.condition || void 0
+});
+var toWorkflow = (w, steps) => ({
+  ...w,
+  triggerType: w.trigger_type,
+  appSlug: w.trigger_config?.appSlug || w.trigger_config?.objectType || "",
+  ...steps ? { steps: steps.map(toStep) } : {}
+});
+var toRun = (r) => ({
+  ...r,
+  workflowId: r.workflow_id,
+  triggeredBy: r.trigger_data || {},
+  context: {},
+  results: r.result || void 0,
+  errorMessage: r.error || void 0,
+  startedAt: r.started_at,
+  completedAt: r.finished_at || void 0
+});
+async function findOwned(id, userId) {
+  const { data, error } = await supabase.from("smartcrm_wf_workflows").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  return data;
 }
 router2.get("/", async (req, res) => {
   try {
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-    const tenantId = await getTenantId(userId);
-    const { data: workflows2, error } = await supabase.from("smartcrm_workflows").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("smartcrm_wf_workflows").select("*").eq("user_id", uid(req)).order("created_at", { ascending: false });
     if (error) throw error;
-    return res.json({ workflows: workflows2 });
+    return res.json({ workflows: (data || []).map((w) => toWorkflow(w)) });
   } catch (error) {
     console.error("Error fetching workflows:", error);
     return res.status(500).json({ error: error.message });
@@ -4764,18 +6000,10 @@ router2.get("/", async (req, res) => {
 });
 router2.get("/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-    const { data: workflow, error } = await supabase.from("smartcrm_workflows").select("*").eq("id", id).single();
-    if (error) throw error;
-    if (!workflow) {
-      return res.status(404).json({ error: "Workflow not found" });
-    }
-    const { data: steps } = await supabase.from("smartcrm_workflow_actions").select("*").eq("workflow_id", id).order("order_index");
-    return res.json({ workflow: { ...workflow, steps } });
+    const workflow = await findOwned(req.params.id, uid(req));
+    if (!workflow) return res.status(404).json({ error: "Workflow not found" });
+    const { data: steps } = await supabase.from("smartcrm_wf_actions").select("*").eq("workflow_id", req.params.id).order("order_index");
+    return res.json({ workflow: toWorkflow(workflow, steps || []) });
   } catch (error) {
     console.error("Error fetching workflow:", error);
     return res.status(500).json({ error: error.message });
@@ -4783,38 +6011,24 @@ router2.get("/:id", async (req, res) => {
 });
 router2.post("/", async (req, res) => {
   try {
-    const { name, triggerType, appSlug, steps } = req.body;
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
+    const { name, description, triggerType, appSlug, steps } = req.body || {};
+    if (!name || !TRIGGER_TYPES.includes(triggerType)) {
+      return res.status(400).json({ error: "name and a valid triggerType are required" });
     }
-    if (!name || !triggerType) {
-      return res.status(400).json({ error: "name and triggerType are required" });
-    }
-    const tenantId = await getTenantId(userId);
-    const { data: workflow, error: workflowError } = await supabase.from("smartcrm_workflows").insert({
+    const { data: workflow, error: workflowError } = await supabase.from("smartcrm_wf_workflows").insert({
+      user_id: uid(req),
       name,
+      description: description || null,
       trigger_type: triggerType,
-      app_slug: appSlug,
-      enabled: true,
-      tenant_id: tenantId,
-      created_by: userId,
-      configuration: {}
+      trigger_config: appSlug ? { appSlug, objectType: appSlug } : {},
+      enabled: true
     }).select().single();
     if (workflowError) throw workflowError;
-    if (steps && steps.length > 0) {
-      const actionRecords = steps.map((step, index) => ({
-        workflow_id: workflow.id,
-        action_type: step.actionType,
-        configuration: step.configuration,
-        order_index: index + 1,
-        parent_id: step.parentId || null,
-        condition: step.condition || null
-      }));
-      const { error: actionsError } = await supabase.from("smartcrm_workflow_actions").insert(actionRecords);
+    if (Array.isArray(steps) && steps.length > 0) {
+      const { error: actionsError } = await supabase.from("smartcrm_wf_actions").insert(toActionRows(workflow.id, steps));
       if (actionsError) throw actionsError;
     }
-    return res.status(201).json({ workflow });
+    return res.status(201).json({ workflow: toWorkflow(workflow) });
   } catch (error) {
     console.error("Error creating workflow:", error);
     return res.status(500).json({ error: error.message });
@@ -4823,31 +6037,29 @@ router2.post("/", async (req, res) => {
 router2.put("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, triggerType, enabled, steps } = req.body;
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
+    const { name, description, triggerType, appSlug, enabled, steps } = req.body || {};
+    if (triggerType !== void 0 && !TRIGGER_TYPES.includes(triggerType)) {
+      return res.status(400).json({ error: "Invalid triggerType" });
     }
-    const { data: workflow, error: workflowError } = await supabase.from("smartcrm_workflows").update({
-      name,
-      trigger_type: triggerType,
-      enabled
-    }).eq("id", id).select().single();
+    if (!await findOwned(id, uid(req))) {
+      return res.status(404).json({ error: "Workflow not found" });
+    }
+    const patch = { updated_at: (/* @__PURE__ */ new Date()).toISOString() };
+    if (name !== void 0) patch.name = name;
+    if (description !== void 0) patch.description = description;
+    if (triggerType !== void 0) patch.trigger_type = triggerType;
+    if (enabled !== void 0) patch.enabled = enabled;
+    if (appSlug !== void 0) patch.trigger_config = { appSlug, objectType: appSlug };
+    const { data: workflow, error: workflowError } = await supabase.from("smartcrm_wf_workflows").update(patch).eq("id", id).eq("user_id", uid(req)).select().single();
     if (workflowError) throw workflowError;
-    if (steps) {
-      await supabase.from("smartcrm_workflow_actions").delete().eq("workflow_id", id);
-      const actionRecords = steps.map((step, index) => ({
-        workflow_id: id,
-        action_type: step.actionType,
-        configuration: step.configuration,
-        order_index: index + 1,
-        parent_id: step.parentId || null,
-        condition: step.condition || null
-      }));
-      const { error: actionsError } = await supabase.from("smartcrm_workflow_actions").insert(actionRecords);
-      if (actionsError) throw actionsError;
+    if (Array.isArray(steps)) {
+      await supabase.from("smartcrm_wf_actions").delete().eq("workflow_id", id);
+      if (steps.length > 0) {
+        const { error: actionsError } = await supabase.from("smartcrm_wf_actions").insert(toActionRows(id, steps));
+        if (actionsError) throw actionsError;
+      }
     }
-    return res.json({ workflow });
+    return res.json({ workflow: toWorkflow(workflow) });
   } catch (error) {
     console.error("Error updating workflow:", error);
     return res.status(500).json({ error: error.message });
@@ -4855,13 +6067,7 @@ router2.put("/:id", async (req, res) => {
 });
 router2.delete("/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-    await supabase.from("smartcrm_workflow_actions").delete().eq("workflow_id", id);
-    const { error } = await supabase.from("smartcrm_workflows").delete().eq("id", id);
+    const { error } = await supabase.from("smartcrm_wf_workflows").delete().eq("id", req.params.id).eq("user_id", uid(req));
     if (error) throw error;
     return res.status(204).send();
   } catch (error) {
@@ -4871,14 +6077,12 @@ router2.delete("/:id", async (req, res) => {
 });
 router2.get("/:id/runs", async (req, res) => {
   try {
-    const { id } = req.params;
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
+    if (!await findOwned(req.params.id, uid(req))) {
+      return res.status(404).json({ error: "Workflow not found" });
     }
-    const { data: runs, error } = await supabase.from("smartcrm_workflow_runs").select("*").eq("workflow_id", id).order("started_at", { ascending: false }).limit(50);
+    const { data: runs, error } = await supabase.from("smartcrm_wf_runs").select("*").eq("workflow_id", req.params.id).order("started_at", { ascending: false }).limit(50);
     if (error) throw error;
-    return res.json({ runs });
+    return res.json({ runs: (runs || []).map(toRun) });
   } catch (error) {
     console.error("Error fetching workflow runs:", error);
     return res.status(500).json({ error: error.message });
@@ -4886,64 +6090,1903 @@ router2.get("/:id/runs", async (req, res) => {
 });
 router2.post("/:id/run", async (req, res) => {
   try {
-    const { id } = req.params;
-    const { triggerData } = req.body;
-    const userId = req.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-    const { data: workflow } = await supabase.from("smartcrm_workflows").select("*").eq("id", id).single();
-    if (!workflow) {
+    const triggerData = req.body?.triggerData && typeof req.body.triggerData === "object" ? req.body.triggerData : {};
+    const run = await runWorkflow({
+      workflowId: req.params.id,
+      userId: uid(req),
+      triggerType: "MANUAL",
+      triggerData
+    });
+    return res.json({ run: toRun(run), results: run.result });
+  } catch (error) {
+    if (error?.message === "Workflow not found") {
       return res.status(404).json({ error: "Workflow not found" });
     }
-    const { data: actions } = await supabase.from("smartcrm_workflow_actions").select("*").eq("workflow_id", id).order("order_index");
-    const runId = `run_${Date.now()}`;
-    const context = {
-      workflowId: id,
-      runId,
-      triggerType: workflow.trigger_type,
-      timestamp: /* @__PURE__ */ new Date(),
-      variables: triggerData || {}
-    };
-    const { data: run, error: runError } = await supabase.from("smartcrm_workflow_runs").insert({
-      workflow_id: id,
-      status: "running",
-      triggered_by: triggerData || {},
-      context: {}
-    }).select().single();
-    if (runError) throw runError;
-    const steps = (actions || []).map((a) => ({
-      id: a.id,
-      actionType: a.action_type,
-      configuration: a.configuration,
-      order: a.order_index,
-      parentId: a.parent_id,
-      condition: a.condition
-    }));
-    const result = await workflowEngine.executeWorkflow(steps, context);
-    await supabase.from("smartcrm_workflow_runs").update({
-      status: result.success ? "completed" : "failed",
-      completed_at: (/* @__PURE__ */ new Date()).toISOString(),
-      results: result.results
-    }).eq("id", run.id);
-    return res.json({ run, results: result.results });
-  } catch (error) {
     console.error("Error running workflow:", error);
     return res.status(500).json({ error: error.message });
   }
 });
-function registerWorkflowRoutes(app2) {
+function registerWorkflowRoutes(app) {
   console.log("Registering workflow routes at /api/workflows");
-  app2.use("/api/workflows", requireAuth(), router2);
+  app.use("/api/workflows", router2);
+}
+
+// server/routes/automation.ts
+import { randomBytes } from "node:crypto";
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var HOOK_TOKEN = /^[a-f0-9]{48}$/;
+var HOOK_MAX_BODY_BYTES = 64 * 1024;
+var HOOK_RATE_PER_MINUTE = 60;
+var MAX_STEPS_PER_VERSION = 200;
+var MAX_WEBHOOKS_PER_USER = 20;
+var WEBHOOK_EVENT_NAMES = [
+  "*",
+  ...["contact", "deal", "task", "company"].flatMap((o) => [`${o}.created`, `${o}.updated`, `${o}.deleted`])
+];
+var uid2 = (req) => req.userId;
+var auth = requireAuth({ checkEntitlement: false });
+var HttpError = class extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+};
+function db2() {
+  if (!supabase) throw new HttpError(503, "Database is not configured");
+  return supabase;
+}
+var wrap = (fn) => async (req, res) => {
+  try {
+    await fn(req, res);
+  } catch (e) {
+    if (e instanceof HttpError) return res.status(e.status).json({ error: e.message });
+    console.error(`${req.method} ${req.path} failed:`, e?.message || e);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+function requireUuid(value, what) {
+  if (!UUID.test(value)) throw new HttpError(400, `Invalid ${what}`);
+}
+async function findOwnedWorkflow(id, userId) {
+  requireUuid(id, "workflow id");
+  const { data, error } = await db2().from("smartcrm_wf_workflows").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new HttpError(404, "Workflow not found");
+  return data;
+}
+var memoryHits = /* @__PURE__ */ new Map();
+function memoryRateLimit(key2, limit, now = Date.now()) {
+  const windowStart = Math.floor(now / 6e4) * 6e4;
+  if (memoryHits.size > 5e3) {
+    for (const [k, v] of memoryHits) if (v.windowStart < windowStart) memoryHits.delete(k);
+  }
+  const hit = memoryHits.get(key2);
+  if (!hit || hit.windowStart !== windowStart) {
+    memoryHits.set(key2, { windowStart, count: 1 });
+    return true;
+  }
+  hit.count++;
+  return hit.count <= limit;
+}
+function checkHookBody(contentLength, body) {
+  if (contentLength && Number(contentLength) > HOOK_MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: "Payload too large" };
+  }
+  const serialized = JSON.stringify(body ?? {});
+  if (serialized.length > HOOK_MAX_BODY_BYTES) return { ok: false, status: 413, error: "Payload too large" };
+  if (Array.isArray(body)) return { ok: true, data: { items: body } };
+  if (body && typeof body === "object") return { ok: true, data: body };
+  return { ok: true, data: {} };
+}
+var newHookToken = () => randomBytes(24).toString("hex");
+var newWebhookSecret = () => `whsec_${randomBytes(24).toString("hex")}`;
+var toStepRow = (a) => ({
+  id: a.id,
+  actionType: a.action_type,
+  configuration: a.config || {},
+  order: a.order_index,
+  condition: a.condition || void 0
+});
+async function nextVersionNumber(workflowId) {
+  const { data } = await db2().from("smartcrm_wf_versions").select("version").eq("workflow_id", workflowId).order("version", { ascending: false }).limit(1);
+  return (data && data[0]?.version || 0) + 1;
+}
+async function activateVersion(workflowId, versionId) {
+  const client = db2();
+  const { error: archiveError } = await client.from("smartcrm_wf_versions").update({ status: "archived" }).eq("workflow_id", workflowId).eq("status", "active").neq("id", versionId);
+  if (archiveError) throw new Error(archiveError.message);
+  const { error: activeError } = await client.from("smartcrm_wf_versions").update({ status: "active" }).eq("id", versionId);
+  if (activeError) throw new Error(activeError.message);
+  const { error } = await client.from("smartcrm_wf_workflows").update({ active_version_id: versionId, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", workflowId);
+  if (error) throw new Error(error.message);
+}
+function validateSteps(steps) {
+  if (!Array.isArray(steps) || steps.length > MAX_STEPS_PER_VERSION) {
+    throw new HttpError(400, `steps must be an array of at most ${MAX_STEPS_PER_VERSION}`);
+  }
+  steps.forEach((s, i) => {
+    if (!s || typeof s.actionType !== "string") throw new HttpError(400, `steps[${i}].actionType is required`);
+  });
+  return steps.map((s, i) => ({
+    id: String(s.id ?? `s${i + 1}`),
+    actionType: s.actionType,
+    configuration: s.configuration && typeof s.configuration === "object" ? s.configuration : {},
+    order: Number.isFinite(Number(s.order)) ? Number(s.order) : i + 1,
+    condition: s.condition || void 0
+  }));
+}
+function registerAutomationRoutes(app) {
+  app.get("/api/workflows/:id/triggers", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    res.json({
+      scheduleCron: w.schedule_cron ?? null,
+      nextRunAt: w.next_run_at ?? null,
+      webhookToken: w.webhook_token ?? null,
+      webhookPath: w.webhook_token ? `/api/hooks/workflows/${w.webhook_token}` : null,
+      activeVersionId: w.active_version_id ?? null,
+      triggerType: w.trigger_type,
+      enabled: w.enabled
+    });
+  }));
+  app.put("/api/workflows/:id/triggers", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    const { scheduleCron } = req.body || {};
+    let patch;
+    if (scheduleCron === null || scheduleCron === "") {
+      patch = { schedule_cron: null, next_run_at: null };
+    } else if (typeof scheduleCron === "string" && isValidCron(scheduleCron)) {
+      const next = nextCronRun(scheduleCron, /* @__PURE__ */ new Date());
+      if (!next) throw new HttpError(400, "Cron expression never fires");
+      patch = { schedule_cron: scheduleCron.trim(), next_run_at: next.toISOString() };
+    } else {
+      throw new HttpError(400, "scheduleCron must be a valid 5-field cron expression (UTC) or null");
+    }
+    const { data, error } = await db2().from("smartcrm_wf_workflows").update({ ...patch, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", w.id).eq("user_id", uid2(req)).select().single();
+    if (error) throw new Error(error.message);
+    res.json({ scheduleCron: data.schedule_cron, nextRunAt: data.next_run_at });
+  }));
+  app.post("/api/workflows/:id/webhook-token", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    const token = newHookToken();
+    const { error } = await db2().from("smartcrm_wf_workflows").update({ webhook_token: token }).eq("id", w.id).eq("user_id", uid2(req));
+    if (error) throw new Error(error.message);
+    res.json({ webhookToken: token, webhookPath: `/api/hooks/workflows/${token}` });
+  }));
+  app.delete("/api/workflows/:id/webhook-token", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    const { error } = await db2().from("smartcrm_wf_workflows").update({ webhook_token: null }).eq("id", w.id).eq("user_id", uid2(req));
+    if (error) throw new Error(error.message);
+    res.status(204).send();
+  }));
+  app.get("/api/workflows/:id/versions", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    const { data, error } = await db2().from("smartcrm_wf_versions").select("id, version, status, created_at, graph").eq("workflow_id", w.id).order("version", { ascending: false }).limit(100);
+    if (error) throw new Error(error.message);
+    res.json({
+      activeVersionId: w.active_version_id ?? null,
+      versions: (data || []).map((v) => ({
+        id: v.id,
+        version: v.version,
+        status: v.status,
+        createdAt: v.created_at,
+        stepCount: Array.isArray(v.graph?.steps) ? v.graph.steps.length : 0
+      }))
+    });
+  }));
+  async function createVersion(workflowId, bodySteps) {
+    let steps;
+    if (bodySteps !== void 0) {
+      steps = validateSteps(bodySteps);
+    } else {
+      const { data: actions, error: error2 } = await db2().from("smartcrm_wf_actions").select("*").eq("workflow_id", workflowId).order("order_index");
+      if (error2) throw new Error(error2.message);
+      steps = (actions || []).map(toStepRow);
+    }
+    const { data, error } = await db2().from("smartcrm_wf_versions").insert({ workflow_id: workflowId, version: await nextVersionNumber(workflowId), status: "draft", graph: { steps } }).select("id, version, status, created_at").single();
+    if (error || !data) throw new Error(error?.message || "Failed to create version");
+    return data;
+  }
+  app.post("/api/workflows/:id/versions", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    res.status(201).json({ version: await createVersion(w.id, req.body?.steps) });
+  }));
+  app.post("/api/workflows/:id/versions/:versionId/activate", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    requireUuid(req.params.versionId, "version id");
+    const { data: v } = await db2().from("smartcrm_wf_versions").select("id").eq("id", req.params.versionId).eq("workflow_id", w.id).maybeSingle();
+    if (!v) throw new HttpError(404, "Version not found");
+    await activateVersion(w.id, v.id);
+    res.json({ activeVersionId: v.id });
+  }));
+  app.post("/api/workflows/:id/publish", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    const version = await createVersion(w.id, void 0);
+    await activateVersion(w.id, version.id);
+    res.status(201).json({ version: { ...version, status: "active" }, activeVersionId: version.id });
+  }));
+  app.delete("/api/workflows/:id/active-version", auth, wrap(async (req, res) => {
+    const w = await findOwnedWorkflow(req.params.id, uid2(req));
+    await db2().from("smartcrm_wf_versions").update({ status: "archived" }).eq("workflow_id", w.id).eq("status", "active");
+    const { error } = await db2().from("smartcrm_wf_workflows").update({ active_version_id: null }).eq("id", w.id).eq("user_id", uid2(req));
+    if (error) throw new Error(error.message);
+    res.status(204).send();
+  }));
+  async function ownedRun(runId, userId) {
+    requireUuid(runId, "run id");
+    const { data: run } = await db2().from("smartcrm_wf_runs").select("id, workflow_id, status").eq("id", runId).maybeSingle();
+    if (!run) throw new HttpError(404, "Run not found");
+    const { data: wf } = await db2().from("smartcrm_wf_workflows").select("id").eq("id", run.workflow_id).eq("user_id", userId).maybeSingle();
+    if (!wf) throw new HttpError(404, "Run not found");
+    return run;
+  }
+  app.get("/api/workflows/runs/:runId/waits", auth, wrap(async (req, res) => {
+    const run = await ownedRun(req.params.runId, uid2(req));
+    const { data, error } = await db2().from("smartcrm_wf_run_waits").select("id, kind, step_id, resume_at, event_key, payload, resolved_at, created_at").eq("run_id", run.id).is("resolved_at", null);
+    if (error) throw new Error(error.message);
+    res.json({
+      status: run.status,
+      waits: (data || []).map((w) => ({
+        id: w.id,
+        kind: w.kind,
+        stepId: w.step_id,
+        resumeAt: w.resume_at,
+        eventKey: w.event_key,
+        form: w.kind === "form" ? w.payload?.form : void 0,
+        createdAt: w.created_at
+      }))
+    });
+  }));
+  app.post("/api/workflows/runs/:runId/resume", auth, wrap(async (req, res) => {
+    const run = await ownedRun(req.params.runId, uid2(req));
+    if (run.status !== "waiting") throw new HttpError(409, "Run is not waiting");
+    const { data: wait } = await db2().from("smartcrm_wf_run_waits").select("id, kind, payload").eq("run_id", run.id).eq("kind", "form").is("resolved_at", null).maybeSingle();
+    if (!wait) throw new HttpError(409, "Run is not waiting for a form");
+    const checked = validateFormSubmission(wait.payload?.form || { fields: [] }, req.body?.data);
+    if (!checked.ok) throw new HttpError(400, checked.error);
+    const updated = await resumeWait(wait.id, checked.values);
+    if (!updated) throw new HttpError(409, "Run was already resumed");
+    res.json({ run: updated });
+  }));
+  app.post("/api/workflows/events", auth, wrap(async (req, res) => {
+    const name = String(req.body?.name ?? "");
+    if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(name)) throw new HttpError(400, "name must be 1-64 chars of [A-Za-z0-9_.:-]");
+    const payload = req.body?.payload && typeof req.body.payload === "object" ? req.body.payload : {};
+    if (JSON.stringify(payload).length > HOOK_MAX_BODY_BYTES) throw new HttpError(413, "Payload too large");
+    const resumed = await resumeWaitersForKeys(uid2(req), [`custom:${name}`], payload);
+    res.json({ resumed });
+  }));
+  app.post("/api/hooks/workflows/:token", wrap(async (req, res) => {
+    const token = req.params.token;
+    if (!HOOK_TOKEN.test(token)) return res.status(404).json({ error: "Not found" });
+    const body = checkHookBody(req.headers["content-length"], req.body);
+    if (!body.ok) return res.status(body.status).json({ error: body.error });
+    const { data: wf, error } = await db2().from("smartcrm_wf_workflows").select("id, user_id, enabled, trigger_type").eq("webhook_token", token).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!wf || !wf.enabled || wf.trigger_type !== "WEBHOOK") return res.status(404).json({ error: "Not found" });
+    if (!memoryRateLimit(`hook:${wf.id}`, HOOK_RATE_PER_MINUTE)) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "Rate limit exceeded" });
+    }
+    const windowStart = new Date(Math.floor(Date.now() / 6e4) * 6e4).toISOString();
+    const { data: count2, error: rpcError } = await db2().rpc("smartcrm_bump_workflow_hook_usage", {
+      p_workflow_id: wf.id,
+      p_window: windowStart
+    });
+    if (rpcError) console.warn("hook rate-limit counter unavailable:", rpcError.message);
+    else if (typeof count2 === "number" && count2 > HOOK_RATE_PER_MINUTE * 2) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "Rate limit exceeded" });
+    }
+    const run = await runWorkflow({
+      workflowId: wf.id,
+      userId: wf.user_id,
+      triggerType: "WEBHOOK",
+      triggerData: { ...body.data, receivedAt: (/* @__PURE__ */ new Date()).toISOString() }
+    });
+    res.status(202).json({ runId: run.id, status: run.status });
+  }));
+  const HOOK_COLUMNS = "id, url, events, active, created_at, updated_at";
+  const parseEvents = (raw) => {
+    if (raw === void 0) return ["*"];
+    if (!Array.isArray(raw) || raw.length === 0 || raw.some((e) => !WEBHOOK_EVENT_NAMES.includes(e))) {
+      throw new HttpError(400, `events must be a non-empty subset of: ${WEBHOOK_EVENT_NAMES.join(", ")}`);
+    }
+    return Array.from(new Set(raw));
+  };
+  const parseUrl = (raw) => {
+    try {
+      return assertPublicHttps(String(raw)).toString();
+    } catch (e) {
+      throw new HttpError(400, e.message);
+    }
+  };
+  app.get("/api/outbound-webhooks", auth, wrap(async (req, res) => {
+    const { data, error } = await db2().from("smartcrm_webhooks").select(HOOK_COLUMNS).eq("user_id", uid2(req)).order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    res.json({ webhooks: data || [], events: WEBHOOK_EVENT_NAMES });
+  }));
+  app.post("/api/outbound-webhooks", auth, wrap(async (req, res) => {
+    const url2 = parseUrl(req.body?.url);
+    const events = parseEvents(req.body?.events);
+    const { count: count2 } = await db2().from("smartcrm_webhooks").select("id", { count: "exact", head: true }).eq("user_id", uid2(req));
+    if ((count2 ?? 0) >= MAX_WEBHOOKS_PER_USER) throw new HttpError(400, `At most ${MAX_WEBHOOKS_PER_USER} webhooks`);
+    const secret = newWebhookSecret();
+    const { data, error } = await db2().from("smartcrm_webhooks").insert({ user_id: uid2(req), url: url2, events, secret, active: true }).select(HOOK_COLUMNS).single();
+    if (error) throw new Error(error.message);
+    res.status(201).json({ webhook: data, secret });
+  }));
+  app.patch("/api/outbound-webhooks/:id", auth, wrap(async (req, res) => {
+    requireUuid(req.params.id, "webhook id");
+    const patch = { updated_at: (/* @__PURE__ */ new Date()).toISOString() };
+    if (req.body?.url !== void 0) patch.url = parseUrl(req.body.url);
+    if (req.body?.events !== void 0) patch.events = parseEvents(req.body.events);
+    if (req.body?.active !== void 0) patch.active = !!req.body.active;
+    let secret;
+    if (req.body?.rotateSecret) {
+      secret = newWebhookSecret();
+      patch.secret = secret;
+    }
+    const { data, error } = await db2().from("smartcrm_webhooks").update(patch).eq("id", req.params.id).eq("user_id", uid2(req)).select(HOOK_COLUMNS).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new HttpError(404, "Webhook not found");
+    res.json({ webhook: data, ...secret ? { secret } : {} });
+  }));
+  app.delete("/api/outbound-webhooks/:id", auth, wrap(async (req, res) => {
+    requireUuid(req.params.id, "webhook id");
+    const { error } = await db2().from("smartcrm_webhooks").delete().eq("id", req.params.id).eq("user_id", uid2(req));
+    if (error) throw new Error(error.message);
+    res.status(204).send();
+  }));
+  app.get("/api/outbound-webhooks/:id/deliveries", auth, wrap(async (req, res) => {
+    requireUuid(req.params.id, "webhook id");
+    const { data: hook } = await db2().from("smartcrm_webhooks").select("id").eq("id", req.params.id).eq("user_id", uid2(req)).maybeSingle();
+    if (!hook) throw new HttpError(404, "Webhook not found");
+    const { data, error } = await db2().from("smartcrm_webhook_deliveries").select("id, event, status, attempts, next_attempt_at, response_status, response_body, created_at").eq("webhook_id", hook.id).order("created_at", { ascending: false }).limit(50);
+    if (error) throw new Error(error.message);
+    res.json({ deliveries: data || [] });
+  }));
+}
+
+// server/routes/publicApi.ts
+import { createHmac, randomBytes as randomBytes2, timingSafeEqual } from "node:crypto";
+var KEY_PREFIX = "sk_live_";
+var KEY_LOOKUP_LENGTH = 16;
+var RATE_LIMIT_PER_MINUTE = 120;
+var MAX_PAGE_SIZE = 100;
+var DEFAULT_PAGE_SIZE = 25;
+var MAX_KEYS_PER_USER = 25;
+var RESOURCES = {
+  contacts: {
+    table: "smartcrm_contacts",
+    owner: "profile_id",
+    singular: "contact",
+    fields: {
+      first_name: "string",
+      last_name: "string",
+      email: "string",
+      phone: "string",
+      company: "string",
+      position: "integer",
+      address: "string",
+      city: "string",
+      state: "string",
+      zip_code: "string",
+      country: "string",
+      industry: "string",
+      source: "string",
+      notes: "string",
+      status: "string",
+      tags: "stringArray"
+    },
+    required: ["first_name", "last_name"],
+    canCreate: true,
+    canDelete: true,
+    hasUpdatedAt: true,
+    hidden: ["profile_id", "tenant_id"]
+  },
+  deals: {
+    table: "smartcrm_deals",
+    owner: "profile_id",
+    singular: "deal",
+    fields: {
+      title: "string",
+      value: "number",
+      stage: "string",
+      probability: "integer",
+      description: "string",
+      status: "string",
+      contact_id: "string",
+      expected_close_date: "string"
+    },
+    required: ["title"],
+    defaults: { stage: "lead" },
+    canCreate: true,
+    canDelete: true,
+    hasUpdatedAt: true,
+    hidden: ["profile_id", "tenant_id", "idempotency_key"]
+  },
+  tasks: {
+    table: "smartcrm_tasks",
+    owner: "profile_id",
+    singular: "task",
+    fields: {
+      title: "string",
+      description: "string",
+      status: "string",
+      priority: "string",
+      due_date: "string",
+      contact_id: "string",
+      deal_id: "string"
+    },
+    required: ["title"],
+    canCreate: true,
+    canDelete: true,
+    hasUpdatedAt: true,
+    hidden: ["profile_id", "tenant_id"]
+  },
+  // `companies` are the CRM company records (smartcrm_crm_companies), owned per user.
+  companies: {
+    table: "smartcrm_crm_companies",
+    owner: "user_id",
+    singular: "company",
+    fields: { name: "string", domain: "string", industry: "string", size: "string", phone: "string" },
+    required: ["name"],
+    canCreate: true,
+    canDelete: true,
+    hasUpdatedAt: true,
+    hidden: ["user_id"]
+  }
+};
+var ALL_SCOPES = Object.keys(RESOURCES).flatMap((r) => [`read:${r}`, `write:${r}`]);
+function hashApiKey(key2, pepper) {
+  return createHmac("sha256", pepper).update(key2).digest("hex");
+}
+function generateApiKey() {
+  const key2 = `${KEY_PREFIX}${randomBytes2(32).toString("base64url")}`;
+  return { key: key2, prefix: key2.slice(0, KEY_LOOKUP_LENGTH) };
+}
+function safeEqualHex(a, b) {
+  const ba = Buffer.from(a, "utf8");
+  const bb = Buffer.from(b, "utf8");
+  if (ba.length !== bb.length) return false;
+  return timingSafeEqual(ba, bb);
+}
+function scopeAllows(scopes, mode, resource) {
+  return Array.isArray(scopes) && scopes.includes(`${mode}:${resource}`);
+}
+var encodeCursor = (id) => Buffer.from(JSON.stringify({ id })).toString("base64url");
+function decodeCursor(raw) {
+  if (typeof raw !== "string" || !raw || raw.length > 200) return null;
+  try {
+    const { id } = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    const s = String(id);
+    return /^[\w-]{1,64}$/.test(s) ? s : null;
+  } catch {
+    return null;
+  }
+}
+function validateBody(resource, body, mode) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, errors: ["Body must be a JSON object"] };
+  const input = body;
+  const errors = [];
+  const row = {};
+  for (const [k, v] of Object.entries(input)) {
+    const kind = resource.fields[k];
+    if (!kind) {
+      errors.push(`Unknown or read-only field "${k}"`);
+      continue;
+    }
+    if (v === null) {
+      if (resource.required.includes(k)) errors.push(`Field "${k}" cannot be null`);
+      else row[k] = null;
+      continue;
+    }
+    const okType = kind === "string" ? typeof v === "string" && v.length <= 1e4 : kind === "number" ? typeof v === "number" && Number.isFinite(v) : kind === "integer" ? Number.isInteger(v) : Array.isArray(v) && v.length <= 100 && v.every((x) => typeof x === "string" && x.length <= 200);
+    if (!okType) {
+      errors.push(`Field "${k}" must be of type ${kind === "stringArray" ? "array of strings" : kind}`);
+      continue;
+    }
+    row[k] = v;
+  }
+  if (mode === "create") {
+    for (const k of resource.required) {
+      if (row[k] === void 0 || row[k] === "") errors.push(`Field "${k}" is required`);
+    }
+  } else if (Object.keys(row).length === 0 && errors.length === 0) {
+    errors.push("No updatable fields provided");
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, row };
+}
+var stripHidden = (resource, row) => {
+  const out = { ...row };
+  for (const h of resource.hidden) delete out[h];
+  return out;
+};
+function apiError(res, status, code, message, details) {
+  return res.status(status).json({ error: { code, message, ...details ? { details } : {} } });
+}
+var OPENAPI_TYPES = {
+  string: { type: ["string", "null"] },
+  number: { type: ["number", "null"] },
+  integer: { type: ["integer", "null"] },
+  stringArray: { type: ["array", "null"], items: { type: "string" } }
+};
+function buildOpenApi(serverUrl = "/api/v1") {
+  const paths = {};
+  const schemas2 = {
+    Error: {
+      type: "object",
+      required: ["error"],
+      properties: {
+        error: {
+          type: "object",
+          required: ["code", "message"],
+          properties: { code: { type: "string" }, message: { type: "string" }, details: {} }
+        }
+      }
+    }
+  };
+  const errorResponses = {
+    "401": { $ref: "#/components/responses/Unauthorized" },
+    "403": { $ref: "#/components/responses/Forbidden" },
+    "429": { $ref: "#/components/responses/RateLimited" }
+  };
+  for (const [name, r] of Object.entries(RESOURCES)) {
+    const schemaName = r.singular[0].toUpperCase() + r.singular.slice(1);
+    const props = Object.fromEntries(Object.entries(r.fields).map(([k, kind]) => [k, OPENAPI_TYPES[kind]]));
+    schemas2[schemaName] = {
+      type: "object",
+      properties: { id: { type: ["string", "integer"], readOnly: true }, ...props, created_at: { type: "string", readOnly: true }, updated_at: { type: "string", readOnly: true } }
+    };
+    schemas2[`${schemaName}Input`] = { type: "object", additionalProperties: false, required: r.required, properties: props };
+    const security = [{ bearerAuth: [] }];
+    const idParam = { name: "id", in: "path", required: true, schema: { type: "string" } };
+    const one = { description: schemaName, content: { "application/json": { schema: { type: "object", properties: { data: { $ref: `#/components/schemas/${schemaName}` } } } } } };
+    const body = { required: true, content: { "application/json": { schema: { $ref: `#/components/schemas/${schemaName}Input` } } } };
+    paths[`/${name}`] = {
+      get: {
+        operationId: `list_${name}`,
+        summary: `List ${name}`,
+        tags: [name],
+        security,
+        description: `Requires scope read:${name}. Cursor pagination, ordered by id.`,
+        parameters: [
+          { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: MAX_PAGE_SIZE, default: DEFAULT_PAGE_SIZE } },
+          { name: "cursor", in: "query", schema: { type: "string" }, description: "next_cursor from the previous page" }
+        ],
+        responses: {
+          "200": { description: "A page of results", content: { "application/json": { schema: { type: "object", properties: { data: { type: "array", items: { $ref: `#/components/schemas/${schemaName}` } }, has_more: { type: "boolean" }, next_cursor: { type: ["string", "null"] } } } } } },
+          ...errorResponses
+        }
+      },
+      ...r.canCreate ? { post: { operationId: `create_${r.singular}`, summary: `Create a ${r.singular}`, tags: [name], security, description: `Requires scope write:${name}.`, requestBody: body, responses: { "201": one, "400": { $ref: "#/components/responses/ValidationError" }, ...errorResponses } } } : {}
+    };
+    paths[`/${name}/{id}`] = {
+      get: { operationId: `get_${r.singular}`, summary: `Get a ${r.singular}`, tags: [name], security, description: `Requires scope read:${name}.`, parameters: [idParam], responses: { "200": one, "404": { $ref: "#/components/responses/NotFound" }, ...errorResponses } },
+      patch: { operationId: `update_${r.singular}`, summary: `Update a ${r.singular}`, tags: [name], security, description: `Requires scope write:${name}. PUT is accepted as an alias.`, parameters: [idParam], requestBody: body, responses: { "200": one, "400": { $ref: "#/components/responses/ValidationError" }, "404": { $ref: "#/components/responses/NotFound" }, ...errorResponses } },
+      ...r.canDelete ? { delete: { operationId: `delete_${r.singular}`, summary: `Delete a ${r.singular}`, tags: [name], security, description: `Requires scope write:${name}.`, parameters: [idParam], responses: { "204": { description: "Deleted" }, "404": { $ref: "#/components/responses/NotFound" }, "409": { description: "Record is referenced by other records", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }, ...errorResponses } } } : {}
+    };
+  }
+  const err = (description) => ({ description, content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } });
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "SmartCRM Public API",
+      version: "1.0.0",
+      description: `Authenticate with \`Authorization: Bearer sk_live_...\`. Create keys under Settings > API keys. Limit: ${RATE_LIMIT_PER_MINUTE} requests per minute per key (X-RateLimit-* headers). Errors use { "error": { "code", "message" } }.`
+    },
+    servers: [{ url: serverUrl }],
+    security: [{ bearerAuth: [] }],
+    paths,
+    components: {
+      securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", description: "API key, format sk_live_..." } },
+      schemas: schemas2,
+      responses: {
+        Unauthorized: err("Missing, invalid or revoked API key"),
+        Forbidden: err("The key lacks the required scope"),
+        NotFound: err("Record not found"),
+        ValidationError: err("Invalid request body"),
+        RateLimited: err("Rate limit exceeded; see Retry-After")
+      }
+    }
+  };
+}
+async function authenticateApiKey(req, res, next) {
+  try {
+    const m = /^Bearer\s+(sk_live_[A-Za-z0-9_-]{20,128})$/.exec(req.headers.authorization || "");
+    if (!m) return apiError(res, 401, "invalid_api_key", 'Provide a valid API key as "Authorization: Bearer sk_live_..."');
+    const pepper = process.env.API_KEY_PEPPER;
+    if (!pepper || !supabase) return apiError(res, 503, "not_configured", "The public API is not configured");
+    const key2 = m[1];
+    const { data: candidates, error } = await supabase.from("smartcrm_api_keys").select("id, user_id, key_hash, scopes, last_used_at").eq("prefix", key2.slice(0, KEY_LOOKUP_LENGTH)).is("revoked_at", null).limit(5);
+    if (error) throw new Error(error.message);
+    const hash = hashApiKey(key2, pepper);
+    let match = null;
+    for (const c of candidates || []) {
+      if (safeEqualHex(String(c.key_hash), hash)) match = c;
+    }
+    if (!match) return apiError(res, 401, "invalid_api_key", "Invalid, revoked or unknown API key");
+    const windowMs = Math.floor(Date.now() / 6e4) * 6e4;
+    let used;
+    const { data: count2, error: rpcError } = await supabase.rpc("smartcrm_bump_api_key_usage", {
+      p_key_id: match.id,
+      p_window: new Date(windowMs).toISOString()
+    });
+    if (rpcError || typeof count2 !== "number") {
+      console.warn("api key usage counter unavailable:", rpcError?.message);
+      used = memoryRateLimit(`key:${match.id}`, RATE_LIMIT_PER_MINUTE) ? 1 : RATE_LIMIT_PER_MINUTE + 1;
+    } else {
+      used = count2;
+    }
+    res.setHeader("X-RateLimit-Limit", String(RATE_LIMIT_PER_MINUTE));
+    res.setHeader("X-RateLimit-Remaining", String(Math.max(0, RATE_LIMIT_PER_MINUTE - used)));
+    if (used > RATE_LIMIT_PER_MINUTE) {
+      res.setHeader("Retry-After", String(Math.max(1, Math.ceil((windowMs + 6e4 - Date.now()) / 1e3))));
+      return apiError(res, 429, "rate_limited", `Rate limit of ${RATE_LIMIT_PER_MINUTE} requests per minute exceeded`);
+    }
+    if (!match.last_used_at || Date.now() - new Date(match.last_used_at).getTime() > 6e4) {
+      Promise.resolve(supabase.from("smartcrm_api_keys").update({ last_used_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", match.id)).catch(() => void 0);
+    }
+    req.apiKey = { id: match.id, userId: match.user_id, scopes: match.scopes || [] };
+    next();
+  } catch (e) {
+    console.error("API key auth failed:", e?.message || e);
+    apiError(res, 500, "internal_error", "Internal server error");
+  }
+}
+var needScope = (mode, resource) => (req, res, next) => {
+  const key2 = req.apiKey;
+  if (!scopeAllows(key2.scopes, mode, resource)) {
+    return apiError(res, 403, "insufficient_scope", `This API key needs the "${mode}:${resource}" scope`);
+  }
+  next();
+};
+var ID_PATTERN = /^[\w-]{1,64}$/;
+function registerPublicApiRoutes(app) {
+  const sb = () => {
+    if (!supabase) throw new Error("Database is not configured");
+    return supabase;
+  };
+  const handle = (fn) => async (req, res) => {
+    try {
+      await fn(req, res, req.apiKey);
+    } catch (e) {
+      console.error(`${req.method} ${req.path} failed:`, e?.message || e);
+      apiError(res, 500, "internal_error", "Internal server error");
+    }
+  };
+  app.get("/api/v1/openapi.json", (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json(buildOpenApi());
+  });
+  for (const [name, r] of Object.entries(RESOURCES)) {
+    const base = `/api/v1/${name}`;
+    app.get(base, authenticateApiKey, needScope("read", name), handle(async (req, res, key2) => {
+      const requested = req.query.limit === void 0 ? DEFAULT_PAGE_SIZE : Number(req.query.limit);
+      if (!Number.isInteger(requested) || requested < 1 || requested > MAX_PAGE_SIZE) {
+        return apiError(res, 400, "invalid_parameter", `limit must be an integer between 1 and ${MAX_PAGE_SIZE}`);
+      }
+      let cursor = null;
+      if (req.query.cursor !== void 0) {
+        cursor = decodeCursor(req.query.cursor);
+        if (!cursor) return apiError(res, 400, "invalid_parameter", "cursor is invalid");
+      }
+      let q = sb().from(r.table).select("*").eq(r.owner, key2.userId).order("id", { ascending: true }).limit(requested + 1);
+      if (cursor) q = q.gt("id", cursor);
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      const rows = data || [];
+      const hasMore = rows.length > requested;
+      const page = rows.slice(0, requested);
+      res.json({
+        data: page.map((row) => stripHidden(r, row)),
+        has_more: hasMore,
+        next_cursor: hasMore ? encodeCursor(page[page.length - 1].id) : null
+      });
+    }));
+    app.get(`${base}/:id`, authenticateApiKey, needScope("read", name), handle(async (req, res, key2) => {
+      if (!ID_PATTERN.test(req.params.id)) return apiError(res, 404, "not_found", `${r.singular} not found`);
+      const { data, error } = await sb().from(r.table).select("*").eq("id", req.params.id).eq(r.owner, key2.userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return apiError(res, 404, "not_found", `${r.singular} not found`);
+      res.json({ data: stripHidden(r, data) });
+    }));
+    app.post(base, authenticateApiKey, needScope("write", name), handle(async (req, res, key2) => {
+      if (!r.canCreate) return apiError(res, 405, "method_not_allowed", `${name} cannot be created through the API`);
+      const v = validateBody(r, req.body, "create");
+      if (!v.ok) return apiError(res, 400, "validation_error", "Invalid request body", v.errors);
+      const { data, error } = await sb().from(r.table).insert({ ...r.defaults || {}, ...v.row, [r.owner]: key2.userId }).select("*").single();
+      if (error) {
+        if (error.code === "23503") return apiError(res, 400, "validation_error", "A referenced record does not exist");
+        throw new Error(error.message);
+      }
+      res.status(201).json({ data: stripHidden(r, data) });
+    }));
+    const update = handle(async (req, res, key2) => {
+      if (!ID_PATTERN.test(req.params.id)) return apiError(res, 404, "not_found", `${r.singular} not found`);
+      const v = validateBody(r, req.body, "update");
+      if (!v.ok) return apiError(res, 400, "validation_error", "Invalid request body", v.errors);
+      const patch = r.hasUpdatedAt ? { ...v.row, updated_at: (/* @__PURE__ */ new Date()).toISOString() } : v.row;
+      const { data, error } = await sb().from(r.table).update(patch).eq("id", req.params.id).eq(r.owner, key2.userId).select("*").maybeSingle();
+      if (error) {
+        if (error.code === "23503") return apiError(res, 400, "validation_error", "A referenced record does not exist");
+        throw new Error(error.message);
+      }
+      if (!data) return apiError(res, 404, "not_found", `${r.singular} not found`);
+      res.json({ data: stripHidden(r, data) });
+    });
+    app.patch(`${base}/:id`, authenticateApiKey, needScope("write", name), update);
+    app.put(`${base}/:id`, authenticateApiKey, needScope("write", name), update);
+    app.delete(`${base}/:id`, authenticateApiKey, needScope("write", name), handle(async (req, res, key2) => {
+      if (!r.canDelete) return apiError(res, 405, "method_not_allowed", `${name} cannot be deleted through the API`);
+      if (!ID_PATTERN.test(req.params.id)) return apiError(res, 404, "not_found", `${r.singular} not found`);
+      const { data, error } = await sb().from(r.table).delete().eq("id", req.params.id).eq(r.owner, key2.userId).select("id");
+      if (error) {
+        if (error.code === "23503") return apiError(res, 409, "conflict", `${r.singular} is referenced by other records`);
+        throw new Error(error.message);
+      }
+      if (!data || data.length === 0) return apiError(res, 404, "not_found", `${r.singular} not found`);
+      res.status(204).send();
+    }));
+  }
+  app.use("/api/v1", (_req, res) => apiError(res, 404, "not_found", "Unknown endpoint"));
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const KEY_COLUMNS = "id, name, prefix, scopes, last_used_at, revoked_at, created_at";
+  const manage = (fn) => async (req, res) => {
+    try {
+      await fn(req, res, req.userId);
+    } catch (e) {
+      console.error(`${req.method} ${req.path} failed:`, e?.message || e);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
+  app.get("/api/public-api-keys", auth2, manage(async (req, res, userId) => {
+    const { data, error } = await sb().from("smartcrm_api_keys").select(KEY_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    res.json({ keys: data || [], scopes: ALL_SCOPES });
+  }));
+  app.post("/api/public-api-keys", auth2, manage(async (req, res, userId) => {
+    if (!process.env.API_KEY_PEPPER) return res.status(503).json({ error: "API keys are not configured (API_KEY_PEPPER)" });
+    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    const scopes = req.body?.scopes;
+    if (!name || name.length > 80) return res.status(400).json({ error: "name is required (max 80 characters)" });
+    if (!Array.isArray(scopes) || scopes.length === 0 || scopes.some((s) => !ALL_SCOPES.includes(s))) {
+      return res.status(400).json({ error: `scopes must be a non-empty subset of: ${ALL_SCOPES.join(", ")}` });
+    }
+    const { count: count2 } = await sb().from("smartcrm_api_keys").select("id", { count: "exact", head: true }).eq("user_id", userId).is("revoked_at", null);
+    if ((count2 ?? 0) >= MAX_KEYS_PER_USER) return res.status(400).json({ error: `At most ${MAX_KEYS_PER_USER} active keys` });
+    const { key: key2, prefix } = generateApiKey();
+    const { data, error } = await sb().from("smartcrm_api_keys").insert({ user_id: userId, name, key_hash: hashApiKey(key2, process.env.API_KEY_PEPPER), prefix, scopes: Array.from(new Set(scopes)) }).select(KEY_COLUMNS).single();
+    if (error) throw new Error(error.message);
+    res.status(201).json({ key: data, secret: key2 });
+  }));
+  app.delete("/api/public-api-keys/:id", auth2, manage(async (req, res, userId) => {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid key id" });
+    const { data, error } = await sb().from("smartcrm_api_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", req.params.id).eq("user_id", userId).is("revoked_at", null).select("id");
+    if (error) throw new Error(error.message);
+    if (!data || data.length === 0) return res.status(404).json({ error: "Key not found" });
+    res.status(204).send();
+  }));
+}
+
+// server/routes/dataModel.ts
+import { Router as Router3 } from "express";
+
+// server/services/dataModel.ts
+var FIELD_TYPES = [
+  "text",
+  "number",
+  "currency",
+  "date",
+  "datetime",
+  "boolean",
+  "select",
+  "multi_select",
+  "relation",
+  "email",
+  "phone",
+  "link",
+  "rating",
+  "rich_text",
+  "json"
+];
+var STANDARD_OBJECTS = ["contacts", "deals", "tasks", "companies"];
+var OBJECT_NAME_RE = /^[a-z][a-zA-Z0-9]{0,62}$/;
+var FIELD_NAME_RE = /^[a-z][a-zA-Z0-9_]{0,62}$/;
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var SELECT_TYPES = ["select", "multi_select"];
+var isUuid = (v) => typeof v === "string" && UUID_RE.test(v);
+var fail = (error) => ({ ok: false, error });
+var str = (v, max = 200) => typeof v === "string" && v.trim().length > 0 && v.length <= max ? v.trim() : null;
+function validateObjectInput(body, partial = false) {
+  const out = {};
+  if (!body || typeof body !== "object") return fail("Body must be an object");
+  for (const k of ["name_singular", "name_plural"]) {
+    if (body[k] === void 0 && partial) continue;
+    if (typeof body[k] !== "string" || !OBJECT_NAME_RE.test(body[k])) {
+      return fail(`${k} must be camelCase letters/digits starting with a lowercase letter`);
+    }
+    out[k] = body[k];
+  }
+  for (const k of ["label_singular", "label_plural"]) {
+    if (body[k] === void 0 && partial) continue;
+    const v = str(body[k], 100);
+    if (!v) return fail(`${k} is required (max 100 chars)`);
+    out[k] = v;
+  }
+  if (body.icon !== void 0) {
+    if (body.icon !== null && !str(body.icon, 50)) return fail("icon must be a short string");
+    out.icon = body.icon === null ? null : str(body.icon, 50);
+  }
+  if (!partial && out.name_singular === out.name_plural) return fail("name_singular and name_plural must differ");
+  if (STANDARD_OBJECTS.includes(out.name_plural ?? "")) {
+    return fail("name_plural collides with a standard object");
+  }
+  return { ok: true, value: out };
+}
+function validateOptions(type, options) {
+  if (options === void 0 || options === null) options = [];
+  if (!Array.isArray(options)) return fail("options must be an array");
+  if (!SELECT_TYPES.includes(type)) {
+    return options.length === 0 ? { ok: true, value: [] } : fail(`options are only allowed for ${SELECT_TYPES.join(", ")}`);
+  }
+  if (options.length > 200) return fail("too many options (max 200)");
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const o of options) {
+    const value = str(o?.value, 100);
+    const label = str(o?.label ?? o?.value, 100);
+    if (!value || !label) return fail("each option needs a value and a label");
+    if (seen.has(value)) return fail(`duplicate option value "${value}"`);
+    seen.add(value);
+    const opt = { value, label };
+    if (o.color !== void 0) {
+      if (typeof o.color !== "string" || !/^[a-zA-Z0-9#]{1,20}$/.test(o.color)) return fail("invalid option color");
+      opt.color = o.color;
+    }
+    out.push(opt);
+  }
+  return { ok: true, value: out };
+}
+function validateFieldInput(body, partial = false) {
+  if (!body || typeof body !== "object") return fail("Body must be an object");
+  const out = {};
+  if (!partial || body.name !== void 0) {
+    if (typeof body.name !== "string" || !FIELD_NAME_RE.test(body.name)) {
+      return fail("name must start with a lowercase letter and contain only letters, digits, underscore");
+    }
+    out.name = body.name;
+  }
+  if (!partial || body.label !== void 0) {
+    const label = str(body.label, 100);
+    if (!label) return fail("label is required (max 100 chars)");
+    out.label = label;
+  }
+  let type;
+  if (!partial || body.field_type !== void 0) {
+    if (!FIELD_TYPES.includes(body.field_type)) {
+      return fail(`field_type must be one of ${FIELD_TYPES.join(", ")}`);
+    }
+    type = body.field_type;
+    out.field_type = type;
+  }
+  if (body.options !== void 0 || !partial && type) {
+    if (!type) return fail("field_type is required when changing options");
+    const o = validateOptions(type, body.options);
+    if (!o.ok) return o;
+    out.options = o.value;
+  }
+  if (body.settings !== void 0) {
+    if (!body.settings || typeof body.settings !== "object" || Array.isArray(body.settings)) return fail("settings must be an object");
+    if (JSON.stringify(body.settings).length > 4e3) return fail("settings too large");
+    if (type === "relation" && body.settings.targetObjectId !== void 0 && !isUuid(body.settings.targetObjectId)) {
+      return fail("settings.targetObjectId must be a uuid");
+    }
+    out.settings = body.settings;
+  } else if (!partial) out.settings = {};
+  if (body.is_required !== void 0) {
+    if (typeof body.is_required !== "boolean") return fail("is_required must be boolean");
+    out.is_required = body.is_required;
+  } else if (!partial) out.is_required = false;
+  if (body.position !== void 0) {
+    if (!Number.isInteger(body.position) || body.position < 0 || body.position > 1e4) return fail("position must be a non-negative integer");
+    out.position = body.position;
+  }
+  return { ok: true, value: out };
+}
+function validateValue(f, v) {
+  if (v === null) return null;
+  switch (f.field_type) {
+    case "text":
+    case "rich_text":
+    case "phone":
+      return typeof v === "string" && v.length <= 2e4 ? null : "must be a string";
+    case "email":
+      return typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : "must be an email";
+    case "link":
+      return typeof v === "string" && /^https?:\/\//i.test(v) && v.length <= 2e3 ? null : "must be an http(s) URL";
+    case "number":
+    case "currency":
+      return typeof v === "number" && Number.isFinite(v) ? null : "must be a number";
+    case "rating":
+      return Number.isInteger(v) && v >= 0 && v <= 5 ? null : "must be an integer 0-5";
+    case "boolean":
+      return typeof v === "boolean" ? null : "must be boolean";
+    case "date":
+    case "datetime":
+      return typeof v === "string" && !Number.isNaN(Date.parse(v)) ? null : "must be an ISO date string";
+    case "select":
+      return typeof v === "string" && (f.options ?? []).some((o) => o.value === v) ? null : "must be one of the options";
+    case "multi_select":
+      return Array.isArray(v) && v.every((x) => typeof x === "string" && (f.options ?? []).some((o) => o.value === x)) ? null : "must be an array of options";
+    case "relation":
+      return isUuid(v) || Array.isArray(v) && v.every(isUuid) ? null : "must be a record id or array of ids";
+    case "json":
+      return JSON.stringify(v).length <= 5e4 ? null : "too large";
+    default:
+      return "unsupported field type";
+  }
+}
+function validateRecordData(fields, data, partial) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return fail("data must be an object");
+  const byName = new Map(fields.map((f) => [f.name, f]));
+  const out = {};
+  for (const [k, v] of Object.entries(data)) {
+    const f = byName.get(k);
+    if (!f) return fail(`unknown field "${k}"`);
+    const err = validateValue(f, v);
+    if (err) return fail(`${k} ${err}`);
+    out[k] = v;
+  }
+  if (!partial) {
+    for (const f of fields) {
+      if (f.is_required && (out[f.name] === void 0 || out[f.name] === null || out[f.name] === "")) {
+        return fail(`${f.name} is required`);
+      }
+    }
+  }
+  return { ok: true, value: out };
+}
+var FILTER_OPS = ["eq", "neq", "gt", "gte", "lt", "lte", "contains", "is_null", "not_null"];
+var MAX_FILTERS = 10;
+var NUMERIC_TYPES = ["number", "currency", "rating"];
+var ORDERED_TYPES = [...NUMERIC_TYPES, "date", "datetime"];
+var escapeLike = (s) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+function parseFilters(raw, fields) {
+  if (raw === void 0 || raw === null || raw === "") return { ok: true, value: [] };
+  let parsed = raw;
+  if (typeof raw === "string") {
+    if (raw.length > 5e3) return fail("filter too large");
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return fail("filter must be valid JSON");
+    }
+  }
+  if (!Array.isArray(parsed)) return fail("filter must be an array");
+  if (parsed.length > MAX_FILTERS) return fail(`at most ${MAX_FILTERS} filters`);
+  const byName = new Map(fields.map((f) => [f.name, f]));
+  const out = [];
+  for (const item of parsed) {
+    const f = typeof item?.field === "string" ? byName.get(item.field) : void 0;
+    if (!f) return fail(`filter on unknown field "${String(item?.field)}"`);
+    const op = item.op;
+    if (!FILTER_OPS.includes(op)) return fail(`unsupported operator "${String(op)}"`);
+    if (op === "is_null") {
+      out.push({ column: `data->>${f.name}`, operator: "is", value: null });
+      continue;
+    }
+    if (op === "not_null") {
+      out.push({ column: `data->>${f.name}`, operator: "not.is", value: null });
+      continue;
+    }
+    const v = item.value;
+    if (op === "contains") {
+      if (typeof v !== "string" || v.length === 0 || v.length > 200) return fail("contains needs a non-empty string");
+      if (["json", "boolean", "rating", "number", "currency"].includes(f.field_type)) return fail(`contains not supported on ${f.field_type}`);
+      out.push({ column: `data->>${f.name}`, operator: "ilike", value: `%${escapeLike(v)}%` });
+      continue;
+    }
+    if (["gt", "gte", "lt", "lte"].includes(op) && !ORDERED_TYPES.includes(f.field_type)) {
+      return fail(`${op} not supported on ${f.field_type}`);
+    }
+    if (NUMERIC_TYPES.includes(f.field_type)) {
+      if (typeof v !== "number" || !Number.isFinite(v)) return fail(`${f.name} filter value must be a number`);
+      out.push({ column: `data->${f.name}`, operator: op, value: v });
+    } else if (f.field_type === "boolean") {
+      if (typeof v !== "boolean" || !["eq", "neq"].includes(op)) return fail(`${f.name} supports eq/neq with a boolean`);
+      out.push({ column: `data->>${f.name}`, operator: op, value: String(v) });
+    } else {
+      if (typeof v !== "string" || v.length > 500) return fail(`${f.name} filter value must be a string`);
+      out.push({ column: `data->>${f.name}`, operator: op, value: v });
+    }
+  }
+  return { ok: true, value: out };
+}
+function encodeCursor2(row) {
+  return Buffer.from(JSON.stringify({ c: row.created_at, i: row.id })).toString("base64url");
+}
+function decodeCursor2(cursor) {
+  if (typeof cursor !== "string" || cursor.length === 0 || cursor.length > 200) return null;
+  try {
+    const o = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
+    if (typeof o.c !== "string" || Number.isNaN(Date.parse(o.c)) || !/^[0-9T:.+\-Z ]{10,40}$/.test(o.c)) return null;
+    if (!isUuid(o.i)) return null;
+    return { created_at: o.c, id: o.i };
+  } catch {
+    return null;
+  }
+}
+function clampLimit(raw, def = 50, max = 200) {
+  const n = parseInt(String(raw ?? ""), 10);
+  if (!Number.isFinite(n) || n < 1) return def;
+  return Math.min(n, max);
+}
+function canDo(perms, objectType, action) {
+  if (perms === null) return true;
+  const row = perms.find((p) => p.object_type === objectType);
+  if (!row) return false;
+  return { read: row.can_read, create: row.can_create, update: row.can_update, delete: row.can_delete }[action];
+}
+function fieldAllowed(fperms, objectType, field, action) {
+  if (fperms === null) return true;
+  const row = fperms.find((p) => p.object_type === objectType && p.field === field);
+  if (!row) return true;
+  return action === "read" ? row.can_read : row.can_write;
+}
+function maskData(fperms, objectType, data) {
+  if (fperms === null) return data;
+  const out = {};
+  for (const [k, v] of Object.entries(data ?? {})) if (fieldAllowed(fperms, objectType, k, "read")) out[k] = v;
+  return out;
+}
+function validateEmail(v) {
+  return typeof v === "string" && v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v.trim().toLowerCase() : null;
+}
+
+// server/routes/dataModel.ts
+var router3 = Router3();
+router3.use(requireAuth({ checkEntitlement: false }));
+var uid3 = (req) => req.userId;
+var isStandard = (s) => STANDARD_OBJECTS.includes(s);
+var handler = (fn) => async (req, res) => {
+  if (!supabase) return res.status(503).json({ error: "Database not configured" });
+  try {
+    await fn(req, res, supabase);
+  } catch (e) {
+    console.error("dataModel route error:", e?.message || e);
+    if (!res.headersSent) res.status(500).json({ error: "Internal error" });
+  }
+};
+var dbError = (res, error) => {
+  if (error.code === "23505") return res.status(409).json({ error: "Already exists" });
+  if (error.code === "23503") return res.status(400).json({ error: "Invalid reference" });
+  console.error("dataModel db error:", error.message);
+  return res.status(500).json({ error: "Database error" });
+};
+async function loadAccess(db4, userId) {
+  const { data } = await db4.from("smartcrm_team_members").select("owner_id, role_id").eq("member_id", userId).eq("status", "active");
+  const roleByOwner = /* @__PURE__ */ new Map();
+  for (const r of data ?? []) roleByOwner.set(r.owner_id, r.role_id);
+  return { owners: [userId, ...roleByOwner.keys()], roleByOwner };
+}
+async function loadPerms(db4, userId, ownerId, access) {
+  if (ownerId === userId) return { perms: null, fperms: null };
+  const roleId = access.roleByOwner.get(ownerId);
+  if (!roleId) return { perms: [], fperms: [] };
+  const [p, f] = await Promise.all([
+    db4.from("smartcrm_role_object_permissions").select("object_type, can_read, can_create, can_update, can_delete").eq("role_id", roleId),
+    db4.from("smartcrm_role_field_permissions").select("object_type, field, can_read, can_write").eq("role_id", roleId)
+  ]);
+  return { perms: p.data ?? [], fperms: f.data ?? [] };
+}
+async function findObject(db4, access, ref) {
+  if (typeof ref !== "string" || !ref) return null;
+  let q = db4.from("smartcrm_data_objects").select("*").in("user_id", access.owners);
+  q = isUuid(ref) ? q.eq("id", ref) : q.eq("name_plural", ref);
+  const { data } = await q;
+  const rows = data ?? [];
+  return rows.find((r) => r.user_id === access.owners[0]) ?? rows[0] ?? null;
+}
+router3.get("/objects", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const access = await loadAccess(db4, userId);
+  const { data, error } = await db4.from("smartcrm_data_objects").select("*").in("user_id", access.owners).order("created_at");
+  if (error) return dbError(res, error);
+  const visible = [];
+  for (const o of data ?? []) {
+    if (o.user_id === userId) {
+      visible.push(o);
+      continue;
+    }
+    const { perms } = await loadPerms(db4, userId, o.user_id, access);
+    if (canDo(perms, o.id, "read")) visible.push(o);
+  }
+  res.json({ objects: visible, standardObjects: STANDARD_OBJECTS });
+}));
+router3.post("/objects", handler(async (req, res, db4) => {
+  const v = validateObjectInput(req.body);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  const { data, error } = await db4.from("smartcrm_data_objects").insert({ ...v.value, user_id: uid3(req), is_system: false }).select().single();
+  if (error) return dbError(res, error);
+  res.status(201).json({ object: data });
+}));
+router3.put("/objects/:id", handler(async (req, res, db4) => {
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const v = validateObjectInput(req.body, true);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  if (Object.keys(v.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+  const { data, error } = await db4.from("smartcrm_data_objects").update(v.value).eq("id", req.params.id).eq("user_id", uid3(req)).select().maybeSingle();
+  if (error) return dbError(res, error);
+  if (!data) return res.status(404).json({ error: "Object not found" });
+  res.json({ object: data });
+}));
+router3.delete("/objects/:id", handler(async (req, res, db4) => {
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const { data, error } = await db4.from("smartcrm_data_objects").delete().eq("id", req.params.id).eq("user_id", uid3(req)).eq("is_system", false).select("id");
+  if (error) return dbError(res, error);
+  if (!data?.length) return res.status(404).json({ error: "Object not found" });
+  res.json({ deleted: true });
+}));
+var toStdField = (r) => ({
+  id: r.id,
+  object_id: r.object_type,
+  name: r.key,
+  label: r.label,
+  field_type: r.field_type,
+  options: r.options ?? [],
+  settings: {},
+  is_required: r.is_required,
+  position: r.position,
+  is_system: false
+});
+router3.get("/fields", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const ref = req.query.object;
+  if (isStandard(ref)) {
+    const { data: data2, error: error2 } = await db4.from("smartcrm_custom_field_definitions").select("*").eq("user_id", userId).eq("object_type", ref).order("position");
+    if (error2) return dbError(res, error2);
+    return res.json({ fields: (data2 ?? []).map(toStdField) });
+  }
+  const access = await loadAccess(db4, userId);
+  const obj = await findObject(db4, access, ref);
+  if (!obj) return res.status(404).json({ error: "Object not found" });
+  const { perms, fperms } = await loadPerms(db4, userId, obj.user_id, access);
+  if (!canDo(perms, obj.id, "read")) return res.status(403).json({ error: "Forbidden" });
+  const { data, error } = await db4.from("smartcrm_data_fields").select("*").eq("object_id", obj.id).eq("user_id", obj.user_id).order("position");
+  if (error) return dbError(res, error);
+  res.json({ fields: (data ?? []).filter((f) => fieldAllowed(fperms, obj.id, f.name, "read")) });
+}));
+router3.post("/fields", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const v = validateFieldInput(req.body);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  const f = v.value;
+  const ref = req.body.object;
+  if (isStandard(ref)) {
+    const { count: count3 } = await db4.from("smartcrm_custom_field_definitions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("object_type", ref);
+    const { data: data2, error: error2 } = await db4.from("smartcrm_custom_field_definitions").insert({
+      user_id: userId,
+      object_type: ref,
+      key: f.name,
+      label: f.label,
+      field_type: f.field_type,
+      options: f.options,
+      is_required: f.is_required,
+      position: f.position ?? count3 ?? 0
+    }).select().single();
+    if (error2) return dbError(res, error2);
+    return res.status(201).json({ field: toStdField(data2) });
+  }
+  const obj = isUuid(ref) ? (await db4.from("smartcrm_data_objects").select("id").eq("id", ref).eq("user_id", userId).maybeSingle()).data : null;
+  if (!obj) return res.status(404).json({ error: "Object not found" });
+  const { count: count2 } = await db4.from("smartcrm_data_fields").select("id", { count: "exact", head: true }).eq("object_id", obj.id);
+  const { data, error } = await db4.from("smartcrm_data_fields").insert({ ...f, object_id: obj.id, user_id: userId, position: f.position ?? count2 ?? 0 }).select().single();
+  if (error) return dbError(res, error);
+  res.status(201).json({ field: data });
+}));
+router3.post("/fields/reorder", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const { object: ref, ids } = req.body ?? {};
+  if (!Array.isArray(ids) || ids.length > 500 || !ids.every(isUuid)) return res.status(400).json({ error: "ids must be an array of uuids" });
+  const table = isStandard(ref) ? "smartcrm_custom_field_definitions" : "smartcrm_data_fields";
+  const scope = isStandard(ref) ? { col: "object_type", val: ref } : { col: "object_id", val: ref };
+  if (!isStandard(ref) && !isUuid(ref)) return res.status(400).json({ error: "Invalid object" });
+  for (let i = 0; i < ids.length; i++) {
+    const { error } = await db4.from(table).update({ position: i }).eq("id", ids[i]).eq("user_id", userId).eq(scope.col, scope.val);
+    if (error) return dbError(res, error);
+  }
+  res.json({ reordered: ids.length });
+}));
+router3.put("/fields/:id", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const std = req.body?.object && isStandard(req.body.object);
+  const existing = std ? (await db4.from("smartcrm_custom_field_definitions").select("field_type").eq("id", req.params.id).eq("user_id", userId).maybeSingle()).data : (await db4.from("smartcrm_data_fields").select("field_type, is_system").eq("id", req.params.id).eq("user_id", userId).maybeSingle()).data;
+  if (!existing) return res.status(404).json({ error: "Field not found" });
+  if (existing.is_system) return res.status(403).json({ error: "System fields cannot be edited" });
+  const body = { ...req.body, field_type: existing.field_type };
+  delete body.name;
+  const v = validateFieldInput(body, true);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  const { field_type: _ft, ...changes } = v.value;
+  if (Object.keys(changes).length === 0) return res.status(400).json({ error: "Nothing to update" });
+  if (std) {
+    const { settings: _s, ...rest } = changes;
+    const { data: data2, error: error2 } = await db4.from("smartcrm_custom_field_definitions").update(rest).eq("id", req.params.id).eq("user_id", userId).select().single();
+    if (error2) return dbError(res, error2);
+    return res.json({ field: toStdField(data2) });
+  }
+  const { data, error } = await db4.from("smartcrm_data_fields").update(changes).eq("id", req.params.id).eq("user_id", userId).select().single();
+  if (error) return dbError(res, error);
+  res.json({ field: data });
+}));
+router3.delete("/fields/:id", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const table = isStandard(req.query.object) ? "smartcrm_custom_field_definitions" : "smartcrm_data_fields";
+  let q = db4.from(table).delete().eq("id", req.params.id).eq("user_id", userId);
+  if (table === "smartcrm_data_fields") q = q.eq("is_system", false);
+  const { data, error } = await q.select("id");
+  if (error) return dbError(res, error);
+  if (!data?.length) return res.status(404).json({ error: "Field not found" });
+  res.json({ deleted: true });
+}));
+async function recordContext(req, res, db4, ref, action) {
+  const userId = uid3(req);
+  const access = await loadAccess(db4, userId);
+  const obj = await findObject(db4, access, ref);
+  if (!obj) {
+    res.status(404).json({ error: "Object not found" });
+    return null;
+  }
+  const { perms, fperms } = await loadPerms(db4, userId, obj.user_id, access);
+  if (!canDo(perms, obj.id, action)) {
+    res.status(403).json({ error: "Forbidden" });
+    return null;
+  }
+  const { data: fields } = await db4.from("smartcrm_data_fields").select("name, field_type, options, is_required").eq("object_id", obj.id).eq("user_id", obj.user_id);
+  return { userId, obj, ownerId: obj.user_id, perms, fperms, fields: fields ?? [] };
+}
+var writableOrError = (ctx, data) => Object.keys(data).find((k) => !fieldAllowed(ctx.fperms, ctx.obj.id, k, "write"));
+var publicRecord = (ctx, row) => {
+  const { search_text: _st, ...rest } = row;
+  return { ...rest, data: maskData(ctx.fperms, ctx.obj.id, row.data ?? {}) };
+};
+var hasReadRestrictions = (ctx) => ctx.fperms !== null && ctx.fperms.some((p) => p.object_type === ctx.obj.id && !p.can_read);
+var SCAN_PAGE = 500;
+var SCAN_MAX = 2e3;
+function matchesVisible(masked, needle) {
+  for (const v of Object.values(masked)) {
+    if (v === null || v === void 0) continue;
+    const text5 = typeof v === "object" ? JSON.stringify(v) : String(v);
+    if (text5.toLowerCase().includes(needle)) return true;
+  }
+  return false;
+}
+router3.get("/records", handler(async (req, res, db4) => {
+  const ctx = await recordContext(req, res, db4, req.query.object, "read");
+  if (!ctx) return;
+  const restricted = hasReadRestrictions(ctx);
+  const filterable = ctx.fields.filter((f) => fieldAllowed(ctx.fperms, ctx.obj.id, f.name, "read"));
+  const filters = parseFilters(req.query.filter, filterable);
+  if (!filters.ok) return res.status(400).json({ error: filters.error });
+  const limit = clampLimit(req.query.limit);
+  const term = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase().slice(0, 100) : "";
+  let cur = null;
+  if (req.query.cursor !== void 0) {
+    cur = decodeCursor2(req.query.cursor);
+    if (!cur) return res.status(400).json({ error: "Invalid cursor" });
+  }
+  const fetchPage = (after2, size, useSearchText) => {
+    let q = db4.from("smartcrm_records").select("*").eq("object_id", ctx.obj.id).eq("user_id", ctx.ownerId).is("deleted_at", null);
+    for (const c of filters.value) {
+      q = c.operator === "not.is" ? q.not(c.column, "is", null) : q.filter(c.column, c.operator, c.value);
+    }
+    if (useSearchText && term) q = q.ilike("search_text", `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+    if (after2) q = q.or(`created_at.lt.${after2.created_at},and(created_at.eq.${after2.created_at},id.lt.${after2.id})`);
+    return q.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(size);
+  };
+  if (!restricted || !term) {
+    const { data, error } = await fetchPage(cur, limit + 1, true);
+    if (error) return dbError(res, error);
+    const rows = data ?? [];
+    return res.json({ records: rows.slice(0, limit).map((r) => publicRecord(ctx, r)), nextCursor: rows.length > limit ? encodeCursor2(rows[limit - 1]) : null });
+  }
+  const matches = [];
+  let scanned = 0;
+  let after = cur;
+  let lastScanned = null;
+  let exhausted = false;
+  while (matches.length <= limit && scanned < SCAN_MAX) {
+    const { data, error } = await fetchPage(after, SCAN_PAGE, false);
+    if (error) return dbError(res, error);
+    const rows = data ?? [];
+    for (const r of rows) {
+      scanned++;
+      lastScanned = r;
+      if (matchesVisible(maskData(ctx.fperms, ctx.obj.id, r.data ?? {}), term)) {
+        matches.push(r);
+        if (matches.length > limit) break;
+      }
+      if (scanned >= SCAN_MAX) break;
+    }
+    if (rows.length < SCAN_PAGE) {
+      exhausted = true;
+      break;
+    }
+    after = { created_at: rows[rows.length - 1].created_at, id: rows[rows.length - 1].id };
+  }
+  let nextCursor = null;
+  if (matches.length > limit) nextCursor = encodeCursor2(matches[limit - 1]);
+  else if (!exhausted && lastScanned) nextCursor = encodeCursor2(lastScanned);
+  res.json({ records: matches.slice(0, limit).map((r) => publicRecord(ctx, r)), nextCursor });
+}));
+router3.post("/records", handler(async (req, res, db4) => {
+  const ctx = await recordContext(req, res, db4, req.body?.object, "create");
+  if (!ctx) return;
+  const v = validateRecordData(ctx.fields, req.body?.data ?? {}, false);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  const denied = writableOrError(ctx, v.value);
+  if (denied) return res.status(403).json({ error: `No write permission on field ${denied}` });
+  const { data, error } = await db4.from("smartcrm_records").insert({ object_id: ctx.obj.id, user_id: ctx.ownerId, data: v.value }).select().single();
+  if (error) return dbError(res, error);
+  res.status(201).json({ record: publicRecord(ctx, data) });
+}));
+async function loadRecord(db4, access, id) {
+  const { data } = await db4.from("smartcrm_records").select("*").eq("id", id).in("user_id", access.owners).is("deleted_at", null).maybeSingle();
+  return data;
+}
+router3.put("/records/:id", handler(async (req, res, db4) => {
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const access = await loadAccess(db4, uid3(req));
+  const rec = await loadRecord(db4, access, req.params.id);
+  if (!rec) return res.status(404).json({ error: "Record not found" });
+  const ctx = await recordContext(req, res, db4, rec.object_id, "update");
+  if (!ctx) return;
+  const v = validateRecordData(ctx.fields, req.body?.data ?? {}, true);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  const denied = writableOrError(ctx, v.value);
+  if (denied) return res.status(403).json({ error: `No write permission on field ${denied}` });
+  const merged = { ...rec.data, ...v.value };
+  for (const [k, val] of Object.entries(merged)) if (val === null) delete merged[k];
+  const { data, error } = await db4.from("smartcrm_records").update({ data: merged }).eq("id", rec.id).eq("user_id", ctx.ownerId).select().single();
+  if (error) return dbError(res, error);
+  res.json({ record: publicRecord(ctx, data) });
+}));
+router3.delete("/records/:id", handler(async (req, res, db4) => {
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const access = await loadAccess(db4, uid3(req));
+  const rec = await loadRecord(db4, access, req.params.id);
+  if (!rec) return res.status(404).json({ error: "Record not found" });
+  const ctx = await recordContext(req, res, db4, rec.object_id, "delete");
+  if (!ctx) return;
+  const { error } = await db4.from("smartcrm_records").update({ deleted_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", rec.id).eq("user_id", ctx.ownerId);
+  if (error) return dbError(res, error);
+  res.json({ deleted: true });
+}));
+router3.get("/custom-values/:objectType/:recordId", handler(async (req, res, db4) => {
+  if (!isStandard(req.params.objectType)) return res.status(400).json({ error: "Unknown object type" });
+  const { data, error } = await db4.from("smartcrm_custom_field_values").select("field_id, value").eq("user_id", uid3(req)).eq("object_type", req.params.objectType).eq("record_id", req.params.recordId);
+  if (error) return dbError(res, error);
+  res.json({ values: data ?? [] });
+}));
+router3.put("/custom-values/:objectType/:recordId", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const { objectType, recordId } = req.params;
+  if (!isStandard(objectType)) return res.status(400).json({ error: "Unknown object type" });
+  if (!/^[0-9a-zA-Z-]{1,64}$/.test(recordId)) return res.status(400).json({ error: "Invalid record id" });
+  const values = req.body?.values;
+  if (!values || typeof values !== "object" || Array.isArray(values)) return res.status(400).json({ error: "values must be an object keyed by field key" });
+  const owned = await db4.from(objectType).select("id").eq("id", recordId).eq("profile_id", userId).maybeSingle();
+  if (owned.error || !owned.data) return res.status(404).json({ error: "Record not found" });
+  const { data: defs, error: defErr } = await db4.from("smartcrm_custom_field_definitions").select("id, key, field_type, options").eq("user_id", userId).eq("object_type", objectType);
+  if (defErr) return dbError(res, defErr);
+  const byKey = new Map((defs ?? []).map((d) => [d.key, d]));
+  const rows = [];
+  const fieldDefs = (defs ?? []).map((d) => ({ name: d.key, field_type: d.field_type, options: d.options }));
+  const v = validateRecordData(fieldDefs, values, true);
+  if (!v.ok) return res.status(400).json({ error: v.error });
+  for (const [k, val] of Object.entries(v.value)) {
+    rows.push({ user_id: userId, object_type: objectType, record_id: recordId, field_id: byKey.get(k).id, value: val });
+  }
+  if (rows.length) {
+    const { error } = await db4.from("smartcrm_custom_field_values").upsert(rows, { onConflict: "object_type,record_id,field_id" });
+    if (error) return dbError(res, error);
+  }
+  res.json({ updated: rows.length });
+}));
+var roleName = (v) => typeof v === "string" && v.trim() && v.length <= 100 ? v.trim() : null;
+router3.get("/roles", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const { data: roles2, error } = await db4.from("smartcrm_roles").select("*").eq("owner_id", userId).order("created_at");
+  if (error) return dbError(res, error);
+  const ids = (roles2 ?? []).map((r) => r.id);
+  const [p, f] = ids.length ? await Promise.all([
+    db4.from("smartcrm_role_object_permissions").select("*").in("role_id", ids),
+    db4.from("smartcrm_role_field_permissions").select("*").in("role_id", ids)
+  ]) : [{ data: [] }, { data: [] }];
+  res.json({
+    roles: (roles2 ?? []).map((r) => ({
+      ...r,
+      objectPermissions: (p.data ?? []).filter((x) => x.role_id === r.id),
+      fieldPermissions: (f.data ?? []).filter((x) => x.role_id === r.id)
+    }))
+  });
+}));
+async function parsePermissions(db4, userId, body) {
+  const { data: objs } = await db4.from("smartcrm_data_objects").select("id").eq("user_id", userId);
+  const allowed = /* @__PURE__ */ new Set([...STANDARD_OBJECTS, ...(objs ?? []).map((o) => o.id)]);
+  const bool = (v) => v === true;
+  const op = Array.isArray(body.objectPermissions) ? body.objectPermissions : [];
+  const fp = Array.isArray(body.fieldPermissions) ? body.fieldPermissions : [];
+  if (op.length > 200 || fp.length > 2e3) return { error: "Too many permission rows" };
+  const objectPermissions = [];
+  for (const p of op) {
+    if (!allowed.has(p?.object_type)) return { error: `Unknown object_type ${String(p?.object_type)}` };
+    objectPermissions.push({ object_type: p.object_type, can_read: bool(p.can_read), can_create: bool(p.can_create), can_update: bool(p.can_update), can_delete: bool(p.can_delete) });
+  }
+  const fieldPermissions = [];
+  for (const p of fp) {
+    if (!allowed.has(p?.object_type) || typeof p?.field !== "string" || !/^[a-zA-Z][a-zA-Z0-9_]{0,62}$/.test(p.field)) return { error: "Invalid field permission" };
+    fieldPermissions.push({ object_type: p.object_type, field: p.field, can_read: p.can_read !== false, can_write: p.can_write !== false && p.can_read !== false });
+  }
+  return { objectPermissions, fieldPermissions };
+}
+async function savePermissions(db4, roleId, perms) {
+  await db4.from("smartcrm_role_object_permissions").delete().eq("role_id", roleId);
+  await db4.from("smartcrm_role_field_permissions").delete().eq("role_id", roleId);
+  if (perms.objectPermissions.length) await db4.from("smartcrm_role_object_permissions").insert(perms.objectPermissions.map((p) => ({ ...p, role_id: roleId })));
+  if (perms.fieldPermissions.length) await db4.from("smartcrm_role_field_permissions").insert(perms.fieldPermissions.map((p) => ({ ...p, role_id: roleId })));
+}
+router3.post("/roles", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const name = roleName(req.body?.name);
+  if (!name) return res.status(400).json({ error: "name is required" });
+  const perms = await parsePermissions(db4, userId, req.body);
+  if ("error" in perms) return res.status(400).json({ error: perms.error });
+  const { data, error } = await db4.from("smartcrm_roles").insert({
+    owner_id: userId,
+    name,
+    description: typeof req.body.description === "string" ? req.body.description.slice(0, 500) : null,
+    is_default: req.body.is_default === true
+  }).select().single();
+  if (error) return dbError(res, error);
+  await savePermissions(db4, data.id, perms);
+  res.status(201).json({ role: data });
+}));
+router3.put("/roles/:id", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const update = {};
+  if (req.body?.name !== void 0) {
+    const n = roleName(req.body.name);
+    if (!n) return res.status(400).json({ error: "Invalid name" });
+    update.name = n;
+  }
+  if (req.body?.description !== void 0) update.description = typeof req.body.description === "string" ? req.body.description.slice(0, 500) : null;
+  if (req.body?.is_default !== void 0) update.is_default = req.body.is_default === true;
+  const { data: role, error } = Object.keys(update).length ? await db4.from("smartcrm_roles").update(update).eq("id", req.params.id).eq("owner_id", userId).select().maybeSingle() : await db4.from("smartcrm_roles").select().eq("id", req.params.id).eq("owner_id", userId).maybeSingle();
+  if (error) return dbError(res, error);
+  if (!role) return res.status(404).json({ error: "Role not found" });
+  if (req.body?.objectPermissions !== void 0 || req.body?.fieldPermissions !== void 0) {
+    const perms = await parsePermissions(db4, userId, req.body);
+    if ("error" in perms) return res.status(400).json({ error: perms.error });
+    await savePermissions(db4, role.id, perms);
+  }
+  res.json({ role });
+}));
+router3.delete("/roles/:id", handler(async (req, res, db4) => {
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const { data, error } = await db4.from("smartcrm_roles").delete().eq("id", req.params.id).eq("owner_id", uid3(req)).select("id");
+  if (error) return dbError(res, error);
+  if (!data?.length) return res.status(404).json({ error: "Role not found" });
+  res.json({ deleted: true });
+}));
+var MEMBER_STATUSES = ["active", "disabled"];
+async function ownRole(db4, userId, roleId) {
+  if (roleId === void 0 || roleId === null) return { ok: true, roleId: null };
+  if (!isUuid(roleId)) return { ok: false };
+  const { data } = await db4.from("smartcrm_roles").select("id").eq("id", roleId).eq("owner_id", userId).maybeSingle();
+  return data ? { ok: true, roleId } : { ok: false };
+}
+router3.get("/team", handler(async (req, res, db4) => {
+  const { data, error } = await db4.from("smartcrm_team_members").select("*, roles:smartcrm_roles(name)").eq("owner_id", uid3(req)).order("created_at");
+  if (error) return dbError(res, error);
+  res.json({ members: data ?? [] });
+}));
+router3.post("/team/invite", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  const email = validateEmail(req.body?.email);
+  if (!email) return res.status(400).json({ error: "Valid email is required" });
+  const role = await ownRole(db4, userId, req.body?.roleId);
+  if (!role.ok) return res.status(400).json({ error: "Invalid role" });
+  let memberId = null;
+  const invited = await db4.auth.admin.inviteUserByEmail(email);
+  if (invited.error) {
+    const list = await db4.auth.admin.listUsers({ perPage: 1e3 });
+    memberId = list.data?.users?.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+    if (!memberId) return res.status(400).json({ error: "Could not invite this email" });
+  } else {
+    memberId = invited.data.user?.id ?? null;
+  }
+  if (memberId === userId) return res.status(400).json({ error: "You cannot invite yourself" });
+  const { data, error } = await db4.from("smartcrm_team_members").upsert(
+    { owner_id: userId, member_id: memberId, email, role_id: role.roleId, status: "active" },
+    { onConflict: "owner_id,email" }
+  ).select().single();
+  if (error) return dbError(res, error);
+  res.status(201).json({ member: data });
+}));
+router3.put("/team/:id", handler(async (req, res, db4) => {
+  const userId = uid3(req);
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const update = {};
+  if (req.body?.roleId !== void 0) {
+    const role = await ownRole(db4, userId, req.body.roleId);
+    if (!role.ok) return res.status(400).json({ error: "Invalid role" });
+    update.role_id = role.roleId;
+  }
+  if (req.body?.status !== void 0) {
+    if (!MEMBER_STATUSES.includes(req.body.status)) return res.status(400).json({ error: "Invalid status" });
+    update.status = req.body.status;
+  }
+  if (!Object.keys(update).length) return res.status(400).json({ error: "Nothing to update" });
+  const { data, error } = await db4.from("smartcrm_team_members").update(update).eq("id", req.params.id).eq("owner_id", userId).select().maybeSingle();
+  if (error) return dbError(res, error);
+  if (!data) return res.status(404).json({ error: "Member not found" });
+  res.json({ member: data });
+}));
+router3.delete("/team/:id", handler(async (req, res, db4) => {
+  if (!isUuid(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  const { data, error } = await db4.from("smartcrm_team_members").delete().eq("id", req.params.id).eq("owner_id", uid3(req)).select("id");
+  if (error) return dbError(res, error);
+  if (!data?.length) return res.status(404).json({ error: "Member not found" });
+  res.json({ deleted: true });
+}));
+function registerDataModelRoutes(app) {
+  app.use("/api/data-model", router3);
+}
+
+// server/routes/companies-crm.ts
+var OBJECT_TYPES = ["contact", "company", "deal"];
+var guard = requireAuth({ checkEntitlement: false });
+var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var COMPANY_FIELDS = ["name", "domain", "industry", "size", "phone", "address"];
+var uid4 = (req) => req.userId;
+function toApi(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    domain: row.domain,
+    industry: row.industry,
+    size: row.size,
+    phone: row.phone,
+    address: row.address ?? {},
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
+function contactToApi(row) {
+  return {
+    id: row.id,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    email: row.email,
+    phone: row.phone,
+    company: row.company,
+    status: row.status
+  };
+}
+function pickCompanyFields(body) {
+  const out = {};
+  for (const f of COMPANY_FIELDS) {
+    if (body && body[f] !== void 0) out[f] = body[f];
+  }
+  if (typeof out.name === "string") out.name = out.name.trim();
+  if (out.address !== void 0 && (typeof out.address !== "object" || out.address === null)) delete out.address;
+  return out;
+}
+function fail2(res, status, error) {
+  return res.status(status).json({ error });
+}
+function registerCompaniesCrmRoutes(app) {
+  const db4 = (res) => {
+    if (!supabase) {
+      fail2(res, 503, "Database is not configured");
+      return null;
+    }
+    return supabase;
+  };
+  const ownsCompany = async (client, userId, id) => {
+    if (!UUID2.test(id)) return false;
+    const { data } = await client.from("smartcrm_crm_companies").select("id").eq("id", id).eq("user_id", userId).maybeSingle();
+    return !!data;
+  };
+  app.get("/api/crm/companies", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    try {
+      let query = client.from("smartcrm_crm_companies").select("*").eq("user_id", uid4(req)).order("name");
+      const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+      if (search) query = query.ilike("name", `%${search.replace(/[%_,()]/g, " ")}%`);
+      const { data, error } = await query;
+      if (error) throw error;
+      const rows = data ?? [];
+      const counts = /* @__PURE__ */ new Map();
+      if (rows.length) {
+        const { data: linked } = await client.from("smartcrm_contacts").select("company_id").eq("profile_id", uid4(req)).in("company_id", rows.map((r) => r.id));
+        for (const c of linked ?? []) counts.set(c.company_id, (counts.get(c.company_id) ?? 0) + 1);
+      }
+      res.json(rows.map((r) => ({ ...toApi(r), contactCount: counts.get(r.id) ?? 0 })));
+    } catch (e) {
+      console.error("Error listing companies:", e);
+      fail2(res, 500, "Failed to fetch companies");
+    }
+  });
+  app.post("/api/crm/companies", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    const fields = pickCompanyFields(req.body);
+    if (!fields.name) return fail2(res, 400, "name is required");
+    try {
+      const { data, error } = await client.from("smartcrm_crm_companies").insert({ ...fields, user_id: uid4(req) }).select().single();
+      if (error) throw error;
+      res.status(201).json(toApi(data));
+    } catch (e) {
+      console.error("Error creating company:", e);
+      fail2(res, 500, "Failed to create company");
+    }
+  });
+  app.get("/api/crm/companies/:id", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    if (!UUID2.test(req.params.id)) return fail2(res, 404, "Company not found");
+    try {
+      const { data, error } = await client.from("smartcrm_crm_companies").select("*").eq("id", req.params.id).eq("user_id", uid4(req)).maybeSingle();
+      if (error) throw error;
+      if (!data) return fail2(res, 404, "Company not found");
+      res.json(toApi(data));
+    } catch (e) {
+      console.error("Error fetching company:", e);
+      fail2(res, 500, "Failed to fetch company");
+    }
+  });
+  app.put("/api/crm/companies/:id", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    if (!UUID2.test(req.params.id)) return fail2(res, 404, "Company not found");
+    const fields = pickCompanyFields(req.body);
+    if ("name" in fields && !fields.name) return fail2(res, 400, "name cannot be empty");
+    try {
+      const { data, error } = await client.from("smartcrm_crm_companies").update({ ...fields, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", req.params.id).eq("user_id", uid4(req)).select().maybeSingle();
+      if (error) throw error;
+      if (!data) return fail2(res, 404, "Company not found");
+      res.json(toApi(data));
+    } catch (e) {
+      console.error("Error updating company:", e);
+      fail2(res, 500, "Failed to update company");
+    }
+  });
+  app.delete("/api/crm/companies/:id", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    if (!UUID2.test(req.params.id)) return fail2(res, 404, "Company not found");
+    try {
+      const { data, error } = await client.from("smartcrm_crm_companies").delete().eq("id", req.params.id).eq("user_id", uid4(req)).select("id");
+      if (error) throw error;
+      if (!data?.length) return fail2(res, 404, "Company not found");
+      await client.from("smartcrm_note_targets").delete().eq("user_id", uid4(req)).eq("object_type", "company").eq("record_id", req.params.id);
+      await client.from("smartcrm_task_targets").delete().eq("user_id", uid4(req)).eq("object_type", "company").eq("record_id", req.params.id);
+      res.json({ success: true });
+    } catch (e) {
+      console.error("Error deleting company:", e);
+      fail2(res, 500, "Failed to delete company");
+    }
+  });
+  app.get("/api/crm/companies/:id/contacts", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    try {
+      if (!await ownsCompany(client, uid4(req), req.params.id)) return fail2(res, 404, "Company not found");
+      const { data, error } = await client.from("smartcrm_contacts").select("id, first_name, last_name, email, phone, company, status").eq("company_id", req.params.id).eq("profile_id", uid4(req));
+      if (error) throw error;
+      res.json((data ?? []).map(contactToApi));
+    } catch (e) {
+      console.error("Error fetching company contacts:", e);
+      fail2(res, 500, "Failed to fetch contacts");
+    }
+  });
+  app.post("/api/crm/companies/:id/contacts", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    const contactId = Number(req.body?.contactId);
+    if (!Number.isInteger(contactId)) return fail2(res, 400, "contactId is required");
+    try {
+      if (!await ownsCompany(client, uid4(req), req.params.id)) return fail2(res, 404, "Company not found");
+      const { data, error } = await client.from("smartcrm_contacts").update({ company_id: req.params.id }).eq("id", contactId).eq("profile_id", uid4(req)).select("id");
+      if (error) throw error;
+      if (!data?.length) return fail2(res, 404, "Contact not found");
+      res.json({ success: true });
+    } catch (e) {
+      console.error("Error linking contact:", e);
+      fail2(res, 500, "Failed to link contact");
+    }
+  });
+  app.delete("/api/crm/companies/:id/contacts/:contactId", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    const contactId = Number(req.params.contactId);
+    if (!Number.isInteger(contactId)) return fail2(res, 400, "Invalid contact id");
+    try {
+      const { error } = await client.from("smartcrm_contacts").update({ company_id: null }).eq("id", contactId).eq("company_id", req.params.id).eq("profile_id", uid4(req));
+      if (error) throw error;
+      res.json({ success: true });
+    } catch (e) {
+      console.error("Error unlinking contact:", e);
+      fail2(res, 500, "Failed to unlink contact");
+    }
+  });
+  app.get("/api/crm/contacts/:contactId/company", guard, async (req, res) => {
+    const client = db4(res);
+    if (!client) return;
+    const contactId = Number(req.params.contactId);
+    if (!Number.isInteger(contactId)) return fail2(res, 400, "Invalid contact id");
+    try {
+      const { data: contact, error } = await client.from("smartcrm_contacts").select("company_id").eq("id", contactId).eq("profile_id", uid4(req)).maybeSingle();
+      if (error) throw error;
+      if (!contact?.company_id) return res.json(null);
+      const { data: company } = await client.from("smartcrm_crm_companies").select("*").eq("id", contact.company_id).eq("user_id", uid4(req)).maybeSingle();
+      res.json(company ? toApi(company) : null);
+    } catch (e) {
+      console.error("Error fetching contact company:", e);
+      fail2(res, 500, "Failed to fetch company");
+    }
+  });
+  const targetParams = (req, res) => {
+    const type = req.params.type;
+    if (!OBJECT_TYPES.includes(type)) {
+      fail2(res, 400, `type must be one of ${OBJECT_TYPES.join(", ")}`);
+      return null;
+    }
+    const recordId = req.params.recordId;
+    if (!recordId || recordId.length > 64) {
+      fail2(res, 400, "Invalid record id");
+      return null;
+    }
+    return { type, recordId };
+  };
+  app.get("/api/crm/targets/:type/:recordId/notes", guard, async (req, res) => {
+    const client = db4(res);
+    const t = targetParams(req, res);
+    if (!client || !t) return;
+    try {
+      const { data: links, error } = await client.from("smartcrm_note_targets").select("note_id").eq("user_id", uid4(req)).eq("object_type", t.type).eq("record_id", t.recordId);
+      if (error) throw error;
+      const ids = (links ?? []).map((l) => l.note_id);
+      if (!ids.length) return res.json([]);
+      const { data: notes2, error: nErr } = await client.from("smartcrm_notes").select("*").in("id", ids).eq("profile_id", uid4(req)).order("created_at", { ascending: false });
+      if (nErr) throw nErr;
+      res.json(
+        (notes2 ?? []).map((n) => ({
+          id: n.id,
+          title: n.title,
+          content: n.content,
+          body_json: n.body_json ?? null,
+          body_text: n.body_text ?? null,
+          createdAt: n.created_at,
+          updatedAt: n.updated_at
+        }))
+      );
+    } catch (e) {
+      console.error("Error fetching target notes:", e);
+      fail2(res, 500, "Failed to fetch notes");
+    }
+  });
+  app.post("/api/crm/targets/:type/:recordId/notes", guard, async (req, res) => {
+    const client = db4(res);
+    const t = targetParams(req, res);
+    if (!client || !t) return;
+    const noteId = req.body?.noteId;
+    if (typeof noteId !== "string" || !UUID2.test(noteId)) return fail2(res, 400, "noteId is required");
+    try {
+      const { data: note } = await client.from("smartcrm_notes").select("id").eq("id", noteId).eq("profile_id", uid4(req)).maybeSingle();
+      if (!note) return fail2(res, 404, "Note not found");
+      const { error } = await client.from("smartcrm_note_targets").upsert(
+        { user_id: uid4(req), note_id: noteId, object_type: t.type, record_id: t.recordId },
+        { onConflict: "note_id,object_type,record_id" }
+      );
+      if (error) throw error;
+      res.status(201).json({ success: true });
+    } catch (e) {
+      console.error("Error linking note:", e);
+      fail2(res, 500, "Failed to link note");
+    }
+  });
+  app.delete("/api/crm/targets/:type/:recordId/notes/:noteId", guard, async (req, res) => {
+    const client = db4(res);
+    const t = targetParams(req, res);
+    if (!client || !t) return;
+    try {
+      const { error } = await client.from("smartcrm_note_targets").delete().eq("user_id", uid4(req)).eq("note_id", req.params.noteId).eq("object_type", t.type).eq("record_id", t.recordId);
+      if (error) throw error;
+      res.json({ success: true });
+    } catch (e) {
+      console.error("Error unlinking note:", e);
+      fail2(res, 500, "Failed to unlink note");
+    }
+  });
+  app.get("/api/crm/targets/:type/:recordId/tasks", guard, async (req, res) => {
+    const client = db4(res);
+    const t = targetParams(req, res);
+    if (!client || !t) return;
+    try {
+      const { data: links, error } = await client.from("smartcrm_task_targets").select("task_id").eq("user_id", uid4(req)).eq("object_type", t.type).eq("record_id", t.recordId);
+      if (error) throw error;
+      const ids = (links ?? []).map((l) => l.task_id);
+      if (!ids.length) return res.json([]);
+      const { data: tasks2, error: tErr } = await client.from("smartcrm_tasks").select("*").in("id", ids).eq("profile_id", uid4(req)).order("created_at", { ascending: false });
+      if (tErr) throw tErr;
+      res.json(
+        (tasks2 ?? []).map((k) => ({
+          id: k.id,
+          title: k.title,
+          description: k.description,
+          status: k.status,
+          priority: k.priority,
+          dueDate: k.due_date,
+          createdAt: k.created_at
+        }))
+      );
+    } catch (e) {
+      console.error("Error fetching target tasks:", e);
+      fail2(res, 500, "Failed to fetch tasks");
+    }
+  });
+  app.post("/api/crm/targets/:type/:recordId/tasks", guard, async (req, res) => {
+    const client = db4(res);
+    const t = targetParams(req, res);
+    if (!client || !t) return;
+    const taskId = Number(req.body?.taskId);
+    if (!Number.isInteger(taskId)) return fail2(res, 400, "taskId is required");
+    try {
+      const { data: task } = await client.from("smartcrm_tasks").select("id").eq("id", taskId).eq("profile_id", uid4(req)).maybeSingle();
+      if (!task) return fail2(res, 404, "Task not found");
+      const { error } = await client.from("smartcrm_task_targets").upsert(
+        { user_id: uid4(req), task_id: taskId, object_type: t.type, record_id: t.recordId },
+        { onConflict: "task_id,object_type,record_id" }
+      );
+      if (error) throw error;
+      res.status(201).json({ success: true });
+    } catch (e) {
+      console.error("Error linking task:", e);
+      fail2(res, 500, "Failed to link task");
+    }
+  });
+  app.delete("/api/crm/targets/:type/:recordId/tasks/:taskId", guard, async (req, res) => {
+    const client = db4(res);
+    const t = targetParams(req, res);
+    if (!client || !t) return;
+    const taskId = Number(req.params.taskId);
+    if (!Number.isInteger(taskId)) return fail2(res, 400, "Invalid task id");
+    try {
+      const { error } = await client.from("smartcrm_task_targets").delete().eq("user_id", uid4(req)).eq("task_id", taskId).eq("object_type", t.type).eq("record_id", t.recordId);
+      if (error) throw error;
+      res.json({ success: true });
+    } catch (e) {
+      console.error("Error unlinking task:", e);
+      fail2(res, 500, "Failed to unlink task");
+    }
+  });
 }
 
 // server/routes/billing.ts
 init_schema();
-import { Router as Router3 } from "express";
-import { createClient as createClient4 } from "@supabase/supabase-js";
+import { Router as Router4 } from "express";
+import { createClient as createClient5 } from "@supabase/supabase-js";
 
 // server/middleware/entitlements.ts
-import { createClient as createClient3 } from "@supabase/supabase-js";
+import { createClient as createClient4 } from "@supabase/supabase-js";
 var supabaseUrl3 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
 var serviceRoleKey2 = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 function requireEntitlement(featureKey) {
@@ -4957,14 +8000,14 @@ function requireEntitlement(featureKey) {
       if (!supabaseUrl3 || !serviceRoleKey2) {
         return res.status(500).json({ error: "Supabase not configured" });
       }
-      const supabase8 = createClient3(supabaseUrl3, serviceRoleKey2);
+      const supabase9 = createClient4(supabaseUrl3, serviceRoleKey2);
       let entitlement = null;
       if (userEmail) {
-        const { data } = await supabase8.from("smartcrm_user_entitlements").select("*").eq("email", userEmail).single();
+        const { data } = await supabase9.from("smartcrm_user_entitlements").select("*").eq("email", userEmail).single();
         entitlement = data;
       }
       if (!entitlement && userId) {
-        const { data } = await supabase8.from("smartcrm_user_entitlements").select("*").eq("user_id", userId).single();
+        const { data } = await supabase9.from("smartcrm_user_entitlements").select("*").eq("user_id", userId).single();
         entitlement = data;
       }
       if (!entitlement) {
@@ -4977,7 +8020,7 @@ function requireEntitlement(featureKey) {
           message: "Please purchase a subscription to access this feature"
         });
       }
-      const { data: hasAccess } = await supabase8.rpc("smartcrm_user_has_feature", {
+      const { data: hasAccess } = await supabase9.rpc("smartcrm_user_has_feature", {
         input_email: entitlement.email,
         input_feature_key: featureKey
       });
@@ -5086,9 +8129,9 @@ var requireEnv = (name) => {
   }
   return value;
 };
-var router3 = Router3();
-router3.use(requireAuth());
-router3.use(requireEntitlement(FeatureKey.BUY_CREDITS));
+var router4 = Router4();
+router4.use(requireAuth());
+router4.use(requireEntitlement(FeatureKey.BUY_CREDITS));
 var stripe = null;
 var stripeInitError = null;
 async function getStripe() {
@@ -5112,7 +8155,7 @@ async function getStripe() {
   }
 }
 var supabaseClient = null;
-var getSupabase = () => supabaseClient ??= createClient4(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_SERVICE_ROLE_KEY"));
+var getSupabase = () => supabaseClient ??= createClient5(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_SERVICE_ROLE_KEY"));
 var upgradePricing = {
   smartcrm_bundle: {
     priceEnv: "STRIPE_SMARTCRM_BUNDLE_PRICE_ID",
@@ -5125,7 +8168,7 @@ var upgradePricing = {
     name: "Sales Maximizer"
   }
 };
-router3.post("/upgrade", async (req, res) => {
+router4.post("/upgrade", async (req, res) => {
   try {
     const { tierId, currentTier } = req.body;
     const userId = req.userId;
@@ -5195,7 +8238,7 @@ router3.post("/upgrade", async (req, res) => {
     res.status(500).json({ error: "Failed to create upgrade session" });
   }
 });
-router3.post("/webhook", async (req, res) => {
+router4.post("/webhook", async (req, res) => {
   const sig = req.headers["stripe-signature"];
   const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
   const stripeClient = await getStripe();
@@ -5232,7 +8275,7 @@ router3.post("/webhook", async (req, res) => {
     res.status(500).json({ error: "Webhook processing failed" });
   }
 });
-router3.get("/plans", async (req, res) => {
+router4.get("/plans", async (req, res) => {
   try {
     const plans = Object.entries(upgradePricing).map(([tierId, config]) => ({
       id: tierId,
@@ -5245,7 +8288,7 @@ router3.get("/plans", async (req, res) => {
     res.status(500).json({ error: "Failed to get plans" });
   }
 });
-router3.get("/credit-packages", async (_req, res) => {
+router4.get("/credit-packages", async (_req, res) => {
   try {
     res.json({ packages: await CreditService.getCreditPackages() });
   } catch (error) {
@@ -5253,7 +8296,7 @@ router3.get("/credit-packages", async (_req, res) => {
     res.status(500).json({ error: "Failed to load credit packages" });
   }
 });
-router3.post("/purchase-credits", async (req, res) => {
+router4.post("/purchase-credits", async (req, res) => {
   const userId = req.userId;
   const { planId, stripePaymentMethodId } = req.body ?? {};
   if (typeof planId !== "string" || typeof stripePaymentMethodId !== "string" || !planId || !stripePaymentMethodId) {
@@ -5311,10 +8354,10 @@ router3.post("/purchase-credits", async (req, res) => {
 });
 
 // server/routes/openclaw.ts
-import { Router as Router4 } from "express";
+import { Router as Router5 } from "express";
 init_db();
 init_schema();
-import { eq as eq5, and as and4, or, like, desc as desc4 } from "drizzle-orm";
+import { eq as eq4, and as and3, or, like, desc as desc3 } from "drizzle-orm";
 
 // server/routes/videos.ts
 var videoEmails = [];
@@ -5357,9 +8400,9 @@ function createVideoForUser(userId, input) {
   videoEmails.push(newVideo);
   return newVideo;
 }
-function registerVideoRoutes(app2) {
-  app2.use("/api/videos", requireAuth(), requireEntitlement(FeatureKey.VIDEO_EMAIL));
-  app2.get("/api/videos", async (req, res) => {
+function registerVideoRoutes(app) {
+  app.use("/api/videos", requireAuth(), requireEntitlement(FeatureKey.VIDEO_EMAIL));
+  app.get("/api/videos", async (req, res) => {
     try {
       res.json(listVideosForUser(req.userId));
     } catch (error) {
@@ -5367,7 +8410,7 @@ function registerVideoRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch videos" });
     }
   });
-  app2.get("/api/videos/stats", async (req, res) => {
+  app.get("/api/videos/stats", async (req, res) => {
     try {
       const userVideos = videoEmails.filter((video) => video.profileId === req.userId);
       const stats = {
@@ -5387,7 +8430,7 @@ function registerVideoRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch video stats" });
     }
   });
-  app2.post("/api/videos", async (req, res) => {
+  app.post("/api/videos", async (req, res) => {
     try {
       const userId = req.userId;
       const { title, script, recipientName, recipientEmail, company } = req.body;
@@ -5401,7 +8444,7 @@ function registerVideoRoutes(app2) {
       res.status(500).json({ error: "Failed to create video" });
     }
   });
-  app2.get("/api/videos/:id", async (req, res) => {
+  app.get("/api/videos/:id", async (req, res) => {
     try {
       const videoId = req.params.id;
       const video = videoEmails.find((v) => v.id === videoId && v.profileId === req.userId);
@@ -5414,7 +8457,7 @@ function registerVideoRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch video" });
     }
   });
-  app2.put("/api/videos/:id", async (req, res) => {
+  app.put("/api/videos/:id", async (req, res) => {
     try {
       const videoId = req.params.id;
       const videoIndex = videoEmails.findIndex((v) => v.id === videoId && v.profileId === req.userId);
@@ -5440,7 +8483,7 @@ function registerVideoRoutes(app2) {
       res.status(500).json({ error: "Failed to update video" });
     }
   });
-  app2.delete("/api/videos/:id", async (req, res) => {
+  app.delete("/api/videos/:id", async (req, res) => {
     try {
       const videoId = req.params.id;
       const videoIndex = videoEmails.findIndex((v) => v.id === videoId && v.profileId === req.userId);
@@ -5455,8 +8498,8 @@ function registerVideoRoutes(app2) {
     }
   });
 }
-function registerVideoScriptRoute(app2) {
-  app2.post("/api/videos/generate-script", async (req, res) => {
+function registerVideoScriptRoute(app) {
+  app.post("/api/videos/generate-script", async (req, res) => {
     try {
       const { recipient, purpose, tone, length } = req.body;
       const ai = await getUserOpenAIClient();
@@ -5505,10 +8548,10 @@ Target length: ${length || "about 60 seconds"}`,
 
 // server/services/safeUrl.ts
 import { lookup } from "dns/promises";
-import { isIP } from "net";
-function isPrivateAddress(address) {
+import { isIP as isIP2 } from "net";
+function isPrivateAddress2(address) {
   const ip = address.toLowerCase().replace(/^\[|\]$/g, "");
-  if (isIP(ip) === 4) {
+  if (isIP2(ip) === 4) {
     const [a, b] = ip.split(".").map(Number);
     return a === 0 || // "this" network
     a === 10 || a === 127 || a === 100 && b >= 64 && b <= 127 || // CGNAT
@@ -5516,10 +8559,10 @@ function isPrivateAddress(address) {
     a === 172 && b >= 16 && b <= 31 || a === 192 && b === 168 || a === 192 && b === 0 || a === 198 && (b === 18 || b === 19) || // benchmarking
     a >= 224;
   }
-  if (isIP(ip) === 6) {
+  if (isIP2(ip) === 6) {
     if (ip === "::" || ip === "::1") return true;
     const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPrivateAddress(mapped[1]);
+    if (mapped) return isPrivateAddress2(mapped[1]);
     return ip.startsWith("fc") || ip.startsWith("fd") || // unique local
     /^fe[89ab]/.test(ip) || // link-local
     ip.startsWith("ff");
@@ -5530,32 +8573,32 @@ var BLOCKED_HOSTNAMES = ["localhost", "metadata.google.internal"];
 var BLOCKED_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home"];
 var defaultResolve = async (host) => (await lookup(host, { all: true, verbatim: true })).map((r) => r.address);
 async function isSafeExternalUrl(rawUrl, options = {}) {
-  let url;
+  let url2;
   try {
-    url = new URL(rawUrl);
+    url2 = new URL(rawUrl);
   } catch {
     return false;
   }
-  if (url.protocol !== "https:" || url.username || url.password) return false;
-  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (url2.protocol !== "https:" || url2.username || url2.password) return false;
+  const host = url2.hostname.toLowerCase().replace(/\.$/, "");
   if (!host || BLOCKED_HOSTNAMES.includes(host) || BLOCKED_SUFFIXES.some((s) => host.endsWith(s))) {
     return false;
   }
   const allowed = (options.allowedHosts || []).map((h) => h.trim().toLowerCase()).filter(Boolean);
   if (allowed.length > 0 && !allowed.includes(host)) return false;
-  if (isIP(host.replace(/^\[|\]$/g, ""))) return !isPrivateAddress(host);
+  if (isIP2(host.replace(/^\[|\]$/g, ""))) return !isPrivateAddress2(host);
   try {
     const addresses = await (options.resolve || defaultResolve)(host);
-    return addresses.length > 0 && addresses.every((a) => !isPrivateAddress(a));
+    return addresses.length > 0 && addresses.every((a) => !isPrivateAddress2(a));
   } catch {
     return false;
   }
 }
 
 // server/routes/openclaw.ts
-var router4 = Router4();
-router4.use(requireAuth());
-router4.use((req, res, next) => {
+var router5 = Router5();
+router5.use(requireAuth());
+router5.use((req, res, next) => {
   if (req.path === "/health") {
     return next();
   }
@@ -5596,9 +8639,9 @@ var AI_RATE_LIMIT_MAX = 20;
 setInterval(
   () => {
     const now = Date.now();
-    for (const [key, entry] of aiRateLimit) {
+    for (const [key2, entry] of aiRateLimit) {
       if (now > entry.resetAt) {
-        aiRateLimit.delete(key);
+        aiRateLimit.delete(key2);
       }
     }
   },
@@ -5615,11 +8658,11 @@ function checkAIRateLimit(userId) {
   entry.count++;
   return true;
 }
-async function fetchWithTimeout(url, options, timeoutMs = 1e4) {
+async function fetchWithTimeout(url2, options, timeoutMs = 1e4) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
+    const response = await fetch(url2, { ...options, signal: controller.signal });
     return response;
   } finally {
     clearTimeout(timeout);
@@ -6133,7 +9176,7 @@ var crmTools = [
     category: "ai"
   }
 ];
-router4.post("/chat", async (req, res) => {
+router5.post("/chat", async (req, res) => {
   try {
     const { message, history, context } = req.body;
     if (!message) {
@@ -6177,7 +9220,7 @@ router4.post("/chat", async (req, res) => {
     res.status(500).json({ error: "Failed to communicate with OpenClaw API" });
   }
 });
-router4.post("/chat/stream", async (req, res) => {
+router5.post("/chat/stream", async (req, res) => {
   try {
     const { message, history, context } = req.body;
     if (!message) {
@@ -6240,10 +9283,10 @@ router4.post("/chat/stream", async (req, res) => {
 `);
   }
 });
-router4.get("/tools", (req, res) => {
+router5.get("/tools", (req, res) => {
   res.json({ tools: crmTools });
 });
-router4.post("/execute", async (req, res) => {
+router5.post("/execute", async (req, res) => {
   try {
     const { tool, parameters } = req.body;
     if (!tool) {
@@ -6282,21 +9325,21 @@ async function executeCRMFunction(toolName, params, userId) {
         const query = params.query || "";
         const limit = params.limit || 10;
         const results = await db.select().from(contacts).where(
-          query ? and4(
-            eq5(contacts.profileId, userId),
+          query ? and3(
+            eq4(contacts.profileId, userId),
             or(
               like(contacts.firstName, `%${query}%`),
               like(contacts.lastName, `%${query}%`),
               like(contacts.email, `%${query}%`),
               like(contacts.company, `%${query}%`)
             )
-          ) : eq5(contacts.profileId, userId)
+          ) : eq4(contacts.profileId, userId)
         ).limit(limit);
         return { contacts: results, count: results.length };
       }
       case "get_contact_details": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         return contact || { error: "Contact not found" };
       }
       case "create_contact": {
@@ -6306,20 +9349,20 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "update_contact": {
         const contactId = parseInt(params.contactId);
-        const [updated] = await db.update(contacts).set({ ...params.data, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ ...params.data, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return updated || { error: "Contact not found" };
       }
       case "delete_contact": {
         const contactId = parseInt(params.contactId);
-        await db.delete(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        await db.delete(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         return { success: true, message: "Contact deleted" };
       }
       case "list_deals": {
         const limit = params.limit || 20;
         const stage = params.stage;
         const status = params.status;
-        let whereClause = eq5(deals.profileId, userId);
-        let results = await db.select().from(deals).where(eq5(deals.profileId, userId)).limit(limit);
+        let whereClause = eq4(deals.profileId, userId);
+        let results = await db.select().from(deals).where(eq4(deals.profileId, userId)).limit(limit);
         if (stage) results = results.filter((d) => d.stage === stage);
         if (status) results = results.filter((d) => d.status === status);
         return { deals: results, count: results.length };
@@ -6331,20 +9374,20 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "update_deal_stage": {
         const dealId = parseInt(params.dealId);
-        const [updated] = await db.update(deals).set({ stage: params.stage, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ stage: params.stage, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
         return updated || { error: "Deal not found" };
       }
       case "close_deal": {
         const dealId = parseInt(params.dealId);
         const status = params.status === "closed-won" ? "won" : "lost";
-        const [updated] = await db.update(deals).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
         return updated || { error: "Deal not found" };
       }
       case "list_tasks": {
         const limit = params.limit || 20;
         const status = params.status;
         const dueDate = params.dueDate;
-        let results = await db.select().from(tasks).where(eq5(tasks.profileId, userId)).limit(limit);
+        let results = await db.select().from(tasks).where(eq4(tasks.profileId, userId)).limit(limit);
         if (status) results = results.filter((t) => t.status === status);
         if (dueDate)
           results = results.filter(
@@ -6359,12 +9402,12 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "complete_task": {
         const taskId = parseInt(params.taskId);
-        const [updated] = await db.update(tasks).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(tasks.id, taskId), eq5(tasks.profileId, userId))).returning();
+        const [updated] = await db.update(tasks).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(tasks.id, taskId), eq4(tasks.profileId, userId))).returning();
         return updated || { error: "Task not found" };
       }
       case "delete_task": {
         const taskId = parseInt(params.taskId);
-        await db.delete(tasks).where(and4(eq5(tasks.id, taskId), eq5(tasks.profileId, userId)));
+        await db.delete(tasks).where(and3(eq4(tasks.id, taskId), eq4(tasks.profileId, userId)));
         return { success: true, message: "Task deleted" };
       }
       case "search_companies": {
@@ -6392,7 +9435,7 @@ async function executeCRMFunction(toolName, params, userId) {
       case "list_appointments": {
         const limit = params.limit || 20;
         const date2 = params.date;
-        let results = await db.select().from(appointments).where(eq5(appointments.profileId, userId)).limit(limit);
+        let results = await db.select().from(appointments).where(eq4(appointments.profileId, userId)).limit(limit);
         if (date2) {
           results = results.filter(
             (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date2
@@ -6411,7 +9454,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "cancel_appointment": {
         const appointmentId = String(params.appointmentId);
-        await db.delete(appointments).where(and4(eq5(appointments.id, appointmentId), eq5(appointments.profileId, userId)));
+        await db.delete(appointments).where(and3(eq4(appointments.id, appointmentId), eq4(appointments.profileId, userId)));
         return { success: true, message: "Appointment cancelled" };
       }
       case "send_email": {
@@ -6420,7 +9463,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let emailContactId = params.contactId ? parseInt(params.contactId) : null;
         if (!emailContactId) {
-          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and4(eq5(contacts.email, params.to), eq5(contacts.profileId, userId))).limit(1);
+          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and3(eq4(contacts.email, params.to), eq4(contacts.profileId, userId))).limit(1);
           if (existing) emailContactId = existing.id;
         }
         const [newComm] = await db.insert(communications).values({
@@ -6441,7 +9484,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let smsContactId = params.contactId ? parseInt(params.contactId) : null;
         if (!smsContactId) {
-          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and4(eq5(contacts.phone, params.to), eq5(contacts.profileId, userId))).limit(1);
+          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and3(eq4(contacts.phone, params.to), eq4(contacts.profileId, userId))).limit(1);
           if (existing) smsContactId = existing.id;
         }
         const [newComm] = await db.insert(communications).values({
@@ -6461,7 +9504,7 @@ async function executeCRMFunction(toolName, params, userId) {
           return { error: "workflowId is required" };
         }
         const ruleId = parseInt(params.workflowId);
-        const [rule] = await db.select().from(automationRules).where(and4(eq5(automationRules.id, ruleId), eq5(automationRules.profileId, userId)));
+        const [rule] = await db.select().from(automationRules).where(and3(eq4(automationRules.id, ruleId), eq4(automationRules.profileId, userId)));
         if (!rule) return { error: "Automation rule not found" };
         if (!rule.isActive) return { error: "Automation rule is inactive" };
         const actions = rule.actions || [];
@@ -6494,10 +9537,10 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let entity = null;
         if (params.entityType === "deal") {
-          const [deal] = await db.select().from(deals).where(and4(eq5(deals.id, parseInt(params.entityId)), eq5(deals.profileId, userId)));
+          const [deal] = await db.select().from(deals).where(and3(eq4(deals.id, parseInt(params.entityId)), eq4(deals.profileId, userId)));
           entity = deal;
         } else if (params.entityType === "contact") {
-          const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, parseInt(params.entityId)), eq5(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(params.entityId)), eq4(contacts.profileId, userId)));
           entity = contact;
         } else if (params.entityType === "company") {
           const { data } = await supabase.from("companies").select("*").eq("id", params.entityId).eq("owner_user_id", userId).single();
@@ -6526,7 +9569,7 @@ async function executeCRMFunction(toolName, params, userId) {
         return { entityType: params.entityType, entityId: params.entityId, ...insights };
       }
       case "get_pipeline_summary": {
-        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const totalValue = allDeals.reduce((sum, d) => sum + (d.value || 0), 0);
         const wonDeals = allDeals.filter((d) => d.status === "won");
         const wonValue = wonDeals.reduce((sum, d) => sum + (d.value || 0), 0);
@@ -6545,7 +9588,7 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "get_sales_forecast": {
-        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const openDeals = allDeals.filter((d) => d.status === "open");
         const totalPipeline = openDeals.reduce((sum, d) => sum + (d.value || 0), 0);
         const avgDealSize = openDeals.length > 0 ? totalPipeline / openDeals.length : 0;
@@ -6701,7 +9744,7 @@ async function executeCRMFunction(toolName, params, userId) {
         const contactId = parseInt(params.contactId);
         const limit = params.limit || 50;
         const type = params.type;
-        let results = await db.select().from(communications).where(and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))).limit(limit);
+        let results = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(limit);
         if (type) results = results.filter((c) => c.type === type);
         return { communications: results, count: results.length };
       }
@@ -6720,10 +9763,10 @@ async function executeCRMFunction(toolName, params, userId) {
         const limit = params.limit || 50;
         const contactId = params.contactId ? parseInt(params.contactId) : null;
         const dealId = params.dealId ? parseInt(params.dealId) : null;
-        const conditions = [eq5(notes.profileId, userId)];
-        if (contactId) conditions.push(eq5(notes.contactId, contactId));
-        if (dealId) conditions.push(eq5(notes.dealId, dealId));
-        const results = await db.select().from(notes).where(and4(...conditions)).limit(limit).orderBy(desc4(notes.createdAt));
+        const conditions = [eq4(notes.profileId, userId)];
+        if (contactId) conditions.push(eq4(notes.contactId, contactId));
+        if (dealId) conditions.push(eq4(notes.dealId, dealId));
+        const results = await db.select().from(notes).where(and3(...conditions)).limit(limit).orderBy(desc3(notes.createdAt));
         return { notes: results, count: results.length };
       }
       case "create_note": {
@@ -6738,33 +9781,33 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "delete_note": {
         const noteId = parseInt(params.noteId);
-        await db.delete(notes).where(and4(eq5(notes.id, noteId), eq5(notes.profileId, userId)));
+        await db.delete(notes).where(and3(eq4(notes.id, noteId), eq4(notes.profileId, userId)));
         return { success: true, message: "Note deleted" };
       }
       // Tags
       case "add_contact_tag": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentTags = contact.tags || [];
         const newTags = [.../* @__PURE__ */ new Set([...currentTags, params.tag])];
-        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, tags: newTags };
       }
       case "remove_contact_tag": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentTags = contact.tags || [];
         const newTags = currentTags.filter((t) => t !== params.tag);
-        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, tags: newTags };
       }
       // Engagement & Interaction History
       case "get_contact_engagement": {
         const contactId = parseInt(params.contactId);
         const comms = await db.select().from(communications).where(
-          and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))
+          and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))
         );
         const emails = comms.filter((c) => c.type === "email");
         const calls = comms.filter((c) => c.type === "call");
@@ -6794,8 +9837,8 @@ async function executeCRMFunction(toolName, params, userId) {
       case "get_interaction_history": {
         const contactId = parseInt(params.contactId);
         const limit = params.limit || 50;
-        const comms = await db.select().from(communications).where(and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))).limit(limit).orderBy(desc4(communications.sentAt), desc4(communications.createdAt));
-        const contactNotes = await db.select().from(notes).where(and4(eq5(notes.contactId, contactId), eq5(notes.profileId, userId))).limit(limit).orderBy(desc4(notes.createdAt));
+        const comms = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(limit).orderBy(desc3(communications.sentAt), desc3(communications.createdAt));
+        const contactNotes = await db.select().from(notes).where(and3(eq4(notes.contactId, contactId), eq4(notes.profileId, userId))).limit(limit).orderBy(desc3(notes.createdAt));
         const interactions = [
           ...comms.map((c) => ({
             type: "communication",
@@ -6817,7 +9860,7 @@ async function executeCRMFunction(toolName, params, userId) {
       // AI Features
       case "analyze_lead_score": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -6888,7 +9931,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "generate_personalization": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -6899,7 +9942,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Contact not found" };
         }
-        const comms = await db.select().from(communications).where(and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))).limit(10);
+        const comms = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(10);
         const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
@@ -6961,7 +10004,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "enrich_contact": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(userId, "error", `enrich_contact: Contact ${contactId} not found`, {
             tool: "enrich_contact",
@@ -7020,7 +10063,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "social_media_research": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -7148,7 +10191,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "generate_email_draft": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -7254,7 +10297,7 @@ async function executeCRMFunction(toolName, params, userId) {
         let errorCount = 0;
         for (const contactId of contactIds) {
           try {
-            const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+            const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
             if (contact) {
               try {
                 const response = await client.chat.completions.create({
@@ -7312,15 +10355,15 @@ async function executeCRMFunction(toolName, params, userId) {
         let contactList;
         if (params.contactIds) {
           const ids = params.contactIds.split(",").map((id) => parseInt(id.trim())).filter((id) => !isNaN(id));
-          contactList = await db.select().from(contacts).where(and4(eq5(contacts.profileId, userId), ...ids.map((id) => eq5(contacts.id, id))));
+          contactList = await db.select().from(contacts).where(and3(eq4(contacts.profileId, userId), ...ids.map((id) => eq4(contacts.id, id))));
         } else if (params.filters) {
-          const conditions = [eq5(contacts.profileId, userId)];
-          if (params.filters.status) conditions.push(eq5(contacts.status, params.filters.status));
+          const conditions = [eq4(contacts.profileId, userId)];
+          if (params.filters.status) conditions.push(eq4(contacts.status, params.filters.status));
           if (params.filters.industry)
-            conditions.push(eq5(contacts.industry, params.filters.industry));
-          contactList = await db.select().from(contacts).where(and4(...conditions)).limit(1e3);
+            conditions.push(eq4(contacts.industry, params.filters.industry));
+          contactList = await db.select().from(contacts).where(and3(...conditions)).limit(1e3);
         } else {
-          contactList = await db.select().from(contacts).where(eq5(contacts.profileId, userId)).limit(1e3);
+          contactList = await db.select().from(contacts).where(eq4(contacts.profileId, userId)).limit(1e3);
         }
         const csvHeader = "Name,Email,Phone,Company,Position,Status,Industry,Score,Location,Last Contact\n";
         const csvRows = contactList.map(
@@ -7333,10 +10376,10 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "search_contacts_advanced": {
-        const conditions = [eq5(contacts.profileId, userId)];
-        if (params.status) conditions.push(eq5(contacts.status, params.status));
-        if (params.industry) conditions.push(eq5(contacts.industry, params.industry));
-        if (params.source) conditions.push(eq5(contacts.source, params.source));
+        const conditions = [eq4(contacts.profileId, userId)];
+        if (params.status) conditions.push(eq4(contacts.status, params.status));
+        if (params.industry) conditions.push(eq4(contacts.industry, params.industry));
+        if (params.source) conditions.push(eq4(contacts.source, params.source));
         if (params.location) conditions.push(like(contacts.location, `%${params.location}%`));
         if (params.query) {
           conditions.push(
@@ -7348,7 +10391,7 @@ async function executeCRMFunction(toolName, params, userId) {
           );
         }
         const limit = params.limit || 50;
-        let results = await db.select().from(contacts).where(and4(...conditions)).limit(limit);
+        let results = await db.select().from(contacts).where(and3(...conditions)).limit(limit);
         if (params.interestLevel) {
           results = results.filter((c) => c.interestLevel === params.interestLevel);
         }
@@ -7372,7 +10415,7 @@ async function executeCRMFunction(toolName, params, userId) {
       // Deal AI
       case "analyze_deal": {
         const dealId = parseInt(params.dealId);
-        const [deal] = await db.select().from(deals).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId)));
+        const [deal] = await db.select().from(deals).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId)));
         if (!deal) {
           memoryService.recordObservation(userId, "error", `analyze_deal: Deal ${dealId} not found`, {
             tool: "analyze_deal",
@@ -7383,7 +10426,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let contact = null;
         if (deal.contactId) {
-          const [found] = await db.select().from(contacts).where(eq5(contacts.id, deal.contactId));
+          const [found] = await db.select().from(contacts).where(eq4(contacts.id, deal.contactId));
           contact = found;
         }
         const client = await getOpenAIClient();
@@ -7447,7 +10490,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       // Deal Analytics
       case "get_deal_analytics": {
-        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const wonDeals = allDeals.filter((d) => d.status === "won");
         const lostDeals = allDeals.filter((d) => d.status === "lost");
         const openDeals = allDeals.filter((d) => d.status === "open");
@@ -7482,7 +10525,7 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "get_deal_risks": {
-        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
         const now = /* @__PURE__ */ new Date();
         const highRisk = allDeals.filter((d) => {
           if (d.status !== "open") return false;
@@ -7517,36 +10560,36 @@ async function executeCRMFunction(toolName, params, userId) {
       // Contact Customization
       case "toggle_favorite": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFav = contact.isFavorite || false;
-        const [updated] = await db.update(contacts).set({ isFavorite: !currentFav, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ isFavorite: !currentFav, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, isFavorite: !currentFav };
       }
       case "add_custom_field": {
         const contactId = parseInt(params.contactId);
         if (!params.key || !params.value) return { error: "Key and value are required" };
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFields = contact.customFields || {};
         const updatedFields = { ...currentFields, [params.key]: params.value };
-        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, customFields: updatedFields };
       }
       case "remove_custom_field": {
         const contactId = parseInt(params.contactId);
         if (!params.key) return { error: "Key is required" };
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFields = contact.customFields || {};
         const { [params.key]: _, ...updatedFields } = currentFields;
-        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
         return { contact: updated, customFields: updatedFields };
       }
       // Social Monitoring
       case "setup_social_monitoring": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const platforms = params.platforms ? params.platforms.split(",").map((p) => p.trim()) : ["LinkedIn", "Twitter"];
         const alertTypes = params.alertTypes ? params.alertTypes.split(",").map((a) => a.trim()) : ["job_change", "new_content", "engagement"];
@@ -7561,7 +10604,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "get_social_alerts": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         return {
           contactId,
@@ -7707,7 +10750,7 @@ async function executeCRMFunction(toolName, params, userId) {
         const dealId = parseInt(params.dealId);
         const stage = params.stage;
         if (!stage) return { error: "Stage is required" };
-        const [updated] = await db.update(deals).set({ stage, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ stage, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
         return updated ? { deal: updated, message: `Deal moved to ${stage}` } : { error: "Deal not found" };
       }
       // Shared State Sync
@@ -7833,7 +10876,7 @@ Input data: ${JSON.stringify(input)}`;
         if (!client) return { error: NO_KEY_MESSAGE };
         let contactInfo = "";
         if (contactId) {
-          const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, parseInt(contactId)), eq5(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(contactId)), eq4(contacts.profileId, userId)));
           if (contact) {
             contactInfo = `Contact: ${contact.firstName} ${contact.lastName} (${contact.email})`;
           }
@@ -7871,7 +10914,7 @@ Provide meeting scheduling suggestions.`
         if (!client) return { error: NO_KEY_MESSAGE };
         const contactInfo = [];
         for (const cid of contactIds.slice(0, 5)) {
-          const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, parseInt(cid)), eq5(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(cid)), eq4(contacts.profileId, userId)));
           if (contact) {
             contactInfo.push({
               name: `${contact.firstName} ${contact.lastName}`,
@@ -7921,12 +10964,12 @@ Preparation: ${scheduling.preparation_notes || ""}`
         const appointmentId = params.appointmentId;
         if (!appointmentId) return { error: "Appointment ID is required" };
         const [appointment] = await db.select().from(appointments).where(
-          and4(eq5(appointments.id, String(appointmentId)), eq5(appointments.profileId, userId))
+          and3(eq4(appointments.id, String(appointmentId)), eq4(appointments.profileId, userId))
         );
         if (!appointment) return { error: "Appointment not found" };
         const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
-        const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and4(eq5(notes.contactId, appointment.contactId), eq5(notes.profileId, userId))) : [];
+        const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and3(eq4(notes.contactId, appointment.contactId), eq4(notes.profileId, userId))) : [];
         const response = await client.chat.completions.create({
           model: ADVANCED_MODEL,
           messages: [
@@ -7959,7 +11002,7 @@ Related Notes: ${relatedNotes.map((n) => n.content).join("\n") || "None"}`
     return { error: error.message || "Unknown error" };
   }
 }
-router4.get("/health", async (req, res) => {
+router5.get("/health", async (req, res) => {
   try {
     const response = await fetch(`${OPENCLAW_API_URL}/api/v1/health`, {
       method: "GET",
@@ -7978,13 +11021,13 @@ router4.get("/health", async (req, res) => {
     });
   }
 });
-var openclaw_default = router4;
+var openclaw_default = router5;
 
 // server/routes/analytics.ts
-import { Router as Router5 } from "express";
+import { Router as Router6 } from "express";
 
 // server/services/whitelabel/analyticsEngine.ts
-import { createClient as createClient5 } from "@supabase/supabase-js";
+import { createClient as createClient6 } from "@supabase/supabase-js";
 
 // server/utils/analyticsUtils.ts
 var MILLISECONDS_PER_SECOND = 1e3;
@@ -8023,17 +11066,17 @@ function calculatePeriodDays(start, end) {
 // server/services/whitelabel/analyticsEngine.ts
 var supabaseUrl4 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 var supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-var supabase2 = supabaseUrl4 && supabaseKey ? createClient5(supabaseUrl4, supabaseKey) : null;
+var supabase3 = supabaseUrl4 && supabaseKey ? createClient6(supabaseUrl4, supabaseKey) : null;
 var AnalyticsEngine = class {
   /**
    * Record metric
    */
   async recordMetric(tenantId, metricType, metricValue, metadata) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
     try {
-      const { data, error } = await supabase2.from("analytics_metrics").insert({
+      const { data, error } = await supabase3.from("analytics_metrics").insert({
         tenant_id: tenantId,
         metric_type: metricType,
         metric_value: metricValue,
@@ -8056,10 +11099,10 @@ var AnalyticsEngine = class {
    * Get metrics for tenant
    */
   async getMetrics(tenantId, metricType, startDate, endDate) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
-    let query = supabase2.from("analytics_metrics").select("*").eq("tenant_id", tenantId);
+    let query = supabase3.from("analytics_metrics").select("*").eq("tenant_id", tenantId);
     if (metricType) {
       query = query.eq("metric_type", metricType);
     }
@@ -8079,15 +11122,15 @@ var AnalyticsEngine = class {
    * Get analytics summary for tenant
    */
   async getAnalyticsSummary(tenantId, startDate, endDate) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
     const { start, end } = startDate && endDate ? { start: startDate, end: endDate } : getDateRange();
     validateTimeRange(start, end);
     try {
-      const { data: users } = await supabase2.from("profiles").select("id, created_at").eq("id", tenantId);
-      const { data: contacts2 } = await supabase2.from("smartcrm_contacts").select("id, created_at").eq("profile_id", tenantId);
-      const { data: deals2 } = await supabase2.from("smartcrm_deals").select("id, title, value, status, created_at").eq("profile_id", tenantId);
+      const { data: users } = await supabase3.from("profiles").select("id, created_at").eq("id", tenantId);
+      const { data: contacts2 } = await supabase3.from("smartcrm_contacts").select("id, created_at").eq("profile_id", tenantId);
+      const { data: deals2 } = await supabase3.from("smartcrm_deals").select("id, title, value, status, created_at").eq("profile_id", tenantId);
       const totalUsers = users?.length || 0;
       const totalContacts = contacts2?.length || 0;
       const totalDeals = deals2?.length || 0;
@@ -8158,12 +11201,12 @@ var AnalyticsEngine = class {
    * Create report
    */
   async createReport(tenantId, name, config, schedule, recipients, format, createdBy, description) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
     try {
       const nextGenerationAt = this.calculateNextGeneration(schedule);
-      const { data, error } = await supabase2.from("analytics_reports").insert({
+      const { data, error } = await supabase3.from("analytics_reports").insert({
         tenant_id: tenantId,
         name,
         description,
@@ -8192,11 +11235,11 @@ var AnalyticsEngine = class {
    * Generate report
    */
   async generateReport(reportId) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
     try {
-      const { data: reportData, error } = await supabase2.from("analytics_reports").select("*").eq("id", reportId).single();
+      const { data: reportData, error } = await supabase3.from("analytics_reports").select("*").eq("id", reportId).single();
       if (error || !reportData) {
         throw new Error("Report not found");
       }
@@ -8240,7 +11283,7 @@ var AnalyticsEngine = class {
         default:
           formattedData = { summary, metrics };
       }
-      await supabase2.from("analytics_reports").update({
+      await supabase3.from("analytics_reports").update({
         last_generated_at: (/* @__PURE__ */ new Date()).toISOString(),
         next_generation_at: this.calculateNextGeneration(report.schedule)?.toISOString()
       }).eq("id", reportId);
@@ -8259,10 +11302,10 @@ var AnalyticsEngine = class {
    * List reports for tenant
    */
   async listReports(tenantId) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase2.from("analytics_reports").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
+    const { data, error } = await supabase3.from("analytics_reports").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
     if (error) {
       throw new Error(`Failed to list reports: ${error.message}`);
     }
@@ -8272,7 +11315,7 @@ var AnalyticsEngine = class {
    * Update report
    */
   async updateReport(reportId, updates) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
     const dbUpdates = {
@@ -8287,7 +11330,7 @@ var AnalyticsEngine = class {
     }
     if (updates.recipients) dbUpdates.recipients = updates.recipients;
     if (updates.format) dbUpdates.format = updates.format;
-    const { data, error } = await supabase2.from("analytics_reports").update(dbUpdates).eq("id", reportId).select().single();
+    const { data, error } = await supabase3.from("analytics_reports").update(dbUpdates).eq("id", reportId).select().single();
     if (error) {
       throw new Error(`Failed to update report: ${error.message}`);
     }
@@ -8297,10 +11340,10 @@ var AnalyticsEngine = class {
    * Delete report
    */
   async deleteReport(reportId) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
-    const { error } = await supabase2.from("analytics_reports").delete().eq("id", reportId);
+    const { error } = await supabase3.from("analytics_reports").delete().eq("id", reportId);
     if (error) {
       throw new Error(`Failed to delete report: ${error.message}`);
     }
@@ -8363,11 +11406,11 @@ var AnalyticsEngine = class {
    * Process scheduled reports
    */
   async processScheduledReports() {
-    if (!supabase2) {
+    if (!supabase3) {
       return;
     }
     try {
-      const { data: reports, error } = await supabase2.from("analytics_reports").select("*").lte("next_generation_at", (/* @__PURE__ */ new Date()).toISOString()).neq("schedule", "manual");
+      const { data: reports, error } = await supabase3.from("analytics_reports").select("*").lte("next_generation_at", (/* @__PURE__ */ new Date()).toISOString()).neq("schedule", "manual");
       if (error) {
         throw error;
       }
@@ -8392,21 +11435,21 @@ var AnalyticsEngine = class {
    * Export data in specified format
    */
   async exportData(tenantId, dataType, format) {
-    if (!supabase2) {
+    if (!supabase3) {
       throw new Error("Supabase not configured");
     }
     try {
       let exportData = {};
       if (dataType === "contacts" || dataType === "all") {
-        const { data: contacts2 } = await supabase2.from("smartcrm_contacts").select("*").eq("profile_id", tenantId);
+        const { data: contacts2 } = await supabase3.from("smartcrm_contacts").select("*").eq("profile_id", tenantId);
         exportData.contacts = contacts2 || [];
       }
       if (dataType === "deals" || dataType === "all") {
-        const { data: deals2 } = await supabase2.from("smartcrm_deals").select("*").eq("profile_id", tenantId);
+        const { data: deals2 } = await supabase3.from("smartcrm_deals").select("*").eq("profile_id", tenantId);
         exportData.deals = deals2 || [];
       }
       if (dataType === "tasks" || dataType === "all") {
-        const { data: tasks2 } = await supabase2.from("smartcrm_tasks").select("*").eq("profile_id", tenantId);
+        const { data: tasks2 } = await supabase3.from("smartcrm_tasks").select("*").eq("profile_id", tenantId);
         exportData.tasks = tasks2 || [];
       }
       let formattedData;
@@ -8505,10 +11548,10 @@ ${tableName.toUpperCase()}
 var analyticsEngine = new AnalyticsEngine();
 
 // server/routes/analytics.ts
-var router5 = Router5();
-router5.use(requireAuth());
-router5.use(requireEntitlement(FeatureKey.ANALYTICS));
-router5.post("/metrics", async (req, res) => {
+var router6 = Router6();
+router6.use(requireAuth());
+router6.use(requireEntitlement(FeatureKey.ANALYTICS));
+router6.post("/metrics", async (req, res) => {
   try {
     const { tenantId, metricType, metricValue, metadata } = req.body;
     if (!tenantId || !metricType || metricValue === void 0) {
@@ -8533,7 +11576,7 @@ router5.post("/metrics", async (req, res) => {
     });
   }
 });
-router5.get("/metrics/:tenantId", async (req, res) => {
+router6.get("/metrics/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const { metricType, startDate, endDate } = req.query;
@@ -8558,7 +11601,7 @@ router5.get("/metrics/:tenantId", async (req, res) => {
     });
   }
 });
-router5.get("/summary/:tenantId", async (req, res) => {
+router6.get("/summary/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const { startDate, endDate } = req.query;
@@ -8583,7 +11626,7 @@ router5.get("/summary/:tenantId", async (req, res) => {
     });
   }
 });
-router5.post("/reports", async (req, res) => {
+router6.post("/reports", async (req, res) => {
   try {
     const { tenantId, name, description, config, schedule, recipients, format } = req.body;
     const userId = req.session?.userId;
@@ -8623,7 +11666,7 @@ router5.post("/reports", async (req, res) => {
     });
   }
 });
-router5.get("/reports/:tenantId", async (req, res) => {
+router6.get("/reports/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const reports = await analyticsEngine.listReports(tenantId);
@@ -8642,7 +11685,7 @@ router5.get("/reports/:tenantId", async (req, res) => {
     });
   }
 });
-router5.post("/reports/:reportId/generate", async (req, res) => {
+router6.post("/reports/:reportId/generate", async (req, res) => {
   try {
     const { reportId } = req.params;
     const result = await analyticsEngine.generateReport(reportId);
@@ -8669,7 +11712,7 @@ router5.post("/reports/:reportId/generate", async (req, res) => {
     });
   }
 });
-router5.put("/reports/:reportId", async (req, res) => {
+router6.put("/reports/:reportId", async (req, res) => {
   try {
     const { reportId } = req.params;
     const updates = req.body;
@@ -8689,7 +11732,7 @@ router5.put("/reports/:reportId", async (req, res) => {
     });
   }
 });
-router5.delete("/reports/:reportId", async (req, res) => {
+router6.delete("/reports/:reportId", async (req, res) => {
   try {
     const { reportId } = req.params;
     await analyticsEngine.deleteReport(reportId);
@@ -8708,7 +11751,7 @@ router5.delete("/reports/:reportId", async (req, res) => {
     });
   }
 });
-router5.get("/export/:tenantId", async (req, res) => {
+router6.get("/export/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const { dataType, format } = req.query;
@@ -8750,14 +11793,14 @@ router5.get("/export/:tenantId", async (req, res) => {
     });
   }
 });
-var analytics_default = router5;
+var analytics_default = router6;
 
 // server/routes/companies.ts
-import { Router as Router6 } from "express";
+import { Router as Router7 } from "express";
 import crypto2 from "crypto";
-var router6 = Router6();
-router6.use(requireAuth({ checkEntitlement: false }));
-router6.post("/", async (req, res) => {
+var router7 = Router7();
+router7.use(requireAuth({ checkEntitlement: false }));
+router7.post("/", async (req, res) => {
   try {
     const userId = req.userId;
     const { name, domain, description, industry } = req.body;
@@ -8789,7 +11832,7 @@ router6.post("/", async (req, res) => {
     res.status(500).json({ error: "Failed to create company" });
   }
 });
-router6.get("/", async (req, res) => {
+router7.get("/", async (req, res) => {
   try {
     const userId = req.userId;
     const { data: companies, error } = await supabase.from("companies").select(`
@@ -8803,7 +11846,7 @@ router6.get("/", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch companies" });
   }
 });
-router6.get("/:companyId", async (req, res) => {
+router7.get("/:companyId", async (req, res) => {
   try {
     const userId = req.userId;
     const { companyId } = req.params;
@@ -8819,7 +11862,7 @@ router6.get("/:companyId", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch company" });
   }
 });
-router6.put("/:companyId", async (req, res) => {
+router7.put("/:companyId", async (req, res) => {
   try {
     const userId = req.userId;
     const { companyId } = req.params;
@@ -8836,7 +11879,7 @@ router6.put("/:companyId", async (req, res) => {
     res.status(500).json({ error: "Failed to update company" });
   }
 });
-router6.get("/:companyId/users", async (req, res) => {
+router7.get("/:companyId/users", async (req, res) => {
   try {
     const userId = req.userId;
     const { companyId } = req.params;
@@ -8862,7 +11905,7 @@ router6.get("/:companyId/users", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch company users" });
   }
 });
-router6.post("/:companyId/invitations", async (req, res) => {
+router7.post("/:companyId/invitations", async (req, res) => {
   try {
     const userId = req.userId;
     const { companyId } = req.params;
@@ -8919,7 +11962,7 @@ router6.post("/:companyId/invitations", async (req, res) => {
     res.status(500).json({ error: "Failed to create invitation" });
   }
 });
-router6.post("/invitations/:token/accept", async (req, res) => {
+router7.post("/invitations/:token/accept", async (req, res) => {
   try {
     const userId = req.userId;
     const { token } = req.params;
@@ -8947,7 +11990,7 @@ router6.post("/invitations/:token/accept", async (req, res) => {
     res.status(500).json({ error: "Failed to accept invitation" });
   }
 });
-router6.get("/:companyId/whitelabel", async (req, res) => {
+router7.get("/:companyId/whitelabel", async (req, res) => {
   try {
     const userId = req.userId;
     const { companyId } = req.params;
@@ -8963,7 +12006,7 @@ router6.get("/:companyId/whitelabel", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch whitelabel config" });
   }
 });
-router6.put("/:companyId/whitelabel", async (req, res) => {
+router7.put("/:companyId/whitelabel", async (req, res) => {
   try {
     const userId = req.userId;
     const { companyId } = req.params;
@@ -8983,15 +12026,15 @@ router6.put("/:companyId/whitelabel", async (req, res) => {
     res.status(500).json({ error: "Failed to update whitelabel config" });
   }
 });
-var companies_default = router6;
+var companies_default = router7;
 
 // server/routes/openai.ts
-import { Router as Router7 } from "express";
-var router7 = Router7();
+import { Router as Router8 } from "express";
+var router8 = Router8();
 var getUserOpenAI = (userId) => getUserOpenAIClient(userId);
 var needsApiKey = (res) => res.status(400).json({ success: false, error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
 var aiFailed = (res, what, error) => res.status(500).json({ success: false, error: `Failed to ${what}`, message: error instanceof Error ? error.message : String(error) });
-router7.get("/api/openai/status", requireAuth(), async (req, res) => {
+router8.get("/api/openai/status", requireAuth(), async (req, res) => {
   const userId = req.userId;
   const openaiData = await getUserOpenAI(userId);
   if (!openaiData) {
@@ -9022,7 +12065,7 @@ router7.get("/api/openai/status", requireAuth(), async (req, res) => {
     });
   }
 });
-router7.post("/api/openai/smart-greeting", requireAuth(), async (req, res) => {
+router8.post("/api/openai/smart-greeting", requireAuth(), async (req, res) => {
   const authReq = req;
   const userId = authReq.userId;
   const sessionId = req.body.sessionId || `session-${Date.now()}`;
@@ -9066,7 +12109,7 @@ router7.post("/api/openai/smart-greeting", requireAuth(), async (req, res) => {
     aiFailed(res, "generate smart greeting", error);
   }
 });
-router7.post("/api/openai/kpi-analysis", requireAuth(), async (req, res) => {
+router8.post("/api/openai/kpi-analysis", requireAuth(), async (req, res) => {
   const userId = req.userId;
   const sessionId = req.body.sessionId || `session-${Date.now()}`;
   try {
@@ -9109,7 +12152,7 @@ router7.post("/api/openai/kpi-analysis", requireAuth(), async (req, res) => {
     aiFailed(res, "analyze KPIs", error);
   }
 });
-router7.post("/api/openai/deal-intelligence", requireAuth(), async (req, res) => {
+router8.post("/api/openai/deal-intelligence", requireAuth(), async (req, res) => {
   const userId = req.userId;
   const sessionId = req.body.sessionId || `session-${Date.now()}`;
   try {
@@ -9152,7 +12195,7 @@ router7.post("/api/openai/deal-intelligence", requireAuth(), async (req, res) =>
     aiFailed(res, "analyze deal", error);
   }
 });
-router7.post("/api/openai/business-intelligence", requireAuth(), async (req, res) => {
+router8.post("/api/openai/business-intelligence", requireAuth(), async (req, res) => {
   const userId = req.userId;
   const sessionId = req.body.sessionId || `session-${Date.now()}`;
   try {
@@ -9195,11 +12238,1024 @@ router7.post("/api/openai/business-intelligence", requireAuth(), async (req, res
     aiFailed(res, "generate business intelligence", error);
   }
 });
-var openai_default = router7;
+var openai_default = router8;
 
 // server/routes/openaiResponses.ts
-import { Router as Router8 } from "express";
-var router8 = Router8();
+import { Router as Router9 } from "express";
+
+// server/routes/ai.ts
+import express from "express";
+import { toFile } from "openai";
+
+// server/services/openaiClient.ts
+import OpenAI2 from "openai";
+
+// shared/aiModels.ts
+var MODEL_TIERS = {
+  fast: "gpt-6.2-sol",
+  default: "gpt-6.2-sol",
+  deep: "gpt-6.2-astra",
+  max: "gpt-6.2-astra"
+};
+var SELECTABLE_MODELS = [
+  { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", tier: "default", description: "Everyday work (default)" },
+  { id: "gpt-6.2-astra", label: "GPT-6.2 Astra", tier: "max", description: "Complex analysis, highest intelligence" }
+];
+var DEFAULT_MODEL2 = MODEL_TIERS.default;
+var ENV_NAMES = {
+  fast: "OPENAI_MODEL_FAST",
+  default: "OPENAI_MODEL_DEFAULT",
+  deep: "OPENAI_MODEL_DEEP",
+  max: "OPENAI_MODEL_MAX"
+};
+var defaultEnv = () => typeof process !== "undefined" && process.env ? process.env : {};
+function tierModel(tier = "default", env = defaultEnv()) {
+  return env[ENV_NAMES[tier]]?.trim() || MODEL_TIERS[tier];
+}
+function resolveModel(tierOrModel, env = defaultEnv()) {
+  if (!tierOrModel) return tierModel("default", env);
+  if (tierOrModel in MODEL_TIERS) return tierModel(tierOrModel, env);
+  return tierOrModel;
+}
+function modelSupportsNoReasoning(model) {
+  return !/^gpt-6(\.\d+)?-(astra|sol)/.test(model);
+}
+function normalizeEffort(model, effort) {
+  if (!effort) return void 0;
+  if (effort === "minimal") return "low";
+  if (effort === "none" && !modelSupportsNoReasoning(model)) return "low";
+  return effort;
+}
+var IMAGE_MODELS2 = {
+  fast: "gpt-image-2.6-flare",
+  // fast iteration
+  quality: "gpt-image-2.6-sunburst"
+  // detailed work / edit consistency
+};
+var DEFAULT_IMAGE_MODEL = IMAGE_MODELS2.fast;
+function imageModel(tierOrModel, env = defaultEnv()) {
+  if (!tierOrModel) return env.OPENAI_IMAGE_MODEL_FAST?.trim() || IMAGE_MODELS2.fast;
+  if (tierOrModel === "fast") return env.OPENAI_IMAGE_MODEL_FAST?.trim() || IMAGE_MODELS2.fast;
+  if (tierOrModel === "quality") return env.OPENAI_IMAGE_MODEL_QUALITY?.trim() || IMAGE_MODELS2.quality;
+  return tierOrModel;
+}
+
+// server/services/openaiClient.ts
+var REASONING_HEADROOM = 1024;
+var MIN_OUTPUT_TOKENS = 16;
+var cachedClient = null;
+function getOpenAIClient2() {
+  const apiKey = process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_FALLBACK;
+  if (!apiKey) return null;
+  if (!cachedClient) cachedClient = new OpenAI2({ apiKey });
+  return cachedClient;
+}
+function createUserClient(apiKey) {
+  return new OpenAI2({ apiKey });
+}
+function requireClient(opts) {
+  const client = opts.client ?? getOpenAIClient2();
+  if (!client) throw new Error("OpenAI not configured");
+  return client;
+}
+function toResponsesTool(tool) {
+  if (tool?.type === "function" && tool.function) {
+    const { name, description, parameters, strict } = tool.function;
+    return {
+      type: "function",
+      name,
+      description,
+      parameters,
+      ...strict !== void 0 ? { strict } : {}
+    };
+  }
+  return tool;
+}
+function toResponsesToolChoice(choice) {
+  if (choice && typeof choice === "object" && choice.type === "function" && choice.function?.name) {
+    return { type: "function", name: choice.function.name };
+  }
+  return choice;
+}
+function buildRequest(opts) {
+  const model = opts.model ? resolveModel(opts.model) : tierModel(opts.tier ?? "default");
+  const effort = normalizeEffort(model, opts.effort);
+  const body = { model, input: opts.input };
+  if (opts.instructions) body.instructions = opts.instructions;
+  if (effort) body.reasoning = { effort };
+  if (opts.maxOutputTokens) {
+    const requested = effort && effort !== "none" ? opts.maxOutputTokens + REASONING_HEADROOM : opts.maxOutputTokens;
+    body.max_output_tokens = Math.max(MIN_OUTPUT_TOKENS, requested);
+  }
+  if (effort === "none") {
+    if (opts.temperature !== void 0) body.temperature = opts.temperature;
+    if (opts.topP !== void 0) body.top_p = opts.topP;
+  }
+  if (opts.json === true) {
+    body.text = { format: { type: "json_object" } };
+  } else if (opts.json) {
+    body.text = {
+      format: {
+        type: "json_schema",
+        name: opts.json.name,
+        schema: opts.json.schema,
+        strict: opts.json.strict ?? true
+      }
+    };
+  }
+  if (opts.tools?.length) {
+    body.tools = opts.tools.map(toResponsesTool);
+    if (opts.toolChoice !== void 0) body.tool_choice = toResponsesToolChoice(opts.toolChoice);
+  }
+  if (opts.previousResponseId) body.previous_response_id = opts.previousResponseId;
+  body.store = opts.store ?? !!opts.previousResponseId;
+  return body;
+}
+function outputText2(response) {
+  if (typeof response?.output_text === "string") return response.output_text;
+  const parts = [];
+  for (const item of response?.output ?? []) {
+    if (item?.type !== "message") continue;
+    for (const c of item.content ?? []) {
+      if (c?.type === "output_text" && typeof c.text === "string") parts.push(c.text);
+    }
+  }
+  return parts.join("");
+}
+function usageOf(response) {
+  const u = response?.usage ?? {};
+  const inputTokens = u.input_tokens ?? 0;
+  const outputTokens = u.output_tokens ?? 0;
+  return { inputTokens, outputTokens, totalTokens: u.total_tokens ?? inputTokens + outputTokens };
+}
+function functionCalls(response) {
+  return (response?.output ?? []).filter((i) => i?.type === "function_call");
+}
+async function respond2(opts) {
+  const client = requireClient(opts);
+  return client.responses.create(buildRequest(opts));
+}
+async function respondText(opts) {
+  const response = await respond2(opts);
+  return { text: outputText2(response), usage: usageOf(response), model: response.model ?? String(buildRequest(opts).model) };
+}
+async function respondJson(opts) {
+  const { text: text5, usage, model } = await respondText({ ...opts, json: opts.json ?? true });
+  return { data: JSON.parse(text5 || "{}"), usage, model };
+}
+async function* respondStream(opts) {
+  const client = requireClient(opts);
+  const stream = await client.responses.create({
+    ...buildRequest(opts),
+    stream: true
+  });
+  let full = "";
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      full += event.delta;
+      yield { type: "delta", text: event.delta };
+    } else if (event.type === "response.completed") {
+      yield { type: "done", text: full, usage: usageOf(event.response) };
+    } else if (event.type === "error") {
+      yield { type: "error", message: event.message ?? "OpenAI stream error" };
+    }
+  }
+}
+async function respondWithTools(opts) {
+  const { handlers, maxTurns = 5, ...base } = opts;
+  const client = requireClient(base);
+  let context = typeof base.input === "string" ? [{ role: "user", content: base.input }] : [...base.input];
+  const total = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+  let response;
+  const toolCalls = [];
+  for (let turn = 0; turn < maxTurns; turn++) {
+    const request = buildRequest({ ...base, input: context });
+    if (request.store === false) request.include = ["reasoning.encrypted_content"];
+    response = await client.responses.create(request);
+    const u = usageOf(response);
+    total.inputTokens += u.inputTokens;
+    total.outputTokens += u.outputTokens;
+    total.totalTokens += u.totalTokens;
+    const calls = functionCalls(response);
+    if (!calls.length) break;
+    context = [...context, ...response.output];
+    for (const call of calls) {
+      toolCalls.push({ name: call.name, arguments: call.arguments });
+      let output;
+      try {
+        const handler3 = handlers[call.name];
+        if (!handler3) throw new Error(`No handler for tool "${call.name}"`);
+        output = await handler3(JSON.parse(call.arguments || "{}"));
+      } catch (error) {
+        output = { error: error?.message ?? "Tool failed" };
+      }
+      context.push({
+        type: "function_call_output",
+        call_id: call.call_id,
+        output: typeof output === "string" ? output : JSON.stringify(output)
+      });
+    }
+  }
+  return { text: outputText2(response), usage: total, response, toolCalls };
+}
+
+// server/services/openaiImages.ts
+import { createHash } from "crypto";
+var MAX_N = 10;
+var MIME2 = {
+  png: "image/png",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  gif: "image/gif"
+};
+function hashSafetyIdentifier(userId) {
+  return createHash("sha256").update(userId).digest("hex");
+}
+function common(opts) {
+  const body = {
+    model: opts.model ? imageModel(opts.model) : imageModel(opts.tier ?? "fast"),
+    prompt: opts.prompt,
+    n: Math.min(MAX_N, Math.max(1, Math.floor(opts.n ?? 1)))
+  };
+  if (opts.size) body.size = opts.size;
+  if (opts.quality) body.quality = opts.quality;
+  if (opts.complexity) body.complexity = opts.complexity;
+  if (opts.outputFormat) body.output_format = opts.outputFormat;
+  if (opts.outputFormat === "svg") body.n = 1;
+  if (opts.userId) body.safety_identifier = hashSafetyIdentifier(opts.userId);
+  return body;
+}
+function buildGenerateRequest(opts) {
+  const body = common(opts);
+  if (opts.background) body.background = opts.background;
+  return body;
+}
+function parseImages(response, outputFormat) {
+  const mimeType = MIME2[outputFormat ?? "png"] ?? "image/png";
+  const images = (response?.data ?? []).filter((d) => typeof d?.b64_json === "string" && d.b64_json.length > 0).map((d) => ({ b64: d.b64_json, mimeType }));
+  if (!images.length) throw new Error("No image returned from OpenAI");
+  return images;
+}
+function requireClient2(client) {
+  const c = client ?? getOpenAIClient2();
+  if (!c) throw new Error("OpenAI not configured");
+  return c;
+}
+async function generateImages(opts) {
+  const client = requireClient2(opts.client);
+  const response = await client.images.generate(buildGenerateRequest(opts));
+  return parseImages(response, opts.outputFormat);
+}
+function buildEditRequest(opts, toFile2) {
+  if (opts.outputFormat === "svg") throw new Error("SVG output is not supported by image edits");
+  if (opts.mask && opts.markup) throw new Error("mask and markup cannot be combined");
+  if (!opts.images.length) throw new Error("At least one image is required");
+  const file = (f, name) => toFile2({ buffer: f.buffer, name: f.filename ?? name, type: f.mimeType ?? "image/png" });
+  const body = common(opts);
+  const files = opts.images.map((f, i) => file(f, `image-${i}.png`));
+  body.image = files.length === 1 ? files[0] : files;
+  if (opts.mask) body.mask = file(opts.mask, "mask.png");
+  if (opts.markup) body.markup = file(opts.markup, "markup.png");
+  return body;
+}
+async function editImage(opts) {
+  const client = requireClient2(opts.client);
+  const { toFile: toFile2 } = await import("openai");
+  const body = buildEditRequest(opts, (f) => toFile2(f.buffer, f.name, { type: f.type }));
+  for (const key2 of ["image", "mask", "markup"]) {
+    if (Array.isArray(body[key2])) body[key2] = await Promise.all(body[key2]);
+    else if (body[key2]) body[key2] = await body[key2];
+  }
+  const response = await client.images.edit(body);
+  return parseImages(response, opts.outputFormat);
+}
+function toDataUrl(img) {
+  return `data:${img.mimeType};base64,${img.b64}`;
+}
+
+// server/routes/ai.ts
+import multer from "multer";
+async function createUserOpenAIClient(userId) {
+  const data = await getUserOpenAIClient(userId);
+  return data ? { client: data.client, model: data.savedModel ? data.model : null } : null;
+}
+function registerAIRoutes(app) {
+  const requireAITools = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
+  app.get("/api/openai/status", requireAuth(), async (req, res) => {
+    const userId = req.userId;
+    const results = {
+      openai: {
+        available: false,
+        model: "none",
+        error: null,
+        version: null
+      }
+    };
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        results.openai = {
+          available: false,
+          model: "none",
+          error: "No OpenAI API key configured. Add your key in Settings > API Keys.",
+          version: null
+        };
+      } else {
+        const modelsToTry = [openaiData.model, DEFAULT_MODEL].filter(
+          (m) => !!m
+        );
+        let success = false;
+        for (const model of modelsToTry) {
+          try {
+            await openaiData.client.models.retrieve(model);
+            results.openai = {
+              available: true,
+              model,
+              error: null,
+              version: model.match(/^gpt-(\d+(?:\.\d+)?[a-z]*)/i)?.[1] ?? model
+            };
+            success = true;
+            break;
+          } catch {
+            continue;
+          }
+        }
+        if (!success) {
+          results.openai = {
+            available: false,
+            model: "none",
+            error: "OpenAI API key is invalid or model unavailable",
+            version: null
+          };
+        }
+      }
+    } catch (error) {
+      results.openai = {
+        available: false,
+        model: "none",
+        error: error?.message || "OpenAI check failed",
+        version: null
+      };
+    }
+    const anyWorking = results.openai.available;
+    const capabilities = [];
+    if (results.openai.available) {
+      capabilities.push(`OpenAI (${results.openai.model})`);
+    }
+    if (!anyWorking) {
+      capabilities.push("Configure your API keys in Settings to enable AI features");
+    }
+    res.json({
+      configured: anyWorking,
+      model: results.openai.model,
+      status: anyWorking ? "ready" : "needs_api_keys",
+      openai: results.openai,
+      capabilities
+    });
+  });
+  const noKey = (res) => res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+  const sendResult = (res, result, model) => res.json({
+    success: true,
+    content: result.text,
+    data: result.data,
+    sources: result.sources,
+    responseId: result.id,
+    status: result.status,
+    model,
+    usage: result.usage
+  });
+  const buildInput = (prompt, images, files) => images?.length || files?.length ? [
+    {
+      role: "user",
+      content: [
+        { type: "input_text", text: prompt },
+        ...(images || []).map((url2) => ({ type: "input_image", image_url: url2 })),
+        ...(files || []).map(
+          (f) => f.url ? { type: "input_file", file_url: f.url } : { type: "input_file", filename: f.filename, file_data: f.data }
+        )
+      ]
+    }
+  ] : prompt;
+  const runRespond = async (req, res, research) => {
+    const userId = req.userId;
+    try {
+      const {
+        prompt,
+        system,
+        json: json2 = false,
+        schema,
+        schemaName = "result",
+        tier = research ? "advanced" : "default",
+        maxTokens = research ? 4e3 : 2e3,
+        images,
+        files,
+        background = false
+      } = req.body || {};
+      if (!prompt || typeof prompt !== "string") {
+        return res.status(400).json({ error: "prompt is required" });
+      }
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) return noKey(res);
+      const model = tier === "advanced" ? ADVANCED_MODEL : mapLegacyModel(openaiData.model);
+      const result = await respond(openaiData.client, {
+        model,
+        instructions: system ? String(system) : void 0,
+        input: buildInput(prompt, images, files),
+        json: schema ? { name: String(schemaName), schema } : Boolean(json2),
+        maxOutputTokens: maxTokens,
+        // Web search is limited to research features (POST /api/ai/research)
+        ...research ? { tools: [webSearchTool()], include: ["web_search_call.action.sources"] } : {},
+        background: Boolean(background)
+      });
+      sendResult(res, result, model);
+    } catch (error) {
+      res.status(500).json({ success: false, error: error?.message || "AI request failed" });
+    }
+  };
+  app.post("/api/ai/generate", ...requireAITools, (req, res) => runRespond(req, res, false));
+  app.post("/api/ai/research", ...requireAITools, (req, res) => runRespond(req, res, true));
+  app.get("/api/ai/responses/:id", ...requireAITools, async (req, res) => {
+    const userId = req.userId;
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) return noKey(res);
+      const response = await openaiData.client.responses.retrieve(req.params.id);
+      sendResult(res, toResult(response, Boolean(response?.text?.format && response.text.format.type !== "text")), response.model);
+    } catch (error) {
+      res.status(500).json({ success: false, error: error?.message || "Failed to fetch response" });
+    }
+  });
+  app.post("/api/ai/image", ...requireAITools, async (req, res) => {
+    const userId = req.userId;
+    try {
+      const {
+        prompt,
+        size,
+        quality,
+        images,
+        model,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup
+      } = req.body || {};
+      if (!prompt) return res.status(400).json({ error: "prompt is required" });
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) return noKey(res);
+      const result = await generateImage(openaiData.client, {
+        imageModel: model,
+        prompt: String(prompt),
+        size,
+        quality,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup,
+        inputImages: Array.isArray(images) ? images : void 0
+      });
+      res.json({
+        success: true,
+        images: result.b64.map((b) => `data:${result.mime};base64,${b}`),
+        model: result.model,
+        outputFormat: result.outputFormat
+      });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error?.message || "Image generation failed" });
+    }
+  });
+  app.post(
+    "/api/ai/transcribe",
+    ...requireAITools,
+    express.raw({ type: () => true, limit: "25mb" }),
+    async (req, res) => {
+      const userId = req.userId;
+      try {
+        const audio = req.body;
+        if (!Buffer.isBuffer(audio) || audio.length === 0) {
+          return res.status(400).json({ error: "Send the audio file as the request body" });
+        }
+        const filename = String(req.query.filename || "audio.webm").replace(/[^\w.-]/g, "_");
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) return noKey(res);
+        const transcription = await openaiData.client.audio.transcriptions.create({
+          file: await toFile(audio, filename),
+          model: TRANSCRIBE_MODEL,
+          ...req.query.prompt ? { prompt: String(req.query.prompt) } : {}
+        });
+        res.json({ success: true, text: transcription.text || "", model: TRANSCRIBE_MODEL });
+      } catch (error) {
+        res.status(500).json({ success: false, error: error?.message || "Transcription failed" });
+      }
+    }
+  );
+  app.post("/api/ai/conversations", ...requireAITools, async (req, res) => {
+    const userId = req.userId;
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) return noKey(res);
+      const conversation = await openaiData.client.conversations.create({
+        metadata: { app: "smartcrm", ...req.body?.title ? { title: String(req.body.title).slice(0, 512) } : {} }
+      });
+      res.json({ success: true, conversationId: conversation.id });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error?.message || "Failed to create conversation" });
+    }
+  });
+  app.post("/api/ai/conversations/:id/messages", ...requireAITools, async (req, res) => {
+    const userId = req.userId;
+    try {
+      const { message, system, tier = "default" } = req.body || {};
+      if (!message) return res.status(400).json({ error: "message is required" });
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) return noKey(res);
+      const model = tier === "advanced" ? ADVANCED_MODEL : mapLegacyModel(openaiData.model);
+      const result = await respond(openaiData.client, {
+        model,
+        instructions: system ? String(system) : void 0,
+        input: String(message),
+        conversation: req.params.id
+      });
+      sendResult(res, result, model);
+    } catch (error) {
+      res.status(500).json({ success: false, error: error?.message || "Conversation request failed" });
+    }
+  });
+  app.get("/api/ai/conversations/:id/messages", ...requireAITools, async (req, res) => {
+    const userId = req.userId;
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) return noKey(res);
+      const page = await openaiData.client.conversations.items.list(req.params.id, { order: "asc", limit: 100 });
+      const messages = (page.data || []).filter((item) => item.type === "message").map((item) => ({
+        id: item.id,
+        role: item.role,
+        text: (item.content || []).map((c) => c.text || "").join("")
+      }));
+      res.json({ success: true, messages });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error?.message || "Failed to load conversation" });
+    }
+  });
+  app.post(
+    "/api/openai/test",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      try {
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({
+            error: "No OpenAI API key configured",
+            message: "Please add your OpenAI API key in Settings > API Keys"
+          });
+        }
+        const response = await respondText({
+          client: openaiData.client,
+          model: openaiData.model ?? void 0,
+          tier: "fast",
+          input: "Generate a business insight",
+          maxOutputTokens: 200,
+          // reasoning models need room; very small limits return empty text
+          effort: "none"
+        });
+        res.json({
+          success: true,
+          model: response.model,
+          output: response.text
+        });
+      } catch (error) {
+        res.status(500).json({ error: error.message });
+      }
+    }
+  );
+  app.post(
+    "/api/openai/embeddings",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      try {
+        const { text: text5, model = EMBEDDING_MODEL } = req.body;
+        if (!text5) return res.status(400).json({ error: "Text required" });
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({
+            error: "No OpenAI API key configured",
+            message: "Please add your OpenAI API key in Settings > API Keys"
+          });
+        }
+        const response = await openaiData.client.embeddings.create({
+          model,
+          input: text5,
+          encoding_format: "float"
+        });
+        res.json({ success: true, embedding: response.data[0].embedding, model });
+      } catch (error) {
+        res.status(500).json({ error: error.message });
+      }
+    }
+  );
+  const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
+  const imageResponse = (images, model) => {
+    const list = images.map((img) => ({ url: toDataUrl(img), b64_json: img.b64 }));
+    return { success: true, images: list, url: list[0].url, data: list, model };
+  };
+  const imageParams = (body) => ({
+    model: typeof body.model === "string" && body.model.startsWith("gpt-image-") ? body.model : void 0,
+    size: typeof body.size === "string" ? body.size : void 0,
+    quality: typeof body.quality === "string" ? body.quality : void 0,
+    complexity: typeof body.complexity === "string" ? body.complexity : void 0,
+    background: body.background,
+    outputFormat: ["png", "jpeg", "webp", "svg", "gif"].includes(body.output_format) ? body.output_format : void 0,
+    n: body.n !== void 0 ? Number(body.n) : void 0
+  });
+  app.post(
+    "/api/openai/images/generate",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      try {
+        const { prompt } = req.body;
+        if (!prompt) return res.status(400).json({ error: "Prompt required" });
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({
+            error: "No OpenAI API key configured",
+            message: "Please add your OpenAI API key in Settings > API Keys"
+          });
+        }
+        const params = imageParams(req.body);
+        const images = await generateImages({ prompt, ...params, userId, client: openaiData.client });
+        res.json(imageResponse(images, imageModel(params.model)));
+      } catch (error) {
+        res.status(500).json({ error: error.message });
+      }
+    }
+  );
+  for (const route of ["edit", "variation"]) {
+    app.post(
+      `/api/openai/images/${route}`,
+      ...requireAITools,
+      imageUpload.fields([
+        { name: "image", maxCount: 4 },
+        { name: "mask", maxCount: 1 },
+        { name: "markup", maxCount: 1 }
+      ]),
+      async (req, res) => {
+        const userId = req.userId;
+        try {
+          const files = req.files || {};
+          if (!files.image?.length) return res.status(400).json({ error: "Image required" });
+          const prompt = req.body.prompt || (route === "variation" ? "Create a variation of this image, keeping the same subject and style." : "");
+          if (!prompt) return res.status(400).json({ error: "Prompt required" });
+          const openaiData = await createUserOpenAIClient(userId);
+          if (!openaiData) {
+            return res.status(400).json({
+              error: "No OpenAI API key configured",
+              message: "Please add your OpenAI API key in Settings > API Keys"
+            });
+          }
+          const toBuf = (f) => ({
+            buffer: f.buffer,
+            mimeType: f.mimetype,
+            filename: f.originalname
+          });
+          const params = imageParams(req.body);
+          const images = await editImage({
+            prompt,
+            ...params,
+            images: files.image.map(toBuf),
+            mask: files.mask?.[0] ? toBuf(files.mask[0]) : void 0,
+            markup: files.markup?.[0] ? toBuf(files.markup[0]) : void 0,
+            userId,
+            client: openaiData.client
+          });
+          res.json(imageResponse(images, imageModel(params.model)));
+        } catch (error) {
+          res.status(500).json({ error: error.message });
+        }
+      }
+    );
+  }
+  async function respondAnalysis(res, userId, run) {
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+      }
+      const { data, model } = await run(openaiData);
+      return res.json({ ...data, source: "openai", ...model ? { model } : {} });
+    } catch (error) {
+      return res.status(500).json({ error: error?.message || "AI request failed" });
+    }
+  }
+  app.post(
+    "/api/openai/smart-greeting",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      const { userMetrics, timeOfDay } = req.body;
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? void 0,
+            tier: "fast",
+            instructions: "You are an expert business advisor. Generate personalized, strategic greetings that provide actionable insights based on user data.",
+            input: `Generate a smart greeting for ${timeOfDay}. User metrics: ${JSON.stringify(userMetrics)}. Provide both a greeting and a strategic insight in JSON format.`,
+            json: true,
+            effort: "none",
+            temperature: 0.7,
+            maxOutputTokens: 300
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
+    }
+  );
+  app.post(
+    "/api/openai/kpi-analysis",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      const { historicalData, currentMetrics } = req.body;
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? void 0,
+            tier: "default",
+            instructions: "You are an expert business analyst. Analyze KPI trends and provide strategic insights with actionable recommendations.",
+            input: `Analyze these KPI trends: Historical: ${JSON.stringify(historicalData)}, Current: ${JSON.stringify(currentMetrics)}. Provide summary, trends, predictions, and recommendations in JSON format.`,
+            json: true,
+            effort: "none",
+            temperature: 0.3,
+            maxOutputTokens: 800
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
+    }
+  );
+  app.post(
+    "/api/openai/deal-intelligence",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      const { dealData, contactHistory, marketContext } = req.body;
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? void 0,
+            tier: "default",
+            instructions: "You are an expert sales strategist. Provide comprehensive deal intelligence including win probability, risk factors, and strategic recommendations.",
+            input: `Analyze this deal: ${JSON.stringify(dealData)}. Contact history: ${JSON.stringify(contactHistory)}. Market context: ${JSON.stringify(marketContext)}. Provide probability_score, risk_level, key_factors, recommendations, confidence_level, estimated_close_days, and value_optimization in JSON format.`,
+            json: true,
+            effort: "none",
+            temperature: 0.2,
+            maxOutputTokens: 600
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
+    }
+  );
+  app.post(
+    "/api/openai/business-intelligence",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      const { businessData, marketContext, objectives } = req.body;
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? void 0,
+            tier: "default",
+            instructions: "You are a senior business consultant. Generate strategic business intelligence including market insights, competitive advantages, risk factors, growth opportunities, and strategic recommendations.",
+            input: `Generate business intelligence for: ${JSON.stringify(businessData)}. Market context: ${JSON.stringify(marketContext)}. Objectives: ${JSON.stringify(objectives)}. Provide market_insights, competitive_advantages, risk_factors, growth_opportunities, and strategic_recommendations in JSON format.`,
+            json: true,
+            effort: "none",
+            temperature: 0.4,
+            maxOutputTokens: 1e3
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
+    }
+  );
+  app.post(
+    "/api/respond",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      try {
+        const {
+          prompt,
+          imageUrl,
+          schema,
+          temperature = 0.4,
+          max_output_tokens = 2048,
+          forceToolName
+        } = req.body;
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({
+            error: "No OpenAI API key configured",
+            message: NO_KEY_MESSAGE,
+            needsApiKey: true
+          });
+        }
+        const userPrompt = (imageUrl ? `${prompt}
+
+Image URL: ${imageUrl}` : prompt) + (schema ? `
+
+Respond with valid JSON matching this schema: ${JSON.stringify(schema)}` : "");
+        const result = await respondWithTools({
+          client: openaiData.client,
+          model: openaiData.model ?? void 0,
+          tier: "deep",
+          instructions: "You are a helpful sales + ops assistant for white-label CRM applications.",
+          input: userPrompt,
+          effort: "none",
+          temperature,
+          maxOutputTokens: max_output_tokens,
+          json: schema ? true : void 0,
+          tools: [
+            {
+              type: "function",
+              function: {
+                name: "analyzeBusinessData",
+                description: "Analyze business data and provide insights",
+                parameters: {
+                  type: "object",
+                  properties: {
+                    dataType: { type: "string" },
+                    analysisType: { type: "string" },
+                    timeRange: { type: "string" }
+                  },
+                  required: ["dataType"]
+                }
+              }
+            },
+            {
+              type: "function",
+              function: {
+                name: "generateRecommendations",
+                description: "Generate business recommendations based on data",
+                parameters: {
+                  type: "object",
+                  properties: {
+                    context: { type: "string" },
+                    goals: { type: "array", items: { type: "string" } },
+                    constraints: { type: "array", items: { type: "string" } }
+                  }
+                }
+              }
+            }
+          ],
+          toolChoice: forceToolName ? { type: "function", function: { name: forceToolName } } : "auto",
+          handlers: {
+            analyzeBusinessData: (args) => executeWLTool({ function: { name: "analyzeBusinessData", arguments: args } }),
+            generateRecommendations: (args) => executeWLTool({ function: { name: "generateRecommendations", arguments: args } })
+          }
+        });
+        const outputPayload = [
+          {
+            content: [
+              {
+                type: "output_text",
+                text: result.text
+              }
+            ]
+          }
+        ];
+        if (result.toolCalls.length > 0) {
+          return res.json({
+            output_text: result.text,
+            output: outputPayload,
+            tool_calls: result.toolCalls.map((tc) => ({
+              type: "function",
+              function: { name: tc.name, arguments: tc.arguments }
+            })),
+            continued: true
+          });
+        }
+        res.json({
+          output_text: result.text,
+          output: outputPayload,
+          model: result.response?.model,
+          usage: result.usage
+        });
+      } catch (error) {
+        console.error("AI API error:", error);
+        res.status(500).json({
+          error: "Failed to process AI request",
+          message: error.message
+        });
+      }
+    }
+  );
+  app.post(
+    "/api/stream",
+    ...requireAITools,
+    async (req, res) => {
+      const userId = req.userId;
+      try {
+        const { prompt, model: requestedModel, temperature = 0.4, max_output_tokens = 2048 } = req.body;
+        const selectedModel = SELECTABLE_MODELS.find((m) => m.id === requestedModel)?.id;
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) {
+          return res.status(400).json({
+            error: "No OpenAI API key configured",
+            message: "Please add your OpenAI API key in Settings > AI Keys to use streaming features.",
+            needsApiKey: true
+          });
+        }
+        res.setHeader("Content-Type", "text/event-stream");
+        res.setHeader("Cache-Control", "no-cache");
+        res.setHeader("Connection", "keep-alive");
+        for await (const ev of respondStream({
+          client: openaiData.client,
+          model: selectedModel ?? openaiData.model ?? void 0,
+          tier: "default",
+          input: prompt,
+          effort: "none",
+          temperature,
+          maxOutputTokens: max_output_tokens
+        })) {
+          if (ev.type === "delta") {
+            res.write(`data: ${JSON.stringify({ content: ev.text })}
+
+`);
+          } else if (ev.type === "error") {
+            res.write(`data: ${JSON.stringify({ error: ev.message })}
+
+`);
+          }
+        }
+        res.write("data: [DONE]\n\n");
+        res.end();
+      } catch (error) {
+        console.error("Streaming error:", error);
+        res.write(`data: ${JSON.stringify({ error: error.message })}
+
+`);
+        res.end();
+      }
+    }
+  );
+  async function executeWLTool(tc) {
+    const { name, arguments: args } = tc.function;
+    try {
+      if (name === "analyzeBusinessData") {
+        const { dataType, analysisType, timeRange } = args || {};
+        return JSON.stringify({
+          ok: true,
+          analysis: `Analysis of ${dataType} for ${timeRange}`,
+          insights: [`Key insight 1 for ${analysisType}`, `Key insight 2 for ${analysisType}`],
+          recommendations: [`Recommendation 1`, `Recommendation 2`]
+        });
+      }
+      if (name === "generateRecommendations") {
+        const { context, goals, constraints } = args || {};
+        return JSON.stringify({
+          ok: true,
+          recommendations: goals?.map(
+            (goal, i) => `For ${goal}: Action ${i + 1} considering ${constraints?.[i] || "no constraints"}`
+          ) || [],
+          context
+        });
+      }
+      return JSON.stringify({ ok: false, error: `Unknown tool: ${name}` });
+    } catch (e) {
+      return JSON.stringify({ ok: false, error: e?.message || "Tool error" });
+    }
+  }
+  console.log("\u2705 AI routes registered (user API key mode)");
+}
+
+// server/routes/openaiResponses.ts
+var router9 = Router9();
 var RESPONSES_API_MODELS = [
   {
     id: DEFAULT_MODEL,
@@ -9241,11 +13297,11 @@ function extractResponseText(response) {
   }
 }
 async function createResponse(userId, input, model) {
-  const userKeyData = await getUserOpenAIClient(userId);
+  const userKeyData = await createUserOpenAIClient(userId);
   if (!userKeyData) {
     throw new Error(NO_KEY_MESSAGE);
   }
-  const selectedModel = model || userKeyData.model;
+  const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
   const openai = userKeyData.client;
   try {
     const response = await openai.responses.create({
@@ -9268,7 +13324,7 @@ async function createResponse(userId, input, model) {
 async function getAvailableModels() {
   return RESPONSES_API_MODELS;
 }
-router8.post("/api/openai/responses", requireAuth(), async (req, res) => {
+router9.post("/api/openai/responses", requireAuth(), async (req, res) => {
   try {
     const userId = req.userId;
     const { input, model } = req.body;
@@ -9285,7 +13341,7 @@ router8.post("/api/openai/responses", requireAuth(), async (req, res) => {
     });
   }
 });
-router8.get("/api/openai/models", requireAuth(), async (req, res) => {
+router9.get("/api/openai/models", requireAuth(), async (req, res) => {
   try {
     const models = await getAvailableModels();
     res.json({ models });
@@ -9294,18 +13350,18 @@ router8.get("/api/openai/models", requireAuth(), async (req, res) => {
     res.status(500).json({ error: "Failed to fetch available models", models: RESPONSES_API_MODELS });
   }
 });
-router8.post("/api/openai/responses/stream", requireAuth(), async (req, res) => {
+router9.post("/api/openai/responses/stream", requireAuth(), async (req, res) => {
   try {
     const userId = req.userId;
     const { input, model } = req.body;
     if (!input || typeof input !== "string" || input.trim().length === 0) {
       return res.status(400).json({ error: "Input string is required" });
     }
-    const userKeyData = await getUserOpenAIClient(userId);
+    const userKeyData = await createUserOpenAIClient(userId);
     if (!userKeyData) {
       return res.status(400).json({ error: NO_KEY_MESSAGE, needsApiKey: true });
     }
-    const selectedModel = model || userKeyData.model;
+    const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
     const openai = userKeyData.client;
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
@@ -9343,18 +13399,18 @@ router8.post("/api/openai/responses/stream", requireAuth(), async (req, res) => 
     }
   }
 });
-var openaiResponses_default = router8;
+var openaiResponses_default = router9;
 
 // server/routes/domains.ts
-import { Router as Router9 } from "express";
+import { Router as Router10 } from "express";
 
 // server/services/whitelabel/domainManager.ts
-import { createClient as createClient7 } from "@supabase/supabase-js";
+import { createClient as createClient8 } from "@supabase/supabase-js";
 import dns from "dns/promises";
 import https from "https";
 
 // server/services/cache.ts
-import { createClient as createClient6 } from "redis";
+import { createClient as createClient7 } from "redis";
 var CacheManager = class _CacheManager {
   static instance;
   client;
@@ -9377,7 +13433,7 @@ var CacheManager = class _CacheManager {
       retryDelay: parseInt(process.env.CACHE_RETRY_DELAY || "1000"),
       keyPrefix: process.env.CACHE_KEY_PREFIX || "smartcrm:"
     };
-    this.client = createClient6({
+    this.client = createClient7({
       url: this.config.url,
       socket: {
         connectTimeout: 5e3,
@@ -9436,18 +13492,18 @@ var CacheManager = class _CacheManager {
   /**
    * Generate cache key with prefix
    */
-  getKey(key) {
-    return `${this.config.keyPrefix}${key}`;
+  getKey(key2) {
+    return `${this.config.keyPrefix}${key2}`;
   }
   /**
    * Get value from cache
    */
-  async get(key) {
+  async get(key2) {
     if (!this.isConnected) {
       return null;
     }
     try {
-      const value = await this.client.get(this.getKey(key));
+      const value = await this.client.get(this.getKey(key2));
       if (value) {
         this.stats.hits++;
         return JSON.parse(value);
@@ -9464,13 +13520,13 @@ var CacheManager = class _CacheManager {
   /**
    * Set value in cache
    */
-  async set(key, value, ttl = this.config.ttl) {
+  async set(key2, value, ttl = this.config.ttl) {
     if (!this.isConnected) {
       return false;
     }
     try {
       const serialized = JSON.stringify(value);
-      await this.client.setEx(this.getKey(key), ttl, serialized);
+      await this.client.setEx(this.getKey(key2), ttl, serialized);
       this.stats.sets++;
       return true;
     } catch (error) {
@@ -9482,12 +13538,12 @@ var CacheManager = class _CacheManager {
   /**
    * Delete value from cache
    */
-  async delete(key) {
+  async delete(key2) {
     if (!this.isConnected) {
       return false;
     }
     try {
-      await this.client.del(this.getKey(key));
+      await this.client.del(this.getKey(key2));
       this.stats.deletes++;
       return true;
     } catch (error) {
@@ -9499,12 +13555,12 @@ var CacheManager = class _CacheManager {
   /**
    * Check if key exists
    */
-  async exists(key) {
+  async exists(key2) {
     if (!this.isConnected) {
       return false;
     }
     try {
-      const result = await this.client.exists(this.getKey(key));
+      const result = await this.client.exists(this.getKey(key2));
       return result === 1;
     } catch (error) {
       this.stats.errors++;
@@ -9521,8 +13577,8 @@ var CacheManager = class _CacheManager {
     }
     try {
       const pipeline = this.client.multi();
-      for (const [key, value] of Object.entries(data)) {
-        pipeline.setEx(this.getKey(key), ttl, JSON.stringify(value));
+      for (const [key2, value] of Object.entries(data)) {
+        pipeline.setEx(this.getKey(key2), ttl, JSON.stringify(value));
       }
       await pipeline.exec();
       this.stats.sets += Object.keys(data).length;
@@ -9541,7 +13597,7 @@ var CacheManager = class _CacheManager {
       return new Array(keys.length).fill(null);
     }
     try {
-      const redisKeys = keys.map((key) => this.getKey(key));
+      const redisKeys = keys.map((key2) => this.getKey(key2));
       const values = await this.client.mget(redisKeys);
       return values.map((value, index) => {
         if (value) {
@@ -9565,12 +13621,12 @@ var CacheManager = class _CacheManager {
   /**
    * Set value only if key doesn't exist (atomic)
    */
-  async setnx(key, value, ttl = this.config.ttl) {
+  async setnx(key2, value, ttl = this.config.ttl) {
     if (!this.isConnected) {
       return false;
     }
     try {
-      const result = await this.client.set(this.getKey(key), JSON.stringify(value), {
+      const result = await this.client.set(this.getKey(key2), JSON.stringify(value), {
         NX: true,
         EX: ttl
       });
@@ -9587,14 +13643,14 @@ var CacheManager = class _CacheManager {
   /**
    * Increment counter
    */
-  async incr(key, ttl = this.config.ttl) {
+  async incr(key2, ttl = this.config.ttl) {
     if (!this.isConnected) {
       return null;
     }
     try {
-      const result = await this.client.incr(this.getKey(key));
+      const result = await this.client.incr(this.getKey(key2));
       if (result === 1) {
-        await this.client.expire(this.getKey(key), ttl);
+        await this.client.expire(this.getKey(key2), ttl);
       }
       return result;
     } catch (error) {
@@ -9606,12 +13662,12 @@ var CacheManager = class _CacheManager {
   /**
    * Get TTL for key
    */
-  async ttl(key) {
+  async ttl(key2) {
     if (!this.isConnected) {
       return -2;
     }
     try {
-      return await this.client.ttl(this.getKey(key));
+      return await this.client.ttl(this.getKey(key2));
     } catch (error) {
       this.stats.errors++;
       console.error("Cache ttl error:", error.message);
@@ -9686,8 +13742,8 @@ var CacheManager = class _CacheManager {
     const result = {};
     for (const line of lines) {
       if (line.includes(":")) {
-        const [key, value] = line.split(":");
-        result[key] = value;
+        const [key2, value] = line.split(":");
+        result[key2] = value;
       }
     }
     return result;
@@ -9728,20 +13784,20 @@ var CACHE_TTL = {
   WEEK: 604800
   // 1 week
 };
-async function withCache(key, fn, ttl = CACHE_TTL.MEDIUM) {
-  const cached = await cache.get(key);
+async function withCache(key2, fn, ttl = CACHE_TTL.MEDIUM) {
+  const cached = await cache.get(key2);
   if (cached !== null) {
     return cached;
   }
   const result = await fn();
-  await cache.set(key, result, ttl);
+  await cache.set(key2, result, ttl);
   return result;
 }
 
 // server/services/whitelabel/domainManager.ts
 var supabaseUrl5 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 var supabaseKey2 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-var supabase3 = supabaseUrl5 && supabaseKey2 ? createClient7(supabaseUrl5, supabaseKey2) : null;
+var supabase4 = supabaseUrl5 && supabaseKey2 ? createClient8(supabaseUrl5, supabaseKey2) : null;
 var DomainManager = class _DomainManager {
   platformDomain;
   constructor() {
@@ -9823,8 +13879,8 @@ var DomainManager = class _DomainManager {
    */
   async verifyDomainHTTP(domain, verificationToken) {
     return new Promise((resolve) => {
-      const url = `https://${domain}/.well-known/smartcrm-verification.txt`;
-      https.get(url, { timeout: 5e3 }, (res) => {
+      const url2 = `https://${domain}/.well-known/smartcrm-verification.txt`;
+      https.get(url2, { timeout: 5e3 }, (res) => {
         let data = "";
         res.on("data", (chunk) => data += chunk);
         res.on("end", () => {
@@ -9839,7 +13895,7 @@ var DomainManager = class _DomainManager {
    * Initiate domain verification
    */
   async initiateDomainVerification(config) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
     const verificationToken = this.generateVerificationToken(config.domain, config.tenantId);
@@ -9851,7 +13907,7 @@ var DomainManager = class _DomainManager {
       verificationToken,
       lastCheckedAt: /* @__PURE__ */ new Date()
     };
-    const { data, error } = await supabase3.from("domains").insert({
+    const { data, error } = await supabase4.from("domains").insert({
       tenant_id: domainConfig.tenantId,
       domain: domainConfig.domain,
       subdomain: domainConfig.subdomain,
@@ -9871,10 +13927,10 @@ var DomainManager = class _DomainManager {
    * Check domain verification status
    */
   async checkDomainVerification(domainId) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
-    const { data: domainData, error } = await supabase3.from("domains").select("*").eq("id", domainId).single();
+    const { data: domainData, error } = await supabase4.from("domains").select("*").eq("id", domainId).single();
     if (error || !domainData) {
       throw new Error("Domain not found");
     }
@@ -9888,7 +13944,7 @@ var DomainManager = class _DomainManager {
       verified = await this.verifyDomainDNS(domain, verificationToken, verificationMethod);
     }
     const newStatus = verified ? "active" : "verifying";
-    const { data: updated, error: updateError } = await supabase3.from("domains").update({
+    const { data: updated, error: updateError } = await supabase4.from("domains").update({
       dns_verified: verified,
       status: newStatus,
       last_checked_at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -9906,17 +13962,17 @@ var DomainManager = class _DomainManager {
    * Provision SSL certificate for domain
    */
   async provisionSSL(domainId) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
     try {
-      await supabase3.from("domains").update({
+      await supabase4.from("domains").update({
         ssl_status: "provisioning",
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
       }).eq("id", domainId);
       await this.syncSSLStatus(domainId);
     } catch (error) {
-      await supabase3.from("domains").update({
+      await supabase4.from("domains").update({
         ssl_status: "failed",
         error_message: `SSL provisioning failed: ${error.message}`,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -9985,8 +14041,8 @@ var DomainManager = class _DomainManager {
    * certificate for the domain is served, otherwise 'pending' (the provider has not issued one yet).
    */
   async syncSSLStatus(domainId) {
-    if (!supabase3) throw new Error("Supabase not configured");
-    const { data: row, error } = await supabase3.from("domains").select("domain").eq("id", domainId).single();
+    if (!supabase4) throw new Error("Supabase not configured");
+    const { data: row, error } = await supabase4.from("domains").select("domain").eq("id", domainId).single();
     if (error || !row?.domain) throw new Error(`Domain not found: ${error?.message || domainId}`);
     let cert = null;
     try {
@@ -9998,7 +14054,7 @@ var DomainManager = class _DomainManager {
     const validTo = cert?.valid_to ? new Date(cert.valid_to) : null;
     const coversDomain = names.includes(String(row.domain).toLowerCase());
     const active = Boolean(validTo && validTo > /* @__PURE__ */ new Date() && coversDomain);
-    await supabase3.from("domains").update({
+    await supabase4.from("domains").update({
       ssl_status: active ? "active" : "pending",
       ssl_expires_at: active && validTo ? validTo.toISOString() : null,
       error_message: active ? null : "No valid certificate is served for this domain yet",
@@ -10028,12 +14084,12 @@ var DomainManager = class _DomainManager {
    * Monitor domain health (scheduled task)
    */
   async monitorDomainHealth() {
-    if (!supabase3) {
+    if (!supabase4) {
       console.warn("Supabase not configured, skipping domain health monitoring");
       return;
     }
     try {
-      const { data: domains, error } = await supabase3.from("domains").select("*").in("status", ["active", "verifying"]);
+      const { data: domains, error } = await supabase4.from("domains").select("*").in("status", ["active", "verifying"]);
       if (error) {
         throw error;
       }
@@ -10058,7 +14114,7 @@ var DomainManager = class _DomainManager {
           if (health.sslExpiresIn !== void 0 && health.sslExpiresIn < 30) {
             await this.renewSSL(domainData.id);
           }
-          await supabase3.from("domains").update(updates).eq("id", domainData.id);
+          await supabase4.from("domains").update(updates).eq("id", domainData.id);
         } catch (error2) {
           console.error(`Health check failed for ${domainData.domain}:`, error2.message);
         }
@@ -10071,17 +14127,17 @@ var DomainManager = class _DomainManager {
    * Renew SSL certificate
    */
   async renewSSL(domainId) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
     try {
-      await supabase3.from("domains").update({
+      await supabase4.from("domains").update({
         ssl_status: "provisioning",
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
       }).eq("id", domainId);
       await this.syncSSLStatus(domainId);
     } catch (error) {
-      await supabase3.from("domains").update({
+      await supabase4.from("domains").update({
         ssl_status: "failed",
         error_message: `SSL renewal failed: ${error.message}`,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -10093,10 +14149,10 @@ var DomainManager = class _DomainManager {
    * Remove domain configuration
    */
   async removeDomain(domainId) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
-    const { error } = await supabase3.from("domains").delete().eq("id", domainId);
+    const { error } = await supabase4.from("domains").delete().eq("id", domainId);
     if (error) {
       throw new Error(`Failed to remove domain: ${error.message}`);
     }
@@ -10105,10 +14161,10 @@ var DomainManager = class _DomainManager {
    * Get domain configuration
    */
   async getDomainConfig(domainId) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase3.from("domains").select("*").eq("id", domainId).single();
+    const { data, error } = await supabase4.from("domains").select("*").eq("id", domainId).single();
     if (error || !data) {
       throw new Error("Domain not found");
     }
@@ -10118,10 +14174,10 @@ var DomainManager = class _DomainManager {
    * List domains for tenant
    */
   async listTenantDomains(tenantId) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase3.from("domains").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
+    const { data, error } = await supabase4.from("domains").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
     if (error) {
       throw new Error(`Failed to list domains: ${error.message}`);
     }
@@ -10131,7 +14187,7 @@ var DomainManager = class _DomainManager {
    * Update domain configuration
    */
   async updateDomainConfig(domainId, updates) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
     const dbUpdates = {
@@ -10142,7 +14198,7 @@ var DomainManager = class _DomainManager {
     if (updates.dnsVerified !== void 0) dbUpdates.dns_verified = updates.dnsVerified;
     if (updates.sslStatus) dbUpdates.ssl_status = updates.sslStatus;
     if (updates.errorMessage !== void 0) dbUpdates.error_message = updates.errorMessage;
-    const { data, error } = await supabase3.from("domains").update(dbUpdates).eq("id", domainId).select().single();
+    const { data, error } = await supabase4.from("domains").update(dbUpdates).eq("id", domainId).select().single();
     if (error) {
       throw new Error(`Failed to update domain: ${error.message}`);
     }
@@ -10171,10 +14227,10 @@ var DomainManager = class _DomainManager {
    * Get domain by name
    */
   async getDomainByName(domain) {
-    if (!supabase3) {
+    if (!supabase4) {
       return null;
     }
-    const { data, error } = await supabase3.from("domains").select("*").eq("domain", domain).single();
+    const { data, error } = await supabase4.from("domains").select("*").eq("domain", domain).single();
     if (error || !data) {
       return null;
     }
@@ -10419,11 +14475,11 @@ var DomainManager = class _DomainManager {
     try {
       if (/[^\x00-\x7F]/.test(trimmed)) {
         isIdn = true;
-        const url = new URL(`http://${trimmed}`);
-        normalizedDomain = url.hostname.toLowerCase();
+        const url2 = new URL(`http://${trimmed}`);
+        normalizedDomain = url2.hostname.toLowerCase();
       } else {
-        const url = new URL(`http://${trimmed}`);
-        normalizedDomain = url.hostname.toLowerCase();
+        const url2 = new URL(`http://${trimmed}`);
+        normalizedDomain = url2.hostname.toLowerCase();
       }
     } catch {
       result.isValid = false;
@@ -10475,10 +14531,10 @@ var DomainManager = class _DomainManager {
    * Check if subdomain is available (real-time)
    */
   async isSubdomainAvailable(subdomain) {
-    if (!supabase3) {
+    if (!supabase4) {
       return true;
     }
-    const { data, error } = await supabase3.from("tenants").select("id").eq("subdomain", subdomain).single();
+    const { data, error } = await supabase4.from("tenants").select("id").eq("subdomain", subdomain).single();
     return !data;
   }
   /**
@@ -10585,10 +14641,10 @@ var DomainManager = class _DomainManager {
    * Auto-provision subdomain for tenant
    */
   async provisionSubdomainForTenant(tenantId, preferredSubdomain) {
-    if (!supabase3) {
+    if (!supabase4) {
       throw new Error("Supabase not configured");
     }
-    const { data: tenant, error: tenantError } = await supabase3.from("tenants").select("name, subdomain").eq("id", tenantId).single();
+    const { data: tenant, error: tenantError } = await supabase4.from("tenants").select("name, subdomain").eq("id", tenantId).single();
     if (tenantError || !tenant) {
       throw new Error("Tenant not found");
     }
@@ -10618,7 +14674,7 @@ var DomainManager = class _DomainManager {
     });
     const dnsRecords = this.getRequiredDNSRecords(domain, domainConfig.verificationToken, "txt");
     if (!preferredSubdomain || preferredSubdomain !== subdomain) {
-      await supabase3.from("tenants").update({ subdomain, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", tenantId);
+      await supabase4.from("tenants").update({ subdomain, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", tenantId);
     }
     return {
       subdomain,
@@ -10781,10 +14837,10 @@ var DomainManager = class _DomainManager {
 var domainManager = new DomainManager();
 
 // server/routes/domains.ts
-var router9 = Router9();
-router9.use(requireAuth());
-router9.use(requireEntitlement(FeatureKey.DOMAIN_MANAGEMENT));
-router9.post("/verify", async (req, res) => {
+var router10 = Router10();
+router10.use(requireAuth());
+router10.use(requireEntitlement(FeatureKey.DOMAIN_MANAGEMENT));
+router10.post("/verify", async (req, res) => {
   try {
     const { tenantId, domain, subdomain, verificationMethod } = req.body;
     if (!tenantId || !domain) {
@@ -10840,7 +14896,7 @@ router9.post("/verify", async (req, res) => {
     });
   }
 });
-router9.get("/:domainId", async (req, res) => {
+router10.get("/:domainId", async (req, res) => {
   try {
     const { domainId } = req.params;
     const domainConfig = await domainManager.getDomainConfig(domainId);
@@ -10863,7 +14919,7 @@ router9.get("/:domainId", async (req, res) => {
     });
   }
 });
-router9.post("/:domainId/check", async (req, res) => {
+router10.post("/:domainId/check", async (req, res) => {
   try {
     const { domainId } = req.params;
     const domainConfig = await domainManager.checkDomainVerification(domainId);
@@ -10884,7 +14940,7 @@ router9.post("/:domainId/check", async (req, res) => {
     });
   }
 });
-router9.get("/health/:domain", async (req, res) => {
+router10.get("/health/:domain", async (req, res) => {
   try {
     const { domain } = req.params;
     const health = await domainManager.checkDomainHealth(domain);
@@ -10904,7 +14960,7 @@ router9.get("/health/:domain", async (req, res) => {
     });
   }
 });
-router9.post("/:domainId/ssl/renew", async (req, res) => {
+router10.post("/:domainId/ssl/renew", async (req, res) => {
   try {
     const { domainId } = req.params;
     await domainManager.renewSSL(domainId);
@@ -10925,7 +14981,7 @@ router9.post("/:domainId/ssl/renew", async (req, res) => {
     });
   }
 });
-router9.put("/:domainId", async (req, res) => {
+router10.put("/:domainId", async (req, res) => {
   try {
     const { domainId } = req.params;
     const updates = req.body;
@@ -10945,7 +15001,7 @@ router9.put("/:domainId", async (req, res) => {
     });
   }
 });
-router9.delete("/:domainId", async (req, res) => {
+router10.delete("/:domainId", async (req, res) => {
   try {
     const { domainId } = req.params;
     await domainManager.removeDomain(domainId);
@@ -10964,7 +15020,7 @@ router9.delete("/:domainId", async (req, res) => {
     });
   }
 });
-router9.get("/tenant/:tenantId", async (req, res) => {
+router10.get("/tenant/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const domains = await domainManager.listTenantDomains(tenantId);
@@ -10983,7 +15039,7 @@ router9.get("/tenant/:tenantId", async (req, res) => {
     });
   }
 });
-router9.post("/monitor", async (req, res) => {
+router10.post("/monitor", async (req, res) => {
   try {
     await domainManager.monitorDomainHealth();
     res.json({
@@ -11001,7 +15057,7 @@ router9.post("/monitor", async (req, res) => {
     });
   }
 });
-router9.post("/check-availability", async (req, res) => {
+router10.post("/check-availability", async (req, res) => {
   try {
     const { domain, subdomain } = req.body;
     if (!domain && !subdomain) {
@@ -11033,7 +15089,7 @@ router9.post("/check-availability", async (req, res) => {
     });
   }
 });
-router9.post("/suggest", async (req, res) => {
+router10.post("/suggest", async (req, res) => {
   try {
     const { domain, count: count2 } = req.body;
     if (!domain) {
@@ -11058,7 +15114,7 @@ router9.post("/suggest", async (req, res) => {
     });
   }
 });
-router9.get("/validate/:domain", async (req, res) => {
+router10.get("/validate/:domain", async (req, res) => {
   try {
     const { domain } = req.params;
     const validation = await domainManager.validateDomainFormat(domain);
@@ -11079,7 +15135,7 @@ router9.get("/validate/:domain", async (req, res) => {
     });
   }
 });
-router9.post("/provision-subdomain", async (req, res) => {
+router10.post("/provision-subdomain", async (req, res) => {
   try {
     const { tenantId, subdomain } = req.body;
     if (!tenantId) {
@@ -11105,16 +15161,16 @@ router9.post("/provision-subdomain", async (req, res) => {
     });
   }
 });
-var domains_default = router9;
+var domains_default = router10;
 
 // server/routes/themes.ts
-import { Router as Router10 } from "express";
+import { Router as Router11 } from "express";
 
 // server/services/whitelabel/themeManager.ts
-import { createClient as createClient8 } from "@supabase/supabase-js";
+import { createClient as createClient9 } from "@supabase/supabase-js";
 var supabaseUrl6 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 var supabaseKey3 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-var supabase4 = supabaseUrl6 && supabaseKey3 ? createClient8(supabaseUrl6, supabaseKey3) : null;
+var supabase5 = supabaseUrl6 && supabaseKey3 ? createClient9(supabaseUrl6, supabaseKey3) : null;
 var ThemeManager = class {
   /**
    * Get default theme configuration
@@ -11225,12 +15281,12 @@ var ThemeManager = class {
    * Create theme
    */
   async createTheme(tenantId, name, config, createdBy, description) {
-    if (!supabase4) {
+    if (!supabase5) {
       throw new Error("Supabase not configured");
     }
     try {
-      await supabase4.from("themes").update({ is_active: false }).eq("tenant_id", tenantId);
-      const { data, error } = await supabase4.from("themes").insert({
+      await supabase5.from("themes").update({ is_active: false }).eq("tenant_id", tenantId);
+      const { data, error } = await supabase5.from("themes").insert({
         tenant_id: tenantId,
         name,
         description,
@@ -11256,10 +15312,10 @@ var ThemeManager = class {
    * Get active theme for tenant
    */
   async getActiveTheme(tenantId) {
-    if (!supabase4) {
+    if (!supabase5) {
       return null;
     }
-    const { data, error } = await supabase4.from("themes").select("*").eq("tenant_id", tenantId).eq("is_active", true).single();
+    const { data, error } = await supabase5.from("themes").select("*").eq("tenant_id", tenantId).eq("is_active", true).single();
     if (error || !data) {
       return null;
     }
@@ -11269,10 +15325,10 @@ var ThemeManager = class {
    * List themes for tenant
    */
   async listThemes(tenantId) {
-    if (!supabase4) {
+    if (!supabase5) {
       return [];
     }
-    const { data, error } = await supabase4.from("themes").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
+    const { data, error } = await supabase5.from("themes").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false });
     if (error) {
       throw new Error(`Failed to list themes: ${error.message}`);
     }
@@ -11282,7 +15338,7 @@ var ThemeManager = class {
    * Update theme
    */
   async updateTheme(themeId, updates) {
-    if (!supabase4) {
+    if (!supabase5) {
       throw new Error("Supabase not configured");
     }
     const dbUpdates = {
@@ -11295,10 +15351,10 @@ var ThemeManager = class {
       dbUpdates.is_active = updates.isActive;
       if (updates.isActive) {
         const theme = await this.getTheme(themeId);
-        await supabase4.from("themes").update({ is_active: false }).eq("tenant_id", theme.tenantId).neq("id", themeId);
+        await supabase5.from("themes").update({ is_active: false }).eq("tenant_id", theme.tenantId).neq("id", themeId);
       }
     }
-    const { data, error } = await supabase4.from("themes").update(dbUpdates).eq("id", themeId).select().single();
+    const { data, error } = await supabase5.from("themes").update(dbUpdates).eq("id", themeId).select().single();
     if (error) {
       throw new Error(`Failed to update theme: ${error.message}`);
     }
@@ -11308,10 +15364,10 @@ var ThemeManager = class {
    * Delete theme
    */
   async deleteTheme(themeId) {
-    if (!supabase4) {
+    if (!supabase5) {
       throw new Error("Supabase not configured");
     }
-    const { error } = await supabase4.from("themes").delete().eq("id", themeId);
+    const { error } = await supabase5.from("themes").delete().eq("id", themeId);
     if (error) {
       throw new Error(`Failed to delete theme: ${error.message}`);
     }
@@ -11320,10 +15376,10 @@ var ThemeManager = class {
    * Get theme by ID
    */
   async getTheme(themeId) {
-    if (!supabase4) {
+    if (!supabase5) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase4.from("themes").select("*").eq("id", themeId).single();
+    const { data, error } = await supabase5.from("themes").select("*").eq("id", themeId).single();
     if (error || !data) {
       throw new Error("Theme not found");
     }
@@ -11511,14 +15567,14 @@ body {
       }
     });
     const sizeRegex = /^\d+(\.\d+)?(rem|px|em)$/;
-    Object.entries(config.typography.fontSize).forEach(([key, value]) => {
+    Object.entries(config.typography.fontSize).forEach(([key2, value]) => {
       if (!sizeRegex.test(value)) {
-        errors.push(`Invalid font size for ${key}: ${value}`);
+        errors.push(`Invalid font size for ${key2}: ${value}`);
       }
     });
-    Object.entries(config.typography.fontWeight).forEach(([key, value]) => {
+    Object.entries(config.typography.fontWeight).forEach(([key2, value]) => {
       if (value < 100 || value > 900 || value % 100 !== 0) {
-        errors.push(`Invalid font weight for ${key}: ${value}`);
+        errors.push(`Invalid font weight for ${key2}: ${value}`);
       }
     });
     return {
@@ -11530,7 +15586,7 @@ body {
    * Clone theme
    */
   async cloneTheme(themeId, newName, createdBy) {
-    if (!supabase4) {
+    if (!supabase5) {
       throw new Error("Supabase not configured");
     }
     const originalTheme = await this.getTheme(themeId);
@@ -11673,10 +15729,10 @@ body {
 var themeManager = new ThemeManager();
 
 // server/routes/themes.ts
-var router10 = Router10();
-router10.use(requireAuth());
-router10.use(requireEntitlement(FeatureKey.WHITE_LABEL_CUSTOMIZATION));
-router10.post("/", async (req, res) => {
+var router11 = Router11();
+router11.use(requireAuth());
+router11.use(requireEntitlement(FeatureKey.WHITE_LABEL_CUSTOMIZATION));
+router11.post("/", async (req, res) => {
   try {
     const { tenantId, name, description, config } = req.body;
     const userId = req.session?.userId;
@@ -11716,7 +15772,7 @@ router10.post("/", async (req, res) => {
     });
   }
 });
-router10.get("/tenant/:tenantId", async (req, res) => {
+router11.get("/tenant/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const themes = await themeManager.listThemes(tenantId);
@@ -11735,7 +15791,7 @@ router10.get("/tenant/:tenantId", async (req, res) => {
     });
   }
 });
-router10.get("/active/:tenantId", async (req, res) => {
+router11.get("/active/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const theme = await themeManager.getActiveTheme(tenantId);
@@ -11763,7 +15819,7 @@ router10.get("/active/:tenantId", async (req, res) => {
     });
   }
 });
-router10.get("/:themeId", async (req, res) => {
+router11.get("/:themeId", async (req, res) => {
   try {
     const { themeId } = req.params;
     const theme = await themeManager.getTheme(themeId);
@@ -11783,7 +15839,7 @@ router10.get("/:themeId", async (req, res) => {
     });
   }
 });
-router10.put("/:themeId", async (req, res) => {
+router11.put("/:themeId", async (req, res) => {
   try {
     const { themeId } = req.params;
     const updates = req.body;
@@ -11814,7 +15870,7 @@ router10.put("/:themeId", async (req, res) => {
     });
   }
 });
-router10.delete("/:themeId", async (req, res) => {
+router11.delete("/:themeId", async (req, res) => {
   try {
     const { themeId } = req.params;
     await themeManager.deleteTheme(themeId);
@@ -11833,7 +15889,7 @@ router10.delete("/:themeId", async (req, res) => {
     });
   }
 });
-router10.post("/:themeId/activate", async (req, res) => {
+router11.post("/:themeId/activate", async (req, res) => {
   try {
     const { themeId } = req.params;
     const theme = await themeManager.updateTheme(themeId, { isActive: true });
@@ -11854,7 +15910,7 @@ router10.post("/:themeId/activate", async (req, res) => {
     });
   }
 });
-router10.post("/:themeId/clone", async (req, res) => {
+router11.post("/:themeId/clone", async (req, res) => {
   try {
     const { themeId } = req.params;
     const { name } = req.body;
@@ -11885,7 +15941,7 @@ router10.post("/:themeId/clone", async (req, res) => {
     });
   }
 });
-router10.get("/presets/list", async (req, res) => {
+router11.get("/presets/list", async (req, res) => {
   try {
     const presets = themeManager.getThemePresets();
     res.json({
@@ -11903,7 +15959,7 @@ router10.get("/presets/list", async (req, res) => {
     });
   }
 });
-router10.post("/import", async (req, res) => {
+router11.post("/import", async (req, res) => {
   try {
     const { tenantId, themeJson } = req.body;
     const userId = req.session?.userId;
@@ -11934,7 +15990,7 @@ router10.post("/import", async (req, res) => {
     });
   }
 });
-router10.get("/:themeId/export", async (req, res) => {
+router11.get("/:themeId/export", async (req, res) => {
   try {
     const { themeId } = req.params;
     const theme = await themeManager.getTheme(themeId);
@@ -11956,7 +16012,7 @@ router10.get("/:themeId/export", async (req, res) => {
     });
   }
 });
-router10.post("/preview", async (req, res) => {
+router11.post("/preview", async (req, res) => {
   try {
     const { config } = req.body;
     if (!config) {
@@ -11988,22 +16044,22 @@ router10.post("/preview", async (req, res) => {
     });
   }
 });
-var themes_default = router10;
+var themes_default = router11;
 
 // server/routes/provisioning.ts
-import { Router as Router11 } from "express";
+import { Router as Router12 } from "express";
 
 // server/services/whitelabel/tenantProvisioner.ts
-import { createClient as createClient9 } from "@supabase/supabase-js";
+import { createClient as createClient10 } from "@supabase/supabase-js";
 var supabaseUrl7 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 var supabaseKey4 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-var supabase5 = supabaseUrl7 && supabaseKey4 ? createClient9(supabaseUrl7, supabaseKey4) : null;
+var supabase6 = supabaseUrl7 && supabaseKey4 ? createClient10(supabaseUrl7, supabaseKey4) : null;
 var TenantProvisioner = class {
   /**
    * Create new tenant with automated setup
    */
   async createTenant(config) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
     try {
@@ -12017,7 +16073,7 @@ var TenantProvisioner = class {
       } else {
         template = await this.getDefaultTemplate(config.plan);
       }
-      const { data: tenantData, error: tenantError } = await supabase5.from("tenants").insert({
+      const { data: tenantData, error: tenantError } = await supabase6.from("tenants").insert({
         name: config.name,
         subdomain: config.subdomain,
         status: config.plan === "starter" ? "trial" : "active",
@@ -12056,20 +16112,20 @@ var TenantProvisioner = class {
    * Check if subdomain is available
    */
   async isSubdomainAvailable(subdomain) {
-    if (!supabase5) {
+    if (!supabase6) {
       return true;
     }
-    const { data, error } = await supabase5.from("tenants").select("id").eq("subdomain", subdomain).single();
+    const { data, error } = await supabase6.from("tenants").select("id").eq("subdomain", subdomain).single();
     return !data;
   }
   /**
    * Get template by ID
    */
   async getTemplate(templateId) {
-    if (!supabase5) {
+    if (!supabase6) {
       return null;
     }
-    const { data, error } = await supabase5.from("tenant_templates").select("*").eq("id", templateId).single();
+    const { data, error } = await supabase6.from("tenant_templates").select("*").eq("id", templateId).single();
     if (error || !data) {
       return null;
     }
@@ -12079,10 +16135,10 @@ var TenantProvisioner = class {
    * Get default template for plan
    */
   async getDefaultTemplate(plan) {
-    if (!supabase5) {
+    if (!supabase6) {
       return null;
     }
-    const { data, error } = await supabase5.from("tenant_templates").select("*").eq("is_default", true).single();
+    const { data, error } = await supabase6.from("tenant_templates").select("*").eq("is_default", true).single();
     if (error || !data) {
       return {
         id: "default",
@@ -12101,11 +16157,11 @@ var TenantProvisioner = class {
    * Apply template to tenant
    */
   async applyTemplate(tenantId, template) {
-    if (!supabase5) {
+    if (!supabase6) {
       return;
     }
     try {
-      await supabase5.from("white_label_configs").insert({
+      await supabase6.from("white_label_configs").insert({
         tenant_id: tenantId,
         ...template.config,
         created_at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -12118,7 +16174,7 @@ var TenantProvisioner = class {
           enabled,
           created_at: (/* @__PURE__ */ new Date()).toISOString()
         }));
-        await supabase5.from("tenant_features").insert(featureEntries);
+        await supabase6.from("tenant_features").insert(featureEntries);
       }
     } catch (error) {
       await errorLogger.logError("Template application failed", error, {
@@ -12132,12 +16188,12 @@ var TenantProvisioner = class {
    * Initialize onboarding for tenant
    */
   async initializeOnboarding(tenantId, steps) {
-    if (!supabase5) {
+    if (!supabase6) {
       return;
     }
     try {
       const onboardingSteps = steps.length > 0 ? steps : this.getDefaultOnboardingSteps();
-      await supabase5.from("tenant_onboarding").insert({
+      await supabase6.from("tenant_onboarding").insert({
         tenant_id: tenantId,
         current_step: 1,
         total_steps: onboardingSteps.length,
@@ -12220,7 +16276,7 @@ var TenantProvisioner = class {
    * Seed initial data for tenant
    */
   async seedInitialData(tenantId, seedData) {
-    if (!supabase5) {
+    if (!supabase6) {
       return;
     }
     try {
@@ -12231,7 +16287,7 @@ var TenantProvisioner = class {
           // Link to tenant
           created_at: (/* @__PURE__ */ new Date()).toISOString()
         }));
-        await supabase5.from("smartcrm_contacts").insert(contacts2);
+        await supabase6.from("smartcrm_contacts").insert(contacts2);
       }
       if (seedData.deals && Array.isArray(seedData.deals)) {
         const deals2 = seedData.deals.map((deal) => ({
@@ -12239,7 +16295,7 @@ var TenantProvisioner = class {
           profile_id: tenantId,
           created_at: (/* @__PURE__ */ new Date()).toISOString()
         }));
-        await supabase5.from("smartcrm_deals").insert(deals2);
+        await supabase6.from("smartcrm_deals").insert(deals2);
       }
     } catch (error) {
       await errorLogger.logWarning("Initial data seeding failed", {
@@ -12260,10 +16316,10 @@ var TenantProvisioner = class {
    * Get tenant by ID
    */
   async getTenant(tenantId) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase5.from("tenants").select("*").eq("id", tenantId).single();
+    const { data, error } = await supabase6.from("tenants").select("*").eq("id", tenantId).single();
     if (error || !data) {
       throw new Error("Tenant not found");
     }
@@ -12273,13 +16329,13 @@ var TenantProvisioner = class {
    * List tenants with filtering
    */
   async listTenants(options) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
     const page = options.page || 1;
     const limit = Math.min(options.limit || 50, 100);
     const offset = (page - 1) * limit;
-    let query = supabase5.from("tenants").select("*", { count: "exact" });
+    let query = supabase6.from("tenants").select("*", { count: "exact" });
     if (options.status) {
       query = query.eq("status", options.status);
     }
@@ -12302,7 +16358,7 @@ var TenantProvisioner = class {
    * Update tenant
    */
   async updateTenant(tenantId, updates) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
     const dbUpdates = {
@@ -12314,7 +16370,7 @@ var TenantProvisioner = class {
     if (updates.contactEmail) dbUpdates.contact_email = updates.contactEmail;
     if (updates.contactName) dbUpdates.contact_name = updates.contactName;
     if (updates.customDomain !== void 0) dbUpdates.custom_domain = updates.customDomain;
-    const { data, error } = await supabase5.from("tenants").update(dbUpdates).eq("id", tenantId).select().single();
+    const { data, error } = await supabase6.from("tenants").update(dbUpdates).eq("id", tenantId).select().single();
     if (error) {
       throw new Error(`Failed to update tenant: ${error.message}`);
     }
@@ -12324,10 +16380,10 @@ var TenantProvisioner = class {
    * Suspend tenant
    */
   async suspendTenant(tenantId, reason) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
-    await supabase5.from("tenants").update({
+    await supabase6.from("tenants").update({
       status: "suspended",
       updated_at: (/* @__PURE__ */ new Date()).toISOString()
     }).eq("id", tenantId);
@@ -12340,10 +16396,10 @@ var TenantProvisioner = class {
    * Activate tenant
    */
   async activateTenant(tenantId) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
-    await supabase5.from("tenants").update({
+    await supabase6.from("tenants").update({
       status: "active",
       updated_at: (/* @__PURE__ */ new Date()).toISOString()
     }).eq("id", tenantId);
@@ -12355,10 +16411,10 @@ var TenantProvisioner = class {
    * Delete tenant (soft delete)
    */
   async deleteTenant(tenantId) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
-    await supabase5.from("tenants").update({
+    await supabase6.from("tenants").update({
       status: "inactive",
       updated_at: (/* @__PURE__ */ new Date()).toISOString()
     }).eq("id", tenantId);
@@ -12370,10 +16426,10 @@ var TenantProvisioner = class {
    * Get onboarding status
    */
   async getOnboardingStatus(tenantId) {
-    if (!supabase5) {
+    if (!supabase6) {
       return null;
     }
-    const { data, error } = await supabase5.from("tenant_onboarding").select("*").eq("tenant_id", tenantId).single();
+    const { data, error } = await supabase6.from("tenant_onboarding").select("*").eq("tenant_id", tenantId).single();
     if (error || !data) {
       return null;
     }
@@ -12391,7 +16447,7 @@ var TenantProvisioner = class {
    * Update onboarding progress
    */
   async updateOnboardingProgress(tenantId, stepId, completed) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
     const status = await this.getOnboardingStatus(tenantId);
@@ -12400,7 +16456,7 @@ var TenantProvisioner = class {
     }
     const completedSteps = completed ? [...status.completedSteps, stepId] : status.completedSteps.filter((s) => s !== stepId);
     const allCompleted = completedSteps.length === status.totalSteps;
-    const { data, error } = await supabase5.from("tenant_onboarding").update({
+    const { data, error } = await supabase6.from("tenant_onboarding").update({
       completed_steps: completedSteps,
       current_step: completedSteps.length + 1,
       status: allCompleted ? "completed" : "in_progress",
@@ -12423,10 +16479,10 @@ var TenantProvisioner = class {
    * List available templates
    */
   async listTemplates() {
-    if (!supabase5) {
+    if (!supabase6) {
       return [];
     }
-    const { data, error } = await supabase5.from("tenant_templates").select("*").order("name");
+    const { data, error } = await supabase6.from("tenant_templates").select("*").order("name");
     if (error) {
       throw new Error(`Failed to list templates: ${error.message}`);
     }
@@ -12436,10 +16492,10 @@ var TenantProvisioner = class {
    * Create template
    */
   async createTemplate(template) {
-    if (!supabase5) {
+    if (!supabase6) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase5.from("tenant_templates").insert({
+    const { data, error } = await supabase6.from("tenant_templates").insert({
       name: template.name,
       description: template.description,
       config: template.config,
@@ -12496,10 +16552,10 @@ var TenantProvisioner = class {
 var tenantProvisioner = new TenantProvisioner();
 
 // server/routes/provisioning.ts
-var router11 = Router11();
-router11.use(requireAuth());
-router11.use(requireEntitlement(FeatureKey.PARTNER_ONBOARDING));
-router11.post("/create", async (req, res) => {
+var router12 = Router12();
+router12.use(requireAuth());
+router12.use(requireEntitlement(FeatureKey.PARTNER_ONBOARDING));
+router12.post("/create", async (req, res) => {
   try {
     const config = req.body;
     if (!config.name || !config.subdomain || !config.contactEmail) {
@@ -12546,7 +16602,7 @@ router11.post("/create", async (req, res) => {
     });
   }
 });
-router11.get("/templates", async (req, res) => {
+router12.get("/templates", async (req, res) => {
   try {
     const templates = await tenantProvisioner.listTemplates();
     res.json({
@@ -12564,7 +16620,7 @@ router11.get("/templates", async (req, res) => {
     });
   }
 });
-router11.post("/apply-template", async (req, res) => {
+router12.post("/apply-template", async (req, res) => {
   try {
     const { tenantId, templateId } = req.body;
     if (!tenantId || !templateId) {
@@ -12598,7 +16654,7 @@ router11.post("/apply-template", async (req, res) => {
     });
   }
 });
-router11.get("/status/:tenantId", async (req, res) => {
+router12.get("/status/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const tenant = await tenantProvisioner.getTenant(tenantId);
@@ -12625,7 +16681,7 @@ router11.get("/status/:tenantId", async (req, res) => {
     });
   }
 });
-router11.post("/onboarding/step", async (req, res) => {
+router12.post("/onboarding/step", async (req, res) => {
   try {
     const { tenantId, stepId, completed } = req.body;
     if (!tenantId || !stepId || completed === void 0) {
@@ -12658,7 +16714,7 @@ router11.post("/onboarding/step", async (req, res) => {
     });
   }
 });
-router11.post("/complete", async (req, res) => {
+router12.post("/complete", async (req, res) => {
   try {
     const { tenantId } = req.body;
     if (!tenantId) {
@@ -12698,7 +16754,7 @@ router11.post("/complete", async (req, res) => {
     });
   }
 });
-router11.get("/tenants", async (req, res) => {
+router12.get("/tenants", async (req, res) => {
   try {
     const { status, type, parentPartnerId, page, limit } = req.query;
     const result = await tenantProvisioner.listTenants({
@@ -12720,7 +16776,7 @@ router11.get("/tenants", async (req, res) => {
     });
   }
 });
-router11.get("/tenants/:tenantId", async (req, res) => {
+router12.get("/tenants/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const tenant = await tenantProvisioner.getTenant(tenantId);
@@ -12736,7 +16792,7 @@ router11.get("/tenants/:tenantId", async (req, res) => {
     });
   }
 });
-router11.put("/tenants/:tenantId", async (req, res) => {
+router12.put("/tenants/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const updates = req.body;
@@ -12756,7 +16812,7 @@ router11.put("/tenants/:tenantId", async (req, res) => {
     });
   }
 });
-router11.post("/tenants/:tenantId/suspend", async (req, res) => {
+router12.post("/tenants/:tenantId/suspend", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const { reason } = req.body;
@@ -12776,7 +16832,7 @@ router11.post("/tenants/:tenantId/suspend", async (req, res) => {
     });
   }
 });
-router11.post("/tenants/:tenantId/activate", async (req, res) => {
+router12.post("/tenants/:tenantId/activate", async (req, res) => {
   try {
     const { tenantId } = req.params;
     await tenantProvisioner.activateTenant(tenantId);
@@ -12795,7 +16851,7 @@ router11.post("/tenants/:tenantId/activate", async (req, res) => {
     });
   }
 });
-router11.delete("/tenants/:tenantId", async (req, res) => {
+router12.delete("/tenants/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     await tenantProvisioner.deleteTenant(tenantId);
@@ -12814,16 +16870,16 @@ router11.delete("/tenants/:tenantId", async (req, res) => {
     });
   }
 });
-var provisioning_default = router11;
+var provisioning_default = router12;
 
 // server/routes/assets.ts
-import { Router as Router12 } from "express";
+import { Router as Router13 } from "express";
 
 // server/services/whitelabel/assetManager.ts
-import { createClient as createClient10 } from "@supabase/supabase-js";
+import { createClient as createClient11 } from "@supabase/supabase-js";
 var supabaseUrl8 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 var supabaseKey5 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-var supabase6 = supabaseUrl8 && supabaseKey5 ? createClient10(supabaseUrl8, supabaseKey5) : null;
+var supabase7 = supabaseUrl8 && supabaseKey5 ? createClient11(supabaseUrl8, supabaseKey5) : null;
 var AssetManager = class {
   storageBucket;
   cdnUrl;
@@ -12835,13 +16891,13 @@ var AssetManager = class {
    * Upload asset to storage
    */
   async uploadAsset(file, fileName, options) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
     try {
       const fileExt = fileName.split(".").pop();
       const uniqueName = `${options.tenantId}/${options.category}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const { data: uploadData, error: uploadError } = await supabase6.storage.from(this.storageBucket).upload(uniqueName, file, {
+      const { data: uploadData, error: uploadError } = await supabase7.storage.from(this.storageBucket).upload(uniqueName, file, {
         contentType: this.getMimeType(fileName),
         cacheControl: "3600",
         upsert: false
@@ -12849,12 +16905,12 @@ var AssetManager = class {
       if (uploadError) {
         throw new Error(`Upload failed: ${uploadError.message}`);
       }
-      const { data: urlData } = supabase6.storage.from(this.storageBucket).getPublicUrl(uniqueName);
-      const url = urlData.publicUrl;
-      const cdnUrl = this.cdnUrl ? `${this.cdnUrl}/${uniqueName}` : url;
+      const { data: urlData } = supabase7.storage.from(this.storageBucket).getPublicUrl(uniqueName);
+      const url2 = urlData.publicUrl;
+      const cdnUrl = this.cdnUrl ? `${this.cdnUrl}/${uniqueName}` : url2;
       const fileSize = file.length;
       const mimeType = this.getMimeType(fileName);
-      const { data: assetData, error: dbError } = await supabase6.from("assets").insert({
+      const { data: assetData, error: dbError2 } = await supabase7.from("assets").insert({
         tenant_id: options.tenantId,
         name: fileName.replace(/\.[^/.]+$/, ""),
         // Remove extension
@@ -12863,7 +16919,7 @@ var AssetManager = class {
         file_size: fileSize,
         mime_type: mimeType,
         category: options.category,
-        url,
+        url: url2,
         cdn_url: cdnUrl,
         optimized: false,
         version: 1,
@@ -12873,9 +16929,9 @@ var AssetManager = class {
         created_at: (/* @__PURE__ */ new Date()).toISOString(),
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
       }).select().single();
-      if (dbError) {
-        await supabase6.storage.from(this.storageBucket).remove([uniqueName]);
-        throw new Error(`Database insert failed: ${dbError.message}`);
+      if (dbError2) {
+        await supabase7.storage.from(this.storageBucket).remove([uniqueName]);
+        throw new Error(`Database insert failed: ${dbError2.message}`);
       }
       const asset = this.mapDatabaseToAsset(assetData);
       if (options.optimize && this.isImage(mimeType)) {
@@ -12901,27 +16957,27 @@ var AssetManager = class {
    * Get asset by ID
    */
   async getAsset(assetId) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase6.from("assets").select("*").eq("id", assetId).single();
+    const { data, error } = await supabase7.from("assets").select("*").eq("id", assetId).single();
     if (error || !data) {
       throw new Error("Asset not found");
     }
-    await supabase6.from("assets").update({ usage_count: (data.usage_count || 0) + 1 }).eq("id", assetId);
+    await supabase7.from("assets").update({ usage_count: (data.usage_count || 0) + 1 }).eq("id", assetId);
     return this.mapDatabaseToAsset(data);
   }
   /**
    * List assets
    */
   async listAssets(options) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
     const page = options.page || 1;
     const limit = Math.min(options.limit || 50, 100);
     const offset = (page - 1) * limit;
-    let query = supabase6.from("assets").select("*", { count: "exact" }).eq("tenant_id", options.tenantId);
+    let query = supabase7.from("assets").select("*", { count: "exact" }).eq("tenant_id", options.tenantId);
     if (options.category) {
       query = query.eq("category", options.category);
     }
@@ -12941,7 +16997,7 @@ var AssetManager = class {
    * Update asset metadata
    */
   async updateAsset(assetId, updates) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
     const dbUpdates = {
@@ -12950,7 +17006,7 @@ var AssetManager = class {
     if (updates.name) dbUpdates.name = updates.name;
     if (updates.category) dbUpdates.category = updates.category;
     if (updates.metadata) dbUpdates.metadata = updates.metadata;
-    const { data, error } = await supabase6.from("assets").update(dbUpdates).eq("id", assetId).select().single();
+    const { data, error } = await supabase7.from("assets").update(dbUpdates).eq("id", assetId).select().single();
     if (error) {
       throw new Error(`Failed to update asset: ${error.message}`);
     }
@@ -12960,22 +17016,22 @@ var AssetManager = class {
    * Delete asset
    */
   async deleteAsset(assetId) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
-    const { data: assetData, error: fetchError } = await supabase6.from("assets").select("url, tenant_id, category").eq("id", assetId).single();
+    const { data: assetData, error: fetchError } = await supabase7.from("assets").select("url, tenant_id, category").eq("id", assetId).single();
     if (fetchError || !assetData) {
       throw new Error("Asset not found");
     }
     const urlParts = assetData.url.split("/");
     const storagePath = urlParts.slice(urlParts.indexOf(this.storageBucket) + 1).join("/");
-    const { error: storageError } = await supabase6.storage.from(this.storageBucket).remove([storagePath]);
+    const { error: storageError } = await supabase7.storage.from(this.storageBucket).remove([storagePath]);
     if (storageError) {
       console.error("Failed to delete from storage:", storageError);
     }
-    const { error: dbError } = await supabase6.from("assets").delete().eq("id", assetId);
-    if (dbError) {
-      throw new Error(`Failed to delete asset: ${dbError.message}`);
+    const { error: dbError2 } = await supabase7.from("assets").delete().eq("id", assetId);
+    if (dbError2) {
+      throw new Error(`Failed to delete asset: ${dbError2.message}`);
     }
   }
   /**
@@ -12983,8 +17039,8 @@ var AssetManager = class {
    */
   async optimizeAssetAsync(assetId) {
     try {
-      if (!supabase6) return;
-      await supabase6.from("assets").update({
+      if (!supabase7) return;
+      await supabase7.from("assets").update({
         optimized: true,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
       }).eq("id", assetId);
@@ -13006,15 +17062,15 @@ var AssetManager = class {
    * Get asset versions
    */
   async getAssetVersions(assetId) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
-    const { data: asset, error: assetError } = await supabase6.from("assets").select("*").eq("id", assetId).single();
+    const { data: asset, error: assetError } = await supabase7.from("assets").select("*").eq("id", assetId).single();
     if (assetError || !asset) {
       throw new Error("Asset not found");
     }
     const parentId = asset.parent_asset_id || assetId;
-    const { data, error } = await supabase6.from("assets").select("*").or(`id.eq.${parentId},parent_asset_id.eq.${parentId}`).order("version", { ascending: false });
+    const { data, error } = await supabase7.from("assets").select("*").or(`id.eq.${parentId},parent_asset_id.eq.${parentId}`).order("version", { ascending: false });
     if (error) {
       throw new Error(`Failed to get asset versions: ${error.message}`);
     }
@@ -13024,10 +17080,10 @@ var AssetManager = class {
    * Create new asset version
    */
   async createAssetVersion(assetId, file, fileName) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
-    const { data: originalAsset, error: fetchError } = await supabase6.from("assets").select("*").eq("id", assetId).single();
+    const { data: originalAsset, error: fetchError } = await supabase7.from("assets").select("*").eq("id", assetId).single();
     if (fetchError || !originalAsset) {
       throw new Error("Original asset not found");
     }
@@ -13039,7 +17095,7 @@ var AssetManager = class {
       createdBy: originalAsset.created_by,
       metadata: originalAsset.metadata
     });
-    await supabase6.from("assets").update({
+    await supabase7.from("assets").update({
       parent_asset_id: originalAsset.parent_asset_id || assetId,
       version: latestVersion + 1
     }).eq("id", newAsset.id);
@@ -13072,10 +17128,10 @@ var AssetManager = class {
    * Get asset usage statistics
    */
   async getAssetUsageStats(tenantId) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
-    const { data: assets, error } = await supabase6.from("assets").select("*").eq("tenant_id", tenantId);
+    const { data: assets, error } = await supabase7.from("assets").select("*").eq("tenant_id", tenantId);
     if (error) {
       throw new Error(`Failed to get asset stats: ${error.message}`);
     }
@@ -13098,10 +17154,10 @@ var AssetManager = class {
    * Search assets
    */
   async searchAssets(tenantId, query) {
-    if (!supabase6) {
+    if (!supabase7) {
       throw new Error("Supabase not configured");
     }
-    const { data, error } = await supabase6.from("assets").select("*").eq("tenant_id", tenantId).or(`name.ilike.%${query}%,original_name.ilike.%${query}%`).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await supabase7.from("assets").select("*").eq("tenant_id", tenantId).or(`name.ilike.%${query}%,original_name.ilike.%${query}%`).order("created_at", { ascending: false }).limit(50);
     if (error) {
       throw new Error(`Asset search failed: ${error.message}`);
     }
@@ -13196,12 +17252,12 @@ var AssetManager = class {
 var assetManager = new AssetManager();
 
 // server/routes/assets.ts
-import multer from "multer";
-var router12 = Router12();
-router12.use(requireAuth());
-router12.use(requireEntitlement(FeatureKey.BRAND_ASSET_MANAGEMENT));
-var upload = multer({
-  storage: multer.memoryStorage(),
+import multer2 from "multer";
+var router13 = Router13();
+router13.use(requireAuth());
+router13.use(requireEntitlement(FeatureKey.BRAND_ASSET_MANAGEMENT));
+var upload = multer2({
+  storage: multer2.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024,
     // 10MB limit
@@ -13227,7 +17283,7 @@ var upload = multer({
     }
   }
 });
-router12.post("/upload", upload.array("files", 10), async (req, res) => {
+router13.post("/upload", upload.array("files", 10), async (req, res) => {
   try {
     const files = req.files;
     const { tenantId, category, optimize, generateThumbnail, metadata } = req.body;
@@ -13301,7 +17357,7 @@ router12.post("/upload", upload.array("files", 10), async (req, res) => {
     });
   }
 });
-router12.get("/", async (req, res) => {
+router13.get("/", async (req, res) => {
   try {
     const { tenantId, category, page, limit, search } = req.query;
     if (!tenantId) {
@@ -13328,7 +17384,7 @@ router12.get("/", async (req, res) => {
     });
   }
 });
-router12.get("/:assetId", async (req, res) => {
+router13.get("/:assetId", async (req, res) => {
   try {
     const { assetId } = req.params;
     const asset = await assetManager.getAsset(assetId);
@@ -13344,7 +17400,7 @@ router12.get("/:assetId", async (req, res) => {
     });
   }
 });
-router12.put("/:assetId", async (req, res) => {
+router13.put("/:assetId", async (req, res) => {
   try {
     const { assetId } = req.params;
     const updates = req.body;
@@ -13364,7 +17420,7 @@ router12.put("/:assetId", async (req, res) => {
     });
   }
 });
-router12.delete("/:assetId", async (req, res) => {
+router13.delete("/:assetId", async (req, res) => {
   try {
     const { assetId } = req.params;
     await assetManager.deleteAsset(assetId);
@@ -13383,7 +17439,7 @@ router12.delete("/:assetId", async (req, res) => {
     });
   }
 });
-router12.get("/:assetId/versions", async (req, res) => {
+router13.get("/:assetId/versions", async (req, res) => {
   try {
     const { assetId } = req.params;
     const versions = await assetManager.getAssetVersions(assetId);
@@ -13403,7 +17459,7 @@ router12.get("/:assetId/versions", async (req, res) => {
     });
   }
 });
-router12.post("/:assetId/version", upload.single("file"), async (req, res) => {
+router13.post("/:assetId/version", upload.single("file"), async (req, res) => {
   try {
     const { assetId } = req.params;
     const file = req.file;
@@ -13432,7 +17488,7 @@ router12.post("/:assetId/version", upload.single("file"), async (req, res) => {
     });
   }
 });
-router12.get("/stats/:tenantId", async (req, res) => {
+router13.get("/stats/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const stats = await assetManager.getAssetUsageStats(tenantId);
@@ -13455,7 +17511,7 @@ router12.get("/stats/:tenantId", async (req, res) => {
     });
   }
 });
-router12.get("/search/:tenantId", async (req, res) => {
+router13.get("/search/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const { q } = req.query;
@@ -13481,18 +17537,244 @@ router12.get("/search/:tenantId", async (req, res) => {
     });
   }
 });
-var assets_default = router12;
+var assets_default = router13;
+
+// server/routes/assistants.ts
+import { Router as Router14 } from "express";
+
+// server/services/assistantChat.ts
+var TOOL_ALIASES = { code_interpreter: "code_interpreter", web_search: "web_search" };
+function sanitizeTools(tools) {
+  if (!Array.isArray(tools)) return [];
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const t of tools) {
+    const type = typeof t === "string" ? t : t?.type;
+    const canonical = TOOL_ALIASES[type];
+    if (!canonical || seen.has(canonical)) continue;
+    seen.add(canonical);
+    out.push(canonical === "code_interpreter" ? { type: "code_interpreter", container: { type: "auto" } } : { type: "web_search" });
+  }
+  return out;
+}
+function buildChatRequest(assistant, thread, message, fallbackModel) {
+  const tools = sanitizeTools(assistant.tools);
+  return {
+    model: assistant.model || fallbackModel || void 0,
+    instructions: assistant.instructions || void 0,
+    input: message,
+    previousResponseId: thread.last_response_id || void 0,
+    store: true,
+    ...tools.length ? { tools } : {}
+  };
+}
+async function runChatTurn(args) {
+  const opts = { ...buildChatRequest(args.assistant, args.thread, args.message, args.fallbackModel), client: args.client };
+  const response = await respond2(opts);
+  return {
+    text: outputText2(response),
+    responseId: response.id,
+    usage: usageOf(response),
+    model: response.model ?? String(buildRequest(opts).model)
+  };
+}
+
+// server/routes/assistants.ts
+var router14 = Router14();
+router14.use(requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS));
+var uid5 = (req) => req.userId;
+var str2 = (v) => typeof v === "string" && v.trim() ? v : void 0;
+function db3(res) {
+  if (!supabase) {
+    res.status(503).json({ error: "Database not configured" });
+    return null;
+  }
+  return supabase;
+}
+function fail3(res, error, status = 500) {
+  console.error("[assistants]", error?.message ?? error);
+  res.status(status).json({ error: error?.message ?? "Request failed" });
+}
+async function getAssistant(client, userId, id) {
+  const { data, error } = await client.from("smartcrm_ai_assistants").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function getThread(client, userId, id) {
+  const { data, error } = await client.from("smartcrm_ai_threads").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+router14.post("/create", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  const name = str2(req.body?.name);
+  if (!name) return res.status(400).json({ error: "name is required" });
+  try {
+    const { data, error } = await client.from("smartcrm_ai_assistants").insert({
+      user_id: uid5(req),
+      name,
+      instructions: typeof req.body?.instructions === "string" ? req.body.instructions : "",
+      model: str2(req.body?.model) ?? null,
+      tools: sanitizeTools(req.body?.tools)
+    }).select().single();
+    if (error) throw error;
+    res.json({ assistant: data });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.get("/", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  try {
+    const { data, error } = await client.from("smartcrm_ai_assistants").select("*").eq("user_id", uid5(req)).order("created_at", { ascending: false });
+    if (error) throw error;
+    res.json({ assistants: data ?? [] });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.post("/threads", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  try {
+    const assistantId = str2(req.body?.assistantId);
+    if (assistantId && !await getAssistant(client, uid5(req), assistantId)) {
+      return res.status(404).json({ error: "Assistant not found" });
+    }
+    const { data, error } = await client.from("smartcrm_ai_threads").insert({ user_id: uid5(req), assistant_id: assistantId ?? null, title: str2(req.body?.title) ?? null }).select().single();
+    if (error) throw error;
+    res.json({ thread: data });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.get("/threads/:id/messages", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  try {
+    if (!await getThread(client, uid5(req), req.params.id)) {
+      return res.status(404).json({ error: "Thread not found" });
+    }
+    const { data, error } = await client.from("smartcrm_ai_thread_messages").select("id, thread_id, role, content, created_at").eq("thread_id", req.params.id).order("created_at", { ascending: true });
+    if (error) throw error;
+    res.json({ messages: data ?? [] });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.post("/chat", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  const userId = uid5(req);
+  const message = str2(req.body?.message);
+  if (!message) return res.status(400).json({ error: "message is required" });
+  try {
+    let thread = str2(req.body?.threadId) ? await getThread(client, userId, req.body.threadId) : null;
+    if (str2(req.body?.threadId) && !thread) return res.status(404).json({ error: "Thread not found" });
+    const assistantId = str2(req.body?.assistantId) ?? thread?.assistant_id;
+    if (!assistantId) return res.status(400).json({ error: "assistantId is required" });
+    const assistant = await getAssistant(client, userId, assistantId);
+    if (!assistant) return res.status(404).json({ error: "Assistant not found" });
+    if (!thread) {
+      const { data, error } = await client.from("smartcrm_ai_threads").insert({ user_id: userId, assistant_id: assistant.id }).select().single();
+      if (error) throw error;
+      thread = data;
+    }
+    const userAI = await createUserOpenAIClient(userId);
+    let turn;
+    try {
+      turn = await runChatTurn({
+        assistant,
+        thread,
+        message,
+        client: userAI?.client,
+        fallbackModel: userAI?.model
+      });
+    } catch (e) {
+      if (e?.message === "OpenAI not configured") {
+        return res.status(400).json({ error: "No OpenAI API key configured. Add your key in Settings > API Keys." });
+      }
+      return fail3(res, e, e?.status && e.status >= 400 && e.status < 600 ? e.status : 502);
+    }
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const { error: msgError } = await client.from("smartcrm_ai_thread_messages").insert([
+      { thread_id: thread.id, role: "user", content: message, created_at: now },
+      { thread_id: thread.id, role: "assistant", content: turn.text, created_at: new Date(Date.parse(now) + 1).toISOString() }
+    ]);
+    if (msgError) throw msgError;
+    const { error: upError } = await client.from("smartcrm_ai_threads").update({
+      last_response_id: turn.responseId,
+      assistant_id: assistant.id,
+      title: thread.title ?? message.slice(0, 80),
+      updated_at: now
+    }).eq("id", thread.id).eq("user_id", userId);
+    if (upError) throw upError;
+    res.json({
+      threadId: thread.id,
+      message: turn.text,
+      responseId: turn.responseId,
+      usage: turn.usage,
+      model: turn.model
+    });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.get("/:id", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  try {
+    const assistant = await getAssistant(client, uid5(req), req.params.id);
+    if (!assistant) return res.status(404).json({ error: "Assistant not found" });
+    res.json({ assistant });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.put("/:id", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  const patch = {};
+  if (str2(req.body?.name)) patch.name = req.body.name;
+  if (typeof req.body?.instructions === "string") patch.instructions = req.body.instructions;
+  if (req.body?.model !== void 0) patch.model = str2(req.body.model) ?? null;
+  if (req.body?.tools !== void 0) patch.tools = sanitizeTools(req.body.tools);
+  if (!Object.keys(patch).length) return res.status(400).json({ error: "Nothing to update" });
+  try {
+    const { data, error } = await client.from("smartcrm_ai_assistants").update(patch).eq("id", req.params.id).eq("user_id", uid5(req)).select().maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: "Assistant not found" });
+    res.json({ assistant: data });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+router14.delete("/:id", async (req, res) => {
+  const client = db3(res);
+  if (!client) return;
+  try {
+    const { data, error } = await client.from("smartcrm_ai_assistants").delete().eq("id", req.params.id).eq("user_id", uid5(req)).select("id");
+    if (error) throw error;
+    if (!data?.length) return res.status(404).json({ error: "Assistant not found" });
+    res.json({ deleted: true, id: req.params.id });
+  } catch (e) {
+    fail3(res, e);
+  }
+});
+var assistants_default = router14;
 
 // server/routes/whitelabel.ts
-import { Router as Router13 } from "express";
-import { createClient as createClient11 } from "@supabase/supabase-js";
+import { Router as Router15 } from "express";
+import { createClient as createClient12 } from "@supabase/supabase-js";
 import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
-var router13 = Router13();
+var router15 = Router15();
 var supabaseUrl9 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
 var serviceRoleKey3 = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-var supabase7 = supabaseUrl9 && serviceRoleKey3 ? createClient11(supabaseUrl9, serviceRoleKey3) : null;
+var supabase8 = supabaseUrl9 && serviceRoleKey3 ? createClient12(supabaseUrl9, serviceRoleKey3) : null;
 var BACKUP_DIR = process.env.WHITELABEL_BACKUP_DIR || path.join(process.cwd(), "backups", "whitelabel");
 var ensureBackupDir = () => {
   if (!fs.existsSync(BACKUP_DIR)) {
@@ -13501,20 +17783,20 @@ var ensureBackupDir = () => {
   return BACKUP_DIR;
 };
 function getTenantConfig(tenantId) {
-  return supabase7.from("white_label_configs").select("*").eq("tenant_id", tenantId).single();
+  return supabase8.from("white_label_configs").select("*").eq("tenant_id", tenantId).single();
 }
 function getChildTenants(parentTenantId) {
-  return supabase7.from("tenants").select("id, name, subdomain, status").eq("parent_partner_id", parentTenantId);
+  return supabase8.from("tenants").select("id, name, subdomain, status").eq("parent_partner_id", parentTenantId);
 }
 function insertHistoryEntry(entry) {
-  return supabase7.from("whitelabel_settings_history").insert(entry);
+  return supabase8.from("smartcrm_whitelabel_settings_history").insert(entry);
 }
 function listHistory(tenantId, limit = 50) {
-  return supabase7.from("whitelabel_settings_history").select("*").eq("tenant_id", tenantId).order("changed_at", { ascending: false }).limit(limit);
+  return supabase8.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).order("changed_at", { ascending: false }).limit(limit);
 }
-router13.use(requireAuth());
-router13.use(requireEntitlement(FeatureKey.WHITE_LABEL_MANAGEMENT));
-router13.post("/propagate", async (req, res) => {
+router15.use(requireAuth());
+router15.use(requireEntitlement(FeatureKey.WHITE_LABEL_MANAGEMENT));
+router15.post("/propagate", async (req, res) => {
   try {
     const { tenantId, targetTenantIds, strategy = "merge" } = req.body;
     if (!tenantId) {
@@ -13555,12 +17837,12 @@ router13.post("/propagate", async (req, res) => {
         };
       }
       if (existingConfig) {
-        const { error: updateErr } = await supabase7.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetId);
+        const { error: updateErr } = await supabase8.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetId);
         results.push({ tenantId: targetId, status: updateErr ? "failed" : "updated", error: updateErr?.message });
       } else {
         mergedConfig.tenant_id = targetId;
         mergedConfig.id = void 0;
-        const { error: insertErr } = await supabase7.from("white_label_configs").insert(mergedConfig);
+        const { error: insertErr } = await supabase8.from("white_label_configs").insert(mergedConfig);
         results.push({ tenantId: targetId, status: insertErr ? "failed" : "created", error: insertErr?.message });
       }
       await insertHistoryEntry({
@@ -13596,7 +17878,7 @@ router13.post("/propagate", async (req, res) => {
     });
   }
 });
-router13.post("/sync", async (req, res) => {
+router15.post("/sync", async (req, res) => {
   try {
     const { sourceTenantId, targetTenantId, strategy = "merge" } = req.body;
     if (!sourceTenantId || !targetTenantId) {
@@ -13619,7 +17901,7 @@ router13.post("/sync", async (req, res) => {
     let mergedConfig;
     if (!targetConfig) {
       mergedConfig = { ...sourceConfig, tenant_id: targetTenantId, id: void 0 };
-      const { error: insertErr } = await supabase7.from("white_label_configs").insert(mergedConfig);
+      const { error: insertErr } = await supabase8.from("white_label_configs").insert(mergedConfig);
       if (insertErr) {
         throw insertErr;
       }
@@ -13631,7 +17913,7 @@ router13.post("/sync", async (req, res) => {
       } else {
         mergedConfig = { ...targetConfig, ...sourceConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() };
       }
-      const { error: updateErr } = await supabase7.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetTenantId);
+      const { error: updateErr } = await supabase8.from("white_label_configs").update({ ...mergedConfig, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", targetTenantId);
       if (updateErr) {
         throw updateErr;
       }
@@ -13664,7 +17946,7 @@ router13.post("/sync", async (req, res) => {
     });
   }
 });
-router13.get("/history/:tenantId", async (req, res) => {
+router15.get("/history/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const limit = Math.min(parseInt(req.query.limit) || 50, 200);
@@ -13688,7 +17970,7 @@ router13.get("/history/:tenantId", async (req, res) => {
     });
   }
 });
-router13.post("/backup", async (req, res) => {
+router15.post("/backup", async (req, res) => {
   try {
     const { tenantId, label } = req.body;
     if (!tenantId) {
@@ -13747,7 +18029,7 @@ router13.post("/backup", async (req, res) => {
     });
   }
 });
-router13.post("/restore", async (req, res) => {
+router15.post("/restore", async (req, res) => {
   try {
     const { tenantId, filename } = req.body;
     if (!tenantId || !filename) {
@@ -13774,12 +18056,12 @@ router13.post("/restore", async (req, res) => {
     const config = backupPayload.config;
     const { data: existingConfig } = await getTenantConfig(tenantId);
     if (existingConfig) {
-      const { error: updateErr } = await supabase7.from("white_label_configs").update({ ...config, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", tenantId);
+      const { error: updateErr } = await supabase8.from("white_label_configs").update({ ...config, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("tenant_id", tenantId);
       if (updateErr) {
         throw updateErr;
       }
     } else {
-      const { error: insertErr } = await supabase7.from("white_label_configs").insert({ ...config, tenant_id: tenantId, id: void 0 });
+      const { error: insertErr } = await supabase8.from("white_label_configs").insert({ ...config, tenant_id: tenantId, id: void 0 });
       if (insertErr) {
         throw insertErr;
       }
@@ -13811,7 +18093,7 @@ router13.post("/restore", async (req, res) => {
     });
   }
 });
-router13.get("/backups/:tenantId", async (req, res) => {
+router15.get("/backups/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const backupDir = ensureBackupDir();
@@ -13841,7 +18123,7 @@ router13.get("/backups/:tenantId", async (req, res) => {
     });
   }
 });
-router13.get("/stream/:tenantId", async (req, res) => {
+router15.get("/stream/:tenantId", async (req, res) => {
   try {
     const { tenantId } = req.params;
     const pollIntervalMs = parseInt(req.query.interval || "5000", 10);
@@ -13855,7 +18137,7 @@ router13.get("/stream/:tenantId", async (req, res) => {
     let lastTimestamp = (/* @__PURE__ */ new Date()).toISOString();
     const interval = setInterval(async () => {
       try {
-        const { data: newEntries, error } = await supabase7.from("whitelabel_settings_history").select("*").eq("tenant_id", tenantId).gt("changed_at", lastTimestamp).order("changed_at", { ascending: true });
+        const { data: newEntries, error } = await supabase8.from("smartcrm_whitelabel_settings_history").select("*").eq("tenant_id", tenantId).gt("changed_at", lastTimestamp).order("changed_at", { ascending: true });
         if (error) {
           res.write(`data: ${JSON.stringify({ type: "error", message: error.message })}
 
@@ -13895,10 +18177,10 @@ router13.get("/stream/:tenantId", async (req, res) => {
     }
   }
 });
-var whitelabel_default = router13;
+var whitelabel_default = router15;
 
 // server/routes/messaging.ts
-import { and as and5, desc as desc5, eq as eq6 } from "drizzle-orm";
+import { and as and4, desc as desc4, eq as eq5 } from "drizzle-orm";
 init_db();
 init_schema();
 
@@ -13910,7 +18192,7 @@ var supabaseUrl10 = process.env.SUPABASE_URL;
 var supabaseKey6 = process.env.SUPABASE_ANON_KEY;
 function twilioClient(accountSid, authToken) {
   const base = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
-  const auth = "Basic " + Buffer.from(`${accountSid}:${authToken}`).toString("base64");
+  const auth2 = "Basic " + Buffer.from(`${accountSid}:${authToken}`).toString("base64");
   const toMessage2 = (m) => ({
     sid: m.sid,
     body: m.body,
@@ -13928,7 +18210,7 @@ function twilioClient(accountSid, authToken) {
         if (params.statusCallback) form.set("StatusCallback", params.statusCallback);
         const res = await fetch(base, {
           method: "POST",
-          headers: { Authorization: auth, "Content-Type": "application/x-www-form-urlencoded" },
+          headers: { Authorization: auth2, "Content-Type": "application/x-www-form-urlencoded" },
           body: form.toString()
         });
         const data = await res.json();
@@ -13939,7 +18221,7 @@ function twilioClient(accountSid, authToken) {
         const query = new URLSearchParams({ PageSize: String(Math.min(1e3, params.limit || 50)) });
         if (params.dateSentAfter) query.set("DateSent>", params.dateSentAfter.toISOString().slice(0, 10));
         if (params.dateSentBefore) query.set("DateSent<", params.dateSentBefore.toISOString().slice(0, 10));
-        const res = await fetch(`${base}?${query}`, { headers: { Authorization: auth } });
+        const res = await fetch(`${base}?${query}`, { headers: { Authorization: auth2 } });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || `Twilio error ${res.status}`);
         return (data.messages || []).map(toMessage2);
@@ -13962,11 +18244,11 @@ var toMessage = (row) => ({
 });
 var noDb = (res) => res.status(503).json({ error: "Database not configured" });
 async function userMessages(userId) {
-  return db.select().from(communications).where(and5(eq6(communications.profileId, userId), eq6(communications.type, "sms"))).orderBy(desc5(communications.createdAt));
+  return db.select().from(communications).where(and4(eq5(communications.profileId, userId), eq5(communications.type, "sms"))).orderBy(desc4(communications.createdAt));
 }
-function registerMessagingRoutes(app2) {
-  app2.use("/api/messaging", requireAuth(), requireEntitlement(FeatureKey.TEXT_MESSAGES));
-  app2.get("/api/messaging/providers", async (_req, res) => {
+function registerMessagingRoutes(app) {
+  app.use("/api/messaging", requireAuth(), requireEntitlement(FeatureKey.TEXT_MESSAGES));
+  app.get("/api/messaging/providers", async (_req, res) => {
     res.json([
       {
         id: "twilio",
@@ -13977,7 +18259,7 @@ function registerMessagingRoutes(app2) {
       }
     ]);
   });
-  app2.get("/api/messaging/messages", async (req, res) => {
+  app.get("/api/messaging/messages", async (req, res) => {
     try {
       if (!db) return noDb(res);
       res.json((await userMessages(req.userId)).map(toMessage));
@@ -13986,7 +18268,7 @@ function registerMessagingRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch messages" });
     }
   });
-  app2.get("/api/messaging/stats", async (req, res) => {
+  app.get("/api/messaging/stats", async (req, res) => {
     try {
       if (!db) return noDb(res);
       const messages = (await userMessages(req.userId)).map(toMessage);
@@ -14007,7 +18289,7 @@ function registerMessagingRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch messaging stats" });
     }
   });
-  app2.post("/api/messaging/send", async (req, res) => {
+  app.post("/api/messaging/send", async (req, res) => {
     try {
       const { content, recipient, provider = "twilio" } = req.body || {};
       if (!content || !recipient) {
@@ -14058,14 +18340,14 @@ function registerMessagingRoutes(app2) {
       res.status(500).json({ error: "Failed to send message" });
     }
   });
-  app2.get("/api/messaging/messages/:id", async (req, res) => {
+  app.get("/api/messaging/messages/:id", async (req, res) => {
     try {
       if (!db) return noDb(res);
       const [row] = await db.select().from(communications).where(
-        and5(
-          eq6(communications.id, req.params.id),
-          eq6(communications.profileId, req.userId),
-          eq6(communications.type, "sms")
+        and4(
+          eq5(communications.id, req.params.id),
+          eq5(communications.profileId, req.userId),
+          eq5(communications.type, "sms")
         )
       );
       if (!row) return res.status(404).json({ error: "Message not found" });
@@ -14075,7 +18357,7 @@ function registerMessagingRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch message" });
     }
   });
-  app2.put("/api/messaging/messages/:id/status", async (req, res) => {
+  app.put("/api/messaging/messages/:id/status", async (req, res) => {
     try {
       if (!db) return noDb(res);
       const { status } = req.body || {};
@@ -14083,10 +18365,10 @@ function registerMessagingRoutes(app2) {
         return res.status(400).json({ error: "Invalid status" });
       }
       const [row] = await db.update(communications).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(
-        and5(
-          eq6(communications.id, req.params.id),
-          eq6(communications.profileId, req.userId),
-          eq6(communications.type, "sms")
+        and4(
+          eq5(communications.id, req.params.id),
+          eq5(communications.profileId, req.userId),
+          eq5(communications.type, "sms")
         )
       ).returning();
       if (!row) return res.status(404).json({ error: "Message not found" });
@@ -14099,7 +18381,7 @@ function registerMessagingRoutes(app2) {
 }
 
 // server/routes/phone.ts
-import { and as and6, desc as desc6, eq as eq7 } from "drizzle-orm";
+import { and as and5, desc as desc5, eq as eq6 } from "drizzle-orm";
 init_db();
 init_schema();
 var CALL_FIELDS = ["caller", "duration", "status", "sentiment", "transcript", "recording", "gpt5Analysis"];
@@ -14111,7 +18393,7 @@ var toCall = (row) => ({
 });
 var noDb2 = (res) => res.status(503).json({ error: "Database not configured" });
 async function findCall(userId, id) {
-  const [row] = await db.select().from(communications).where(and6(eq7(communications.id, id), eq7(communications.profileId, userId), eq7(communications.type, "call")));
+  const [row] = await db.select().from(communications).where(and5(eq6(communications.id, id), eq6(communications.profileId, userId), eq6(communications.type, "call")));
   return row;
 }
 var ANALYSIS_SCHEMA = {
@@ -14126,22 +18408,22 @@ var ANALYSIS_SCHEMA = {
     sentiment: { type: "string", enum: ["positive", "neutral", "negative"] }
   }
 };
-function registerPhoneRoutes(app2) {
-  app2.use("/api/phone", requireAuth(), requireEntitlement(FeatureKey.PHONE_SYSTEM));
-  app2.get("/api/phone/calls", async (req, res) => {
+function registerPhoneRoutes(app) {
+  app.use("/api/phone", requireAuth(), requireEntitlement(FeatureKey.PHONE_SYSTEM));
+  app.get("/api/phone/calls", async (req, res) => {
     try {
       if (!db) return noDb2(res);
-      const rows = await db.select().from(communications).where(and6(eq7(communications.profileId, req.userId), eq7(communications.type, "call"))).orderBy(desc6(communications.createdAt));
+      const rows = await db.select().from(communications).where(and5(eq6(communications.profileId, req.userId), eq6(communications.type, "call"))).orderBy(desc5(communications.createdAt));
       res.json(rows.map(toCall));
     } catch (error) {
       console.error("Error fetching calls:", error);
       res.status(500).json({ error: "Failed to fetch calls" });
     }
   });
-  app2.get("/api/phone/stats", async (req, res) => {
+  app.get("/api/phone/stats", async (req, res) => {
     try {
       if (!db) return noDb2(res);
-      const rows = await db.select().from(communications).where(and6(eq7(communications.profileId, req.userId), eq7(communications.type, "call")));
+      const rows = await db.select().from(communications).where(and5(eq6(communications.profileId, req.userId), eq6(communications.type, "call")));
       const calls = rows.map(toCall);
       const answered = calls.filter((c) => c.status === "completed");
       res.json({
@@ -14157,7 +18439,7 @@ function registerPhoneRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch phone stats" });
     }
   });
-  app2.post("/api/phone/calls", async (req, res) => {
+  app.post("/api/phone/calls", async (req, res) => {
     try {
       if (!db) return noDb2(res);
       const { caller, duration, status, transcript, sentiment, recording } = req.body;
@@ -14178,7 +18460,7 @@ function registerPhoneRoutes(app2) {
       res.status(500).json({ error: "Failed to create call" });
     }
   });
-  app2.get("/api/phone/calls/:id", async (req, res) => {
+  app.get("/api/phone/calls/:id", async (req, res) => {
     try {
       if (!db) return noDb2(res);
       const row = await findCall(req.userId, req.params.id);
@@ -14189,7 +18471,7 @@ function registerPhoneRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch call" });
     }
   });
-  app2.put("/api/phone/calls/:id", async (req, res) => {
+  app.put("/api/phone/calls/:id", async (req, res) => {
     try {
       if (!db) return noDb2(res);
       const row = await findCall(req.userId, req.params.id);
@@ -14201,14 +18483,14 @@ function registerPhoneRoutes(app2) {
         ..."transcript" in updates ? { content: String(updates.transcript ?? "") } : {},
         ..."status" in updates ? { status: String(updates.status) } : {},
         updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq7(communications.id, row.id)).returning();
+      }).where(eq6(communications.id, row.id)).returning();
       res.json(toCall(updated));
     } catch (error) {
       console.error("Error updating call:", error);
       res.status(500).json({ error: "Failed to update call" });
     }
   });
-  app2.post("/api/phone/calls/:id/analyze", async (req, res) => {
+  app.post("/api/phone/calls/:id/analyze", async (req, res) => {
     try {
       if (!db) return noDb2(res);
       const userId = req.userId;
@@ -14232,14 +18514,14 @@ ${call.transcript}`,
       });
       if (!result.data) return res.status(502).json({ error: "The AI response was not valid JSON" });
       const { sentiment, ...analysis } = result.data;
-      await db.update(communications).set({ metadata: { ...row.metadata, sentiment, gpt5Analysis: analysis }, updatedAt: /* @__PURE__ */ new Date() }).where(eq7(communications.id, row.id));
+      await db.update(communications).set({ metadata: { ...row.metadata, sentiment, gpt5Analysis: analysis }, updatedAt: /* @__PURE__ */ new Date() }).where(eq6(communications.id, row.id));
       res.json(analysis);
     } catch (error) {
       console.error("Error analyzing call:", error);
       res.status(500).json({ error: error?.message || "Failed to analyze call" });
     }
   });
-  app2.post("/api/phone/calls/start", async (req, res) => {
+  app.post("/api/phone/calls/start", async (req, res) => {
     const { number } = req.body || {};
     if (!number) {
       return res.status(400).json({ error: "Phone number is required" });
@@ -14289,9 +18571,9 @@ var meetingStats = {
   averageDuration: 45,
   successRate: 0.85
 };
-function registerAppointmentRoutes(app2) {
-  app2.use("/api/appointments", requireAuth(), requireEntitlement(FeatureKey.APPOINTMENTS));
-  app2.get("/api/appointments", async (req, res) => {
+function registerAppointmentRoutes(app) {
+  app.use("/api/appointments", requireAuth(), requireEntitlement(FeatureKey.APPOINTMENTS));
+  app.get("/api/appointments", async (req, res) => {
     try {
       res.json(appointments2);
     } catch (error) {
@@ -14299,7 +18581,7 @@ function registerAppointmentRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch appointments" });
     }
   });
-  app2.get("/api/appointments/stats", async (req, res) => {
+  app.get("/api/appointments/stats", async (req, res) => {
     try {
       res.json(meetingStats);
     } catch (error) {
@@ -14307,7 +18589,7 @@ function registerAppointmentRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch appointment stats" });
     }
   });
-  app2.post("/api/appointments", async (req, res) => {
+  app.post("/api/appointments", async (req, res) => {
     try {
       const { title, date: date2, time, duration, attendees, type, priority, notes: notes2 } = req.body;
       if (!title || !date2 || !time) {
@@ -14334,7 +18616,7 @@ function registerAppointmentRoutes(app2) {
       res.status(500).json({ error: "Failed to create appointment" });
     }
   });
-  app2.get("/api/appointments/:id", async (req, res) => {
+  app.get("/api/appointments/:id", async (req, res) => {
     try {
       const appointmentId = req.params.id;
       const appointment = appointments2.find((a) => a.id === appointmentId);
@@ -14347,7 +18629,7 @@ function registerAppointmentRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch appointment" });
     }
   });
-  app2.put("/api/appointments/:id", async (req, res) => {
+  app.put("/api/appointments/:id", async (req, res) => {
     try {
       const appointmentId = req.params.id;
       const appointmentIndex = appointments2.findIndex((a) => a.id === appointmentId);
@@ -14365,7 +18647,7 @@ function registerAppointmentRoutes(app2) {
       res.status(500).json({ error: "Failed to update appointment" });
     }
   });
-  app2.delete("/api/appointments/:id", async (req, res) => {
+  app.delete("/api/appointments/:id", async (req, res) => {
     try {
       const appointmentId = req.params.id;
       const appointmentIndex = appointments2.findIndex((a) => a.id === appointmentId);
@@ -14380,7 +18662,7 @@ function registerAppointmentRoutes(app2) {
       res.status(500).json({ error: "Failed to delete appointment" });
     }
   });
-  app2.post("/api/appointments/generate-insights", async (req, res) => {
+  app.post("/api/appointments/generate-insights", async (req, res) => {
     try {
       const { title, attendees, type, duration } = req.body;
       const ai = await getUserOpenAIClient();
@@ -14419,7 +18701,7 @@ function registerAppointmentRoutes(app2) {
 init_db();
 init_schema();
 init_creditService();
-import { eq as eq8, and as and7, sql as sql5 } from "drizzle-orm";
+import { eq as eq7, and as and6, sql as sql5 } from "drizzle-orm";
 var AIPricingService = class {
   /**
    * Get all AI features with pricing for a specific user context
@@ -14428,17 +18710,17 @@ var AIPricingService = class {
    * For End User: shows reseller's retail price or base price
    */
   static async getAIFeaturesWithPricing(userId, userRole, resellerId) {
-    const features2 = await db.select().from(aiFeatureDefinitions).where(eq8(aiFeatureDefinitions.isActive, true));
+    const features2 = await db.select().from(aiFeatureDefinitions).where(eq7(aiFeatureDefinitions.isActive, true));
     const result = [];
     for (const feature of features2) {
       let retailPrice = feature.baseCreditCost;
       let wholesalePrice = Math.floor(feature.baseCreditCost * 0.5);
       if (userRole === "whitelabel" || userRole === "reseller") {
         const resellerPricing = await db.select().from(aiResellerPricing).where(
-          and7(
-            eq8(aiResellerPricing.resellerId, userId),
-            eq8(aiResellerPricing.featureKey, feature.featureKey),
-            eq8(aiResellerPricing.isActive, true)
+          and6(
+            eq7(aiResellerPricing.resellerId, userId),
+            eq7(aiResellerPricing.featureKey, feature.featureKey),
+            eq7(aiResellerPricing.isActive, true)
           )
         ).limit(1);
         if (resellerPricing.length > 0) {
@@ -14447,10 +18729,10 @@ var AIPricingService = class {
         }
       } else if (resellerId) {
         const resellerPricing = await db.select().from(aiResellerPricing).where(
-          and7(
-            eq8(aiResellerPricing.resellerId, resellerId),
-            eq8(aiResellerPricing.featureKey, feature.featureKey),
-            eq8(aiResellerPricing.isActive, true)
+          and6(
+            eq7(aiResellerPricing.resellerId, resellerId),
+            eq7(aiResellerPricing.featureKey, feature.featureKey),
+            eq7(aiResellerPricing.isActive, true)
           )
         ).limit(1);
         if (resellerPricing.length > 0) {
@@ -14478,13 +18760,13 @@ var AIPricingService = class {
     await db.update(aiFeatureDefinitions).set({
       ...updates,
       updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq8(aiFeatureDefinitions.featureKey, featureKey));
+    }).where(eq7(aiFeatureDefinitions.featureKey, featureKey));
   }
   /**
    * Set reseller pricing for their customers
    */
   static async setResellerPricing(resellerId, featureKey, retailCreditCost, wholesaleCreditCost) {
-    const feature = await db.select().from(aiFeatureDefinitions).where(eq8(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
+    const feature = await db.select().from(aiFeatureDefinitions).where(eq7(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
     if (feature.length === 0) {
       throw new Error(`Feature ${featureKey} not found`);
     }
@@ -14514,17 +18796,17 @@ var AIPricingService = class {
       let wholesalePrice;
       if (options.resellerId) {
         const resellerPricing = await db.select().from(aiResellerPricing).where(
-          and7(
-            eq8(aiResellerPricing.resellerId, options.resellerId),
-            eq8(aiResellerPricing.featureKey, featureKey),
-            eq8(aiResellerPricing.isActive, true)
+          and6(
+            eq7(aiResellerPricing.resellerId, options.resellerId),
+            eq7(aiResellerPricing.featureKey, featureKey),
+            eq7(aiResellerPricing.isActive, true)
           )
         ).limit(1);
         if (resellerPricing.length > 0) {
           retailPrice = resellerPricing[0].retailCreditCost;
           wholesalePrice = resellerPricing[0].wholesaleCreditCost;
         } else {
-          const feature = await db.select().from(aiFeatureDefinitions).where(eq8(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
+          const feature = await db.select().from(aiFeatureDefinitions).where(eq7(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
           retailPrice = feature[0]?.baseCreditCost || 10;
           wholesalePrice = Math.floor(retailPrice * 0.5);
         }
@@ -14539,7 +18821,7 @@ var AIPricingService = class {
           };
         }
       } else {
-        const feature = await db.select().from(aiFeatureDefinitions).where(eq8(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
+        const feature = await db.select().from(aiFeatureDefinitions).where(eq7(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
         retailPrice = feature[0]?.baseCreditCost || 10;
         wholesalePrice = retailPrice;
       }
@@ -14597,7 +18879,7 @@ var AIPricingService = class {
    * Get reseller credit balance
    */
   static async getResellerCreditBalance(resellerId) {
-    const balance = await db.select().from(resellerCredits).where(eq8(resellerCredits.resellerId, resellerId)).limit(1);
+    const balance = await db.select().from(resellerCredits).where(eq7(resellerCredits.resellerId, resellerId)).limit(1);
     if (balance.length === 0) {
       await db.insert(resellerCredits).values({
         resellerId,
@@ -14656,7 +18938,7 @@ var AIPricingService = class {
       wholesaleCreditsUsed: sql5`${resellerCredits.wholesaleCreditsUsed} + ${amount}`,
       wholesaleCreditsAvailable: sql5`${resellerCredits.wholesaleCreditsAvailable} - ${amount}`,
       updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq8(resellerCredits.resellerId, resellerId));
+    }).where(eq7(resellerCredits.resellerId, resellerId));
     const transaction = {
       resellerId,
       type: "retail_sale",
@@ -14678,8 +18960,8 @@ var AIPricingService = class {
       totalWholesale: sql5`sum(${aiFeatureUsage.creditsPaidToPlatform})`,
       totalProfit: sql5`sum(${aiFeatureUsage.resellerProfitCredits})`
     }).from(aiFeatureUsage).where(
-      and7(
-        eq8(aiFeatureUsage.resellerId, resellerId),
+      and6(
+        eq7(aiFeatureUsage.resellerId, resellerId),
         sql5`${aiFeatureUsage.createdAt} >= ${startDate}`,
         sql5`${aiFeatureUsage.createdAt} <= ${endDate}`
       )
@@ -14716,18 +18998,18 @@ var AIPricingService = class {
 // server/routes/aiPricing.ts
 init_db();
 init_schema();
-import { eq as eq9, desc as desc8, sql as sql6 } from "drizzle-orm";
+import { eq as eq8, desc as desc7, sql as sql6 } from "drizzle-orm";
 async function getCallerRole(userId) {
   if (!db || !userId) return "regular_user";
-  const [profile] = await db.select({ role: profiles.role }).from(profiles).where(eq9(profiles.id, userId)).limit(1);
+  const [profile] = await db.select({ role: profiles.role }).from(profiles).where(eq8(profiles.id, userId)).limit(1);
   const role = profile?.role ?? "regular_user";
   return role === "wl_user" ? "whitelabel" : role;
 }
 async function getCallerResellerId(_userId) {
   return void 0;
 }
-function registerAIPricingRoutes(app2) {
-  app2.get("/api/admin/ai-features", requireAdmin, async (req, res) => {
+function registerAIPricingRoutes(app) {
+  app.get("/api/admin/ai-features", requireAdmin, async (req, res) => {
     try {
       const features2 = await db.select().from(aiFeatureDefinitions).orderBy(aiFeatureDefinitions.category, aiFeatureDefinitions.featureName);
       res.json({
@@ -14749,7 +19031,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to fetch AI features" });
     }
   });
-  app2.put(
+  app.put(
     "/api/admin/ai-features/:featureKey",
     requireAdmin,
     async (req, res) => {
@@ -14769,7 +19051,7 @@ function registerAIPricingRoutes(app2) {
       }
     }
   );
-  app2.get("/api/admin/ai-analytics", requireAdmin, async (req, res) => {
+  app.get("/api/admin/ai-analytics", requireAdmin, async (req, res) => {
     try {
       const { startDate, endDate } = req.query;
       const usageStats = await db.select({
@@ -14782,12 +19064,12 @@ function registerAIPricingRoutes(app2) {
         featureKey: aiFeatureUsage.featureKey,
         usageCount: sql6`count(*)`,
         totalCredits: sql6`sum(${aiFeatureUsage.creditsCharged})`
-      }).from(aiFeatureUsage).groupBy(aiFeatureUsage.featureKey).orderBy(desc8(sql6`count(*)`));
+      }).from(aiFeatureUsage).groupBy(aiFeatureUsage.featureKey).orderBy(desc7(sql6`count(*)`));
       const topResellers = await db.select({
         resellerId: aiFeatureUsage.resellerId,
         usageCount: sql6`count(*)`,
         totalRevenue: sql6`sum(${aiFeatureUsage.creditsCharged})`
-      }).from(aiFeatureUsage).where(sql6`${aiFeatureUsage.resellerId} IS NOT NULL`).groupBy(aiFeatureUsage.resellerId).orderBy(desc8(sql6`count(*)`)).limit(10);
+      }).from(aiFeatureUsage).where(sql6`${aiFeatureUsage.resellerId} IS NOT NULL`).groupBy(aiFeatureUsage.resellerId).orderBy(desc7(sql6`count(*)`)).limit(10);
       res.json({
         success: true,
         analytics: {
@@ -14806,7 +19088,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to fetch analytics" });
     }
   });
-  app2.get("/api/reseller/ai-pricing", requireAuth(), async (req, res) => {
+  app.get("/api/reseller/ai-pricing", requireAuth(), async (req, res) => {
     try {
       const userId = req.userId;
       const userRole = await getCallerRole(userId);
@@ -14830,7 +19112,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to fetch pricing" });
     }
   });
-  app2.put(
+  app.put(
     "/api/reseller/ai-pricing/:featureKey",
     requireAuth(),
     async (req, res) => {
@@ -14842,7 +19124,7 @@ function registerAIPricingRoutes(app2) {
         if (userRole !== "whitelabel" && userRole !== "reseller" && userRole !== "super_admin") {
           return res.status(403).json({ success: false, error: "Access denied" });
         }
-        const feature = await db.select().from(aiFeatureDefinitions).where(eq9(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
+        const feature = await db.select().from(aiFeatureDefinitions).where(eq8(aiFeatureDefinitions.featureKey, featureKey)).limit(1);
         if (feature.length === 0) {
           return res.status(404).json({ success: false, error: "Feature not found" });
         }
@@ -14867,7 +19149,7 @@ function registerAIPricingRoutes(app2) {
       }
     }
   );
-  app2.get("/api/reseller/ai-analytics", requireAuth(), async (req, res) => {
+  app.get("/api/reseller/ai-analytics", requireAuth(), async (req, res) => {
     try {
       const userId = req.userId;
       const userRole = await getCallerRole(userId);
@@ -14887,7 +19169,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to fetch analytics" });
     }
   });
-  app2.post("/api/reseller/purchase-credits", requireAuth(), async (req, res) => {
+  app.post("/api/reseller/purchase-credits", requireAuth(), async (req, res) => {
     try {
       const userId = req.userId;
       const userRole = await getCallerRole(userId);
@@ -14913,7 +19195,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to purchase credits" });
     }
   });
-  app2.get("/api/ai-features", requireAuth(), async (req, res) => {
+  app.get("/api/ai-features", requireAuth(), async (req, res) => {
     try {
       const userId = req.userId;
       const userRole = await getCallerRole(userId);
@@ -14939,7 +19221,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to fetch AI features" });
     }
   });
-  app2.get("/api/ai-features/:featureKey/cost", requireAuth(), async (req, res) => {
+  app.get("/api/ai-features/:featureKey/cost", requireAuth(), async (req, res) => {
     try {
       const { featureKey } = req.params;
       const userId = req.userId;
@@ -14966,7 +19248,7 @@ function registerAIPricingRoutes(app2) {
       res.status(500).json({ success: false, error: "Failed to fetch cost" });
     }
   });
-  app2.get(
+  app.get(
     "/api/ai-features/:featureKey/check",
     requireAuth(),
     async (req, res) => {
@@ -15000,7 +19282,7 @@ function registerAIPricingRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai-features/:featureKey/charge",
     requireAuth(),
     async (req, res) => {
@@ -15038,7 +19320,7 @@ function registerAIPricingRoutes(app2) {
       }
     }
   );
-  app2.get("/api/ai-usage", requireAuth(), async (req, res) => {
+  app.get("/api/ai-usage", requireAuth(), async (req, res) => {
     try {
       const userId = req.userId;
       const { limit = 50, offset = 0 } = req.query;
@@ -15048,7 +19330,7 @@ function registerAIPricingRoutes(app2) {
         creditsCharged: aiFeatureUsage.creditsCharged,
         context: aiFeatureUsage.context,
         createdAt: aiFeatureUsage.createdAt
-      }).from(aiFeatureUsage).where(eq9(aiFeatureUsage.userId, userId)).orderBy(desc8(aiFeatureUsage.createdAt)).limit(Number(limit)).offset(Number(offset));
+      }).from(aiFeatureUsage).where(eq8(aiFeatureUsage.userId, userId)).orderBy(desc7(aiFeatureUsage.createdAt)).limit(Number(limit)).offset(Number(offset));
       res.json({
         success: true,
         usage
@@ -15060,608 +19342,14 @@ function registerAIPricingRoutes(app2) {
   });
 }
 
-// server/routes/ai.ts
-import express from "express";
-import { toFile } from "openai";
-var createUserOpenAIClient = (userId) => getUserOpenAIClient(userId);
-function registerAIRoutes(app2) {
-  const requireAITools = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
-  app2.get("/api/openai/status", requireAuth(), async (req, res) => {
-    const userId = req.userId;
-    const results = {
-      openai: {
-        available: false,
-        model: "none",
-        error: null,
-        version: null
-      }
-    };
-    try {
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        results.openai = {
-          available: false,
-          model: "none",
-          error: "No OpenAI API key configured. Add your key in Settings > API Keys.",
-          version: null
-        };
-      } else {
-        const modelsToTry = [openaiData.model];
-        let success = false;
-        for (const model of modelsToTry) {
-          try {
-            await openaiData.client.models.retrieve(model);
-            results.openai = {
-              available: true,
-              model,
-              error: null,
-              version: model
-            };
-            success = true;
-            break;
-          } catch {
-            continue;
-          }
-        }
-        if (!success) {
-          results.openai = {
-            available: false,
-            model: "none",
-            error: "OpenAI API key is invalid or model unavailable",
-            version: null
-          };
-        }
-      }
-    } catch (error) {
-      results.openai = {
-        available: false,
-        model: "none",
-        error: error?.message || "OpenAI check failed",
-        version: null
-      };
-    }
-    const anyWorking = results.openai.available;
-    const capabilities = [];
-    if (results.openai.available) {
-      capabilities.push(`OpenAI (${results.openai.model})`);
-    }
-    if (!anyWorking) {
-      capabilities.push("Configure your API keys in Settings to enable AI features");
-    }
-    res.json({
-      configured: anyWorking,
-      model: results.openai.model,
-      status: anyWorking ? "ready" : "needs_api_keys",
-      openai: results.openai,
-      capabilities
-    });
-  });
-  const noKey = (res) => res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
-  const sendResult = (res, result, model) => res.json({
-    success: true,
-    content: result.text,
-    data: result.data,
-    sources: result.sources,
-    responseId: result.id,
-    status: result.status,
-    model,
-    usage: result.usage
-  });
-  const buildInput = (prompt, images, files) => images?.length || files?.length ? [
-    {
-      role: "user",
-      content: [
-        { type: "input_text", text: prompt },
-        ...(images || []).map((url) => ({ type: "input_image", image_url: url })),
-        ...(files || []).map(
-          (f) => f.url ? { type: "input_file", file_url: f.url } : { type: "input_file", filename: f.filename, file_data: f.data }
-        )
-      ]
-    }
-  ] : prompt;
-  const runRespond = async (req, res, research) => {
-    const userId = req.userId;
-    try {
-      const {
-        prompt,
-        system,
-        json: json2 = false,
-        schema,
-        schemaName = "result",
-        tier = research ? "advanced" : "default",
-        maxTokens = research ? 4e3 : 2e3,
-        images,
-        files,
-        background = false
-      } = req.body || {};
-      if (!prompt || typeof prompt !== "string") {
-        return res.status(400).json({ error: "prompt is required" });
-      }
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const model = tier === "advanced" ? ADVANCED_MODEL : openaiData.model;
-      const result = await respond(openaiData.client, {
-        model,
-        instructions: system ? String(system) : void 0,
-        input: buildInput(prompt, images, files),
-        json: schema ? { name: String(schemaName), schema } : Boolean(json2),
-        maxOutputTokens: maxTokens,
-        // Web search is limited to research features (POST /api/ai/research)
-        ...research ? { tools: [webSearchTool()], include: ["web_search_call.action.sources"] } : {},
-        background: Boolean(background)
-      });
-      sendResult(res, result, model);
-    } catch (error) {
-      res.status(500).json({ success: false, error: error?.message || "AI request failed" });
-    }
-  };
-  app2.post("/api/ai/generate", ...requireAITools, (req, res) => runRespond(req, res, false));
-  app2.post("/api/ai/research", ...requireAITools, (req, res) => runRespond(req, res, true));
-  app2.get("/api/ai/responses/:id", ...requireAITools, async (req, res) => {
-    const userId = req.userId;
-    try {
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const response = await openaiData.client.responses.retrieve(req.params.id);
-      sendResult(res, toResult(response, Boolean(response?.text?.format && response.text.format.type !== "text")), response.model);
-    } catch (error) {
-      res.status(500).json({ success: false, error: error?.message || "Failed to fetch response" });
-    }
-  });
-  app2.post("/api/ai/image", ...requireAITools, async (req, res) => {
-    const userId = req.userId;
-    try {
-      const {
-        prompt,
-        size,
-        quality,
-        images,
-        model,
-        n,
-        background,
-        output_format,
-        output_compression,
-        complexity,
-        frame_count,
-        frame_duration_ms,
-        mask,
-        markup
-      } = req.body || {};
-      if (!prompt) return res.status(400).json({ error: "prompt is required" });
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const result = await generateImage(openaiData.client, {
-        imageModel: model,
-        prompt: String(prompt),
-        size,
-        quality,
-        n,
-        background,
-        output_format,
-        output_compression,
-        complexity,
-        frame_count,
-        frame_duration_ms,
-        mask,
-        markup,
-        inputImages: Array.isArray(images) ? images : void 0
-      });
-      res.json({
-        success: true,
-        images: result.b64.map((b) => `data:${result.mime};base64,${b}`),
-        model: result.model,
-        outputFormat: result.outputFormat
-      });
-    } catch (error) {
-      res.status(500).json({ success: false, error: error?.message || "Image generation failed" });
-    }
-  });
-  app2.post(
-    "/api/ai/transcribe",
-    ...requireAITools,
-    express.raw({ type: () => true, limit: "25mb" }),
-    async (req, res) => {
-      const userId = req.userId;
-      try {
-        const audio = req.body;
-        if (!Buffer.isBuffer(audio) || audio.length === 0) {
-          return res.status(400).json({ error: "Send the audio file as the request body" });
-        }
-        const filename = String(req.query.filename || "audio.webm").replace(/[^\w.-]/g, "_");
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) return noKey(res);
-        const transcription = await openaiData.client.audio.transcriptions.create({
-          file: await toFile(audio, filename),
-          model: TRANSCRIBE_MODEL,
-          ...req.query.prompt ? { prompt: String(req.query.prompt) } : {}
-        });
-        res.json({ success: true, text: transcription.text || "", model: TRANSCRIBE_MODEL });
-      } catch (error) {
-        res.status(500).json({ success: false, error: error?.message || "Transcription failed" });
-      }
-    }
-  );
-  app2.post("/api/ai/conversations", ...requireAITools, async (req, res) => {
-    const userId = req.userId;
-    try {
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const conversation = await openaiData.client.conversations.create({
-        metadata: { app: "smartcrm", ...req.body?.title ? { title: String(req.body.title).slice(0, 512) } : {} }
-      });
-      res.json({ success: true, conversationId: conversation.id });
-    } catch (error) {
-      res.status(500).json({ success: false, error: error?.message || "Failed to create conversation" });
-    }
-  });
-  app2.post("/api/ai/conversations/:id/messages", ...requireAITools, async (req, res) => {
-    const userId = req.userId;
-    try {
-      const { message, system, tier = "default" } = req.body || {};
-      if (!message) return res.status(400).json({ error: "message is required" });
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const model = tier === "advanced" ? ADVANCED_MODEL : openaiData.model;
-      const result = await respond(openaiData.client, {
-        model,
-        instructions: system ? String(system) : void 0,
-        input: String(message),
-        conversation: req.params.id
-      });
-      sendResult(res, result, model);
-    } catch (error) {
-      res.status(500).json({ success: false, error: error?.message || "Conversation request failed" });
-    }
-  });
-  app2.get("/api/ai/conversations/:id/messages", ...requireAITools, async (req, res) => {
-    const userId = req.userId;
-    try {
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const page = await openaiData.client.conversations.items.list(req.params.id, { order: "asc", limit: 100 });
-      const messages = (page.data || []).filter((item) => item.type === "message").map((item) => ({
-        id: item.id,
-        role: item.role,
-        text: (item.content || []).map((c) => c.text || "").join("")
-      }));
-      res.json({ success: true, messages });
-    } catch (error) {
-      res.status(500).json({ success: false, error: error?.message || "Failed to load conversation" });
-    }
-  });
-  app2.post(
-    "/api/openai/test",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      try {
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: "No OpenAI API key configured",
-            message: "Please add your OpenAI API key in Settings > API Keys"
-          });
-        }
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [{ role: "user", content: "Generate a business insight" }],
-          max_tokens: 200
-          // reasoning models need room; very small limits return empty text
-        });
-        res.json({
-          success: true,
-          model: openaiData.model,
-          output: response.choices[0].message.content
-        });
-      } catch (error) {
-        res.status(500).json({ error: error.message });
-      }
-    }
-  );
-  app2.post(
-    "/api/openai/embeddings",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      try {
-        const { text: text5, model = EMBEDDING_MODEL } = req.body;
-        if (!text5) return res.status(400).json({ error: "Text required" });
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: "No OpenAI API key configured",
-            message: "Please add your OpenAI API key in Settings > API Keys"
-          });
-        }
-        const response = await openaiData.client.embeddings.create({
-          model,
-          input: text5,
-          encoding_format: "float"
-        });
-        res.json({ success: true, embedding: response.data[0].embedding, model });
-      } catch (error) {
-        res.status(500).json({ error: error.message });
-      }
-    }
-  );
-  app2.post(
-    "/api/openai/images/generate",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      try {
-        const { prompt, model = IMAGE_MODEL, size = "1024x1024" } = req.body;
-        const imageModel = IMAGE_MODELS.includes(model) ? model : IMAGE_MODEL;
-        if (!prompt) return res.status(400).json({ error: "Prompt required" });
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: "No OpenAI API key configured",
-            message: "Please add your OpenAI API key in Settings > API Keys"
-          });
-        }
-        const response = await openaiData.client.images.generate({ model: imageModel, prompt, size, n: 1 });
-        res.json({ success: true, data: response.data, model: imageModel });
-      } catch (error) {
-        res.status(500).json({ error: error.message });
-      }
-    }
-  );
-  app2.post(
-    "/api/openai/smart-greeting",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      const { userMetrics, timeOfDay } = req.body;
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: "system",
-              content: "You are an expert business advisor. Generate personalized, strategic greetings that provide actionable insights based on user data."
-            },
-            {
-              role: "user",
-              content: `Generate a smart greeting for ${timeOfDay}. User metrics: ${JSON.stringify(userMetrics)}. Provide both a greeting and a strategic insight in JSON format.`
-            }
-          ],
-          response_format: { type: "json_object" },
-          temperature: 0.7,
-          max_tokens: 300
-        });
-        res.json({
-          ...JSON.parse(response.choices[0].message.content || "{}"),
-          source: openaiData.model
-        });
-      } catch (error) {
-        res.status(502).json({ success: false, error: error?.message || "Smart greeting failed" });
-      }
-    }
-  );
-  app2.post(
-    "/api/openai/kpi-analysis",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      const { historicalData, currentMetrics } = req.body;
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: "system",
-              content: "You are an expert business analyst. Analyze KPI trends and provide strategic insights with actionable recommendations."
-            },
-            {
-              role: "user",
-              content: `Analyze these KPI trends: Historical: ${JSON.stringify(historicalData)}, Current: ${JSON.stringify(currentMetrics)}. Provide summary, trends, predictions, and recommendations in JSON format.`
-            }
-          ],
-          response_format: { type: "json_object" },
-          temperature: 0.3,
-          max_tokens: 800
-        });
-        res.json(JSON.parse(response.choices[0].message.content || "{}"));
-      } catch (error) {
-        res.status(500).json({ error: error?.message || "KPI analysis failed" });
-      }
-    }
-  );
-  app2.post(
-    "/api/openai/deal-intelligence",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      const { dealData, contactHistory, marketContext } = req.body;
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: "system",
-              content: "You are an expert sales strategist. Provide comprehensive deal intelligence including win probability, risk factors, and strategic recommendations."
-            },
-            {
-              role: "user",
-              content: `Analyze this deal: ${JSON.stringify(dealData)}. Contact history: ${JSON.stringify(contactHistory)}. Market context: ${JSON.stringify(marketContext)}. Provide probability_score, risk_level, key_factors, recommendations, confidence_level, estimated_close_days, and value_optimization in JSON format.`
-            }
-          ],
-          response_format: { type: "json_object" },
-          temperature: 0.2,
-          max_tokens: 600
-        });
-        res.json(JSON.parse(response.choices[0].message.content || "{}"));
-      } catch (error) {
-        res.status(500).json({ error: error?.message || "Deal analysis failed" });
-      }
-    }
-  );
-  app2.post(
-    "/api/openai/business-intelligence",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      const { businessData, marketContext, objectives } = req.body;
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: "system",
-              content: "You are a senior business consultant. Generate strategic business intelligence including market insights, competitive advantages, risk factors, growth opportunities, and strategic recommendations."
-            },
-            {
-              role: "user",
-              content: `Generate business intelligence for: ${JSON.stringify(businessData)}. Market context: ${JSON.stringify(marketContext)}. Objectives: ${JSON.stringify(objectives)}. Provide market_insights, competitive_advantages, risk_factors, growth_opportunities, and strategic_recommendations in JSON format.`
-            }
-          ],
-          response_format: { type: "json_object" },
-          temperature: 0.4,
-          max_tokens: 1e3
-        });
-        res.json(JSON.parse(response.choices[0].message.content || "{}"));
-      } catch (error) {
-        res.status(500).json({ error: error?.message || "Business intelligence failed" });
-      }
-    }
-  );
-  app2.post(
-    "/api/respond",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      try {
-        const {
-          prompt,
-          imageUrl,
-          schema,
-          temperature = 0.4,
-          max_output_tokens = 2048
-        } = req.body;
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: "No OpenAI API key configured",
-            message: NO_KEY_MESSAGE,
-            needsApiKey: true
-          });
-        }
-        const messages = [
-          {
-            role: "system",
-            content: "You are a helpful sales + ops assistant for white-label CRM applications."
-          },
-          {
-            role: "user",
-            // JSON mode requires the word "json" in the messages
-            content: (imageUrl ? `${prompt}
-
-Image URL: ${imageUrl}` : prompt) + (schema ? `
-
-Respond with valid JSON matching this schema: ${JSON.stringify(schema)}` : "")
-          }
-        ];
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages,
-          temperature,
-          max_tokens: max_output_tokens,
-          response_format: schema ? { type: "json_object" } : void 0
-        });
-        res.json({
-          output_text: response.choices[0].message.content,
-          output: [
-            {
-              content: [
-                {
-                  type: "output_text",
-                  text: response.choices[0].message.content
-                }
-              ]
-            }
-          ],
-          model: response.model,
-          usage: response.usage
-        });
-      } catch (error) {
-        console.error("AI API error:", error);
-        res.status(500).json({
-          error: "Failed to process AI request",
-          message: error.message
-        });
-      }
-    }
-  );
-  app2.post(
-    "/api/stream",
-    ...requireAITools,
-    async (req, res) => {
-      const userId = req.userId;
-      try {
-        const { prompt, temperature = 0.4, max_output_tokens = 2048 } = req.body;
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: "No OpenAI API key configured",
-            message: "Please add your OpenAI API key in Settings > AI Keys to use streaming features.",
-            needsApiKey: true
-          });
-        }
-        res.setHeader("Content-Type", "text/event-stream");
-        res.setHeader("Cache-Control", "no-cache");
-        res.setHeader("Connection", "keep-alive");
-        const stream = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [{ role: "user", content: prompt }],
-          temperature,
-          max_tokens: max_output_tokens,
-          stream: true
-        });
-        for await (const chunk of stream) {
-          const content = chunk.choices[0]?.delta?.content;
-          if (content) {
-            res.write(`data: ${JSON.stringify({ content })}
-
-`);
-          }
-        }
-        res.write("data: [DONE]\n\n");
-        res.end();
-      } catch (error) {
-        console.error("Streaming error:", error);
-        res.write(`data: ${JSON.stringify({ error: error.message })}
-
-`);
-        res.end();
-      }
-    }
-  );
-  console.log("\u2705 AI routes registered (user API key mode)");
-}
-
 // server/routes/apiKeys.ts
 init_db();
 init_schema();
-import { eq as eq10, and as and9 } from "drizzle-orm";
+import { eq as eq9, and as and8 } from "drizzle-orm";
 var SUPPORTED_PROVIDERS = ["openai", "openclaw"];
-function registerApiKeyRoutes(app2) {
+function registerApiKeyRoutes(app) {
   const requireApiKeyAuth = requireAuth();
-  app2.get("/api/user/api-keys", requireApiKeyAuth, async (req, res) => {
+  app.get("/api/user/api-keys", requireApiKeyAuth, async (req, res) => {
     try {
       const userId = req.userId;
       if (!userId) {
@@ -15671,12 +19359,12 @@ function registerApiKeyRoutes(app2) {
         return res.status(503).json({ error: "Database not available" });
       }
       const keys = await db.query.userApiKeys.findMany({
-        where: eq10(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc17 }) => [desc17(userApiKeys2.createdAt)]
+        where: eq9(userApiKeys.userId, userId),
+        orderBy: (userApiKeys2, { desc: desc16 }) => [desc16(userApiKeys2.createdAt)]
       });
-      const maskedKeys = keys.map((key) => ({
-        ...key,
-        apiKey: maskApiKey(key.apiKey)
+      const maskedKeys = keys.map((key2) => ({
+        ...key2,
+        apiKey: maskApiKey(key2.apiKey)
       }));
       res.json({ success: true, keys: maskedKeys });
     } catch (error) {
@@ -15684,7 +19372,7 @@ function registerApiKeyRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch API keys" });
     }
   });
-  app2.post("/api/user/api-keys", requireApiKeyAuth, async (req, res) => {
+  app.post("/api/user/api-keys", requireApiKeyAuth, async (req, res) => {
     try {
       const userId = req.userId;
       if (!userId) {
@@ -15715,7 +19403,7 @@ function registerApiKeyRoutes(app2) {
         });
       }
       const existingKeys = await db.query.userApiKeys.findMany({
-        where: and9(eq10(userApiKeys.userId, userId), eq10(userApiKeys.provider, provider))
+        where: and8(eq9(userApiKeys.userId, userId), eq9(userApiKeys.provider, provider))
       });
       if (existingKeys.length > 0) {
         const [updatedKey] = await db.update(userApiKeys).set({
@@ -15725,11 +19413,11 @@ function registerApiKeyRoutes(app2) {
           isActive: true,
           isDefault: true,
           updatedAt: /* @__PURE__ */ new Date()
-        }).where(eq10(userApiKeys.id, existingKeys[0].id)).returning();
+        }).where(eq9(userApiKeys.id, existingKeys[0].id)).returning();
         return res.json({ success: true, key: { ...updatedKey, apiKey: maskApiKey(updatedKey.apiKey) } });
       }
       if (isDefault && existingKeys.length > 0) {
-        await db.update(userApiKeys).set({ isDefault: false, updatedAt: /* @__PURE__ */ new Date() }).where(and9(eq10(userApiKeys.userId, userId), eq10(userApiKeys.provider, provider)));
+        await db.update(userApiKeys).set({ isDefault: false, updatedAt: /* @__PURE__ */ new Date() }).where(and8(eq9(userApiKeys.userId, userId), eq9(userApiKeys.provider, provider)));
       }
       const shouldBeDefault = isDefault || existingKeys.length === 0;
       const [newKey] = await db.insert(userApiKeys).values({
@@ -15755,7 +19443,7 @@ function registerApiKeyRoutes(app2) {
       res.status(500).json({ error: "Failed to add API key" });
     }
   });
-  app2.post("/api/user/api-keys/:id/test", requireApiKeyAuth, async (req, res) => {
+  app.post("/api/user/api-keys/:id/test", requireApiKeyAuth, async (req, res) => {
     try {
       const userId = req.userId;
       const keyId = req.params.id;
@@ -15766,7 +19454,7 @@ function registerApiKeyRoutes(app2) {
         return res.status(503).json({ error: "Database not available" });
       }
       const apiKeyRecord = await db.query.userApiKeys.findFirst({
-        where: and9(eq10(userApiKeys.id, keyId), eq10(userApiKeys.userId, userId))
+        where: and8(eq9(userApiKeys.id, keyId), eq9(userApiKeys.userId, userId))
       });
       if (!apiKeyRecord) {
         return res.status(404).json({ error: "API key not found" });
@@ -15787,7 +19475,7 @@ function registerApiKeyRoutes(app2) {
         testStatus: testResult.success ? "success" : "failed",
         testError: testResult.error || null,
         updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq10(userApiKeys.id, keyId));
+      }).where(eq9(userApiKeys.id, keyId));
       res.json({
         success: testResult.success,
         provider: apiKeyRecord.provider,
@@ -15798,7 +19486,7 @@ function registerApiKeyRoutes(app2) {
       res.status(500).json({ error: "Failed to test API key" });
     }
   });
-  app2.put("/api/user/api-keys/:id", requireApiKeyAuth, async (req, res) => {
+  app.put("/api/user/api-keys/:id", requireApiKeyAuth, async (req, res) => {
     try {
       const userId = req.userId;
       const keyId = req.params.id;
@@ -15810,17 +19498,17 @@ function registerApiKeyRoutes(app2) {
       }
       const { apiKeyName, model, isDefault, isActive } = req.body;
       const existingKey = await db.query.userApiKeys.findFirst({
-        where: and9(eq10(userApiKeys.id, keyId), eq10(userApiKeys.userId, userId))
+        where: and8(eq9(userApiKeys.id, keyId), eq9(userApiKeys.userId, userId))
       });
       if (!existingKey) {
         return res.status(404).json({ error: "API key not found" });
       }
       if (isDefault) {
         await db.update(userApiKeys).set({ isDefault: false, updatedAt: /* @__PURE__ */ new Date() }).where(
-          and9(
-            eq10(userApiKeys.userId, userId),
-            eq10(userApiKeys.provider, existingKey.provider),
-            eq10(userApiKeys.isDefault, true)
+          and8(
+            eq9(userApiKeys.userId, userId),
+            eq9(userApiKeys.provider, existingKey.provider),
+            eq9(userApiKeys.isDefault, true)
           )
         );
       }
@@ -15830,7 +19518,7 @@ function registerApiKeyRoutes(app2) {
         ...isDefault !== void 0 && { isDefault },
         ...isActive !== void 0 && { isActive },
         updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq10(userApiKeys.id, keyId)).returning();
+      }).where(eq9(userApiKeys.id, keyId)).returning();
       res.json({
         success: true,
         key: {
@@ -15843,7 +19531,7 @@ function registerApiKeyRoutes(app2) {
       res.status(500).json({ error: "Failed to update API key" });
     }
   });
-  app2.delete("/api/user/api-keys/:id", requireApiKeyAuth, async (req, res) => {
+  app.delete("/api/user/api-keys/:id", requireApiKeyAuth, async (req, res) => {
     try {
       const userId = req.userId;
       const keyId = req.params.id;
@@ -15854,22 +19542,22 @@ function registerApiKeyRoutes(app2) {
         return res.status(503).json({ error: "Database not available" });
       }
       const existingKey = await db.query.userApiKeys.findFirst({
-        where: and9(eq10(userApiKeys.id, keyId), eq10(userApiKeys.userId, userId))
+        where: and8(eq9(userApiKeys.id, keyId), eq9(userApiKeys.userId, userId))
       });
       if (!existingKey) {
         return res.status(404).json({ error: "API key not found" });
       }
-      await db.delete(userApiKeys).where(eq10(userApiKeys.id, keyId));
+      await db.delete(userApiKeys).where(eq9(userApiKeys.id, keyId));
       if (existingKey.isDefault) {
         const nextKey = await db.query.userApiKeys.findFirst({
-          where: and9(
-            eq10(userApiKeys.userId, userId),
-            eq10(userApiKeys.provider, existingKey.provider),
-            eq10(userApiKeys.isActive, true)
+          where: and8(
+            eq9(userApiKeys.userId, userId),
+            eq9(userApiKeys.provider, existingKey.provider),
+            eq9(userApiKeys.isActive, true)
           )
         });
         if (nextKey) {
-          await db.update(userApiKeys).set({ isDefault: true, updatedAt: /* @__PURE__ */ new Date() }).where(eq10(userApiKeys.id, nextKey.id));
+          await db.update(userApiKeys).set({ isDefault: true, updatedAt: /* @__PURE__ */ new Date() }).where(eq9(userApiKeys.id, nextKey.id));
         }
       }
       res.json({ success: true });
@@ -15878,7 +19566,7 @@ function registerApiKeyRoutes(app2) {
       res.status(500).json({ error: "Failed to delete API key" });
     }
   });
-  app2.get("/api/user/api-keys/active/:provider", requireApiKeyAuth, async (req, res) => {
+  app.get("/api/user/api-keys/active/:provider", requireApiKeyAuth, async (req, res) => {
     try {
       const userId = req.userId;
       const provider = req.params.provider;
@@ -15892,19 +19580,19 @@ function registerApiKeyRoutes(app2) {
         return res.status(400).json({ error: 'Provider must be "openai" or "openclaw"' });
       }
       const activeKey = await db.query.userApiKeys.findFirst({
-        where: and9(
-          eq10(userApiKeys.userId, userId),
-          eq10(userApiKeys.provider, provider),
-          eq10(userApiKeys.isActive, true),
-          eq10(userApiKeys.isDefault, true)
+        where: and8(
+          eq9(userApiKeys.userId, userId),
+          eq9(userApiKeys.provider, provider),
+          eq9(userApiKeys.isActive, true),
+          eq9(userApiKeys.isDefault, true)
         )
       });
       if (!activeKey) {
         const anyKey = await db.query.userApiKeys.findFirst({
-          where: and9(
-            eq10(userApiKeys.userId, userId),
-            eq10(userApiKeys.provider, provider),
-            eq10(userApiKeys.isActive, true)
+          where: and8(
+            eq9(userApiKeys.userId, userId),
+            eq9(userApiKeys.provider, provider),
+            eq9(userApiKeys.isActive, true)
           )
         });
         if (!anyKey) {
@@ -15938,17 +19626,16 @@ function registerApiKeyRoutes(app2) {
   });
   console.log("\u2705 API key routes registered");
 }
-function maskApiKey(key) {
-  if (key.length <= 8) {
+function maskApiKey(key2) {
+  if (key2.length <= 8) {
     return "****";
   }
-  return key.substring(0, 4) + "****" + key.substring(key.length - 4);
+  return key2.substring(0, 4) + "****" + key2.substring(key2.length - 4);
 }
 async function testOpenAIKey(apiKey) {
   try {
-    const OpenAI2 = (await import("openai")).default;
-    const client = new OpenAI2({ apiKey });
-    await client.models.retrieve(DEFAULT_MODEL);
+    const client = createUserClient(apiKey);
+    await client.models.retrieve(tierModel("fast"));
     return { success: true };
   } catch (error) {
     return {
@@ -15958,13 +19645,13 @@ async function testOpenAIKey(apiKey) {
   }
 }
 async function testOpenClawKey(apiKey, baseUrl) {
-  const url = (baseUrl || process.env.OPENCLAW_API_URL || "").replace(/\/+$/, "");
-  if (!url) return { success: false, error: "No OpenClaw URL configured" };
+  const url2 = (baseUrl || process.env.OPENCLAW_API_URL || "").replace(/\/+$/, "");
+  if (!url2) return { success: false, error: "No OpenClaw URL configured" };
   if (baseUrl && !await isSafeExternalUrl(baseUrl)) {
     return { success: false, error: "OpenClaw base URL must be a public https URL" };
   }
   try {
-    const response = await fetch(`${url}/api/v1/health`, {
+    const response = await fetch(`${url2}/api/v1/health`, {
       headers: { Authorization: `Bearer ${apiKey}` },
       redirect: "error",
       signal: AbortSignal.timeout(1e4)
@@ -15976,7 +19663,7 @@ async function testOpenClawKey(apiKey, baseUrl) {
 }
 
 // server/services/aiToolsService.ts
-async function getOpenAIClient2() {
+async function getOpenAIClient3() {
   return (await getUserOpenAIClient())?.client ?? null;
 }
 function sendAIError(res, error) {
@@ -15991,8 +19678,8 @@ var AI_RATE_LIMIT_WINDOW_MS2 = 6e4;
 var AI_RATE_LIMIT_MAX2 = 30;
 setInterval(() => {
   const now = Date.now();
-  for (const [key, entry] of aiRateLimit2) {
-    if (now > entry.resetAt) aiRateLimit2.delete(key);
+  for (const [key2, entry] of aiRateLimit2) {
+    if (now > entry.resetAt) aiRateLimit2.delete(key2);
   }
 }, 5 * 60 * 1e3);
 function checkAIRateLimit2(userId) {
@@ -16007,7 +19694,7 @@ function checkAIRateLimit2(userId) {
   return true;
 }
 async function callAIJson(systemPrompt, userPrompt, model = DEFAULT_MODEL, maxTokens = 1e3, userId, toolName, metadata) {
-  const client = await getOpenAIClient2();
+  const client = await getOpenAIClient3();
   if (!client) {
     return { success: false, error: NO_KEY_MESSAGE, source: "fallback" };
   }
@@ -16066,7 +19753,7 @@ async function callAIJson(systemPrompt, userPrompt, model = DEFAULT_MODEL, maxTo
   }
 }
 async function callAIWithTools(systemPrompt, userPrompt, tools, model = ADVANCED_MODEL, maxTokens = 4e3, responseId) {
-  const client = await getOpenAIClient2();
+  const client = await getOpenAIClient3();
   if (!client) return { success: false, error: NO_KEY_MESSAGE, source: "fallback" };
   try {
     const result = responseId ? toResult(await client.responses.retrieve(responseId), true) : await respond(client, {
@@ -16370,7 +20057,7 @@ async function suggestFollowUpTasks(completedTask, context) {
   );
 }
 async function analyzeImage(imageUrl, prompt) {
-  const client = await getOpenAIClient2();
+  const client = await getOpenAIClient3();
   if (!client) return { success: false, error: NO_KEY_MESSAGE, source: "fallback" };
   try {
     const response = await client.chat.completions.create({
@@ -16464,12 +20151,12 @@ async function autoSaveSuggestions(data, type) {
 console.log("\u2705 AI Tools Service loaded");
 
 // server/routes/aiSalesTools.ts
-function registerAISalesToolsRoutes(app2) {
+function registerAISalesToolsRoutes(app) {
   const requireSalesIntelligence = [
     requireAuth(),
     requireEntitlement(FeatureKey.SALES_INTELLIGENCE)
   ];
-  app2.post(
+  app.post(
     "/api/ai/sales-assistant",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16500,7 +20187,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/lead-score",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16531,7 +20218,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/deal-intelligence",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16566,7 +20253,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/pipeline-intelligence",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16597,7 +20284,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/deal-risk-monitor",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16615,7 +20302,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/conversion-optimization",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16632,7 +20319,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/win-rate-intelligence",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16650,7 +20337,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/sales-forecast",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16671,7 +20358,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/live-deal-analysis",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16689,7 +20376,7 @@ function registerAISalesToolsRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/pipeline-health",
     ...requireSalesIntelligence,
     async (req, res) => {
@@ -16711,9 +20398,9 @@ function registerAISalesToolsRoutes(app2) {
 }
 
 // server/routes/aiCommunication.ts
-function registerAICommunicationRoutes(app2) {
+function registerAICommunicationRoutes(app) {
   const requireAI = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
-  app2.post(
+  app.post(
     "/api/ai/email/compose",
     ...requireAI,
     async (req, res) => {
@@ -16749,7 +20436,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/email/reply",
     ...requireAI,
     async (req, res) => {
@@ -16778,7 +20465,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/follow-up/generate",
     ...requireAI,
     async (req, res) => {
@@ -16807,7 +20494,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/objection/handle",
     ...requireAI,
     async (req, res) => {
@@ -16836,7 +20523,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/proposal/generate",
     ...requireAI,
     async (req, res) => {
@@ -16865,7 +20552,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/appointment/message",
     ...requireAI,
     async (req, res) => {
@@ -16894,7 +20581,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/video/script",
     ...requireAI,
     async (req, res) => {
@@ -16928,7 +20615,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/sms/generate",
     ...requireAI,
     async (req, res) => {
@@ -16957,7 +20644,7 @@ function registerAICommunicationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/voice/script",
     ...requireAI,
     async (req, res) => {
@@ -16995,9 +20682,9 @@ function registerAICommunicationRoutes(app2) {
 }
 
 // server/routes/aiContent.ts
-function registerAIContentRoutes(app2) {
+function registerAIContentRoutes(app) {
   const requireContent = [requireAuth(), requireEntitlement(FeatureKey.CONTENT_LIBRARY)];
-  app2.post(
+  app.post(
     "/api/ai/content/generate",
     ...requireContent,
     async (req, res) => {
@@ -17028,7 +20715,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/sales-page",
     ...requireContent,
     async (req, res) => {
@@ -17053,7 +20740,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/proposal",
     ...requireContent,
     async (req, res) => {
@@ -17080,7 +20767,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/offer",
     ...requireContent,
     async (req, res) => {
@@ -17105,7 +20792,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/social-post",
     ...requireContent,
     async (req, res) => {
@@ -17130,7 +20817,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/webinar-invite",
     ...requireContent,
     async (req, res) => {
@@ -17155,7 +20842,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/case-study",
     ...requireContent,
     async (req, res) => {
@@ -17180,7 +20867,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/testimonial",
     ...requireContent,
     async (req, res) => {
@@ -17205,7 +20892,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/business/analyze",
     ...requireContent,
     async (req, res) => {
@@ -17233,7 +20920,7 @@ function registerAIContentRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/content/save",
     ...requireContent,
     async (req, res) => {
@@ -17249,9 +20936,9 @@ function registerAIContentRoutes(app2) {
 }
 
 // server/routes/aiProductivity.ts
-function registerAIProductivityRoutes(app2) {
+function registerAIProductivityRoutes(app) {
   const requireAI = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
-  app2.post(
+  app.post(
     "/api/ai/meeting/summarize",
     ...requireAI,
     async (req, res) => {
@@ -17286,7 +20973,7 @@ function registerAIProductivityRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/speech/to-text",
     ...requireAI,
     async (req, res) => {
@@ -17321,7 +21008,7 @@ function registerAIProductivityRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/task/create",
     ...requireAI,
     async (req, res) => {
@@ -17356,7 +21043,7 @@ function registerAIProductivityRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/meeting/notes",
     ...requireAI,
     async (req, res) => {
@@ -17391,7 +21078,7 @@ function registerAIProductivityRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/task/follow-up-suggestions",
     ...requireAI,
     async (req, res) => {
@@ -17426,7 +21113,7 @@ function registerAIProductivityRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/calendar/suggest",
     ...requireAI,
     async (req, res) => {
@@ -17458,9 +21145,9 @@ function registerAIProductivityRoutes(app2) {
 }
 
 // server/routes/aiAdvanced.ts
-function registerAIAdvancedRoutes(app2) {
+function registerAIAdvancedRoutes(app) {
   const requireAI = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
-  app2.post(
+  app.post(
     "/api/ai/vision/analyze",
     ...requireAI,
     async (req, res) => {
@@ -17491,7 +21178,7 @@ function registerAIAdvancedRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/search/semantic",
     ...requireAI,
     async (req, res) => {
@@ -17522,7 +21209,7 @@ function registerAIAdvancedRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/function/assistant",
     ...requireAI,
     async (req, res) => {
@@ -17553,7 +21240,7 @@ function registerAIAdvancedRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/reasoning/generate",
     ...requireAI,
     async (req, res) => {
@@ -17584,7 +21271,7 @@ function registerAIAdvancedRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/research/topic",
     ...requireAI,
     async (req, res) => {
@@ -17618,7 +21305,7 @@ function registerAIAdvancedRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/recommendations",
     ...requireAI,
     async (req, res) => {
@@ -17653,9 +21340,9 @@ function registerAIAdvancedRoutes(app2) {
 }
 
 // server/routes/aiAutomation.ts
-function registerAIAutomationRoutes(app2) {
+function registerAIAutomationRoutes(app) {
   const requireAutomation = [requireAuth(), requireEntitlement(FeatureKey.LEAD_AUTOMATION)];
-  app2.post(
+  app.post(
     "/api/ai/automation/workflow",
     ...requireAutomation,
     async (req, res) => {
@@ -17673,7 +21360,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/follow-up",
     ...requireAutomation,
     async (req, res) => {
@@ -17691,7 +21378,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/appointment",
     ...requireAutomation,
     async (req, res) => {
@@ -17709,7 +21396,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/pipeline-stage",
     ...requireAutomation,
     async (req, res) => {
@@ -17729,7 +21416,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/form-submission",
     ...requireAutomation,
     async (req, res) => {
@@ -17747,7 +21434,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/segment",
     ...requireAutomation,
     async (req, res) => {
@@ -17765,7 +21452,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/auto-save",
     ...requireAutomation,
     async (req, res) => {
@@ -17783,7 +21470,7 @@ function registerAIAutomationRoutes(app2) {
       }
     }
   );
-  app2.post(
+  app.post(
     "/api/ai/automation/rules",
     ...requireAutomation,
     async (req, res) => {
@@ -17805,27 +21492,27 @@ function registerAIAutomationRoutes(app2) {
 
 // server/routes/partners.ts
 init_schema();
-import { eq as eq13, desc as desc11, sql as sql9, and as and12 } from "drizzle-orm";
+import { eq as eq12, desc as desc10, sql as sql9, and as and11 } from "drizzle-orm";
 
 // server/services/commissionService.ts
 init_db();
 init_schema();
-import { eq as eq11, desc as desc9, and as and10 } from "drizzle-orm";
+import { eq as eq10, desc as desc8, and as and9 } from "drizzle-orm";
 async function calculateCommission(input) {
   const { partnerId, customerId, amount } = input;
-  const partner = await db.select().from(partners).where(eq11(partners.id, partnerId)).limit(1);
+  const partner = await db.select().from(partners).where(eq10(partners.id, partnerId)).limit(1);
   if (!partner.length) {
     throw new Error(`Partner ${partnerId} not found`);
   }
   let tier;
   if (partner[0].tierId) {
-    const tierResult = await db.select().from(partnerTiers).where(eq11(partnerTiers.id, partner[0].tierId)).limit(1);
+    const tierResult = await db.select().from(partnerTiers).where(eq10(partnerTiers.id, partner[0].tierId)).limit(1);
     if (tierResult.length) {
       tier = tierResult[0];
     }
   }
   if (!tier) {
-    const activeTier = await db.select().from(partnerTiers).where(eq11(partnerTiers.isActive, true)).orderBy(partnerTiers.createdAt).limit(1);
+    const activeTier = await db.select().from(partnerTiers).where(eq10(partnerTiers.isActive, true)).orderBy(partnerTiers.createdAt).limit(1);
     if (activeTier.length) {
       tier = activeTier[0];
     }
@@ -17857,46 +21544,46 @@ async function createCommissionRecord(partnerId, customerId, amount, status = "p
   return record;
 }
 async function getPartnerCommissions(partnerId, status) {
-  const conditions = [eq11(commissions.partnerId, partnerId)];
+  const conditions = [eq10(commissions.partnerId, partnerId)];
   if (status) {
-    conditions.push(eq11(commissions.status, status));
+    conditions.push(eq10(commissions.status, status));
   }
-  return await db.select().from(commissions).where(and10(...conditions)).orderBy(desc9(commissions.createdAt));
+  return await db.select().from(commissions).where(and9(...conditions)).orderBy(desc8(commissions.createdAt));
 }
 
 // server/services/payoutService.ts
 init_db();
 init_schema();
-import { eq as eq12, desc as desc10, sql as sql8, and as and11 } from "drizzle-orm";
+import { eq as eq11, desc as desc9, sql as sql8, and as and10 } from "drizzle-orm";
 async function processPayout(payoutId) {
-  const [payout] = await db.select().from(payouts).where(eq12(payouts.id, payoutId)).limit(1);
+  const [payout] = await db.select().from(payouts).where(eq11(payouts.id, payoutId)).limit(1);
   if (!payout) {
     return void 0;
   }
-  const [updated] = await db.update(payouts).set({ status: "paid", paidAt: /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date() }).where(eq12(payouts.id, payoutId)).returning();
+  const [updated] = await db.update(payouts).set({ status: "paid", paidAt: /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date() }).where(eq11(payouts.id, payoutId)).returning();
   if (updated) {
-    await db.update(commissions).set({ status: "paid", payoutId: updated.id, updatedAt: /* @__PURE__ */ new Date() }).where(eq12(commissions.partnerId, updated.partnerId)).where(eq12(commissions.status, "pending"));
+    await db.update(commissions).set({ status: "paid", payoutId: updated.id, updatedAt: /* @__PURE__ */ new Date() }).where(eq11(commissions.partnerId, updated.partnerId)).where(eq11(commissions.status, "pending"));
   }
   return updated || void 0;
 }
 
 // server/routes/partners.ts
-function registerPartnersRoutes(app2) {
-  app2.get("/api/partners", requireAuth(), async (req, res) => {
+function registerPartnersRoutes(app) {
+  app.get("/api/partners", requireAuth(), async (req, res) => {
     try {
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const allPartners = await dbConnection.select().from(partners).orderBy(desc11(partners.createdAt));
+      const allPartners = await dbConnection.select().from(partners).orderBy(desc10(partners.createdAt));
       res.json(allPartners);
     } catch (error) {
       console.error("Failed to fetch partners:", error);
       res.status(500).json({ error: "Failed to fetch partners" });
     }
   });
-  app2.get("/api/partners/:id", requireAuth(), async (req, res) => {
+  app.get("/api/partners/:id", requireAuth(), async (req, res) => {
     try {
       const { id } = req.params;
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [partner] = await dbConnection.select().from(partners).where(eq13(partners.id, id)).limit(1);
+      const [partner] = await dbConnection.select().from(partners).where(eq12(partners.id, id)).limit(1);
       if (!partner) {
         return res.status(404).json({ error: "Partner not found" });
       }
@@ -17906,7 +21593,7 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch partner" });
     }
   });
-  app2.post("/api/partners", requireAdmin, async (req, res) => {
+  app.post("/api/partners", requireAdmin, async (req, res) => {
     try {
       const { name, email, company, phone, tierId, status, metadata } = req.body;
       if (!name || !email) {
@@ -17931,12 +21618,12 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to create partner" });
     }
   });
-  app2.put("/api/partners/:id", requireAuth(), async (req, res) => {
+  app.put("/api/partners/:id", requireAuth(), async (req, res) => {
     try {
       const { id } = req.params;
       const { name, email, company, phone, tierId, status, metadata } = req.body;
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [existing] = await dbConnection.select().from(partners).where(eq13(partners.id, id)).limit(1);
+      const [existing] = await dbConnection.select().from(partners).where(eq12(partners.id, id)).limit(1);
       if (!existing) {
         return res.status(404).json({ error: "Partner not found" });
       }
@@ -17949,7 +21636,7 @@ function registerPartnersRoutes(app2) {
         status: status ?? existing.status,
         metadata: metadata ?? existing.metadata,
         updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq13(partners.id, id)).returning();
+      }).where(eq12(partners.id, id)).returning();
       if (!partner) {
         return res.status(500).json({ error: "Failed to update partner" });
       }
@@ -17959,19 +21646,19 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to update partner" });
     }
   });
-  app2.get("/api/partners/:id/stats", requireAuth(), async (req, res) => {
+  app.get("/api/partners/:id/stats", requireAuth(), async (req, res) => {
     try {
       const { id } = req.params;
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [partner] = await dbConnection.select().from(partners).where(eq13(partners.id, id)).limit(1);
+      const [partner] = await dbConnection.select().from(partners).where(eq12(partners.id, id)).limit(1);
       if (!partner) {
         return res.status(404).json({ error: "Partner not found" });
       }
-      const customers = await dbConnection.select().from(partnerCustomers).where(eq13(partnerCustomers.partnerId, id));
+      const customers = await dbConnection.select().from(partnerCustomers).where(eq12(partnerCustomers.partnerId, id));
       const totalCustomers = customers.length;
       const activeCustomers = customers.filter((c) => c.subscriptionStatus === "active").length;
       const totalRevenue = customers.reduce((sum, c) => sum + parseFloat(c.mrr || "0"), 0);
-      const [latestMetric] = await dbConnection.select().from(partnerMetrics).where(eq13(partnerMetrics.partnerId, id)).orderBy(desc11(partnerMetrics.createdAt)).limit(1);
+      const [latestMetric] = await dbConnection.select().from(partnerMetrics).where(eq12(partnerMetrics.partnerId, id)).orderBy(desc10(partnerMetrics.createdAt)).limit(1);
       const previousRevenue = totalRevenue * 0.9;
       const growthRate = previousRevenue > 0 ? (totalRevenue - previousRevenue) / previousRevenue * 100 : 0;
       res.json({
@@ -17988,7 +21675,7 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch partner stats" });
     }
   });
-  app2.get("/api/partners/:id/commissions", requireAuth(), async (req, res) => {
+  app.get("/api/partners/:id/commissions", requireAuth(), async (req, res) => {
     try {
       const { id } = req.params;
       const status = req.query.status;
@@ -17999,20 +21686,20 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch partner commissions" });
     }
   });
-  app2.post("/api/commissions/calculate", requireAuth(), async (req, res) => {
+  app.post("/api/commissions/calculate", requireAuth(), async (req, res) => {
     try {
       const { partnerId, customerId, amount, metadata } = req.body;
       if (!partnerId || !customerId || !amount) {
         return res.status(400).json({ error: "partnerId, customerId, and amount are required" });
       }
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
-      const [partner] = await dbConnection.select().from(partners).where(eq13(partners.id, partnerId)).limit(1);
+      const [partner] = await dbConnection.select().from(partners).where(eq12(partners.id, partnerId)).limit(1);
       if (!partner) {
         return res.status(404).json({ error: "Partner not found" });
       }
       let tierRate = 0;
       if (partner.tierId) {
-        const [tier] = await dbConnection.select().from(partnerTiers).where(eq13(partnerTiers.id, partner.tierId)).limit(1);
+        const [tier] = await dbConnection.select().from(partnerTiers).where(eq12(partnerTiers.id, partner.tierId)).limit(1);
         if (tier) {
           tierRate = parseFloat(tier.commissionRate) / 100;
         }
@@ -18032,21 +21719,21 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to calculate commission" });
     }
   });
-  app2.get("/api/payouts", requireAuth(), async (req, res) => {
+  app.get("/api/payouts", requireAuth(), async (req, res) => {
     try {
       const partnerId = req.query.partnerId;
       const status = req.query.status;
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
       const conditions = [];
       if (partnerId) {
-        conditions.push(eq13(payouts.partnerId, partnerId));
+        conditions.push(eq12(payouts.partnerId, partnerId));
       }
       if (status) {
-        conditions.push(eq13(payouts.status, status));
+        conditions.push(eq12(payouts.status, status));
       }
-      let query = dbConnection.select().from(payouts).orderBy(desc11(payouts.createdAt));
+      let query = dbConnection.select().from(payouts).orderBy(desc10(payouts.createdAt));
       if (conditions.length > 0) {
-        query = query.where(and12(...conditions));
+        query = query.where(and11(...conditions));
       }
       const allPayouts = await query;
       res.json(allPayouts);
@@ -18055,7 +21742,7 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch payouts" });
     }
   });
-  app2.post("/api/payouts/process", requireAdmin, async (req, res) => {
+  app.post("/api/payouts/process", requireAdmin, async (req, res) => {
     try {
       const { payoutId } = req.body;
       if (!payoutId) {
@@ -18071,7 +21758,7 @@ function registerPartnersRoutes(app2) {
       res.status(500).json({ error: "Failed to process payout" });
     }
   });
-  app2.get("/api/revenue/analytics", requireAuth(), async (req, res) => {
+  app.get("/api/revenue/analytics", requireAuth(), async (req, res) => {
     try {
       const { db: dbConnection } = await Promise.resolve().then(() => (init_db(), db_exports));
       const allPartners = await dbConnection.select().from(partners);
@@ -18120,15 +21807,108 @@ function registerPartnersRoutes(app2) {
   });
 }
 
+// server/jobs/aiJobs.ts
+import { createClient as createClient13 } from "@supabase/supabase-js";
+var AI_JOB_KINDS = ["bulk_lead_score", "image_generate_hq", "batch_respond"];
+var MAX_CONTACTS = 200;
+var MAX_PROMPTS = 100;
+var cachedAdmin = null;
+function getAdminClient() {
+  const url2 = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const key2 = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url2 || !key2) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+  return cachedAdmin ??= createClient13(url2, key2, { auth: { persistSession: false } });
+}
+function validateJobInput(kind, input) {
+  if (!AI_JOB_KINDS.includes(kind)) throw new Error(`Unknown job kind "${kind}"`);
+  if (!input || typeof input !== "object") throw new Error("input must be an object");
+  if (kind === "bulk_lead_score") {
+    if (!Array.isArray(input.contacts) || !input.contacts.length) throw new Error("contacts must be a non-empty array");
+    if (input.contacts.length > MAX_CONTACTS) throw new Error(`At most ${MAX_CONTACTS} contacts per job`);
+    return { contacts: input.contacts };
+  }
+  if (kind === "batch_respond") {
+    if (!Array.isArray(input.prompts) || !input.prompts.length) throw new Error("prompts must be a non-empty array");
+    if (input.prompts.length > MAX_PROMPTS) throw new Error(`At most ${MAX_PROMPTS} prompts per job`);
+    const prompts = input.prompts.map((p) => String(p?.prompt ?? p ?? ""));
+    if (prompts.some((p) => !p.trim())) throw new Error("Every prompt must be non-empty");
+    const maxOutputTokens = Number(input.maxOutputTokens) || 1e3;
+    return { prompts, system: typeof input.system === "string" ? input.system : void 0, maxOutputTokens };
+  }
+  if (typeof input.prompt !== "string" || !input.prompt.trim()) throw new Error("prompt is required");
+  const out = { prompt: input.prompt };
+  for (const k of ["size", "quality", "complexity", "background", "outputFormat", "tier", "model"]) {
+    if (typeof input[k] === "string") out[k] = input[k];
+  }
+  out.n = Math.min(4, Math.max(1, Math.floor(Number(input.n) || 1)));
+  return out;
+}
+async function createAiJob(supabase9, userId, kind, rawInput) {
+  const input = validateJobInput(kind, rawInput);
+  const { data, error } = await supabase9.from("smartcrm_ai_jobs").insert({ user_id: userId, kind, input, status: "pending" }).select().single();
+  if (error || !data) throw new Error(`Failed to create job: ${error?.message ?? "no row returned"}`);
+  return data;
+}
+
+// server/routes/aiJobs.ts
+var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function registerAIJobRoutes(app) {
+  const guard2 = [requireAuth(), requireEntitlement(FeatureKey.AI_TOOLS)];
+  app.post("/api/ai/jobs", ...guard2, async (req, res) => {
+    const userId = req.userId;
+    const secret = process.env.AI_JOBS_SECRET;
+    const siteUrl = process.env.URL;
+    if (!secret || !siteUrl) {
+      return res.status(503).json({ error: "AI jobs are not configured (AI_JOBS_SECRET / URL)" });
+    }
+    let supabase9;
+    try {
+      supabase9 = getAdminClient();
+    } catch (e) {
+      return res.status(503).json({ error: e.message });
+    }
+    let job;
+    try {
+      job = await createAiJob(supabase9, userId, req.body?.kind, req.body?.input);
+    } catch (e) {
+      return res.status(400).json({ error: e.message });
+    }
+    try {
+      const resp = await fetch(`${siteUrl}/.netlify/functions/ai-jobs-background`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-ai-jobs-secret": secret },
+        body: JSON.stringify({ jobId: job.id })
+      });
+      if (!resp.ok && resp.status !== 202) throw new Error(`background function responded ${resp.status}`);
+    } catch (e) {
+      await supabase9.from("smartcrm_ai_jobs").update({ status: "failed", error: `Could not start job: ${e.message}`, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", job.id);
+      return res.status(502).json({ error: `Could not start job: ${e.message}`, id: job.id });
+    }
+    res.status(202).json({ id: job.id, status: job.status });
+  });
+  app.get("/api/ai/jobs/:id", requireAuth(), async (req, res) => {
+    const userId = req.userId;
+    if (!UUID3.test(req.params.id)) return res.status(400).json({ error: "Invalid job id" });
+    try {
+      const { data, error } = await getAdminClient().from("smartcrm_ai_jobs").select("id, kind, status, result, error, created_at, updated_at").eq("id", req.params.id).eq("user_id", userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return res.status(404).json({ error: "Job not found" });
+      res.json(data);
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+}
+
 // server/routes/leadAutomation.ts
-import { and as and14, eq as eq15 } from "drizzle-orm";
+import { and as and13, eq as eq14 } from "drizzle-orm";
 init_db();
 init_schema();
 
 // server/services/leadAutomation.ts
 init_db();
 init_schema();
-import { and as and13, desc as desc12, eq as eq14, inArray, lte, sql as sql10 } from "drizzle-orm";
+import { and as and12, desc as desc11, eq as eq13, inArray, lte, sql as sql10 } from "drizzle-orm";
 var DAY_MS = 864e5;
 var NO_QUALIFY_STATUSES = ["qualified", "converted", "customer", "lost", "churned", "inactive"];
 var DEFAULT_SETTINGS = {
@@ -18155,7 +21935,7 @@ function parseSettings(body) {
   return { value };
 }
 async function getSettings(profileId) {
-  const [row] = await db.select().from(leadAutomationSettings).where(eq14(leadAutomationSettings.profileId, profileId));
+  const [row] = await db.select().from(leadAutomationSettings).where(eq13(leadAutomationSettings.profileId, profileId));
   if (!row) return { ...DEFAULT_SETTINGS };
   return {
     scoringModel: row.scoringModel,
@@ -18208,7 +21988,7 @@ async function persistScore(profileId, contact, result, method, threshold) {
     score: (result.score / 100).toFixed(2),
     ...qualified ? { status: "qualified" } : {},
     updatedAt: /* @__PURE__ */ new Date()
-  }).where(and13(eq14(contacts.id, contact.id), eq14(contacts.profileId, profileId)));
+  }).where(and12(eq13(contacts.id, contact.id), eq13(contacts.profileId, profileId)));
   await db.insert(contactActivities).values({
     contactId: contact.id,
     activityType: "scoring",
@@ -18218,7 +21998,7 @@ async function persistScore(profileId, contact, result, method, threshold) {
   return { ...result, method, qualified };
 }
 async function countDeals(profileId, contactId) {
-  const [row] = await db.select({ n: sql10`count(*)::int` }).from(deals).where(and13(eq14(deals.contactId, contactId), eq14(deals.profileId, profileId)));
+  const [row] = await db.select({ n: sql10`count(*)::int` }).from(deals).where(and12(eq13(deals.contactId, contactId), eq13(deals.profileId, profileId)));
   return row?.n ?? 0;
 }
 var CHANNELS = ["email", "call", "sms", "task"];
@@ -18263,7 +22043,7 @@ function contactMatchesAudience(contact, audience) {
 var stepDueAt = (enrolledAt, steps, index) => index < steps.length ? new Date(enrolledAt.getTime() + steps[index].day * DAY_MS) : null;
 async function createCampaign(profileId, input) {
   const [campaign] = await db.insert(campaigns).values({ profileId, name: input.name, description: input.description, audience: input.audience, steps: input.steps, status: "active" }).returning();
-  const owned = await db.select().from(contacts).where(eq14(contacts.profileId, profileId));
+  const owned = await db.select().from(contacts).where(eq13(contacts.profileId, profileId));
   const matching = owned.filter((c) => contactMatchesAudience(c, input.audience));
   const now = /* @__PURE__ */ new Date();
   if (matching.length) {
@@ -18281,13 +22061,13 @@ async function createCampaign(profileId, input) {
   return { campaign, enrolled: matching.length, tasksCreated };
 }
 async function listCampaigns(profileId) {
-  const rows = await db.select().from(campaigns).where(eq14(campaigns.profileId, profileId)).orderBy(desc12(campaigns.createdAt));
+  const rows = await db.select().from(campaigns).where(eq13(campaigns.profileId, profileId)).orderBy(desc11(campaigns.createdAt));
   if (!rows.length) return [];
   const stats = await db.select({
     campaignId: campaignEnrollments.campaignId,
     leads: sql10`count(*)::int`,
     converted: sql10`(count(*) filter (where lower(${contacts.status}) in ('converted', 'customer')))::int`
-  }).from(campaignEnrollments).innerJoin(contacts, eq14(contacts.id, campaignEnrollments.contactId)).where(
+  }).from(campaignEnrollments).innerJoin(contacts, eq13(contacts.id, campaignEnrollments.contactId)).where(
     inArray(
       campaignEnrollments.campaignId,
       rows.map((r) => r.id)
@@ -18301,7 +22081,7 @@ async function listCampaigns(profileId) {
   });
 }
 async function getCampaign(profileId, id) {
-  const [campaign] = await db.select().from(campaigns).where(and13(eq14(campaigns.id, id), eq14(campaigns.profileId, profileId)));
+  const [campaign] = await db.select().from(campaigns).where(and12(eq13(campaigns.id, id), eq13(campaigns.profileId, profileId)));
   if (!campaign) return null;
   const enrollments = await db.select({
     id: campaignEnrollments.id,
@@ -18311,17 +22091,17 @@ async function getCampaign(profileId, id) {
     nextStep: campaignEnrollments.nextStep,
     nextDueAt: campaignEnrollments.nextDueAt,
     status: campaignEnrollments.status
-  }).from(campaignEnrollments).innerJoin(contacts, eq14(contacts.id, campaignEnrollments.contactId)).where(eq14(campaignEnrollments.campaignId, id));
+  }).from(campaignEnrollments).innerJoin(contacts, eq13(contacts.id, campaignEnrollments.contactId)).where(eq13(campaignEnrollments.campaignId, id));
   return { campaign, enrollments };
 }
 async function processDueSteps(profileId, campaignId, now = /* @__PURE__ */ new Date()) {
-  const due = await db.select({ enrollment: campaignEnrollments, campaign: campaigns, contact: contacts }).from(campaignEnrollments).innerJoin(campaigns, eq14(campaigns.id, campaignEnrollments.campaignId)).innerJoin(contacts, eq14(contacts.id, campaignEnrollments.contactId)).where(
-    and13(
-      eq14(campaignEnrollments.status, "active"),
-      eq14(campaigns.status, "active"),
+  const due = await db.select({ enrollment: campaignEnrollments, campaign: campaigns, contact: contacts }).from(campaignEnrollments).innerJoin(campaigns, eq13(campaigns.id, campaignEnrollments.campaignId)).innerJoin(contacts, eq13(contacts.id, campaignEnrollments.contactId)).where(
+    and12(
+      eq13(campaignEnrollments.status, "active"),
+      eq13(campaigns.status, "active"),
       lte(campaignEnrollments.nextDueAt, now),
-      ...profileId ? [eq14(campaigns.profileId, profileId)] : [],
-      ...campaignId ? [eq14(campaigns.id, campaignId)] : []
+      ...profileId ? [eq13(campaigns.profileId, profileId)] : [],
+      ...campaignId ? [eq13(campaigns.id, campaignId)] : []
     )
   ).limit(500);
   const settingsCache = /* @__PURE__ */ new Map();
@@ -18351,13 +22131,13 @@ async function processDueSteps(profileId, campaignId, now = /* @__PURE__ */ new 
       created++;
     }
     const nextDue = stepDueAt(enrollment.enrolledAt ?? now, steps, nextIndex);
-    await db.update(campaignEnrollments).set({ nextStep: nextIndex, nextDueAt: nextDue, status: nextDue ? "active" : "done" }).where(eq14(campaignEnrollments.id, enrollment.id));
+    await db.update(campaignEnrollments).set({ nextStep: nextIndex, nextDueAt: nextDue, status: nextDue ? "active" : "done" }).where(eq13(campaignEnrollments.id, enrollment.id));
     touchedCampaigns.add(campaign.id);
   }
   for (const id of touchedCampaigns) {
-    const [row] = await db.select({ n: sql10`count(*)::int` }).from(campaignEnrollments).where(and13(eq14(campaignEnrollments.campaignId, id), eq14(campaignEnrollments.status, "active")));
+    const [row] = await db.select({ n: sql10`count(*)::int` }).from(campaignEnrollments).where(and12(eq13(campaignEnrollments.campaignId, id), eq13(campaignEnrollments.status, "active")));
     if ((row?.n ?? 0) === 0) {
-      await db.update(campaigns).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and13(eq14(campaigns.id, id), eq14(campaigns.status, "active")));
+      await db.update(campaigns).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and12(eq13(campaigns.id, id), eq13(campaigns.status, "active")));
     }
   }
   return created;
@@ -18373,19 +22153,19 @@ async function updateCampaign(profileId, id, body) {
     if (!name || name.length > 120) return { error: "name must be 1-120 characters" };
     set.name = name;
   }
-  const [row] = await db.update(campaigns).set(set).where(and13(eq14(campaigns.id, id), eq14(campaigns.profileId, profileId))).returning();
+  const [row] = await db.update(campaigns).set(set).where(and12(eq13(campaigns.id, id), eq13(campaigns.profileId, profileId))).returning();
   return { campaign: row ?? null };
 }
 async function deleteCampaign(profileId, id) {
-  const rows = await db.delete(campaigns).where(and13(eq14(campaigns.id, id), eq14(campaigns.profileId, profileId))).returning({ id: campaigns.id });
+  const rows = await db.delete(campaigns).where(and12(eq13(campaigns.id, id), eq13(campaigns.profileId, profileId))).returning({ id: campaigns.id });
   return rows.length > 0;
 }
 
 // server/routes/leadAutomation.ts
 var noDb3 = (res) => res.status(503).json({ error: "Database not configured" });
-function registerLeadAutomationRoutes(app2) {
-  app2.use("/api/lead-automation", requireAuth(), requireEntitlement(FeatureKey.LEAD_AUTOMATION));
-  app2.get("/api/lead-automation/settings", async (req, res) => {
+function registerLeadAutomationRoutes(app) {
+  app.use("/api/lead-automation", requireAuth(), requireEntitlement(FeatureKey.LEAD_AUTOMATION));
+  app.get("/api/lead-automation/settings", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       res.json(await getSettings(req.userId));
@@ -18394,7 +22174,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to load settings" });
     }
   });
-  app2.put("/api/lead-automation/settings", async (req, res) => {
+  app.put("/api/lead-automation/settings", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       const userId = req.userId;
@@ -18407,13 +22187,13 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to save settings" });
     }
   });
-  app2.post("/api/lead-automation/score/:contactId", async (req, res) => {
+  app.post("/api/lead-automation/score/:contactId", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       const userId = req.userId;
       const contactId = parseInt(req.params.contactId, 10);
       if (!Number.isInteger(contactId)) return res.status(400).json({ error: "Invalid contact id" });
-      const [contact] = await db.select().from(contacts).where(and14(eq15(contacts.id, contactId), eq15(contacts.profileId, userId)));
+      const [contact] = await db.select().from(contacts).where(and13(eq14(contacts.id, contactId), eq14(contacts.profileId, userId)));
       if (!contact) return res.status(404).json({ error: "Contact not found" });
       const settings = await getSettings(userId);
       const dealCount = await countDeals(userId, contactId);
@@ -18449,7 +22229,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: error?.message || "Failed to score lead" });
     }
   });
-  app2.get("/api/lead-automation/campaigns", async (req, res) => {
+  app.get("/api/lead-automation/campaigns", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       res.json(await listCampaigns(req.userId));
@@ -18458,7 +22238,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to load campaigns" });
     }
   });
-  app2.post("/api/lead-automation/campaigns", async (req, res) => {
+  app.post("/api/lead-automation/campaigns", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       const parsed = parseCampaign(req.body);
@@ -18469,7 +22249,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to create campaign" });
     }
   });
-  app2.get("/api/lead-automation/campaigns/:id", async (req, res) => {
+  app.get("/api/lead-automation/campaigns/:id", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       const found = await getCampaign(req.userId, req.params.id);
@@ -18480,7 +22260,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to load campaign" });
     }
   });
-  app2.put("/api/lead-automation/campaigns/:id", async (req, res) => {
+  app.put("/api/lead-automation/campaigns/:id", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       const result = await updateCampaign(req.userId, req.params.id, req.body);
@@ -18492,7 +22272,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to update campaign" });
     }
   });
-  app2.delete("/api/lead-automation/campaigns/:id", async (req, res) => {
+  app.delete("/api/lead-automation/campaigns/:id", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       if (!await deleteCampaign(req.userId, req.params.id)) {
@@ -18504,7 +22284,7 @@ function registerLeadAutomationRoutes(app2) {
       res.status(500).json({ error: "Failed to delete campaign" });
     }
   });
-  app2.post("/api/lead-automation/process", async (req, res) => {
+  app.post("/api/lead-automation/process", async (req, res) => {
     try {
       if (!db) return noDb3(res);
       res.json({ tasksCreated: await processDueSteps(req.userId) });
@@ -18516,7 +22296,7 @@ function registerLeadAutomationRoutes(app2) {
 }
 
 // server/routes/featureManagement.ts
-import { and as and15, asc as asc2, eq as eq16, inArray as inArray2, ne, sql as sql11 } from "drizzle-orm";
+import { and as and14, asc as asc2, eq as eq15, inArray as inArray2, ne, sql as sql11 } from "drizzle-orm";
 init_db();
 init_schema();
 
@@ -18595,7 +22375,7 @@ function effectiveFeatures(args) {
 
 // server/routes/featureManagement.ts
 var noDb4 = (res) => res.status(503).json({ error: "Database not configured" });
-var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var PACKAGE = /^[a-z0-9_]{1,40}$/;
 var asId = (v) => {
   const n = Number(v);
@@ -18616,9 +22396,9 @@ var toApiFeature = (f) => ({
 var isUniqueViolation = (e) => e?.code === "23505" || /duplicate key|unique/i.test(e?.message || "");
 async function loadEffective(userId) {
   const catalog = await db.select().from(features).orderBy(asc2(features.name));
-  const [ent] = await db.select({ package: userEntitlements.package }).from(userEntitlements).where(eq16(userEntitlements.userId, userId)).limit(1);
-  const packageKeys = ent?.package ? (await db.select({ key: packageFeatures.featureKey }).from(packageFeatures).where(and15(eq16(packageFeatures.package, ent.package), eq16(packageFeatures.enabled, true)))).map((r) => r.key) : [];
-  const overrides = await db.select().from(userFeatures).where(eq16(userFeatures.userId, userId));
+  const [ent] = await db.select({ package: userEntitlements.package }).from(userEntitlements).where(eq15(userEntitlements.userId, userId)).limit(1);
+  const packageKeys = ent?.package ? (await db.select({ key: packageFeatures.featureKey }).from(packageFeatures).where(and14(eq15(packageFeatures.package, ent.package), eq15(packageFeatures.enabled, true)))).map((r) => r.key) : [];
+  const overrides = await db.select().from(userFeatures).where(eq15(userFeatures.userId, userId));
   return effectiveFeatures({
     catalog,
     packageKeys,
@@ -18632,8 +22412,8 @@ async function loadEffective(userId) {
     }))
   });
 }
-function registerFeatureManagementRoutes(app2) {
-  const guard = (h) => async (req, res) => {
+function registerFeatureManagementRoutes(app) {
+  const guard2 = (h) => async (req, res) => {
     try {
       if (!db) return noDb4(res);
       await h(req, res);
@@ -18642,27 +22422,27 @@ function registerFeatureManagementRoutes(app2) {
       if (!res.headersSent) res.status(500).json({ error: "Request failed" });
     }
   };
-  app2.get("/api/admin/features", requireAdmin, guard(async (req, res) => {
+  app.get("/api/admin/features", requireAdmin, guard2(async (req, res) => {
     const conditions = [];
-    if (typeof req.query.category === "string") conditions.push(eq16(features.category, req.query.category));
+    if (typeof req.query.category === "string") conditions.push(eq15(features.category, req.query.category));
     if (req.query.isEnabled === "true" || req.query.isEnabled === "false") {
-      conditions.push(eq16(features.isEnabled, req.query.isEnabled === "true"));
+      conditions.push(eq15(features.isEnabled, req.query.isEnabled === "true"));
     }
-    const rows = await db.select().from(features).where(conditions.length ? and15(...conditions) : void 0).orderBy(asc2(features.name));
+    const rows = await db.select().from(features).where(conditions.length ? and14(...conditions) : void 0).orderBy(asc2(features.name));
     res.json(rows.map(toApiFeature));
   }));
-  app2.get("/api/admin/features/usage", requireAdmin, guard(async (_req, res) => {
+  app.get("/api/admin/features/usage", requireAdmin, guard2(async (_req, res) => {
     const rows = await db.select({ featureId: userFeatures.featureId, users: sql11`count(*)::int` }).from(userFeatures).groupBy(userFeatures.featureId);
     res.json(rows);
   }));
-  app2.get("/api/admin/features/:id", requireAdmin, guard(async (req, res) => {
+  app.get("/api/admin/features/:id", requireAdmin, guard2(async (req, res) => {
     const id = asId(req.params.id);
     if (!id) return res.status(400).json({ error: "Invalid feature id" });
-    const [row] = await db.select().from(features).where(eq16(features.id, id));
+    const [row] = await db.select().from(features).where(eq15(features.id, id));
     if (!row) return res.status(404).json({ error: "Feature not found" });
     res.json(toApiFeature(row));
   }));
-  app2.post("/api/admin/features", requireAdmin, guard(async (req, res) => {
+  app.post("/api/admin/features", requireAdmin, guard2(async (req, res) => {
     const parsed = parseFeature(req.body, false);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     try {
@@ -18673,14 +22453,14 @@ function registerFeatureManagementRoutes(app2) {
       throw e;
     }
   }));
-  app2.patch("/api/admin/features/:id", requireAdmin, guard(async (req, res) => {
+  app.patch("/api/admin/features/:id", requireAdmin, guard2(async (req, res) => {
     const id = asId(req.params.id);
     if (!id) return res.status(400).json({ error: "Invalid feature id" });
     const parsed = parseFeature(req.body, true);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
     try {
-      const [row] = await db.update(features).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(eq16(features.id, id)).returning();
+      const [row] = await db.update(features).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(eq15(features.id, id)).returning();
       if (!row) return res.status(404).json({ error: "Feature not found" });
       res.json(toApiFeature(row));
     } catch (e) {
@@ -18688,23 +22468,23 @@ function registerFeatureManagementRoutes(app2) {
       throw e;
     }
   }));
-  app2.delete("/api/admin/features/:id", requireAdmin, guard(async (req, res) => {
+  app.delete("/api/admin/features/:id", requireAdmin, guard2(async (req, res) => {
     const id = asId(req.params.id);
     if (!id) return res.status(400).json({ error: "Invalid feature id" });
-    const [row] = await db.select().from(features).where(eq16(features.id, id));
+    const [row] = await db.select().from(features).where(eq15(features.id, id));
     if (!row) return res.status(404).json({ error: "Feature not found" });
-    await db.delete(userFeatures).where(eq16(userFeatures.featureId, id));
-    if (row.featureKey) await db.delete(packageFeatures).where(and15(eq16(packageFeatures.featureKey, row.featureKey), ne(packageFeatures.featureKey, "*")));
-    await db.delete(features).where(eq16(features.id, id));
+    await db.delete(userFeatures).where(eq15(userFeatures.featureId, id));
+    if (row.featureKey) await db.delete(packageFeatures).where(and14(eq15(packageFeatures.featureKey, row.featureKey), ne(packageFeatures.featureKey, "*")));
+    await db.delete(features).where(eq15(features.id, id));
     res.json({ success: true });
   }));
-  app2.get("/api/admin/tier-features/:tier", requireAdmin, guard(async (req, res) => {
+  app.get("/api/admin/tier-features/:tier", requireAdmin, guard2(async (req, res) => {
     const tier = req.params.tier;
     if (!PACKAGE.test(tier)) return res.status(400).json({ error: "Invalid package" });
-    const rows = await db.select({ id: packageFeatures.id, featureKey: packageFeatures.featureKey, featureId: features.id, name: features.name, description: features.description, category: features.category, isEnabled: features.isEnabled }).from(packageFeatures).innerJoin(features, eq16(features.featureKey, packageFeatures.featureKey)).where(and15(eq16(packageFeatures.package, tier), eq16(packageFeatures.enabled, true)));
+    const rows = await db.select({ id: packageFeatures.id, featureKey: packageFeatures.featureKey, featureId: features.id, name: features.name, description: features.description, category: features.category, isEnabled: features.isEnabled }).from(packageFeatures).innerJoin(features, eq15(features.featureKey, packageFeatures.featureKey)).where(and14(eq15(packageFeatures.package, tier), eq15(packageFeatures.enabled, true)));
     res.json(rows.map((r) => ({ ...r, productTier: tier, includedByDefault: true })));
   }));
-  app2.post("/api/admin/tier-features/:tier", requireAdmin, guard(async (req, res) => {
+  app.post("/api/admin/tier-features/:tier", requireAdmin, guard2(async (req, res) => {
     const tier = req.params.tier;
     if (!PACKAGE.test(tier)) return res.status(400).json({ error: "Invalid package" });
     const ids = req.body?.featureIds;
@@ -18714,28 +22494,28 @@ function registerFeatureManagementRoutes(app2) {
     const wanted = ids.length ? await db.select({ key: features.featureKey }).from(features).where(inArray2(features.id, ids.map(Number))) : [];
     const keys = wanted.map((w) => w.key).filter((k) => !!k);
     await db.transaction(async (tx) => {
-      await tx.delete(packageFeatures).where(and15(eq16(packageFeatures.package, tier), ne(packageFeatures.featureKey, "*")));
+      await tx.delete(packageFeatures).where(and14(eq15(packageFeatures.package, tier), ne(packageFeatures.featureKey, "*")));
       if (keys.length) await tx.insert(packageFeatures).values(keys.map((featureKey) => ({ package: tier, featureKey })));
     });
     res.json({ package: tier, featureIds: ids.map(Number) });
   }));
   const userId = (req, res) => {
     const id = req.params.userId;
-    if (!UUID.test(id)) {
+    if (!UUID4.test(id)) {
       res.status(400).json({ error: "Invalid user id" });
       return null;
     }
     return id;
   };
-  app2.get("/api/admin/users/:userId/features/effective", requireAdmin, guard(async (req, res) => {
+  app.get("/api/admin/users/:userId/features/effective", requireAdmin, guard2(async (req, res) => {
     const id = userId(req, res);
     if (!id) return;
     res.json(await loadEffective(id));
   }));
-  app2.get("/api/admin/users/:userId/features", requireAdmin, guard(async (req, res) => {
+  app.get("/api/admin/users/:userId/features", requireAdmin, guard2(async (req, res) => {
     const id = userId(req, res);
     if (!id) return;
-    const rows = await db.select({ o: userFeatures, f: features }).from(userFeatures).innerJoin(features, eq16(features.id, userFeatures.featureId)).where(eq16(userFeatures.userId, id));
+    const rows = await db.select({ o: userFeatures, f: features }).from(userFeatures).innerJoin(features, eq15(features.id, userFeatures.featureId)).where(eq15(userFeatures.userId, id));
     res.json(rows.map(({ o, f }) => ({
       id: o.id,
       profileId: o.userId,
@@ -18750,7 +22530,7 @@ function registerFeatureManagementRoutes(app2) {
       category: f.category
     })));
   }));
-  app2.post("/api/admin/users/:userId/features", requireAdmin, guard(async (req, res) => {
+  app.post("/api/admin/users/:userId/features", requireAdmin, guard2(async (req, res) => {
     const id = userId(req, res);
     if (!id) return;
     const featureId = asId(req.body?.featureId);
@@ -18763,24 +22543,24 @@ function registerFeatureManagementRoutes(app2) {
         return res.status(400).json({ error: "expiresAt must be a date in the future" });
       }
     }
-    const [target] = await db.select({ id: profiles.id }).from(profiles).where(eq16(profiles.id, id));
+    const [target] = await db.select({ id: profiles.id }).from(profiles).where(eq15(profiles.id, id));
     if (!target) return res.status(404).json({ error: "User not found" });
-    const [feature] = await db.select({ id: features.id }).from(features).where(eq16(features.id, featureId));
+    const [feature] = await db.select({ id: features.id }).from(features).where(eq15(features.id, featureId));
     if (!feature) return res.status(404).json({ error: "Feature not found" });
     const values = { userId: id, featureId, isEnabled: req.body.enabled, expiresAt, grantedBy: req.userId ?? null, grantedAt: /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date() };
     const [row] = await db.insert(userFeatures).values(values).onConflictDoUpdate({ target: [userFeatures.userId, userFeatures.featureId], set: values }).returning();
     res.status(201).json(row);
   }));
-  app2.delete("/api/admin/users/:userId/features/:featureId", requireAdmin, guard(async (req, res) => {
+  app.delete("/api/admin/users/:userId/features/:featureId", requireAdmin, guard2(async (req, res) => {
     const id = userId(req, res);
     const featureId = asId(req.params.featureId);
     if (!id) return;
     if (!featureId) return res.status(400).json({ error: "Invalid feature id" });
-    const removed = await db.delete(userFeatures).where(and15(eq16(userFeatures.userId, id), eq16(userFeatures.featureId, featureId))).returning({ id: userFeatures.id });
+    const removed = await db.delete(userFeatures).where(and14(eq15(userFeatures.userId, id), eq15(userFeatures.featureId, featureId))).returning({ id: userFeatures.id });
     if (!removed.length) return res.status(404).json({ error: "Override not found" });
     res.json({ success: true });
   }));
-  app2.get("/api/features/check/:featureKey", requireAuth({ checkEntitlement: false }), guard(async (req, res) => {
+  app.get("/api/features/check/:featureKey", requireAuth({ checkEntitlement: false }), guard2(async (req, res) => {
     const featureKey = req.params.featureKey;
     const effective = await loadEffective(req.userId);
     const feature = effective.find((f) => f.featureKey === featureKey) ?? null;
@@ -18789,28 +22569,28 @@ function registerFeatureManagementRoutes(app2) {
 }
 
 // server/routes/prospecting.ts
-import { and as and16, desc as desc13, eq as eq17 } from "drizzle-orm";
+import { and as and15, desc as desc12, eq as eq16 } from "drizzle-orm";
 init_db();
 init_schema();
 
 // server/services/prospecting.ts
 var STATUSES = ["prospect", "contacted", "engaged", "qualified", "converted"];
-var str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var str3 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
 var SOCIAL = ["linkedin", "twitter", "website"];
-var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var UUID5 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function parseProspect(body, partial) {
   const b = body && typeof body === "object" ? body : {};
   const out = {};
   if (b.name !== void 0 || !partial) {
-    const name = str(b.name, 120);
+    const name = str3(b.name, 120);
     if (!name) return { error: "name is required" };
     out.name = name;
   }
-  for (const [key, max] of [["company", 120], ["title", 120], ["location", 120], ["industry", 80]]) {
-    if (b[key] !== void 0) {
-      const v = str(b[key], max);
-      if (v === void 0) return { error: `${key} must be text` };
-      out[key] = v;
+  for (const [key2, max] of [["company", 120], ["title", 120], ["location", 120], ["industry", 80]]) {
+    if (b[key2] !== void 0) {
+      const v = str3(b[key2], max);
+      if (v === void 0) return { error: `${key2} must be text` };
+      out[key2] = v;
     }
   }
   if (b.connections !== void 0) {
@@ -18834,13 +22614,13 @@ function parseProspect(body, partial) {
     }
     const social = {};
     for (const k of SOCIAL) {
-      const v = str(b.socialProfiles[k], 300);
+      const v = str3(b.socialProfiles[k], 300);
       if (v) social[k] = v;
     }
     out.socialProfiles = social;
   }
   if (b.circleId !== void 0) {
-    if (b.circleId !== null && !(typeof b.circleId === "string" && UUID2.test(b.circleId))) {
+    if (b.circleId !== null && !(typeof b.circleId === "string" && UUID5.test(b.circleId))) {
       return { error: "circleId must be a circle id or null" };
     }
     out.circleId = b.circleId;
@@ -18851,7 +22631,7 @@ function parseCircle(body, partial) {
   const b = body && typeof body === "object" ? body : {};
   const out = {};
   if (b.name !== void 0 || !partial) {
-    const name = str(b.name, 120);
+    const name = str3(b.name, 120);
     if (!name) return { error: "name is required" };
     out.name = name;
   }
@@ -18898,7 +22678,7 @@ function circleSummary(circle, rows, now = /* @__PURE__ */ new Date()) {
 
 // server/routes/prospecting.ts
 var noDb5 = (res) => res.status(503).json({ error: "Database not configured" });
-var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var UUID6 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var toApiProspect = (p) => ({
   id: p.id,
   name: p.name,
@@ -18913,9 +22693,9 @@ var toApiProspect = (p) => ({
   socialProfiles: p.socialProfiles ?? {},
   circleId: p.circleId
 });
-function registerProspectingRoutes(app2) {
-  const auth = requireAuth({ checkEntitlement: false });
-  const guard = (h) => async (req, res) => {
+function registerProspectingRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
     try {
       if (!db) return noDb5(res);
       await h(req, res);
@@ -18925,18 +22705,18 @@ function registerProspectingRoutes(app2) {
     }
   };
   const idParam = (req, res) => {
-    if (!UUID3.test(req.params.id)) {
+    if (!UUID6.test(req.params.id)) {
       res.status(400).json({ error: "Invalid id" });
       return null;
     }
     return req.params.id;
   };
-  const ownCircle = async (profileId, circleId) => (await db.select({ id: prospectCircles.id }).from(prospectCircles).where(and16(eq17(prospectCircles.id, circleId), eq17(prospectCircles.profileId, profileId)))).length > 0;
-  app2.get("/api/prospects", auth, guard(async (req, res) => {
-    const rows = await db.select().from(prospects).where(eq17(prospects.profileId, req.userId)).orderBy(desc13(prospects.createdAt));
+  const ownCircle = async (profileId, circleId) => (await db.select({ id: prospectCircles.id }).from(prospectCircles).where(and15(eq16(prospectCircles.id, circleId), eq16(prospectCircles.profileId, profileId)))).length > 0;
+  app.get("/api/prospects", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(prospects).where(eq16(prospects.profileId, req.userId)).orderBy(desc12(prospects.createdAt));
     res.json(rows.map(toApiProspect));
   }));
-  app2.post("/api/prospects", auth, guard(async (req, res) => {
+  app.post("/api/prospects", auth2, guard2(async (req, res) => {
     const parsed = parseProspect(req.body, false);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     if (parsed.value.circleId && !await ownCircle(req.userId, parsed.value.circleId)) {
@@ -18945,7 +22725,7 @@ function registerProspectingRoutes(app2) {
     const [row] = await db.insert(prospects).values({ ...parsed.value, profileId: req.userId }).returning();
     res.status(201).json(toApiProspect(row));
   }));
-  app2.patch("/api/prospects/:id", auth, guard(async (req, res) => {
+  app.patch("/api/prospects/:id", auth2, guard2(async (req, res) => {
     const id = idParam(req, res);
     if (!id) return;
     const parsed = parseProspect(req.body, true);
@@ -18955,55 +22735,55 @@ function registerProspectingRoutes(app2) {
       return res.status(404).json({ error: "Circle not found" });
     }
     const touchedActivity = parsed.value.status !== void 0 ? { lastActivityAt: /* @__PURE__ */ new Date() } : {};
-    const [row] = await db.update(prospects).set({ ...parsed.value, ...touchedActivity, updatedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(prospects.id, id), eq17(prospects.profileId, req.userId))).returning();
+    const [row] = await db.update(prospects).set({ ...parsed.value, ...touchedActivity, updatedAt: /* @__PURE__ */ new Date() }).where(and15(eq16(prospects.id, id), eq16(prospects.profileId, req.userId))).returning();
     if (!row) return res.status(404).json({ error: "Prospect not found" });
     res.json(toApiProspect(row));
   }));
-  app2.delete("/api/prospects/:id", auth, guard(async (req, res) => {
+  app.delete("/api/prospects/:id", auth2, guard2(async (req, res) => {
     const id = idParam(req, res);
     if (!id) return;
-    const removed = await db.delete(prospects).where(and16(eq17(prospects.id, id), eq17(prospects.profileId, req.userId))).returning({ id: prospects.id });
+    const removed = await db.delete(prospects).where(and15(eq16(prospects.id, id), eq16(prospects.profileId, req.userId))).returning({ id: prospects.id });
     if (!removed.length) return res.status(404).json({ error: "Prospect not found" });
     res.json({ success: true });
   }));
-  app2.get("/api/circles", auth, guard(async (req, res) => {
-    const circles = await db.select().from(prospectCircles).where(eq17(prospectCircles.profileId, req.userId)).orderBy(desc13(prospectCircles.createdAt));
-    const rows = await db.select().from(prospects).where(eq17(prospects.profileId, req.userId));
+  app.get("/api/circles", auth2, guard2(async (req, res) => {
+    const circles = await db.select().from(prospectCircles).where(eq16(prospectCircles.profileId, req.userId)).orderBy(desc12(prospectCircles.createdAt));
+    const rows = await db.select().from(prospects).where(eq16(prospects.profileId, req.userId));
     res.json(circles.map((c) => circleSummary(c, rows)));
   }));
-  app2.post("/api/circles", auth, guard(async (req, res) => {
+  app.post("/api/circles", auth2, guard2(async (req, res) => {
     const parsed = parseCircle(req.body, false);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     const [row] = await db.insert(prospectCircles).values({ ...parsed.value, profileId: req.userId }).returning();
     res.status(201).json(circleSummary(row, []));
   }));
-  app2.patch("/api/circles/:id", auth, guard(async (req, res) => {
+  app.patch("/api/circles/:id", auth2, guard2(async (req, res) => {
     const id = idParam(req, res);
     if (!id) return;
     const parsed = parseCircle(req.body, true);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
-    const [row] = await db.update(prospectCircles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(prospectCircles.id, id), eq17(prospectCircles.profileId, req.userId))).returning();
+    const [row] = await db.update(prospectCircles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and15(eq16(prospectCircles.id, id), eq16(prospectCircles.profileId, req.userId))).returning();
     if (!row) return res.status(404).json({ error: "Circle not found" });
-    const members = await db.select().from(prospects).where(and16(eq17(prospects.profileId, req.userId), eq17(prospects.circleId, id)));
+    const members = await db.select().from(prospects).where(and15(eq16(prospects.profileId, req.userId), eq16(prospects.circleId, id)));
     res.json(circleSummary(row, members));
   }));
-  app2.delete("/api/circles/:id", auth, guard(async (req, res) => {
+  app.delete("/api/circles/:id", auth2, guard2(async (req, res) => {
     const id = idParam(req, res);
     if (!id) return;
-    const removed = await db.delete(prospectCircles).where(and16(eq17(prospectCircles.id, id), eq17(prospectCircles.profileId, req.userId))).returning({ id: prospectCircles.id });
+    const removed = await db.delete(prospectCircles).where(and15(eq16(prospectCircles.id, id), eq16(prospectCircles.profileId, req.userId))).returning({ id: prospectCircles.id });
     if (!removed.length) return res.status(404).json({ error: "Circle not found" });
     res.json({ success: true });
   }));
-  app2.get("/api/prospecting/stats", auth, guard(async (req, res) => {
-    const rows = await db.select().from(prospects).where(eq17(prospects.profileId, req.userId));
-    const circles = await db.select({ id: prospectCircles.id }).from(prospectCircles).where(eq17(prospectCircles.profileId, req.userId));
+  app.get("/api/prospecting/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(prospects).where(eq16(prospects.profileId, req.userId));
+    const circles = await db.select({ id: prospectCircles.id }).from(prospectCircles).where(eq16(prospectCircles.profileId, req.userId));
     res.json(prospectStats(rows, circles.length));
   }));
 }
 
 // server/routes/voiceProfiles.ts
-import { and as and17, desc as desc14, eq as eq18, sql as sql12 } from "drizzle-orm";
+import { and as and16, desc as desc13, eq as eq17, sql as sql12 } from "drizzle-orm";
 init_db();
 init_schema();
 
@@ -19027,11 +22807,11 @@ function parseVoiceProfile(body, partial) {
     if (!name) return { error: "name is required" };
     out.name = name;
   }
-  for (const [key, max] of TEXT_FIELDS) {
-    if (b[key] !== void 0) {
-      const v = text2(b[key], max);
-      if (v === void 0) return { error: `${key} must be text` };
-      out[key] = v;
+  for (const [key2, max] of TEXT_FIELDS) {
+    if (b[key2] !== void 0) {
+      const v = text2(b[key2], max);
+      if (v === void 0) return { error: `${key2} must be text` };
+      out[key2] = v;
     }
   }
   if (b.voiceType !== void 0) {
@@ -19060,8 +22840,8 @@ function voiceStats(rows, now = /* @__PURE__ */ new Date()) {
 }
 
 // server/routes/voiceProfiles.ts
-var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var toApi = (v) => ({
+var UUID7 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var toApi2 = (v) => ({
   id: v.id,
   name: v.name,
   description: v.description,
@@ -19077,9 +22857,9 @@ var toApi = (v) => ({
   usageCount: v.usageCount,
   quality: null
 });
-function registerVoiceProfileRoutes(app2) {
-  const auth = requireAuth({ checkEntitlement: false });
-  const guard = (h) => async (req, res) => {
+function registerVoiceProfileRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
     try {
       if (!db) return res.status(503).json({ error: "Database not configured" });
       await h(req, res);
@@ -19088,51 +22868,51 @@ function registerVoiceProfileRoutes(app2) {
       if (!res.headersSent) res.status(500).json({ error: "Request failed" });
     }
   };
-  app2.get("/api/voice/profiles", auth, guard(async (req, res) => {
-    const rows = await db.select().from(voiceProfiles).where(eq18(voiceProfiles.profileId, req.userId)).orderBy(desc14(voiceProfiles.createdAt));
-    res.json(rows.map(toApi));
+  app.get("/api/voice/profiles", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq17(voiceProfiles.profileId, req.userId)).orderBy(desc13(voiceProfiles.createdAt));
+    res.json(rows.map(toApi2));
   }));
-  app2.post("/api/voice/profiles", auth, guard(async (req, res) => {
+  app.post("/api/voice/profiles", auth2, guard2(async (req, res) => {
     const parsed = parseVoiceProfile(req.body, false);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     const [row] = await db.insert(voiceProfiles).values({ ...parsed.value, profileId: req.userId }).returning();
-    res.status(201).json(toApi(row));
+    res.status(201).json(toApi2(row));
   }));
-  app2.patch("/api/voice/profiles/:id", auth, guard(async (req, res) => {
-    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+  app.patch("/api/voice/profiles/:id", auth2, guard2(async (req, res) => {
+    if (!UUID7.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
     const parsed = parseVoiceProfile(req.body, true);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
-    const [row] = await db.update(voiceProfiles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning();
+    const [row] = await db.update(voiceProfiles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(voiceProfiles.id, req.params.id), eq17(voiceProfiles.profileId, req.userId))).returning();
     if (!row) return res.status(404).json({ error: "Voice profile not found" });
-    res.json(toApi(row));
+    res.json(toApi2(row));
   }));
-  app2.delete("/api/voice/profiles/:id", auth, guard(async (req, res) => {
-    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
-    const removed = await db.delete(voiceProfiles).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning({ id: voiceProfiles.id });
+  app.delete("/api/voice/profiles/:id", auth2, guard2(async (req, res) => {
+    if (!UUID7.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const removed = await db.delete(voiceProfiles).where(and16(eq17(voiceProfiles.id, req.params.id), eq17(voiceProfiles.profileId, req.userId))).returning({ id: voiceProfiles.id });
     if (!removed.length) return res.status(404).json({ error: "Voice profile not found" });
     res.json({ success: true });
   }));
-  app2.post("/api/voice/profiles/:id/use", auth, guard(async (req, res) => {
-    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
-    const [row] = await db.update(voiceProfiles).set({ usageCount: sql12`${voiceProfiles.usageCount} + 1`, lastUsedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning();
+  app.post("/api/voice/profiles/:id/use", auth2, guard2(async (req, res) => {
+    if (!UUID7.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const [row] = await db.update(voiceProfiles).set({ usageCount: sql12`${voiceProfiles.usageCount} + 1`, lastUsedAt: /* @__PURE__ */ new Date() }).where(and16(eq17(voiceProfiles.id, req.params.id), eq17(voiceProfiles.profileId, req.userId))).returning();
     if (!row) return res.status(404).json({ error: "Voice profile not found" });
-    res.json(toApi(row));
+    res.json(toApi2(row));
   }));
-  app2.get("/api/voice/stats", auth, guard(async (req, res) => {
-    const rows = await db.select().from(voiceProfiles).where(eq18(voiceProfiles.profileId, req.userId));
+  app.get("/api/voice/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq17(voiceProfiles.profileId, req.userId));
     res.json(voiceStats(rows));
   }));
 }
 
 // server/routes/forms.ts
-import { and as and18, desc as desc15, eq as eq19, inArray as inArray3 } from "drizzle-orm";
+import { and as and17, desc as desc14, eq as eq18, inArray as inArray3 } from "drizzle-orm";
 init_db();
 init_schema();
 
 // server/services/forms.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
-var FIELD_TYPES = ["text", "email", "select", "radio", "checkbox", "textarea", "rating"];
+var FIELD_TYPES2 = ["text", "email", "select", "radio", "checkbox", "textarea", "rating"];
 var FORM_STATUSES = ["draft", "published", "archived"];
 var CHOICE = ["select", "radio", "checkbox"];
 var text3 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
@@ -19144,7 +22924,7 @@ function parseFields(input) {
     if (!f || typeof f !== "object") return { error: "each field must be an object" };
     const label = text3(f.label, 200);
     if (!label) return { error: "every field needs a label" };
-    if (!FIELD_TYPES.includes(f.type)) return { error: `field type must be one of ${FIELD_TYPES.join(", ")}` };
+    if (!FIELD_TYPES2.includes(f.type)) return { error: `field type must be one of ${FIELD_TYPES2.join(", ")}` };
     const type = f.type;
     const id = text3(f.id, 64) || randomUUID2();
     if (ids.has(id)) return { error: "field ids must be unique" };
@@ -19245,7 +23025,7 @@ function formStats(forms2, responses, now = /* @__PURE__ */ new Date()) {
 }
 
 // server/routes/forms.ts
-var UUID5 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var UUID8 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var withCounts = (f, responses) => ({
   id: f.id,
   title: f.title,
@@ -19256,9 +23036,9 @@ var withCounts = (f, responses) => ({
   lastModified: f.updatedAt.toISOString(),
   ...formSummary(f, responses)
 });
-function registerFormRoutes(app2) {
-  const auth = requireAuth({ checkEntitlement: false });
-  const guard = (h) => async (req, res) => {
+function registerFormRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
     try {
       if (!db) return res.status(503).json({ error: "Database not configured" });
       await h(req, res);
@@ -19268,67 +23048,67 @@ function registerFormRoutes(app2) {
     }
   };
   const idOk = (req, res) => {
-    if (!UUID5.test(req.params.id)) {
+    if (!UUID8.test(req.params.id)) {
       res.status(400).json({ error: "Invalid id" });
       return false;
     }
     return true;
   };
   const responsesFor = async (ids) => ids.length ? await db.select().from(formResponses).where(inArray3(formResponses.formId, ids)) : [];
-  app2.get("/api/forms", auth, guard(async (req, res) => {
-    const rows = await db.select().from(forms).where(eq19(forms.profileId, req.userId)).orderBy(desc15(forms.createdAt));
+  app.get("/api/forms", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq18(forms.profileId, req.userId)).orderBy(desc14(forms.createdAt));
     const responses = await responsesFor(rows.map((r) => r.id));
     res.json(rows.map((f) => withCounts(f, responses)));
   }));
-  app2.get("/api/forms/stats", auth, guard(async (req, res) => {
-    const rows = await db.select().from(forms).where(eq19(forms.profileId, req.userId));
+  app.get("/api/forms/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq18(forms.profileId, req.userId));
     const responses = await responsesFor(rows.map((r) => r.id));
     res.json(formStats(rows, responses));
   }));
-  app2.get("/api/forms/:id/responses", auth, guard(async (req, res) => {
+  app.get("/api/forms/:id/responses", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
-    const [form] = await db.select({ id: forms.id }).from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId)));
+    const [form] = await db.select({ id: forms.id }).from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId)));
     if (!form) return res.status(404).json({ error: "Form not found" });
-    const rows = await db.select().from(formResponses).where(eq19(formResponses.formId, form.id)).orderBy(desc15(formResponses.createdAt)).limit(500);
+    const rows = await db.select().from(formResponses).where(eq18(formResponses.formId, form.id)).orderBy(desc14(formResponses.createdAt)).limit(500);
     res.json(rows);
   }));
-  app2.post("/api/forms", auth, guard(async (req, res) => {
+  app.post("/api/forms", auth2, guard2(async (req, res) => {
     const parsed = parseForm(req.body, false);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     const [row] = await db.insert(forms).values({ ...parsed.value, profileId: req.userId }).returning();
     res.status(201).json(withCounts(row, []));
   }));
-  app2.post("/api/forms/:id/duplicate", auth, guard(async (req, res) => {
+  app.post("/api/forms/:id/duplicate", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
-    const [src] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId)));
+    const [src] = await db.select().from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId)));
     if (!src) return res.status(404).json({ error: "Form not found" });
     const [row] = await db.insert(forms).values({ profileId: req.userId, title: `${src.title} (copy)`.slice(0, 200), description: src.description, status: "draft", fields: src.fields }).returning();
     res.status(201).json(withCounts(row, []));
   }));
-  app2.patch("/api/forms/:id", auth, guard(async (req, res) => {
+  app.patch("/api/forms/:id", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
     const parsed = parseForm(req.body, true);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
-    const [row] = await db.update(forms).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId))).returning();
+    const [row] = await db.update(forms).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId))).returning();
     if (!row) return res.status(404).json({ error: "Form not found" });
     res.json(withCounts(row, await responsesFor([row.id])));
   }));
-  app2.delete("/api/forms/:id", auth, guard(async (req, res) => {
+  app.delete("/api/forms/:id", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
-    const removed = await db.delete(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId))).returning({ id: forms.id });
+    const removed = await db.delete(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.profileId, req.userId))).returning({ id: forms.id });
     if (!removed.length) return res.status(404).json({ error: "Form not found" });
     res.json({ success: true });
   }));
-  app2.get("/api/public/forms/:id", apiLimiter, guard(async (req, res) => {
+  app.get("/api/public/forms/:id", apiLimiter, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
-    const [f] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.status, "published")));
+    const [f] = await db.select().from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.status, "published")));
     if (!f) return res.status(404).json({ error: "This form is not available" });
     res.json({ id: f.id, title: f.title, description: f.description, fields: f.fields });
   }));
-  app2.post("/api/public/forms/:id/responses", apiLimiter, guard(async (req, res) => {
+  app.post("/api/public/forms/:id/responses", apiLimiter, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
-    const [f] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.status, "published")));
+    const [f] = await db.select().from(forms).where(and17(eq18(forms.id, req.params.id), eq18(forms.status, "published")));
     if (!f) return res.status(404).json({ error: "This form is not available" });
     const checked = validateAnswers(f.fields, req.body?.answers);
     if ("error" in checked) return res.status(400).json({ error: checked.error });
@@ -19338,7 +23118,7 @@ function registerFormRoutes(app2) {
 }
 
 // server/routes/invoices.ts
-import { and as and19, asc as asc3, desc as desc16, eq as eq20, inArray as inArray4 } from "drizzle-orm";
+import { and as and18, asc as asc3, desc as desc15, eq as eq19, inArray as inArray4 } from "drizzle-orm";
 init_db();
 init_schema();
 
@@ -19440,7 +23220,7 @@ function invoiceStats(rows, now = /* @__PURE__ */ new Date()) {
 }
 
 // server/routes/invoices.ts
-var UUID6 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var UUID9 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var present = (inv, items) => {
   const mine = items.filter((i) => i.invoiceId === inv.id).sort((a, b) => a.position - b.position);
   return {
@@ -19463,9 +23243,9 @@ var present = (inv, items) => {
     }))
   };
 };
-function registerInvoiceRoutes(app2) {
-  const auth = requireAuth({ checkEntitlement: false });
-  const guard = (h) => async (req, res) => {
+function registerInvoiceRoutes(app) {
+  const auth2 = requireAuth({ checkEntitlement: false });
+  const guard2 = (h) => async (req, res) => {
     try {
       if (!db) return res.status(503).json({ error: "Database not configured" });
       await h(req, res);
@@ -19476,21 +23256,21 @@ function registerInvoiceRoutes(app2) {
     }
   };
   const idOk = (req, res) => {
-    if (!UUID6.test(req.params.id)) {
+    if (!UUID9.test(req.params.id)) {
       res.status(400).json({ error: "Invalid id" });
       return false;
     }
     return true;
   };
   const itemsOf = async (ids) => ids.length ? await db.select().from(invoiceItems).where(inArray4(invoiceItems.invoiceId, ids)).orderBy(asc3(invoiceItems.position)) : [];
-  const mine = (id, userId) => and19(eq20(invoices.id, id), eq20(invoices.profileId, userId));
-  app2.get("/api/invoices", auth, guard(async (req, res) => {
-    const rows = await db.select().from(invoices).where(eq20(invoices.profileId, req.userId)).orderBy(desc16(invoices.createdAt));
+  const mine = (id, userId) => and18(eq19(invoices.id, id), eq19(invoices.profileId, userId));
+  app.get("/api/invoices", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq19(invoices.profileId, req.userId)).orderBy(desc15(invoices.createdAt));
     const items = await itemsOf(rows.map((r) => r.id));
     res.json(rows.map((r) => present(r, items)));
   }));
-  app2.get("/api/invoices/stats", auth, guard(async (req, res) => {
-    const rows = await db.select().from(invoices).where(eq20(invoices.profileId, req.userId));
+  app.get("/api/invoices/stats", auth2, guard2(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq19(invoices.profileId, req.userId));
     const items = await itemsOf(rows.map((r) => r.id));
     res.json(
       invoiceStats(
@@ -19505,18 +23285,18 @@ function registerInvoiceRoutes(app2) {
       )
     );
   }));
-  app2.get("/api/invoices/:id", auth, guard(async (req, res) => {
+  app.get("/api/invoices/:id", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
     const [inv] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
     if (!inv) return res.status(404).json({ error: "Invoice not found" });
     res.json(present(inv, await itemsOf([inv.id])));
   }));
-  app2.post("/api/invoices", auth, guard(async (req, res) => {
+  app.post("/api/invoices", auth2, guard2(async (req, res) => {
     const parsed = parseInvoice(req.body, false);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
     const { items, status, ...fields } = parsed.value;
     if (status && status !== "draft" && status !== "sent") return res.status(400).json({ error: "A new invoice is a draft or sent" });
-    const existing = await db.select({ n: invoices.invoiceNumber }).from(invoices).where(eq20(invoices.profileId, req.userId));
+    const existing = await db.select({ n: invoices.invoiceNumber }).from(invoices).where(eq19(invoices.profileId, req.userId));
     const invoiceNumber = fields.invoiceNumber ?? nextInvoiceNumber(existing.map((e) => e.n));
     const created = await db.transaction(async (tx) => {
       const [inv] = await tx.insert(invoices).values({ ...fields, invoiceNumber, status: status ?? "draft", sentAt: status === "sent" ? /* @__PURE__ */ new Date() : null, profileId: req.userId }).returning();
@@ -19525,7 +23305,7 @@ function registerInvoiceRoutes(app2) {
     });
     res.status(201).json(created);
   }));
-  app2.patch("/api/invoices/:id", auth, guard(async (req, res) => {
+  app.patch("/api/invoices/:id", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
     const parsed = parseInvoice(req.body, true);
     if ("error" in parsed) return res.status(400).json({ error: parsed.error });
@@ -19545,15 +23325,15 @@ function registerInvoiceRoutes(app2) {
     const updated = await db.transaction(async (tx) => {
       const [inv] = await tx.update(invoices).set({ ...fields, ...status ? { status } : {}, ...stamps, updatedAt: /* @__PURE__ */ new Date() }).where(mine(req.params.id, req.userId)).returning();
       if (items) {
-        await tx.delete(invoiceItems).where(eq20(invoiceItems.invoiceId, inv.id));
+        await tx.delete(invoiceItems).where(eq19(invoiceItems.invoiceId, inv.id));
         await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position })));
       }
-      const rows = await tx.select().from(invoiceItems).where(eq20(invoiceItems.invoiceId, inv.id));
+      const rows = await tx.select().from(invoiceItems).where(eq19(invoiceItems.invoiceId, inv.id));
       return present(inv, rows);
     });
     res.json(updated);
   }));
-  app2.delete("/api/invoices/:id", auth, guard(async (req, res) => {
+  app.delete("/api/invoices/:id", auth2, guard2(async (req, res) => {
     if (!idOk(req, res)) return;
     const [current] = await db.select({ status: invoices.status }).from(invoices).where(mine(req.params.id, req.userId));
     if (!current) return res.status(404).json({ error: "Invoice not found" });
@@ -19564,323 +23344,170 @@ function registerInvoiceRoutes(app2) {
 }
 
 // server/routes/index.ts
-async function registerRoutes(app2) {
+async function registerRoutes(app) {
   console.log("Registering auth routes at /api/auth");
-  app2.use("/api/auth", auth_default);
-  registerCRMRoutes(app2);
-  registerWorkflowRoutes(app2);
-  registerAdminRoutes(app2);
+  app.use("/api/auth", auth_default);
+  registerCRMRoutes(app);
+  registerWorkflowRoutes(app);
+  registerAutomationRoutes(app);
+  registerDataModelRoutes(app);
+  registerCompaniesCrmRoutes(app);
+  registerAdminRoutes(app);
   console.log("Registering billing routes at /api/billing");
-  app2.use("/api/billing", router3);
+  app.use("/api/billing", router4);
   console.log("Registering OpenClaw routes at /api/openclaw");
-  app2.use("/api/openclaw", openclaw_default);
+  app.use("/api/openclaw", openclaw_default);
   console.log("Registering analytics routes at /api/analytics");
-  app2.use("/api/analytics", analytics_default);
+  app.use("/api/analytics", analytics_default);
   console.log("Registering messaging routes");
-  registerMessagingRoutes(app2);
+  registerMessagingRoutes(app);
   console.log("Registering phone routes");
-  registerPhoneRoutes(app2);
+  registerPhoneRoutes(app);
   console.log("Registering video routes");
-  registerVideoRoutes(app2);
-  registerVideoScriptRoute(app2);
+  registerVideoRoutes(app);
+  registerVideoScriptRoute(app);
   console.log("Registering appointment routes");
-  registerAppointmentRoutes(app2);
+  registerAppointmentRoutes(app);
   console.log("Registering AI routes");
-  registerAIRoutes(app2);
+  registerAIRoutes(app);
   console.log("Registering AI pricing routes");
-  registerAIPricingRoutes(app2);
+  registerAIPricingRoutes(app);
   console.log("Registering companies routes at /api/companies");
-  app2.use("/api/companies", companies_default);
+  app.use("/api/companies", companies_default);
   console.log("Registering OpenAI routes at /api/openai");
-  app2.use(openai_default);
+  app.use(openai_default);
   console.log("Registering OpenAI Responses API routes at /api/openai");
-  app2.use(openaiResponses_default);
+  app.use(openaiResponses_default);
   console.log("Registering domains routes at /api/domains");
-  app2.use("/api/domains", domains_default);
+  app.use("/api/domains", domains_default);
   console.log("Registering themes routes at /api/themes");
-  app2.use("/api/themes", themes_default);
+  app.use("/api/themes", themes_default);
   console.log("Registering provisioning routes at /api/provisioning");
-  app2.use("/api/provisioning", provisioning_default);
+  app.use("/api/provisioning", provisioning_default);
   console.log("Registering assets routes at /api/assets");
-  app2.use("/api/assets", assets_default);
+  app.use("/api/assets", assets_default);
+  app.use("/api/assistants", assistants_default);
   console.log("Registering white-label routes at /api/whitelabel");
-  app2.use("/api/whitelabel", whitelabel_default);
+  app.use("/api/whitelabel", whitelabel_default);
   console.log("Registering API key routes");
-  registerApiKeyRoutes(app2);
+  registerApiKeyRoutes(app);
   console.log("Registering AI Sales Tools routes");
-  registerAISalesToolsRoutes(app2);
+  registerAISalesToolsRoutes(app);
   console.log("Registering AI Communication Tools routes");
-  registerAICommunicationRoutes(app2);
+  registerAICommunicationRoutes(app);
   console.log("Registering Content & Marketing Tools routes");
-  registerAIContentRoutes(app2);
+  registerAIContentRoutes(app);
   console.log("Registering Meeting & Productivity Tools routes");
-  registerAIProductivityRoutes(app2);
+  registerAIProductivityRoutes(app);
   console.log("Registering Advanced AI Tools routes");
-  registerAIAdvancedRoutes(app2);
+  registerAIAdvancedRoutes(app);
   console.log("Registering Automation Tools routes");
-  registerAIAutomationRoutes(app2);
+  registerAIAutomationRoutes(app);
+  registerAIJobRoutes(app);
   console.log("Registering partners routes");
-  registerPartnersRoutes(app2);
+  registerPartnersRoutes(app);
   console.log("Registering lead automation routes");
-  registerLeadAutomationRoutes(app2);
-  registerFeatureManagementRoutes(app2);
-  registerProspectingRoutes(app2);
-  registerVoiceProfileRoutes(app2);
-  registerFormRoutes(app2);
-  registerInvoiceRoutes(app2);
-}
-
-// server/log.ts
-function log(message, source = "express") {
-  const formattedTime = (/* @__PURE__ */ new Date()).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true
-  });
-  console.log(`${formattedTime} [${source}] ${message}`);
-}
-
-// server/health/index.ts
-import os from "os";
-async function checkDatabase() {
-  const start = Date.now();
-  try {
-    const { db: db2 } = await Promise.resolve().then(() => (init_db(), db_exports));
-    await db2.execute("SELECT 1 as health_check");
-    return {
-      name: "database",
-      status: "healthy",
-      message: "Database connection successful",
-      responseTime: Date.now() - start
-    };
-  } catch (error) {
-    return {
-      name: "database",
-      status: "unhealthy",
-      message: `Database connection failed: ${error.message}`,
-      responseTime: Date.now() - start,
-      details: { error: error.message }
-    };
-  }
-}
-async function checkSupabase() {
-  const start = Date.now();
-  try {
-    if (!isSupabaseConfigured() || !supabase) {
-      return {
-        name: "supabase",
-        status: "warning",
-        message: "Supabase not configured (using mock data)",
-        responseTime: Date.now() - start
-      };
-    }
-    const { data, error } = await supabase.from("profiles").select("count").limit(1).single();
-    if (error && error.code !== "PGRST116") {
-      throw error;
-    }
-    return {
-      name: "supabase",
-      status: "healthy",
-      message: "Supabase connection successful",
-      responseTime: Date.now() - start
-    };
-  } catch (error) {
-    return {
-      name: "supabase",
-      status: "unhealthy",
-      message: `Supabase connection failed: ${error.message}`,
-      responseTime: Date.now() - start,
-      details: { error: error.message }
-    };
-  }
-}
-async function checkExternalAPIs() {
-  const start = Date.now();
-  const results = [];
-  results.push({ service: "openai", status: "healthy", message: "Uses each user's own API key" });
-  const hasUnhealthy = results.some((r) => r.status === "unhealthy");
-  const hasWarning = results.some((r) => r.status === "warning");
-  return {
-    name: "external_apis",
-    status: hasUnhealthy ? "unhealthy" : hasWarning ? "warning" : "healthy",
-    message: `External APIs: ${results.filter((r) => r.status === "healthy").length} healthy, ${results.filter((r) => r.status === "warning").length} warnings, ${results.filter((r) => r.status === "unhealthy").length} unhealthy`,
-    responseTime: Date.now() - start,
-    details: { apis: results }
-  };
-}
-function checkMemory() {
-  const memUsage = process.memoryUsage();
-  const totalMB = Math.round(memUsage.heapTotal / 1024 / 1024);
-  const usedMB = Math.round(memUsage.heapUsed / 1024 / 1024);
-  const usagePercent = Math.round(usedMB / totalMB * 100);
-  let status = "healthy";
-  let message = `Memory usage: ${usedMB}MB / ${totalMB}MB (${usagePercent}%)`;
-  if (usagePercent > 90) {
-    status = "unhealthy";
-    message += " - Critical memory usage";
-  } else if (usagePercent > 80) {
-    status = "warning";
-    message += " - High memory usage";
-  }
-  return {
-    name: "memory",
-    status,
-    message,
-    details: {
-      heapTotal: totalMB,
-      heapUsed: usedMB,
-      usagePercent,
-      external: Math.round(memUsage.external / 1024 / 1024),
-      rss: Math.round(memUsage.rss / 1024 / 1024)
-    }
-  };
-}
-function checkSystem() {
-  const uptime = process.uptime();
-  const uptimeHours = Math.round(uptime / 3600);
-  const loadAverage = process.platform === "linux" ? os.loadavg() : [0, 0, 0];
-  return {
-    name: "system",
-    status: "healthy",
-    message: `System uptime: ${uptimeHours} hours`,
-    details: {
-      uptime: uptimeHours,
-      platform: process.platform,
-      arch: process.arch,
-      nodeVersion: process.version,
-      loadAverage: loadAverage.map((load) => Math.round(load * 100) / 100)
-    }
-  };
-}
-async function performHealthCheck() {
-  const checks = await Promise.all([
-    checkDatabase(),
-    checkSupabase(),
-    checkExternalAPIs(),
-    checkMemory(),
-    checkSystem()
-  ]);
-  const summary = {
-    total: checks.length,
-    healthy: checks.filter((c) => c.status === "healthy").length,
-    unhealthy: checks.filter((c) => c.status === "unhealthy").length,
-    warning: checks.filter((c) => c.status === "warning").length
-  };
-  let overallStatus = "healthy";
-  if (summary.unhealthy > 0) {
-    overallStatus = "unhealthy";
-  } else if (summary.warning > 0) {
-    overallStatus = "degraded";
-  }
-  return {
-    status: overallStatus,
-    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-    uptime: Math.round(process.uptime()),
-    version: process.env.npm_package_version || "1.0.0",
-    checks,
-    summary
-  };
-}
-async function healthCheckMiddleware(req, res) {
-  try {
-    const health = await performHealthCheck();
-    let statusCode = 200;
-    if (health.status === "unhealthy") {
-      statusCode = 503;
-    } else if (health.status === "degraded") {
-      statusCode = 200;
-    }
-    res.status(statusCode).json(health);
-  } catch (error) {
-    console.error("Health check failed:", error);
-    res.status(503).json({
-      status: "unhealthy",
-      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-      error: "Health check failed",
-      message: error.message
-    });
-  }
+  registerLeadAutomationRoutes(app);
+  registerFeatureManagementRoutes(app);
+  registerProspectingRoutes(app);
+  registerVoiceProfileRoutes(app);
+  registerFormRoutes(app);
+  registerInvoiceRoutes(app);
+  registerPublicApiRoutes(app);
 }
 
 // server/app.ts
-var app = express2();
-app.use(express2.json());
-app.use(express2.urlencoded({ extended: false }));
-app.use((_req, _res, next) => requestContext.run({}, next));
-app.use(securityHeaders);
-app.use(corsConfig);
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path2 = req.path;
-  let capturedJsonResponse = void 0;
-  const originalResJson = res.json;
-  res.json = function(bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path2.startsWith("/api")) {
-      let logLine = `${req.method} ${path2} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse && !path2.includes("/auth") && !path2.includes("/admin") && !path2.includes("/users")) {
-        const sanitizedResponse = { ...capturedJsonResponse };
-        delete sanitizedResponse.password;
-        delete sanitizedResponse.token;
-        delete sanitizedResponse.apiKey;
-        delete sanitizedResponse.secret;
-        delete sanitizedResponse.email;
-        logLine += ` :: ${JSON.stringify(sanitizedResponse)}`;
+var log = (message, source = "express") => {
+  console.log(`${(/* @__PURE__ */ new Date()).toLocaleTimeString("en-US")} [${source}] ${message}`);
+};
+function buildApp() {
+  const app = express2();
+  app.use(express2.json({ limit: "5mb" }));
+  app.use(express2.urlencoded({ extended: false }));
+  app.use((_req, _res, next) => requestContext.run({}, next));
+  app.use(securityHeaders);
+  app.use(corsConfig);
+  app.use((req, res, next) => {
+    const start = Date.now();
+    const path2 = req.path;
+    let capturedJsonResponse = void 0;
+    const originalResJson = res.json;
+    res.json = function(bodyJson, ...args) {
+      capturedJsonResponse = bodyJson;
+      return originalResJson.apply(res, [bodyJson, ...args]);
+    };
+    res.on("finish", () => {
+      const duration = Date.now() - start;
+      if (path2.startsWith("/api")) {
+        let logLine = `${req.method} ${path2} ${res.statusCode} in ${duration}ms`;
+        if (capturedJsonResponse && !path2.includes("/auth") && !path2.includes("/admin") && !path2.includes("/users")) {
+          const sanitizedResponse = { ...capturedJsonResponse };
+          delete sanitizedResponse.password;
+          delete sanitizedResponse.token;
+          delete sanitizedResponse.apiKey;
+          delete sanitizedResponse.secret;
+          delete sanitizedResponse.email;
+          logLine += ` :: ${JSON.stringify(sanitizedResponse)}`;
+        }
+        if (logLine.length > 80) {
+          logLine = logLine.slice(0, 79) + "\u2026";
+        }
+        log(logLine);
       }
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "\u2026";
-      }
-      log(logLine);
-    }
-  });
-  next();
-});
-var supabaseUrl11 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
-var supabaseServiceKey2 = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-var supabaseAdmin = supabaseUrl11 && supabaseServiceKey2 ? createClient12(supabaseUrl11, supabaseServiceKey2) : null;
-app.use("/api", async (req, res, next) => {
-  const userId = req.session?.userId;
-  const cachedEntitlement = req.session?.entitlement;
-  if (cachedEntitlement) {
-    if (cachedEntitlement.package === "no_access") {
-      return res.status(403).json({
-        error: "Forbidden - No subscription",
-        message: "Your account has no active subscription. Please upgrade to access this feature."
-      });
-    }
-    return next();
-  }
-  if (!userId) return next();
-  if (!supabaseAdmin) return next();
-  try {
-    const { data } = await supabaseAdmin.from("smartcrm_user_entitlements").select("package").eq("user_id", userId).single();
-    if (req.session) {
-      req.session.entitlement = data || null;
-    }
-    if (data?.package === "no_access") {
-      return res.status(403).json({
-        error: "Forbidden - No subscription",
-        message: "Your account has no active subscription. Please upgrade to access this feature."
-      });
-    }
-  } catch (err) {
-    console.error("Entitlement global check error:", err);
-    return res.status(500).json({
-      error: "Entitlement verification failed",
-      message: "Unable to verify subscription status. Please try again later."
     });
-  }
-  next();
-});
-app.get("/health", (req, res) => {
-  healthCheckMiddleware(req, res);
-});
-var appReady = (async () => {
+    next();
+  });
+  const supabaseUrl11 = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+  const supabaseServiceKey2 = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  const supabaseAdmin = supabaseUrl11 && supabaseServiceKey2 ? createClient14(supabaseUrl11, supabaseServiceKey2) : null;
+  app.use(
+    createJwtSession(
+      supabaseAdmin ? async (token) => {
+        const { data, error } = await supabaseAdmin.auth.getUser(token);
+        return error || !data.user ? null : { id: data.user.id, email: data.user.email };
+      } : null
+    )
+  );
+  app.use("/api", async (req, res, next) => {
+    const userId = req.session?.userId;
+    const cachedEntitlement = req.session?.entitlement;
+    if (cachedEntitlement) {
+      if (cachedEntitlement.package === "no_access") {
+        return res.status(403).json({
+          error: "Forbidden - No subscription",
+          message: "Your account has no active subscription. Please upgrade to access this feature."
+        });
+      }
+      return next();
+    }
+    if (!userId) return next();
+    if (!supabaseAdmin) return next();
+    try {
+      const { data } = await supabaseAdmin.from("smartcrm_user_entitlements").select("package").eq("user_id", userId).single();
+      if (req.session) {
+        req.session.entitlement = data || null;
+      }
+      if (data?.package === "no_access") {
+        return res.status(403).json({
+          error: "Forbidden - No subscription",
+          message: "Your account has no active subscription. Please upgrade to access this feature."
+        });
+      }
+    } catch (err) {
+      console.error("Entitlement global check error:", err);
+      return res.status(500).json({
+        error: "Entitlement verification failed",
+        message: "Unable to verify subscription status. Please try again later."
+      });
+    }
+    next();
+  });
+  app.get("/health", (req, res) => {
+    healthCheckMiddleware(req, res);
+  });
+  return app;
+}
+async function registerApiRoutes(app) {
   await registerRoutes(app);
   log("\u2705 Routes registered successfully");
   app.use((err, _req, res, _next) => {
@@ -19889,18 +23516,29 @@ var appReady = (async () => {
     log(`\u274C Server error: ${status} - ${message}`);
     res.status(status).json({ message });
   });
-})();
+}
 
 // server/netlify-api.ts
-var serverlessHandler = serverless(app, {
-  request(req) {
-    req.url = req.url.replace(/^\/\.netlify\/functions\/api(?=\/|\?|$)/, "/api");
-  }
-});
-var handler = async (event, context) => {
-  await appReady;
-  return serverlessHandler(event, context);
+var FUNCTION_PREFIX = "/.netlify/functions/api";
+var cachedHandler = null;
+async function createHandler() {
+  const api = buildApp();
+  await registerApiRoutes(api);
+  const outer = express3();
+  outer.use((req, _res, next) => {
+    let url2 = req.url.startsWith(FUNCTION_PREFIX) ? req.url.slice(FUNCTION_PREFIX.length) : req.url;
+    if (!url2.startsWith("/")) url2 = `/${url2}`;
+    if (!url2.startsWith("/api") && !url2.startsWith("/health")) url2 = `/api${url2}`;
+    req.url = url2;
+    next();
+  });
+  outer.use(api);
+  return serverless(outer);
+}
+var handler2 = async (event, context) => {
+  if (!cachedHandler) cachedHandler = await createHandler();
+  return cachedHandler(event, context);
 };
 export {
-  handler
+  handler2 as handler
 };

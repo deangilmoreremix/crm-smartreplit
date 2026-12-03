@@ -1,21 +1,25 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import ModuleFederationContacts from '../components/ModuleFederationContacts';
 import GTMIntegration from '../components/GTMIntegration';
+import ContactsManager from '../components/ContactsManager';
 import ContactsBoard from '../components/twenty/ContactsBoard';
 
 const ContactsWorking: React.FC = () => {
   const { isDark } = useTheme();
-  const [activeTab, setActiveTab] = useState('contacts');
+  const [activeTab, setActiveTab] = useState('manage');
 
   const tabs = [
     { id: 'contacts', label: 'Contacts', icon: '👥' },
+    { id: 'manage', label: 'Manage', icon: '🗂️' },
     { id: 'board', label: 'Board', icon: '🗂️' },
     { id: 'analytics', label: 'AI Analytics', icon: '📊' },
   ];
 
+  // top-16 keeps the tab bar below the fixed navbar (it was hidden underneath it).
   return (
-    <div className="fixed inset-0 w-full overflow-hidden z-40">
+    <div className="fixed inset-x-0 bottom-0 top-16 w-full overflow-hidden z-40">
       {/* Tab Navigation */}
       <div
         className={`border-b ${isDark ? 'border-gray-700 bg-gray-900' : 'border-gray-200 bg-white'} px-6 py-3`}
@@ -38,6 +42,15 @@ const ContactsWorking: React.FC = () => {
               <span>{tab.label}</span>
             </button>
           ))}
+          <Link
+            to="/contacts/duplicates"
+            className={`ml-auto flex items-center space-x-2 py-2 px-1 text-sm font-medium ${
+              isDark ? 'text-gray-400 hover:text-gray-300' : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            <span>🧬</span>
+            <span>Duplicates</span>
+          </Link>
         </nav>
       </div>
 
@@ -46,6 +59,12 @@ const ContactsWorking: React.FC = () => {
         {activeTab === 'contacts' && (
           <div className="h-full w-full">
             <ModuleFederationContacts showHeader={false} />
+          </div>
+        )}
+
+        {activeTab === 'manage' && (
+          <div className="h-full w-full overflow-hidden">
+            <ContactsManager />
           </div>
         )}
 

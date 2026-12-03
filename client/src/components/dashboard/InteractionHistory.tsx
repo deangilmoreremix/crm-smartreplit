@@ -3,52 +3,130 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useContactStore } from '../../store/contactStore';
 import { useDealStore } from '../../store/dealStore';
 import { useNavigate } from 'react-router-dom';
-import { MoreHorizontal, ArrowRight } from 'lucide-react';
+import { useCommunicationStore } from '../../store/communicationStore';
+import { useDemoDataSafe } from '../../contexts/DemoDataContext';
+import SampleBadge from '../SampleBadge';
+import { ArrowRight } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { getInitials } from '../../utils/avatars';
+
+const CARD_COLORS = [
+  { bg: 'bg-blue-500', text: 'text-white' },
+  { bg: 'bg-teal-500', text: 'text-white' },
+  { bg: 'bg-black', text: 'text-white' },
+  { bg: 'bg-yellow-400', text: 'text-black' },
+  { bg: 'bg-gray-300', text: 'text-black' },
+];
+
+interface Interaction {
+  id: string | number;
+  type: string;
+  value: string;
+  date: string;
+  status: string;
+  bgColor: string;
+  textColor: string;
+  participantIds: string[];
+  /** Set for real interactions; clicking opens this contact. Sample cards have none. */
+  contactId?: string;
+}
 
 const InteractionHistory: React.FC = () => {
   const { isDark } = useTheme();
   const { contacts } = useContactStore();
   const { deals } = useDealStore();
   const navigate = useNavigate();
+  const { showDemoData } = useDemoDataSafe();
+  const logs = useCommunicationStore((s) => s.communicationLogs);
 
-  // Real deals, most recently updated first
-  const stageStyle = (stage: string) => {
-    switch (stage) {
-      case 'closed-won':
-        return { bgColor: 'bg-teal-500', textColor: 'text-white' };
-      case 'negotiation':
-        return { bgColor: 'bg-blue-500', textColor: 'text-white' };
-      case 'proposal':
-        return { bgColor: 'bg-yellow-400', textColor: 'text-black' };
-      default:
-        return { bgColor: 'bg-gray-300', textColor: 'text-black' };
-    }
-  };
-
-  const interactions = Object.values(deals)
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+  const realInteractions = [...(logs ?? [])]
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, 6)
-    .map((deal) => ({
-      id: deal.id,
-      type: deal.title,
-      value: new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(deal.value),
-      date: new Date(deal.updatedAt).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      }),
-      ...stageStyle(String(deal.stage)),
-      participantIds: [deal.contactId],
+    .map((log, i) => ({
+      id: log.id,
+      type: log.subject || `${log.type.replace('_', ' ')} (${log.direction})`,
+      value: log.type.replace('_', ' '),
+      date: new Date(log.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      status: log.status,
+      bgColor: CARD_COLORS[i % CARD_COLORS.length].bg,
+      textColor: CARD_COLORS[i % CARD_COLORS.length].text,
+      participantIds: log.contactId ? [log.contactId] : [],
+      contactId: log.contactId,
     }));
 
-  const handleInteractionClick = (dealId: string) => {
-    navigate(`/deals/${dealId}`);
+  // Sample interactions (shown only while sample data is on and there are no real ones)
+  const sampleInteractions = [
+    {
+      id: 1,
+      type: 'Royal Package Opportunity',
+      value: '11,250$',
+      date: 'Oct 12',
+      status: 'active',
+      bgColor: 'bg-blue-500',
+      textColor: 'text-white',
+      participantIds: ['1', '2', '3'], // Contact IDs from the contact store
+    },
+    {
+      id: 2,
+      type: 'Third Deal Most Useful',
+      value: '21,300$',
+      date: 'Oct 9',
+      status: 'success',
+      bgColor: 'bg-teal-500',
+      textColor: 'text-white',
+      participantIds: ['2', '3', '1', '4'],
+    },
+    {
+      id: 3,
+      type: 'Absolute Success Deal',
+      value: '2,100$',
+      date: 'Oct 12',
+      status: 'pending',
+      bgColor: 'bg-black',
+      textColor: 'text-white',
+      participantIds: ['5', '2', '3'],
+    },
+    {
+      id: 4,
+      type: 'Royal Package Opportunity',
+      value: '4,160$',
+      date: 'Oct 11',
+      status: 'warning',
+      bgColor: 'bg-yellow-400',
+      textColor: 'text-black',
+      participantIds: ['1', '2'],
+    },
+    {
+      id: 5,
+      type: 'Adaptive Business Services',
+      value: '3,140$',
+      date: 'Oct 7',
+      status: 'success',
+      bgColor: 'bg-gray-300',
+      textColor: 'text-black',
+      participantIds: ['3', '5'],
+    },
+    {
+      id: 6,
+      type: 'Second deal Common Service',
+      value: '12,350$',
+      date: 'Oct 5',
+      status: 'active',
+      bgColor: 'bg-gray-300',
+      textColor: 'text-black',
+      participantIds: ['1', '2', '3'],
+    },
+  ];
+
+  const isSample = realInteractions.length === 0 && showDemoData;
+  const interactions: Interaction[] = realInteractions.length
+    ? realInteractions
+    : showDemoData
+      ? sampleInteractions
+      : [];
+
+  const handleInteractionClick = (interaction: Interaction) => {
+    if (interaction.contactId) navigate(`/contacts/${interaction.contactId}`);
   };
 
   return (
@@ -56,47 +134,31 @@ const InteractionHistory: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
           Interaction History
+          {isSample && <SampleBadge className="ml-2 align-middle" />}
         </h2>
-        <div className="flex items-center space-x-2">
-          <button
-            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-          >
-            <MoreHorizontal className="w-5 h-5" />
-          </button>
-          <button
-            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-          >
-            <ArrowRight className="w-5 h-5" />
-          </button>
-        </div>
       </div>
 
       {interactions.length === 0 && (
-        <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-          No deals yet. Deal activity will appear here.
+        <p
+          className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+          data-testid="interactions-empty"
+        >
+          No interactions yet. Logged calls, emails and meetings will appear here.
         </p>
       )}
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {interactions.map((interaction) => (
           <div
-            onClick={() => handleInteractionClick(interaction.id)}
+            onClick={interaction.contactId ? () => handleInteractionClick(interaction) : undefined}
             key={interaction.id}
             className={`
               ${interaction.bgColor} ${interaction.textColor} 
-              rounded-2xl p-5 hover:scale-105 transition-all duration-300 cursor-pointer
+              rounded-2xl p-5 transition-all duration-300 ${interaction.contactId ? 'cursor-pointer hover:scale-105' : ''}
               shadow-lg hover:shadow-xl
             `}
           >
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-medium opacity-90">{interaction.date}</span>
-              <button
-                className={`p-1.5 rounded-lg transition-colors ${
-                  interaction.textColor === 'text-white' ? 'hover:bg-white/20' : 'hover:bg-black/10'
-                }`}
-              >
-                <MoreHorizontal className="w-4 h-4" />
-              </button>
             </div>
 
             <div className="mb-6">

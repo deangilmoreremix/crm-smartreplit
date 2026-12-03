@@ -26,6 +26,7 @@
   } from '../../shared/schema.js';
  import { requireAuth } from './auth';
   import { memoryService } from '../memory';
+import { emitCrmEvent } from '../services/workflowTriggers';
 
   export function registerCRMRoutes(app: Express): void {
     // ==================== CONTACTS API ====================
@@ -50,9 +51,7 @@
     });
 
   // Get a single contact
-  app.get('/api/contacts/:id', requireAuth({ checkEntitlement: false }), async (req, res, next) => {
-    // Not a contact id (e.g. /api/contacts/duplicates): let the route registered below handle it.
-    if (!/^\d+$/.test(req.params.id)) return next('route');
+  app.get('/api/contacts/:id(\\d+)', requireAuth({ checkEntitlement: false }), async (req, res) => {
     try {
       const userId = (req as any).userId;
 
@@ -87,6 +86,7 @@
 
       const [newContact] = await db.insert(contacts).values(validatedData).returning();
 
+      emitCrmEvent('RECORD_CREATED', 'contacts', userId, newContact);
       res.status(201).json(newContact);
     } catch (error: any) {
       console.error('Error creating contact:', error);
@@ -125,6 +125,7 @@
         .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)))
         .returning();
 
+      emitCrmEvent('RECORD_UPDATED', 'contacts', userId, updatedContact);
       res.json(updatedContact);
     } catch (error: any) {
       console.error('Error updating contact:', error);
@@ -297,6 +298,15 @@
 
   // ==================== DEALS API ====================
 
+  // JSON carries timestamps as ISO strings; drizzle timestamp columns / insert schema need Dates.
+  const coerceDealDates = (body: Record<string, any> = {}) => {
+    const out = { ...body };
+    for (const key of ['expectedCloseDate', 'actualCloseDate']) {
+      if (typeof out[key] === 'string') out[key] = new Date(out[key]);
+    }
+    return out;
+  };
+
   // Get all deals for the authenticated user
   app.get('/api/deals', requireAuth({ checkEntitlement: false }), async (req, res) => {
     try {
@@ -346,12 +356,13 @@
 
       const { db } = await import('../db');
       const validatedData = insertDealSchema.parse({
-        ...req.body,
+        ...coerceDealDates(req.body),
         profileId: userId,
       });
 
       const [newDeal] = await db.insert(deals).values(validatedData).returning();
 
+      emitCrmEvent('RECORD_CREATED', 'deals', userId, newDeal);
       res.status(201).json(newDeal);
     } catch (error: any) {
       console.error('Error creating deal:', error);
@@ -383,13 +394,14 @@
       const [updatedDeal] = await db
         .update(deals)
         .set({
-          ...req.body,
+          ...coerceDealDates(req.body),
           profileId: userId,
           updatedAt: new Date(),
         })
         .where(and(eq(deals.id, dealId), eq(deals.profileId, userId)))
         .returning();
 
+      emitCrmEvent('RECORD_UPDATED', 'deals', userId, updatedDeal);
       res.json(updatedDeal);
     } catch (error: any) {
       console.error('Error updating deal:', error);
@@ -478,6 +490,7 @@
 
       const [newTask] = await db.insert(tasks).values(validatedData).returning();
 
+      emitCrmEvent('RECORD_CREATED', 'tasks', userId, newTask);
       res.status(201).json(newTask);
     } catch (error: any) {
       console.error('Error creating task:', error);
@@ -519,6 +532,7 @@
         .where(and(eq(tasks.id, taskId), eq(tasks.profileId, userId))) // Double-check ownership
         .returning();
 
+      emitCrmEvent('RECORD_UPDATED', 'tasks', userId, updatedTask);
       res.json(updatedTask);
     } catch (error: any) {
       console.error('Error updating task:', error);
@@ -1448,13 +1462,13 @@ Notes: ${contact.notes || ''}
 
 Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
 
-          const completion = await openai.chat.completions.create({
+          const completion = await respond(openai, {
             model: ADVANCED_MODEL,
-            messages: [{ role: 'user', content: prompt }],
-            response_format: { type: 'json_object' },
+            input: prompt,
+            json: true,
           });
 
-          scoreData = parseJSONText(completion.choices[0].message.content || '');
+          scoreData = completion.data;
           if (!scoreData) {
             memoryService.recordObservation(
               userId,

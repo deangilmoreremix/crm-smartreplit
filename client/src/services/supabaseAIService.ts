@@ -2,7 +2,7 @@ import { supabase, supabaseAnonKey } from '../lib/supabase';
 
 export interface AIModelConfig {
   id: string;
-  provider: 'anthropic' | 'gemini' | 'mistral' | 'openai' | 'other';
+  provider: 'openai';
   model_name: string;
   display_name: string;
   endpoint_url?: string;

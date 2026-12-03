@@ -1,18 +1,21 @@
+// OpenAI-only model catalog: GPT-6.2 Sol (default) and Astra (advanced).
+import type { ModelTier } from '@shared/aiModels';
+
 export interface AIModel {
   id: string;
   name: string;
-  provider: 'google-ai' | 'openai' | 'anthropic';
-  family: 'gemma' | 'gemini' | 'gpt' | 'claude';
+  provider: 'openai';
+  family: 'gpt';
+  tier: ModelTier;
   version: string;
-  contextWindow: number;
-  maxTokens: number;
-  pricing: {
+  contextWindow?: number;
+  maxTokens?: number;
+  pricing?: {
     input: number; // per 1M tokens
     output: number; // per 1M tokens
   };
   capabilities: string[];
   description: string;
-  apiEndpoint: string;
   isAvailable: boolean;
   recommended?: boolean;
 }
@@ -23,6 +26,7 @@ export const AI_MODELS: Record<string, AIModel> = {
     name: 'GPT-6.2 Sol',
     provider: 'openai',
     family: 'gpt',
+    tier: 'default',
     version: '6.2',
     contextWindow: 1050000,
     maxTokens: 128000,
@@ -32,7 +36,6 @@ export const AI_MODELS: Record<string, AIModel> = {
     },
     capabilities: ['text-generation', 'code-generation', 'reasoning', 'multimodal', 'function-calling', 'json-mode'],
     description: "OpenAI's go-to model for everyday CRM work.",
-    apiEndpoint: '/api/ai/generate',
     isAvailable: true,
     recommended: true,
   },
@@ -42,6 +45,7 @@ export const AI_MODELS: Record<string, AIModel> = {
     name: 'GPT-6.2 Astra',
     provider: 'openai',
     family: 'gpt',
+    tier: 'max',
     version: '6.2',
     contextWindow: 1050000,
     maxTokens: 128000,
@@ -51,7 +55,6 @@ export const AI_MODELS: Record<string, AIModel> = {
     },
     capabilities: ['text-generation', 'code-generation', 'reasoning', 'multimodal', 'function-calling', 'json-mode', 'complex-tasks'],
     description: 'More capable OpenAI model for difficult analysis and reasoning.',
-    apiEndpoint: '/api/ai/generate',
     isAvailable: true,
     recommended: true,
   },
@@ -60,15 +63,27 @@ export const AI_MODELS: Record<string, AIModel> = {
 // Model categories for easier filtering
 export const MODEL_CATEGORIES = {
   RECOMMENDED: 'recommended',
-  ALL: 'all',
+  FAST: 'fast',
+  REASONING: 'reasoning',
 } as const;
 
 // Get models by category
 export const getModelsByCategory = (category: string): AIModel[] => {
-  if (category === MODEL_CATEGORIES.RECOMMENDED) {
-    return Object.values(AI_MODELS).filter((model) => model.recommended);
+  switch (category) {
+    case MODEL_CATEGORIES.RECOMMENDED:
+      return Object.values(AI_MODELS).filter((model) => model.recommended);
+
+    case MODEL_CATEGORIES.FAST:
+      return Object.values(AI_MODELS).filter((model) => model.tier === 'fast');
+
+    case MODEL_CATEGORIES.REASONING:
+      return Object.values(AI_MODELS).filter(
+        (model) => model.tier === 'deep' || model.tier === 'max'
+      );
+
+    default:
+      return Object.values(AI_MODELS);
   }
-  return Object.values(AI_MODELS);
 };
 
 // Get model by ID
@@ -79,21 +94,6 @@ export const getModelById = (id: string): AIModel | undefined => {
 // Get models by capability
 export const getModelsByCapability = (capability: string): AIModel[] => {
   return Object.values(AI_MODELS).filter((model) => model.capabilities.includes(capability));
-};
-
-// Get cheapest model for a capability
-export const getCheapestModelForCapability = (capability: string): AIModel | undefined => {
-  const models = getModelsByCapability(capability);
-  return models.reduce((cheapest, current) =>
-    current.pricing.input < cheapest.pricing.input ? current : cheapest
-  );
-};
-
-// Get fastest model (smallest context window as proxy for speed)
-export const getFastestModels = (): AIModel[] => {
-  return Object.values(AI_MODELS)
-    .sort((a, b) => a.contextWindow - b.contextWindow)
-    .slice(0, 3);
 };
 
 // Model selection helpers for different use cases

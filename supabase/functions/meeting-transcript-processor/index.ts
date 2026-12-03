@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getUserOpenAIKey } from '../_shared/openai.ts';
 import { DEFAULT_MODEL } from '../_shared/userOpenAI.ts';
 
 const corsHeaders = {
@@ -42,22 +43,6 @@ async function getUserFromToken(token: string) {
   return user;
 }
 
-async function getOpenAIApiKey(supabase: ReturnType<typeof createClient>, userId: string): Promise<string> {
-  const { data, error } = await supabase
-    .from('user_api_keys')
-    .select('api_key')
-    .eq('user_id', userId)
-    .eq('provider', 'openai')
-    .eq('is_active', true)
-    .order('is_default', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throw new Error(`Could not read the OpenAI API key: ${error.message}`);
-  if (!data) throw new Error('OpenAI API key not configured');
-  return data.api_key;
-}
-
 async function processTranscriptWithOpenAI(
   transcript: string,
   apiKey: string
@@ -95,7 +80,7 @@ Provide a JSON response with the following structure:
   }
 
   const result = await response.json();
-  
+
   try {
     let outputText = '';
     if (result.output && result.output.length > 0) {
@@ -187,9 +172,10 @@ async function handleTranscriptProcessing(
   payload: TranscriptPayload,
   userId: string
 ) {
-  const openAIApiKey = await getOpenAIApiKey(supabase, userId);
-  
-  const processed = await processTranscriptWithOpenAI(payload.transcript, openAIApiKey);
+  const userKey = await getUserOpenAIKey(supabase, userId);
+  if (!userKey.apiKey) throw new Error('OpenAI API key not configured');
+
+  const processed = await processTranscriptWithOpenAI(payload.transcript, userKey.apiKey);
   
   const activity = await createContactActivity(supabase, payload, processed, userId);
   

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useOpenAIStream } from '../../services/openaiStreamService';
+import { SELECTABLE_MODELS, DEFAULT_MODEL } from '@shared/aiModels';
 import { Send, User, Bot, RefreshCw, Clock, Copy, Check, X, Zap, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -21,10 +22,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
   systemPrompt = 'You are an AI sales assistant helping with CRM tasks, sales strategies, and customer communication.',
   initialMessage = "Hello! I'm your AI sales assistant. How can I help you today?",
   placeholder = 'Type your message here...',
-  modelOptions = [
-    { value: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' },
-    { value: 'gpt-6.2-astra', label: 'GPT-6.2 Astra' },
-  ],
+  modelOptions = SELECTABLE_MODELS.map((m) => ({ value: m.id, label: m.label })),
 }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -37,7 +35,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
 
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
-  const [selectedModel, setSelectedModel] = useState<string>('gpt-6.2-sol');
+  const [selectedModel, setSelectedModel] = useState<string>(DEFAULT_MODEL);
   const [showSettings, setShowSettings] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [typingSpeed, setTypingSpeed] = useState<'normal' | 'faster' | 'instant'>('normal');

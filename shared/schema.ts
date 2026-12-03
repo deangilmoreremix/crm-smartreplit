@@ -273,6 +273,9 @@ export const notes = pgTable('smartcrm_notes', {
   updatedAt: timestamp('updated_at').defaultNow(),
   profileId: uuid('profile_id').references(() => profiles.id),
   contactId: integer('contact_id').references(() => contacts.id),
+  // Rich-text (tiptap) body; `content` stays populated with the plain text for legacy readers.
+  body_json: jsonb('body_json'),
+  body_text: text('body_text'),
 });
 
 export const communications = pgTable('smartcrm_communications', {
@@ -877,6 +880,7 @@ export const resellerCreditTransactions = pgTable('reseller_credit_transactions'
   endUserId: uuid('end_user_id').references(() => profiles.id),
   featureKey: text('feature_key'),
   description: text('description'),
+  metadata: json('metadata'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -899,10 +903,18 @@ export const insertTaskSchema = createInsertSchema(tasks).omit({
   completedAt: true,
 });
 
+export const updateTaskSchema = insertTaskSchema.partial().omit({
+  profileId: true, // Never allow updating profileId
+});
+
 export const insertAppointmentSchema = createInsertSchema(appointments).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+export const updateAppointmentSchema = insertAppointmentSchema.partial().omit({
+  profileId: true, // Never allow updating profileId
 });
 
 export const insertCommunicationSchema = createInsertSchema(communications).omit({

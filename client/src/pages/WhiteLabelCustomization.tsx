@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useWhitelabel } from '../contexts/WhitelabelContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../hooks/use-toast';
@@ -142,7 +143,10 @@ const WhiteLabelCustomization: React.FC = () => {
       const { supabase } = await import('../lib/supabase');
       const fileExt = file.name.split('.').pop();
       const fileName = `logo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
-      const filePath = `whitelabel/${fileName}`;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const uid = sessionData.session?.user.id;
+      if (!uid) throw new Error('Sign in to upload a logo');
+      const filePath = `${uid}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('whitelabel-assets')
@@ -437,6 +441,9 @@ const WhiteLabelCustomization: React.FC = () => {
                 </>
               )}
             </Button>
+            <RouterLink to="/white-label/domains" className="text-sm underline px-2">
+              Custom domains
+            </RouterLink>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={resetToDefault}>

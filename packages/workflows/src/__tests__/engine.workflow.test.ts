@@ -1,9 +1,25 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { WorkflowEngine } from '../engine/WorkflowEngine';
 import { registerAllTriggers } from '../triggers';
 import { registerAllActions } from '../actions';
 
+vi.mock('../supabase', () => {
+  const b: any = {};
+  for (const op of ['insert', 'update', 'select', 'eq']) b[op] = () => b;
+  b.single = () => Promise.resolve({ data: { id: 1 }, error: null });
+  b.then = (res: any) => Promise.resolve({ data: [{ id: 1 }], error: null }).then(res);
+  return { supabase: { from: () => b } };
+});
+
+vi.mock('@sendgrid/mail', () => ({
+  default: { setApiKey: vi.fn(), send: vi.fn().mockResolvedValue([{ headers: { 'x-message-id': 'm1' } }]) },
+}));
+
 describe('WorkflowEngine', () => {
+  beforeEach(() => {
+    process.env.SENDGRID_API_KEY = 'SG.test';
+  });
+
   let engine: WorkflowEngine;
 
   beforeEach(() => {
@@ -68,9 +84,8 @@ describe('WorkflowEngine', () => {
           body: 'Hello',
         }
       );
-      // Sending is not implemented yet; the engine must say so instead of reporting success.
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('not implemented');
+      expect(result.success).toBe(true);
+      expect(result.output).toBeDefined();
     });
 
     it('should handle missing required fields', async () => {
@@ -103,20 +118,21 @@ describe('WorkflowEngine', () => {
         runId: 'run-1',
         triggerType: 'MANUAL',
         timestamp: new Date(),
+        userId: 'user-1',
         variables: { contactId: 'c-123' },
       };
 
       const steps = [
         {
           id: 'step-1',
-          actionType: 'WAIT',
-          configuration: { duration: 1 },
+          actionType: 'CREATE_TASK',
+          configuration: { title: 'Follow up with contact' },
           order: 1,
         },
         {
           id: 'step-2',
-          actionType: 'BRANCH',
-          configuration: { condition: { field: 'status', operator: 'equals', value: 'active' } },
+          actionType: 'SEND_EMAIL',
+          configuration: { to: 'contact@example.com', subject: 'Hello', body: 'Hi there' },
           order: 2,
         },
       ];
@@ -172,8 +188,10 @@ describe('WorkflowEngine', () => {
       const steps = [
         {
           id: 'step-1',
-          actionType: 'WAIT',
-          configuration: { duration: 1 },
+          actionType: 'BRANCH',
+          configuration: {
+            condition: { field: 'status', operator: 'equals', value: 'active' },
+          },
           order: 1,
           condition: { field: 'status', operator: 'equals', value: 'active' },
         },
@@ -211,6 +229,17 @@ describe('WorkflowEngine', () => {
   });
 
   describe('error handling', () => {
+    it('fails the workflow when an action throws (no fake success)', async () => {
+      registerAllActions(engine);
+      delete process.env.SENDGRID_API_KEY;
+      const result = await engine.executeWorkflow(
+        [{ id: 's1', actionType: 'SEND_EMAIL', configuration: { to: 'a@b.com', subject: 's', body: 'b' }, order: 1 }],
+        { workflowId: 'wf-1', runId: 'run-1', triggerType: 'MANUAL', timestamp: new Date(), variables: {} }
+      );
+      expect(result.success).toBe(false);
+      expect(result.results['s1'].error).toContain('Email not configured');
+    });
+
     it('should handle unknown action type gracefully', async () => {
       const result = await engine.executeAction(
         'UNKNOWN_ACTION',

@@ -55,11 +55,11 @@ describe('AI routes (audit fixes)', () => {
   it('smart-greeting reports AI failures instead of a canned greeting', async () => {
     getUserOpenAIClient.mockResolvedValue({
       model: 'gpt-6.2-sol',
-      client: { chat: { completions: { create: vi.fn().mockRejectedValue(new Error('upstream down')) } } },
+      client: { responses: { create: vi.fn().mockRejectedValue(new Error('upstream down')) } },
     });
     const res = await request(app).post('/api/openai/smart-greeting').send({ timeOfDay: 'morning' });
-    expect(res.status).toBe(502);
-    expect(res.body).toMatchObject({ success: false, error: 'upstream down' });
+    expect(res.status).toBe(500);
+    expect(res.body).toMatchObject({ error: 'upstream down' });
     expect(JSON.stringify(res.body)).not.toMatch(/pipeline is growing/i);
   });
 

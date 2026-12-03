@@ -1,13 +1,16 @@
+import 'dotenv/config';
 import { createServer } from 'http';
-import { app, appReady } from './app';
+import { buildApp, registerApiRoutes } from './app';
 import { setupVite, serveStatic, log } from './vite';
 import { memoryService } from './memory';
+
+export const app = buildApp();
 
 (async () => {
   try {
     log('🚀 Starting server...');
 
-    await appReady;
+    await registerApiRoutes(app);
 
     const httpServer = createServer(app);
 
@@ -50,5 +53,4 @@ memoryService.recordSystemEvent('server_startup', 'SmartCRM server started', {
   timestamp: new Date().toISOString(),
 }).catch(() => {}); // Fire and forget, don't block startup
 
-// Export for testing
-export { app };
+// `app` is exported above for testing

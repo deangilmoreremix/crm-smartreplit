@@ -145,3 +145,36 @@ class OpenAIBatchAPIService {
 }
 
 export const batchAPIService = new OpenAIBatchAPIService();
+
+export type AiJobKind = 'bulk_lead_score' | 'image_generate_hq' | 'batch_respond';
+
+/**
+ * Runs a server-side AI job (POST /api/ai/jobs, processed by the ai-jobs-background Netlify
+ * function) and polls GET /api/ai/jobs/:id until it finishes. Throws on failure or timeout.
+ */
+export async function runAiJob<T = any>(
+  kind: AiJobKind,
+  input: Record<string, unknown>,
+  opts: { pollIntervalMs?: number; timeoutMs?: number; onUpdate?: (status: string) => void } = {}
+): Promise<T> {
+  const { pollIntervalMs = 2000, timeoutMs = 15 * 60 * 1000, onUpdate } = opts;
+  const createRes = await fetch('/api/ai/jobs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind, input }),
+  });
+  const created = await createRes.json().catch(() => ({}));
+  if (!createRes.ok) throw new Error(created.error || `Could not start job (${createRes.status})`);
+
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, pollIntervalMs));
+    const res = await fetch(`/api/ai/jobs/${created.id}`);
+    const job = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(job.error || `Job status failed (${res.status})`);
+    onUpdate?.(job.status);
+    if (job.status === 'done') return job.result as T;
+    if (job.status === 'failed') throw new Error(job.error || 'Job failed');
+  }
+  throw new Error('Job timed out');
+}

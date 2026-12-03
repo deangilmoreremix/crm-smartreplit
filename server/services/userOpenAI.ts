@@ -7,9 +7,7 @@
  * Images API (GPT Image 2.6) with url filled from the base64 result.
  */
 import OpenAI from 'openai';
-import { eq, and, desc } from 'drizzle-orm';
-import { db } from '../db';
-import { userApiKeys } from '../../shared/schema';
+import { getUserOpenAIKey } from './openaiUserKey';
 import { mapLegacyModel, IMAGE_MODEL } from './openaiModels';
 import { currentUserId } from './requestContext';
 import {
@@ -21,21 +19,16 @@ import {
 
 export const NO_KEY_MESSAGE = 'Add your OpenAI API key in Settings → API Keys to use AI features.';
 
-/** The user's active OpenAI key (default first), or null. */
+/**
+ * The user's OpenAI key and saved model override, or null. Reads the canonical `user_api_keys_openai` view,
+ * which covers both shapes of public.user_api_keys (see openaiUserKey.ts).
+ */
 export async function getUserApiKey(
   userId: string,
-  provider: 'openai' = 'openai'
+  _provider: 'openai' = 'openai'
 ): Promise<{ apiKey: string; model: string | null } | null> {
-  if (!db || !userId) return null;
-  const key = await db.query.userApiKeys.findFirst({
-    where: and(
-      eq(userApiKeys.userId, userId),
-      eq(userApiKeys.provider, provider),
-      eq(userApiKeys.isActive, true)
-    ),
-    orderBy: [desc(userApiKeys.isDefault)],
-  });
-  return key ? { apiKey: key.apiKey, model: key.model } : null;
+  if (!userId) return null;
+  return getUserOpenAIKey(userId);
 }
 
 const GPT_IMAGE_SIZES: Record<string, string> = {
@@ -85,12 +78,13 @@ function wrapClient(client: OpenAI): OpenAI {
 /** OpenAI client for a user (defaults to the signed-in user of the current request), or null if they have no key. */
 export async function getUserOpenAIClient(
   userId: string | undefined = currentUserId()
-): Promise<{ client: OpenAI; model: string } | null> {
+): Promise<{ client: OpenAI; model: string; savedModel: string | null } | null> {
   if (!userId) return null;
   const keyData = await getUserApiKey(userId);
   if (!keyData) return null;
   return {
     client: wrapClient(new OpenAI({ apiKey: keyData.apiKey })),
     model: mapLegacyModel(keyData.model),
+    savedModel: keyData.model,
   };
 }

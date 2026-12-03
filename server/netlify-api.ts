@@ -1,19 +1,42 @@
 /**
- * Netlify Function entry for the Express API.
- * netlify.toml rewrites /api/* to this function; requests keep their original /api/... path.
+ * Netlify Function entry: runs the Express API (everything under /api/*) as one
+ * serverless function. Same stack, no extra host. Auth is stateless: the Supabase
+ * access token in the Authorization header is verified per request (see
+ * server/middleware/jwtSession.ts).
+ *
+ * Notes:
+ * - Netlify buffers function responses, so SSE routes (/api/stream) deliver their
+ *   chunks when the stream completes rather than incrementally.
+ * - Netlify enforces its own function timeout (default 10s, up to 26s on paid plans).
  */
 import './polyfills'; // must be first: Node 20 has no global WebSocket (see polyfills.ts)
 import serverless from 'serverless-http';
-import { app, appReady } from './app';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { buildApp, registerApiRoutes } from './app';
 
-const serverlessHandler = serverless(app, {
-  request(req: any) {
-    // Direct calls to /.netlify/functions/api/<x> are mapped to /api/<x>
-    req.url = req.url.replace(/^\/\.netlify\/functions\/api(?=\/|\?|$)/, '/api');
-  },
-});
+const FUNCTION_PREFIX = '/.netlify/functions/api';
 
-export const handler = async (event: any, context: any) => {
-  await appReady;
-  return serverlessHandler(event, context);
+let cachedHandler: ReturnType<typeof serverless> | null = null;
+
+async function createHandler() {
+  const api = buildApp();
+  await registerApiRoutes(api);
+
+  // Normalise the path: Netlify may deliver either /api/... (rewrite) or
+  // /.netlify/functions/api/... (direct call). Express routes live under /api.
+  const outer = express();
+  outer.use((req: Request, _res: Response, next: NextFunction) => {
+    let url = req.url.startsWith(FUNCTION_PREFIX) ? req.url.slice(FUNCTION_PREFIX.length) : req.url;
+    if (!url.startsWith('/')) url = `/${url}`;
+    if (!url.startsWith('/api') && !url.startsWith('/health')) url = `/api${url}`;
+    req.url = url;
+    next();
+  });
+  outer.use(api);
+  return serverless(outer);
+}
+
+export const handler = async (event: unknown, context: unknown) => {
+  if (!cachedHandler) cachedHandler = await createHandler();
+  return (cachedHandler as any)(event, context);
 };

@@ -5,6 +5,9 @@ import userEvent from '@testing-library/user-event';
 
 const post = vi.fn();
 vi.mock('../../../services/unifiedApiClient', () => ({ api: { post: (...a: any[]) => post(...a) } }));
+vi.mock('../../../hooks/useAIApiKeys', () => ({
+  useAIApiKeys: () => ({ apiConfig: { openclaw: { apiKey: 'sk-****' } } }),
+}));
 vi.mock('../../../hooks/useContactStore', () => ({ useContactStore: () => ({ contacts: {} }) }));
 vi.mock('../../../store/dealStore', () => ({ useDealStore: () => ({ deals: {} }) }));
 vi.mock('@/components/ui/GlassCard', () => ({ GlassCard: ({ children }: any) => <div>{children}</div> }));
@@ -32,6 +35,8 @@ describe('OpenClawChatWidget', () => {
     post.mockResolvedValue({ success: false, error: 'HTTP 502: bad gateway' });
     render(<OpenClawChatWidget />);
     await userEvent.type(screen.getByRole('textbox'), 'hello{enter}');
-    await waitFor(() => expect(screen.getByText(/HTTP 502: bad gateway/)).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByTestId('openclaw-chat-error')).toHaveTextContent(/HTTP 502: bad gateway/)
+    );
   });
 });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SELECTABLE_MODELS, DEFAULT_MODEL } from '@shared/aiModels';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { ChevronLeft, ChevronRight, Check, X, Shield, Key, Zap, Brain, Globe, BookOpen, Bot } from 'lucide-react';
@@ -28,7 +29,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [provider, setProvider] = useState<'openai' | 'openclaw'>('openai');
   const [localApiConfig, setLocalApiConfig] = useState({
-    openai: { apiKey: '', model: 'gpt-6.2-sol' },
+    openai: { apiKey: '', model: DEFAULT_MODEL },
     openclaw: { apiKey: '', model: 'default', baseUrl: '' }
   });
   const [isSaving, setIsSaving] = useState(false);
@@ -52,8 +53,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
   ];
 
   const currentModels = provider === 'openai' ? [
-    { value: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', description: "OpenAI's go-to model for everyday CRM work", pricing: '$2.00 / $10.00 per 1M tokens', contextLength: '1.05M tokens' },
-    { value: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', description: 'More capable model for difficult analysis and reasoning', pricing: 'See OpenAI pricing', contextLength: 'See OpenAI model page' }
+    ...SELECTABLE_MODELS.map((m) => ({ value: m.id, label: m.label, description: m.description, pricing: 'See OpenAI pricing page', contextLength: 'See OpenAI model docs' }))
   ] : [
     { value: 'default', label: 'OpenClaw Default', description: 'Standard OpenClaw AI configuration', pricing: 'Custom pricing', contextLength: 'Varies by deployment' },
     { value: 'enhanced', label: 'OpenClaw Enhanced', description: 'Enhanced AI capabilities for advanced CRM tasks', pricing: 'Custom pricing', contextLength: 'Varies by deployment' }
@@ -66,7 +66,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
       // Pre-populate from saved config so user sees what they already have
       if (apiConfig) {
         setLocalApiConfig({
-          openai: { apiKey: apiConfig.openai?.apiKey || '', model: apiConfig.openai?.model || 'gpt-6.2-sol' },
+          openai: { apiKey: apiConfig.openai?.apiKey || '', model: apiConfig.openai?.model || DEFAULT_MODEL },
           openclaw: { apiKey: apiConfig.openclaw?.apiKey || '', model: apiConfig.openclaw?.model || 'default', baseUrl: apiConfig.openclaw?.baseUrl || '' }
         });
         // Auto-select the provider that has a saved key (or default to openai / openclaw)
@@ -188,7 +188,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                     <Brain size={24} className="text-white" />
                   </div>
                   <h4 className="font-semibold text-gray-800 mb-2">OpenAI</h4>
-                  <p className="text-sm text-gray-600">GPT-6.2 Sol and GPT-6.2 Astra for everyday tasks and advanced analysis.</p>
+                  <p className="text-sm text-gray-600">OpenAI models for everyday tasks and advanced analysis.</p>
                 </button>
                 <button
                   onClick={() => handleProviderSelect('openclaw')}

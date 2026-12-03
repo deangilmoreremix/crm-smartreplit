@@ -3,6 +3,7 @@ import { generateAI, tierForModel } from '../services/aiGenerate';
 import { useContactStore, fetchContactEnrichment } from '../hooks/useContactStore';
 import { useDealStore } from './dealStore';
 import { devtools } from 'zustand/middleware';
+import { DEFAULT_MODEL } from '@shared/aiModels';
 import {
   AIAutomationRule,
   AIInsight,
@@ -135,7 +136,7 @@ export const useAIIntegrationStore = create<AIIntegrationState>()(
       workflows: [],
       workflowExecutions: [],
       models: [],
-      activeModel: 'gpt-6.2-sol',
+      activeModel: DEFAULT_MODEL,
       suggestions: [],
       pendingSuggestions: 0,
       enrichmentRequests: [],

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useContactStore } from '../../store/contactStore';
 import { useDealStore } from '../../store/dealStore';
@@ -7,6 +7,7 @@ import { useTaskStore } from '../../store/taskStore';
 import { Users, CheckCircle, TrendingUp, ArrowRight } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { getInitials } from '../../utils/avatars';
+import SampleBadge from '../SampleBadge';
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-US', {
@@ -31,37 +32,48 @@ const toMs = (d: Date | string | undefined) => {
   return Number.isNaN(ms) ? 0 : ms;
 };
 
+// Deal.stage is a stage object in the deal store; accept a bare stage id too.
+const stageId = (stage: unknown): string =>
+  typeof stage === 'string' ? stage : String((stage as { id?: string } | undefined)?.id ?? '');
+const stageName = (stage: unknown): string =>
+  typeof stage === 'string' ? stage : String((stage as { name?: string } | undefined)?.name ?? '');
+
 const RecentActivity: React.FC = () => {
   const { isDark } = useTheme();
   const { contacts } = useContactStore();
+  const navigate = useNavigate();
   const { deals } = useDealStore();
   const { tasks } = useTaskStore();
 
-  // Upcoming = open deals, soonest expected close date first (deals without a date last)
+  // Upcoming = open deals, soonest expected close date first (deals without a date last).
+  // The deal store already includes the sample deals (flagged isDemo) only while sample data is on.
   const upcomingDeals = Object.values(deals)
-    .filter((d) => String(d.stage) !== 'closed-won' && String(d.stage) !== 'closed-lost')
+    .filter((d) => stageId(d.stage) !== 'closed-won' && stageId(d.stage) !== 'closed-lost')
     .map((d) => ({ deal: d, due: toMs(d.expectedCloseDate ?? d.dueDate) }))
     .sort((a, b) => (a.due || Infinity) - (b.due || Infinity))
     .slice(0, 3);
 
+  const showUpcomingSample = upcomingDeals.some(({ deal }) => deal.isDemo);
   const completedTasks = tasks.filter((t) => t.status === 'completed').length;
   const pendingTasks = tasks.filter(
     (t) => t.status !== 'completed' && t.status !== 'cancelled'
   ).length;
 
-  // Real activity: most recently updated deals, tasks and contacts
+  // Most recently updated deals, tasks and contacts
   const recentActivities = [
     ...Object.values(deals).map((d) => ({
       time: toMs(d.updatedAt),
       icon: TrendingUp,
       color: 'text-blue-600',
+      isDemo: !!d.isDemo,
       title: toMs(d.updatedAt) === toMs(d.createdAt) ? 'Deal created' : 'Deal updated',
-      description: `${d.title} - ${formatCurrency(d.value)} (${String(d.stage)})`,
+      description: `${d.title} - ${formatCurrency(d.value)} (${stageName(d.stage)})`,
     })),
     ...tasks.map((t) => ({
       time: toMs(t.status === 'completed' ? (t.completedDate ?? t.updatedAt) : t.updatedAt),
       icon: CheckCircle,
       color: t.status === 'completed' ? 'text-green-600' : 'text-purple-600',
+      isDemo: false,
       title: t.status === 'completed' ? 'Task completed' : 'Task updated',
       description: t.title,
     })),
@@ -69,6 +81,7 @@ const RecentActivity: React.FC = () => {
       time: toMs(c.updatedAt),
       icon: Users,
       color: 'text-purple-600',
+      isDemo: !!c.isDemo,
       title: toMs(c.updatedAt) === toMs(c.createdAt) ? 'Contact added' : 'Contact updated',
       description: c.name,
     })),
@@ -76,6 +89,7 @@ const RecentActivity: React.FC = () => {
     .filter((a) => a.time > 0)
     .sort((a, b) => b.time - a.time)
     .slice(0, 5);
+  const showActivitySample = recentActivities.some((a) => a.isDemo);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -84,9 +98,10 @@ const RecentActivity: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Upcoming Deals
+            {showUpcomingSample && <SampleBadge className="ml-2 align-middle" />}
           </h3>
           <Link
-            to="/deals"
+            to="/pipeline"
             className={`flex items-center space-x-1 text-sm ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
           >
             <span>View All</span>
@@ -107,7 +122,7 @@ const RecentActivity: React.FC = () => {
               <div
                 key={deal.id}
                 className={`flex items-center justify-between p-4 ${isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-gray-50/80 hover:bg-gray-100/80'} rounded-xl transition-colors cursor-pointer`}
-                onClick={() => (window.location.href = `/deals/${deal.id}`)}
+                onClick={() => navigate(`/deals/${deal.id}`)}
               >
                 <div className="flex items-center space-x-3">
                   {contact && (
@@ -149,6 +164,7 @@ const RecentActivity: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Recent Activity
+            {showActivitySample && <SampleBadge className="ml-2 align-middle" />}
           </h3>
           <div className="flex items-center space-x-2">
             <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>

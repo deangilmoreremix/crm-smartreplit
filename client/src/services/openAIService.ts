@@ -120,11 +120,10 @@ class OpenAIService {
         },
         body: JSON.stringify({
           prompt: request.messages.map((m) => m.content).join('\n'),
-          model,
+          // The server picks the model (user's saved model or tier default) and ignores any
+          // client-supplied one; `model` above is only used for usage logging.
           temperature: request.temperature ?? 0.7,
-          maxTokens: request.maxTokens ?? 1000,
-          ...(request.functions ? { functions: request.functions } : {}),
-          ...(request.functionCall ? { function_call: request.functionCall } : {}),
+          max_output_tokens: request.maxTokens ?? 1000,
         }),
       });
 
@@ -216,14 +215,9 @@ class OpenAIService {
       return inputCost + outputCost;
     }
 
-    // Default pricing if model not in database
-    const pricing: Record<string, number> = {
-      'gpt-6.2-sol': 0.0001,
-      'gpt-6.2-astra': 0.002,
-    };
-
-    const costPer1kTokens = pricing[model] || 0.0015;
-    return (tokens / 1000) * costPer1kTokens;
+    // Prices live in supabaseAIService FALLBACK_MODELS (from https://developers.openai.com/api/docs/pricing).
+    // Unknown models cost 0; nothing is invented.
+    return 0;
   }
 
   /**
@@ -293,14 +287,7 @@ class OpenAIService {
   async generateDealInsights(dealData: any, customerId?: string, model?: string): Promise<any> {
     const serverAvailable = await this.isServerAvailable();
     if (!serverAvailable) {
-      console.warn('AI service not available, returning fallback insights');
-      return {
-        riskLevel: 'unknown',
-        keyInsights: ['AI service temporarily unavailable'],
-        recommendedActions: ['Please try again later'],
-        winProbability: 0,
-        potentialBlockers: ['AI analysis unavailable'],
-      };
+      throw new Error('AI service is not available. Check that an OpenAI API key is configured.');
     }
 
     const systemPrompt = `You are an AI specialized in sales analytics. Analyze the provided deal data and return insightful observations in JSON format only. Do not wrap the JSON in markdown code blocks.`;
@@ -319,7 +306,10 @@ class OpenAIService {
         "keyInsights": ["string"],
         "recommendedActions": ["string"],
         "winProbability": number,
-        "potentialBlockers": ["string"]
+        "potentialBlockers": ["string"],
+        "opportunities": ["string"],
+        "timelineEstimate": "string",
+        "competitivePosition": "string"
       }`,
       },
     ];
@@ -346,13 +336,7 @@ class OpenAIService {
       }
     } catch (error) {
       console.error('Error generating deal insights with OpenAI:', error);
-      return {
-        riskLevel: 'unknown',
-        keyInsights: ['Unable to generate insights. Please try again later.'],
-        recommendedActions: ['Review deal data manually'],
-        winProbability: 0,
-        potentialBlockers: ['AI analysis unavailable'],
-      };
+      throw error;
     }
   }
 
@@ -366,14 +350,7 @@ class OpenAIService {
   ): Promise<any> {
     const serverAvailable = await this.isServerAvailable();
     if (!serverAvailable) {
-      console.warn('AI service not available, returning fallback analysis');
-      return {
-        healthScore: 0,
-        keyInsights: ['AI service temporarily unavailable'],
-        bottlenecks: ['Please try again later'],
-        opportunities: ['AI analysis unavailable'],
-        forecastAccuracy: 0,
-      };
+      throw new Error('AI service is not available. Check that an OpenAI API key is configured.');
     }
 
     const systemPrompt = `You are an AI specialized in sales pipeline analysis. Examine the provided pipeline data and identify patterns, bottlenecks, and opportunities. Return only valid JSON without markdown formatting.`;
@@ -419,13 +396,7 @@ class OpenAIService {
       }
     } catch (error) {
       console.error('Error analyzing pipeline health with OpenAI:', error);
-      return {
-        healthScore: 0,
-        keyInsights: ['Unable to analyze pipeline health. Please try again later.'],
-        bottlenecks: ['Analysis unavailable'],
-        opportunities: ['Analysis unavailable'],
-        forecastAccuracy: 0,
-      };
+      throw error;
     }
   }
 
@@ -445,20 +416,7 @@ class OpenAIService {
   ): Promise<any> {
     const serverAvailable = await this.isServerAvailable();
     if (!serverAvailable) {
-      console.warn('AI service not available, returning fallback agenda');
-      return {
-        title: context.meetingTitle,
-        objective: context.purpose,
-        agendaItems: [
-          {
-            topic: 'Introduction',
-            duration: 5,
-            owner: 'All',
-            description: 'Welcome and meeting objectives',
-          },
-        ],
-        notes: 'AI service temporarily unavailable - please try again later.',
-      };
+      throw new Error('AI service is not available. Check that an OpenAI API key is configured.');
     }
 
     const systemPrompt = `You are an AI specialized in meeting planning and facilitation. Create clear, focused meeting agendas that make excellent use of time. Return only valid JSON without markdown formatting.`;
@@ -514,19 +472,7 @@ class OpenAIService {
       }
     } catch (error) {
       console.error('Error generating meeting agenda with OpenAI:', error);
-      return {
-        title: context.meetingTitle,
-        objective: context.purpose,
-        agendaItems: [
-          {
-            topic: 'Introduction',
-            duration: 5,
-            owner: 'All',
-            description: 'Welcome and meeting objectives',
-          },
-        ],
-        notes: 'Failed to generate complete agenda. Please try again.',
-      };
+      throw error;
     }
   }
 }

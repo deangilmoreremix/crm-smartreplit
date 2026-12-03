@@ -51,7 +51,7 @@ import CallScriptContent from '../components/aiTools/CallScriptContent';
 import EmailResponseContent from '../components/aiTools/EmailResponseContent';
 import MeetingAgendaContent from '../components/aiTools/MeetingAgendaContent';
 import CustomerPersonaContent from '../components/aiTools/CustomerPersonaContent';
-import GeminiImageModal from '../components/GeminiImageModal';
+import AIImageModal from '../components/AIImageModal';
 import FunctionAssistantContent from '../components/aiTools/FunctionAssistantContent';
 import ObjectionHandlerContent from '../components/aiTools/ObjectionHandlerContent';
 import ProposalGenerator from '../components/aiTools/ProposalGenerator';
@@ -436,7 +436,7 @@ const AITools: React.FC = () => {
       case 'function-assistant':
         return <FunctionAssistantContent />;
       case 'image-generator':
-        return <GeminiImageModal open={true} onClose={() => {}} />;
+        return <AIImageModal open={true} onClose={() => {}} />;
       case 'instant-response':
         return <InstantAIResponseGenerator />;
       case 'meeting-agenda':
@@ -634,7 +634,7 @@ const AITools: React.FC = () => {
               <div className="p-4 border-t border-gray-200 bg-gray-50">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-600">
-                    Powered by Gemini 2.5 and OpenAI's latest models
+                    Powered by OpenAI's latest models
                   </span>
                   <button
                     onClick={() => {

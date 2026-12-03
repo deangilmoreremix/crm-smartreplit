@@ -7,13 +7,26 @@ import express, { type Express, type Request, type Response } from 'express';
 import { toFile } from 'openai';
 import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
 import { respond, toResult, generateImage, webSearchTool, type RespondResult } from '../services/openaiResponses';
-import { ADVANCED_MODEL, IMAGE_MODEL, IMAGE_MODELS, EMBEDDING_MODEL, TRANSCRIBE_MODEL } from '../services/openaiModels';
+import { DEFAULT_MODEL, ADVANCED_MODEL, EMBEDDING_MODEL, TRANSCRIBE_MODEL, mapLegacyModel } from '../services/openaiModels';
 import { requireAuth } from './auth';
 import { requireEntitlement } from '../middleware/entitlements';
 import { FeatureKey } from '../types/entitlements';
+import {
+  respondJson,
+  respondStream,
+  respondText,
+  respondWithTools,
+} from '../services/openaiClient';
+import { SELECTABLE_MODELS, imageModel, ImageQuality, ImageComplexity } from '../../shared/aiModels';
+import { generateImages, editImage, toDataUrl, type GeneratedImage } from '../services/openaiImages';
+import multer from 'multer';
 
-// Per-user OpenAI clients (user's own key; no server fallback)
-const createUserOpenAIClient = (userId: string) => getUserOpenAIClient(userId);
+// Per-user OpenAI client (the user's own key; no server fallback). `model` is the user's saved override
+// (legacy IDs mapped), or null so callers fall back to their tier.
+export async function createUserOpenAIClient(userId: string): Promise<{ client: any; model: string | null } | null> {
+  const data = await getUserOpenAIClient(userId);
+  return data ? { client: data.client, model: data.savedModel ? data.model : null } : null;
+}
 
 export function registerAIRoutes(app: Express) {
   // Middleware to protect AI endpoints - require auth + ai_tools entitlement
@@ -43,7 +56,9 @@ export function registerAIRoutes(app: Express) {
         };
       } else {
         // Try user's preferred model first, then fallback
-        const modelsToTry = [openaiData.model];
+        const modelsToTry = [openaiData.model, DEFAULT_MODEL].filter(
+          (m): m is string => !!m
+        );
         let success = false;
         for (const model of modelsToTry) {
           try {
@@ -53,7 +68,7 @@ export function registerAIRoutes(app: Express) {
               available: true,
               model,
               error: null,
-              version: model,
+              version: model.match(/^gpt-(\d+(?:\.\d+)?[a-z]*)/i)?.[1] ?? model,
             };
             success = true;
             break;
@@ -155,7 +170,7 @@ export function registerAIRoutes(app: Express) {
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
 
-      const model = tier === 'advanced' ? ADVANCED_MODEL : openaiData.model;
+      const model = tier === 'advanced' ? ADVANCED_MODEL : mapLegacyModel(openaiData.model);
       const result = await respond(openaiData.client, {
         model,
         instructions: system ? String(system) : undefined,
@@ -280,7 +295,7 @@ export function registerAIRoutes(app: Express) {
       if (!message) return res.status(400).json({ error: 'message is required' });
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
-      const model = tier === 'advanced' ? ADVANCED_MODEL : openaiData.model;
+      const model = tier === 'advanced' ? ADVANCED_MODEL : mapLegacyModel(openaiData.model);
       const result = await respond(openaiData.client, {
         model,
         instructions: system ? String(system) : undefined,
@@ -326,15 +341,18 @@ export function registerAIRoutes(app: Express) {
             message: 'Please add your OpenAI API key in Settings > API Keys',
           });
         }
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [{ role: 'user', content: 'Generate a business insight' }],
-          max_tokens: 200, // reasoning models need room; very small limits return empty text
+        const response = await respondText({
+          client: openaiData.client,
+          model: openaiData.model ?? undefined,
+          tier: 'fast',
+          input: 'Generate a business insight',
+          maxOutputTokens: 200, // reasoning models need room; very small limits return empty text
+          effort: 'none',
         });
         res.json({
           success: true,
-          model: openaiData.model,
-          output: response.choices[0].message.content,
+          model: response.model,
+          output: response.text,
         });
       } catch (error: any) {
         res.status(500).json({ error: error.message });
@@ -372,15 +390,29 @@ export function registerAIRoutes(app: Express) {
     }
   );
 
-  // Image Generation
+  // Image Generation (GPT Image 2.6, Image API). Returns base64 data URLs; there is no hosted url.
+  const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
+  const imageResponse = (images: GeneratedImage[], model: string) => {
+    const list = images.map((img) => ({ url: toDataUrl(img), b64_json: img.b64 }));
+    return { success: true, images: list, url: list[0].url, data: list, model };
+  };
+  const imageParams = (body: any) => ({
+    model: typeof body.model === 'string' && body.model.startsWith('gpt-image-') ? body.model : undefined,
+    size: typeof body.size === 'string' ? body.size : undefined,
+    quality: typeof body.quality === 'string' ? (body.quality as ImageQuality) : undefined,
+    complexity: typeof body.complexity === 'string' ? (body.complexity as ImageComplexity) : undefined,
+    background: body.background as any,
+    outputFormat: ['png', 'jpeg', 'webp', 'svg', 'gif'].includes(body.output_format) ? body.output_format : undefined,
+    n: body.n !== undefined ? Number(body.n) : undefined,
+  });
+
   app.post(
     '/api/openai/images/generate',
     ...requireAITools,
     async (req: Request, res: Response) => {
       const userId = (req as any).userId;
       try {
-        const { prompt, model = IMAGE_MODEL, size = '1024x1024' } = req.body;
-        const imageModel = IMAGE_MODELS.includes(model) ? model : IMAGE_MODEL;
+        const { prompt } = req.body;
         if (!prompt) return res.status(400).json({ error: 'Prompt required' });
 
         const openaiData = await createUserOpenAIClient(userId);
@@ -391,13 +423,86 @@ export function registerAIRoutes(app: Express) {
           });
         }
 
-        const response = await openaiData.client.images.generate({ model: imageModel, prompt, size, n: 1 });
-        res.json({ success: true, data: response.data, model: imageModel });
+        const params = imageParams(req.body);
+        const images = await generateImages({ prompt, ...params, userId, client: openaiData.client });
+        res.json(imageResponse(images, imageModel(params.model)));
       } catch (error: any) {
         res.status(500).json({ error: error.message });
       }
     }
   );
+
+  // Image edit / variation (multipart: image[, mask | markup], prompt)
+  for (const route of ['edit', 'variation'] as const) {
+    app.post(
+      `/api/openai/images/${route}`,
+      ...requireAITools,
+      imageUpload.fields([
+        { name: 'image', maxCount: 4 },
+        { name: 'mask', maxCount: 1 },
+        { name: 'markup', maxCount: 1 },
+      ]),
+      async (req: Request, res: Response) => {
+        const userId = (req as any).userId;
+        try {
+          const files = (req.files || {}) as Record<string, Express.Multer.File[]>;
+          if (!files.image?.length) return res.status(400).json({ error: 'Image required' });
+          const prompt =
+            req.body.prompt ||
+            (route === 'variation' ? 'Create a variation of this image, keeping the same subject and style.' : '');
+          if (!prompt) return res.status(400).json({ error: 'Prompt required' });
+
+          const openaiData = await createUserOpenAIClient(userId);
+          if (!openaiData) {
+            return res.status(400).json({
+              error: 'No OpenAI API key configured',
+              message: 'Please add your OpenAI API key in Settings > API Keys',
+            });
+          }
+
+          const toBuf = (f: Express.Multer.File) => ({
+            buffer: f.buffer,
+            mimeType: f.mimetype,
+            filename: f.originalname,
+          });
+          const params = imageParams(req.body);
+          const images = await editImage({
+            prompt,
+            ...params,
+            images: files.image.map(toBuf),
+            mask: files.mask?.[0] ? toBuf(files.mask[0]) : undefined,
+            markup: files.markup?.[0] ? toBuf(files.markup[0]) : undefined,
+            userId,
+            client: openaiData.client,
+          });
+          res.json(imageResponse(images, imageModel(params.model)));
+        } catch (error: any) {
+          res.status(500).json({ error: error.message });
+        }
+      }
+    );
+  }
+
+  // Shared envelope for the analysis endpoints below. These never return canned output:
+  //   success  -> HTTP 200 { ...data, source: 'openai', model }
+  //   no key   -> HTTP 400 { error, message, needsApiKey: true }
+  //   failure  -> HTTP 500 { error }
+  async function respondAnalysis(
+    res: Response,
+    userId: string,
+    run: (openaiData: { client: any; model: string | null }) => Promise<{ data: any; model?: string }>
+  ) {
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+      }
+      const { data, model } = await run(openaiData);
+      return res.json({ ...data, source: 'openai', ...(model ? { model } : {}) });
+    } catch (error: any) {
+      return res.status(500).json({ error: error?.message || 'AI request failed' });
+    }
+  }
 
   // Smart Greeting
   app.post(
@@ -407,35 +512,25 @@ export function registerAIRoutes(app: Express) {
       const userId = (req as any).userId;
       const { userMetrics, timeOfDay } = req.body;
 
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are an expert business advisor. Generate personalized, strategic greetings that provide actionable insights based on user data.',
-            },
-            {
-              role: 'user',
-              content: `Generate a smart greeting for ${timeOfDay}. User metrics: ${JSON.stringify(userMetrics)}. Provide both a greeting and a strategic insight in JSON format.`,
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.7,
-          max_tokens: 300,
-        });
-        res.json({
-          ...JSON.parse(response.choices[0].message.content || '{}'),
-          source: openaiData.model,
-        });
-      } catch (error: any) {
-        // Report the failure instead of returning canned "insights" as if the AI produced them.
-        res.status(502).json({ success: false, error: error?.message || 'Smart greeting failed' });
-      }
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? undefined,
+            tier: 'fast',
+            instructions:
+              'You are an expert business advisor. Generate personalized, strategic greetings that provide actionable insights based on user data.',
+            input: `Generate a smart greeting for ${timeOfDay}. User metrics: ${JSON.stringify(userMetrics)}. Provide both a greeting and a strategic insight in JSON format.`,
+            json: true,
+            effort: 'none',
+            temperature: 0.7,
+            maxOutputTokens: 300,
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
     }
   );
 
@@ -447,33 +542,25 @@ export function registerAIRoutes(app: Express) {
       const userId = (req as any).userId;
       const { historicalData, currentMetrics } = req.body;
 
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are an expert business analyst. Analyze KPI trends and provide strategic insights with actionable recommendations.',
-            },
-            {
-              role: 'user',
-              content: `Analyze these KPI trends: Historical: ${JSON.stringify(historicalData)}, Current: ${JSON.stringify(currentMetrics)}. Provide summary, trends, predictions, and recommendations in JSON format.`,
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.3,
-          max_tokens: 800,
-        });
-        res.json(JSON.parse(response.choices[0].message.content || '{}'));
-      } catch (error) {
-        res.status(500).json({ error: (error as any)?.message || 'KPI analysis failed' });
-      }
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? undefined,
+            tier: 'default',
+            instructions:
+              'You are an expert business analyst. Analyze KPI trends and provide strategic insights with actionable recommendations.',
+            input: `Analyze these KPI trends: Historical: ${JSON.stringify(historicalData)}, Current: ${JSON.stringify(currentMetrics)}. Provide summary, trends, predictions, and recommendations in JSON format.`,
+            json: true,
+            effort: 'none',
+            temperature: 0.3,
+            maxOutputTokens: 800,
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
     }
   );
 
@@ -485,33 +572,25 @@ export function registerAIRoutes(app: Express) {
       const userId = (req as any).userId;
       const { dealData, contactHistory, marketContext } = req.body;
 
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are an expert sales strategist. Provide comprehensive deal intelligence including win probability, risk factors, and strategic recommendations.',
-            },
-            {
-              role: 'user',
-              content: `Analyze this deal: ${JSON.stringify(dealData)}. Contact history: ${JSON.stringify(contactHistory)}. Market context: ${JSON.stringify(marketContext)}. Provide probability_score, risk_level, key_factors, recommendations, confidence_level, estimated_close_days, and value_optimization in JSON format.`,
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.2,
-          max_tokens: 600,
-        });
-        res.json(JSON.parse(response.choices[0].message.content || '{}'));
-      } catch (error) {
-        res.status(500).json({ error: (error as any)?.message || 'Deal analysis failed' });
-      }
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? undefined,
+            tier: 'default',
+            instructions:
+              'You are an expert sales strategist. Provide comprehensive deal intelligence including win probability, risk factors, and strategic recommendations.',
+            input: `Analyze this deal: ${JSON.stringify(dealData)}. Contact history: ${JSON.stringify(contactHistory)}. Market context: ${JSON.stringify(marketContext)}. Provide probability_score, risk_level, key_factors, recommendations, confidence_level, estimated_close_days, and value_optimization in JSON format.`,
+            json: true,
+            effort: 'none',
+            temperature: 0.2,
+            maxOutputTokens: 600,
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
     }
   );
 
@@ -523,33 +602,25 @@ export function registerAIRoutes(app: Express) {
       const userId = (req as any).userId;
       const { businessData, marketContext, objectives } = req.body;
 
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are a senior business consultant. Generate strategic business intelligence including market insights, competitive advantages, risk factors, growth opportunities, and strategic recommendations.',
-            },
-            {
-              role: 'user',
-              content: `Generate business intelligence for: ${JSON.stringify(businessData)}. Market context: ${JSON.stringify(marketContext)}. Objectives: ${JSON.stringify(objectives)}. Provide market_insights, competitive_advantages, risk_factors, growth_opportunities, and strategic_recommendations in JSON format.`,
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.4,
-          max_tokens: 1000,
-        });
-        res.json(JSON.parse(response.choices[0].message.content || '{}'));
-      } catch (error) {
-        res.status(500).json({ error: (error as any)?.message || 'Business intelligence failed' });
-      }
+      await respondAnalysis(
+        res,
+        userId,
+        async (openaiData) => {
+          const response = await respondJson({
+            client: openaiData.client,
+            model: openaiData.model ?? undefined,
+            tier: 'default',
+            instructions:
+              'You are a senior business consultant. Generate strategic business intelligence including market insights, competitive advantages, risk factors, growth opportunities, and strategic recommendations.',
+            input: `Generate business intelligence for: ${JSON.stringify(businessData)}. Market context: ${JSON.stringify(marketContext)}. Objectives: ${JSON.stringify(objectives)}. Provide market_insights, competitive_advantages, risk_factors, growth_opportunities, and strategic_recommendations in JSON format.`,
+            json: true,
+            effort: 'none',
+            temperature: 0.4,
+            maxOutputTokens: 1000,
+          });
+          return { data: response.data, model: response.model };
+        }
+      );
     }
   );
 
@@ -566,6 +637,7 @@ export function registerAIRoutes(app: Express) {
           schema,
           temperature = 0.4,
           max_output_tokens = 2048,
+          forceToolName,
         } = req.body;
 
         const openaiData = await createUserOpenAIClient(userId);
@@ -577,42 +649,94 @@ export function registerAIRoutes(app: Express) {
           });
         }
 
-        const messages: any[] = [
-          {
-            role: 'system',
-            content: 'You are a helpful sales + ops assistant for white-label CRM applications.',
+        // JSON mode requires the word "json" in the input
+        const userPrompt =
+          (imageUrl ? `${prompt}\n\nImage URL: ${imageUrl}` : prompt) +
+          (schema ? `\n\nRespond with valid JSON matching this schema: ${JSON.stringify(schema)}` : '');
+
+        const result = await respondWithTools({
+          client: openaiData.client,
+          model: openaiData.model ?? undefined,
+          tier: 'deep',
+          instructions: 'You are a helpful sales + ops assistant for white-label CRM applications.',
+          input: userPrompt,
+          effort: 'none',
+          temperature,
+          maxOutputTokens: max_output_tokens,
+          json: schema ? true : undefined,
+          tools: [
+            {
+              type: 'function',
+              function: {
+                name: 'analyzeBusinessData',
+                description: 'Analyze business data and provide insights',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    dataType: { type: 'string' },
+                    analysisType: { type: 'string' },
+                    timeRange: { type: 'string' },
+                  },
+                  required: ['dataType'],
+                },
+              },
+            },
+            {
+              type: 'function',
+              function: {
+                name: 'generateRecommendations',
+                description: 'Generate business recommendations based on data',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    context: { type: 'string' },
+                    goals: { type: 'array', items: { type: 'string' } },
+                    constraints: { type: 'array', items: { type: 'string' } },
+                  },
+                },
+              },
+            },
+          ],
+          toolChoice: forceToolName
+            ? { type: 'function', function: { name: forceToolName } }
+            : 'auto',
+          handlers: {
+            analyzeBusinessData: (args) =>
+              executeWLTool({ function: { name: 'analyzeBusinessData', arguments: args } }),
+            generateRecommendations: (args) =>
+              executeWLTool({ function: { name: 'generateRecommendations', arguments: args } }),
           },
+        });
+
+        const outputPayload = [
           {
-            role: 'user',
-            // JSON mode requires the word "json" in the messages
-            content:
-              (imageUrl ? `${prompt}\n\nImage URL: ${imageUrl}` : prompt) +
-              (schema ? `\n\nRespond with valid JSON matching this schema: ${JSON.stringify(schema)}` : ''),
+            content: [
+              {
+                type: 'output_text',
+                text: result.text,
+              },
+            ],
           },
         ];
 
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages,
-          temperature,
-          max_tokens: max_output_tokens,
-          response_format: schema ? { type: 'json_object' } : undefined,
-        });
+        // Handle tool calls
+        if (result.toolCalls.length > 0) {
+          return res.json({
+            output_text: result.text,
+            output: outputPayload,
+            tool_calls: result.toolCalls.map((tc) => ({
+              type: 'function',
+              function: { name: tc.name, arguments: tc.arguments },
+            })),
+            continued: true,
+          });
+        }
 
         res.json({
-          output_text: response.choices[0].message.content,
-          output: [
-            {
-              content: [
-                {
-                  type: 'output_text',
-                  text: response.choices[0].message.content,
-                },
-              ],
-            },
-          ],
-          model: response.model,
-          usage: response.usage,
+          output_text: result.text,
+          output: outputPayload,
+          model: result.response?.model,
+          usage: result.usage,
         });
       } catch (error: any) {
         console.error('AI API error:', error);
@@ -631,7 +755,9 @@ export function registerAIRoutes(app: Express) {
     async (req: Request, res: Response) => {
       const userId = (req as any).userId;
       try {
-        const { prompt, temperature = 0.4, max_output_tokens = 2048 } = req.body;
+        const { prompt, model: requestedModel, temperature = 0.4, max_output_tokens = 2048 } = req.body;
+        // Only allow known models from the selector; otherwise use the user's saved model / default tier.
+        const selectedModel = SELECTABLE_MODELS.find((m) => m.id === requestedModel)?.id;
 
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
@@ -646,18 +772,19 @@ export function registerAIRoutes(app: Express) {
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
 
-        const stream = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [{ role: 'user', content: prompt }],
+        for await (const ev of respondStream({
+          client: openaiData.client,
+          model: selectedModel ?? openaiData.model ?? undefined,
+          tier: 'default',
+          input: prompt,
+          effort: 'none',
           temperature,
-          max_tokens: max_output_tokens,
-          stream: true,
-        });
-
-        for await (const chunk of stream) {
-          const content = chunk.choices[0]?.delta?.content;
-          if (content) {
-            res.write(`data: ${JSON.stringify({ content })}\n\n`);
+          maxOutputTokens: max_output_tokens,
+        })) {
+          if (ev.type === 'delta') {
+            res.write(`data: ${JSON.stringify({ content: ev.text })}\n\n`);
+          } else if (ev.type === 'error') {
+            res.write(`data: ${JSON.stringify({ error: ev.message })}\n\n`);
           }
         }
 
@@ -670,6 +797,37 @@ export function registerAIRoutes(app: Express) {
       }
     }
   );
+
+  // Tool execution function for WL apps
+  async function executeWLTool(tc: any): Promise<string> {
+    const { name, arguments: args } = tc.function;
+    try {
+      if (name === 'analyzeBusinessData') {
+        const { dataType, analysisType, timeRange } = args || {};
+        return JSON.stringify({
+          ok: true,
+          analysis: `Analysis of ${dataType} for ${timeRange}`,
+          insights: [`Key insight 1 for ${analysisType}`, `Key insight 2 for ${analysisType}`],
+          recommendations: [`Recommendation 1`, `Recommendation 2`],
+        });
+      }
+      if (name === 'generateRecommendations') {
+        const { context, goals, constraints } = args || {};
+        return JSON.stringify({
+          ok: true,
+          recommendations:
+            goals?.map(
+              (goal: string, i: number) =>
+                `For ${goal}: Action ${i + 1} considering ${constraints?.[i] || 'no constraints'}`
+            ) || [],
+          context: context,
+        });
+      }
+      return JSON.stringify({ ok: false, error: `Unknown tool: ${name}` });
+    } catch (e: any) {
+      return JSON.stringify({ ok: false, error: e?.message || 'Tool error' });
+    }
+  }
 
   console.log('✅ AI routes registered (user API key mode)');
 }

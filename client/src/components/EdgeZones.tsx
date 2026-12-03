@@ -22,6 +22,8 @@ export const EdgeZones: React.FC = () => {
                   ? 'bg-blue-500/20 border-2 border-blue-500'
                   : 'bg-transparent'
               }`}
+              // These strips are always mounted; without pointerEvents none they swallow clicks on any control
+              // within 100px of a screen edge. The drag library finds drop targets by geometry, not hit-testing.
               style={{
                 // Drops are detected from the zone's geometry, so the strips must not swallow clicks within
                 // 100px of the screen edges

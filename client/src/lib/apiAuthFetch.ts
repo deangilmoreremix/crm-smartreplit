@@ -1,10 +1,13 @@
 import { supabase } from './supabase';
 
 /**
- * Attach the signed-in user's Supabase access token to same-origin /api/* requests
- * that don't already carry an Authorization header. The Express API (server/routes/auth.ts
- * requireAuth) verifies this token; most client services call fetch('/api/...') without it.
+ * Attach the signed-in user's Supabase access token to same-origin API requests
+ * (/api/* and /.netlify/functions/*) that don't already carry an Authorization header.
+ * The server verifies this token; most client services call fetch('/api/...') without it.
  */
+const isApiPath = (pathname: string): boolean =>
+  pathname.startsWith('/api/') || pathname.startsWith('/.netlify/functions/');
+
 export function installApiAuthFetch(): void {
   if (typeof window === 'undefined' || !supabase) return;
 
@@ -15,7 +18,7 @@ export function installApiAuthFetch(): void {
       typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
       window.location.href
     );
-    const isApiCall = url.origin === window.location.origin && url.pathname.startsWith('/api/');
+    const isApiCall = url.origin === window.location.origin && isApiPath(url.pathname);
     if (!isApiCall) return originalFetch(input, init);
 
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));

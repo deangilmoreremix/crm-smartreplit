@@ -8,7 +8,6 @@ import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { TenantProvider } from './contexts/TenantProvider';
 import { WhitelabelProvider, useWhitelabel } from './contexts/WhitelabelContext';
-import { useDomainRouting } from './hooks/useDomainRouting';
 import { CompanyProvider } from './contexts/CompanyContext';
 import { AIToolsProvider } from './components/AIToolsProvider';
 import { ModalsProvider } from './components/ModalsProvider';
@@ -35,6 +34,10 @@ import RemoteAppRefreshManager from './components/RemoteAppRefreshManager';
 import { universalDataSync } from './services/universalDataSync';
 import { Toaster } from './components/ui/toaster';
 import ProtectedRoute from './components/ProtectedRoute';
+import { RedirectWithParams } from './utils/RedirectWithParams';
+import { recordRoutes } from './routes/recordRoutes';
+import { dataModelRoutes } from './routes/dataModelRoutes';
+import { automationRoutes } from './routes/automationRoutes';
 import { useAIApiKeys } from './hooks/useAIApiKeys';
 import AIApiKeySettings from './components/aiIntegration/AIApiKeySettings';
 import { useCommandMenu, CommandMenu } from './components/CommandMenu';
@@ -49,6 +52,10 @@ import AutomationConfig from './pages/AutomationConfig';
 
 // Lazy pages
 const TasksNew = lazy(() => import('./pages/TasksNew'));
+const SettingsHub = lazy(() => import('./pages/SettingsHub'));
+const Help = lazy(() => import('./pages/Help'));
+const UserProfilePage = lazy(() => import('./pages/UserProfilePage'));
+const Workflows = lazy(() => import('./pages/Workflows'));
 const Communication = lazy(() => import('./pages/Communication'));
 const ContactsWorking = lazy(() => import('./pages/ContactsWorking'));
 const DuplicateContacts = lazy(() => import('./components/contacts/DuplicateContacts'));
@@ -101,7 +108,6 @@ import SalesCycleAnalytics from './pages/SalesCycleAnalytics';
 
 // Remote embed pages
 const BusinessIntelPage = lazy(() => import('./pages/BusinessIntelPage'));
-const WLPage = lazy(() => import('./pages/WLPage'));
 const IntelPage = lazy(() => import('./pages/IntelPage'));
 
 // White-label management components
@@ -193,6 +199,7 @@ import VisionAnalyzerFeaturePage from './pages/landing/FeaturePage/VisionAnalyze
 // Additional whitelabel imports
 import LinkRedirect from './components/shared/LinkRedirect';
 const WhiteLabelCustomization = lazy(() => import('./pages/WhiteLabelCustomization'));
+const WhiteLabelDomains = lazy(() => import('./pages/WhiteLabelDomains'));
 
 // Landing page import
 import LandingPage from './pages/LandingPage';
@@ -336,8 +343,6 @@ function AppContent() {
   const { loading, isAuthenticated } = useAuth();
   const { setPosition } = useNavbarPosition();
   const navigate = useNavigate();
-  const { currentTenantId, isLoading: domainLoading } = useDomainRouting();
-  const { switchTenant } = useWhitelabel();
 
   // OpenClaw setup trigger state - uses unified AIApiKeySettings with OpenClaw pre-selected
   const [showOpenClawSetup, setShowOpenClawSetup] = React.useState(false);
@@ -404,13 +409,6 @@ function AppContent() {
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, [navigate]);
-
-  // Handle domain-based tenant switching
-  useEffect(() => {
-    if (!domainLoading && currentTenantId && switchTenant) {
-      switchTenant(currentTenantId);
-    }
-  }, [currentTenantId, domainLoading, switchTenant]);
 
   // Handle navbar drag end
   const handleNavbarDragEnd = (result: DropResult) => {
@@ -585,6 +583,16 @@ function AppContent() {
               }
             />
 
+            <Route
+              path="/white-label/domains"
+              element={
+                <ProtectedRoute featureKey={FeatureKey.WHITE_LABEL_CUSTOMIZATION}>
+                  <Navbar />
+                  <WhiteLabelDomains />
+                </ProtectedRoute>
+              }
+            />
+
             {/* White Label Management Routes */}
             <Route
               path="/white-label-management"
@@ -687,8 +695,30 @@ function AppContent() {
               }
             />
 
-            {/* Calendar - deprecated, redirect to appointments */}
-            <Route path="/calendar" element={<Navigate to="/appointments" replace />} />
+            <Route path="/tasks/new" element={<RedirectWithParams to="/tasks?new=1" />} />
+            <Route path="/tasks/:id" element={<RedirectWithParams to="/tasks?id=:id" />} />
+
+            {/* Workflows */}
+            <Route
+              path="/workflows"
+              element={
+                <ProtectedRoute>
+                  <Navbar />
+                  <Workflows />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Calendar - gated by FeatureKey.CALENDAR (the Navbar Calendar tab), renders the Appointments page */}
+            <Route
+              path="/calendar"
+              element={
+                <ProtectedRoute featureKey={FeatureKey.CALENDAR}>
+                  <Navbar />
+                  <Appointments />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Communication Apps */}
             <Route
@@ -700,6 +730,9 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
+            {/* Deep links consumed by the Appointments page (?new=1 / ?id=) */}
+            <Route path="/appointments/new" element={<RedirectWithParams to="/appointments?new=1" />} />
+            <Route path="/appointments/:id" element={<RedirectWithParams to="/appointments?id=:id" />} />
             {/* Appointments Dashboard - deprecated, redirect to appointments */}
             <Route path="/appointments-dashboard" element={<Navigate to="/appointments" replace />} />
             <Route
@@ -899,7 +932,7 @@ function AppContent() {
               element={
                 <ProtectedRoute>
                   <Navbar />
-                  <WLPage />
+                  <WhiteLabelManagementDashboard />
                 </ProtectedRoute>
               }
             />
@@ -1054,6 +1087,8 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/contacts/new" element={<RedirectWithParams to="/contacts?new=1" />} />
+            <Route path="/interactions/:id" element={<RedirectWithParams to="/contacts/:id" />} />
             <Route
               path="/contacts/duplicates"
               element={
@@ -1078,6 +1113,49 @@ function AppContent() {
                 <ProtectedRoute featureKey={FeatureKey.PIPELINE}>
                   <Navbar />
                   <PipelinePage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Legacy / link-target aliases */}
+            <Route path="/deals" element={<RedirectWithParams to="/pipeline" />} />
+            <Route path="/analytics-dashboard" element={<RedirectWithParams to="/analytics" />} />
+
+            {/* Settings hub, help and profile */}
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <Navbar />
+                  <SettingsHub />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/help"
+              element={
+                <ProtectedRoute>
+                  <Navbar />
+                  <Help />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Navbar />
+                  <UserProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            {/* Agency remote app (same page and feature gate as AI Goals) */}
+            <Route
+              path="/agency"
+              element={
+                <ProtectedRoute featureKey={FeatureKey.AI_GOALS}>
+                  <Navbar />
+                  <AIGoalsWithRemote />
                 </ProtectedRoute>
               }
             />
@@ -1133,6 +1211,9 @@ function AppContent() {
             />
 
             {/* Fallback */}
+            {recordRoutes}
+            {dataModelRoutes}
+            {automationRoutes}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
               </main>

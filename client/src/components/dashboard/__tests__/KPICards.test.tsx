@@ -1,49 +1,100 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import KPICards from '../KPICards';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import type { Deal } from '../../../types/deal';
+import { DEFAULT_DEAL_STAGES } from '../../../data/demoData';
 
-const DAY = 24 * 60 * 60 * 1000;
-const ago = (days: number) => new Date(Date.now() - days * DAY);
-
-let mockDeals: Record<string, any> = {};
-
-vi.mock('../../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
-vi.mock('../../../contexts/NavigationContext', () => ({
-  useNavigation: () => ({ navigateToFeature: vi.fn() }),
+const navigate = vi.fn();
+vi.mock('react-router-dom', async (orig) => ({
+  ...(await orig<typeof import('react-router-dom')>()),
+  useNavigate: () => navigate,
 }));
-vi.mock('../../../store/contactStore', () => ({ useContactStore: () => ({ contacts: {} }) }));
-vi.mock('../../../store/dealStore', () => ({ useDealStore: () => ({ deals: mockDeals }) }));
+vi.mock('../../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
 
-const deal = (id: string, value: number, stage: string, createdDaysAgo: number) => ({
-  id,
+import KPICards from '../KPICards';
+import MetricsCards from '../MetricsCards';
+import { useDealStore } from '../../../store/dealStore';
+import { useContactStore } from '../../../store/contactStore';
+
+const stage = (id: string) => DEFAULT_DEAL_STAGES.find((s) => s.id === id)!;
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+let seq = 0;
+const deal = (stageId: string, value: number, createdDaysAgo: number): Deal => ({
+  id: String(++seq),
+  title: 't',
   value,
-  stage,
-  contactId: 'x',
-  createdAt: ago(createdDaysAgo),
-  updatedAt: ago(createdDaysAgo),
+  stage: stage(stageId),
+  probability: 50,
+  contactId: 'none',
+  priority: 'medium',
+  source: 'other',
+  tags: [],
+  customFields: {},
+  activities: [],
+  attachments: [],
+  createdAt: daysAgo(createdDaysAgo),
+  updatedAt: daysAgo(1),
+  currency: 'USD',
 });
 
+const setDeals = (deals: Deal[]) =>
+  useDealStore.setState({ deals, realDeals: deals, demoEnabled: false });
+
+const renderIt = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
+
 describe('KPICards', () => {
-  it('computes values and real period changes', () => {
-    // 3 deals created in the last 30d vs 2 in the 30d before -> +50%
-    mockDeals = {
-      a: deal('a', 1000, 'qualification', 1),
-      b: deal('b', 2000, 'proposal', 5),
-      c: deal('c', 3000, 'closed-won', 10),
-      d: deal('d', 500, 'qualification', 40),
-      e: deal('e', 500, 'proposal', 45),
-    };
-    render(<KPICards />);
-    expect(screen.getAllByText('$1,000').length).toBeGreaterThan(0); // avg open deal size
-    expect(screen.getAllByText('+50%').length).toBeGreaterThan(0);
-    for (const fake of ['+12%', '+8%', '+15%', '-3%']) {
-      expect(screen.queryByText(fake)).not.toBeInTheDocument();
-    }
+  beforeEach(() => {
+    navigate.mockReset();
+    useContactStore.setState({ contacts: {} });
   });
 
-  it('hides trend badges when there is no prior-period data', () => {
-    mockDeals = { a: deal('a', 1000, 'qualification', 1) };
-    render(<KPICards />);
-    expect(screen.queryByText(/%$/)).not.toBeInTheDocument();
+  it('counts active and won deals from object stages', () => {
+    setDeals([
+      deal('qualification', 1000, 5),
+      deal('proposal', 3000, 5),
+      deal('closed-won', 8000, 5),
+      deal('closed-lost', 500, 5),
+    ]);
+    renderIt(<KPICards />);
+    const card = (title: string) => screen.getByText(title).closest('[role="button"]') as HTMLElement;
+    expect(card('Active Deals')).toHaveTextContent('2');
+    expect(card('Pipeline Value')).toHaveTextContent('$4,000');
+    expect(card('Won Deals')).toHaveTextContent('1');
+    expect(card('Avg Deal Size')).toHaveTextContent('$2,000');
+  });
+
+  it('hides the change badge when there is no previous period, shows a computed one otherwise', () => {
+    setDeals([deal('proposal', 100, 5)]);
+    const { unmount } = renderIt(<KPICards />);
+    expect(screen.queryAllByTestId('kpi-change')).toHaveLength(0);
+    expect(screen.queryByText('+12%')).toBeNull();
+    unmount();
+
+    setDeals([deal('proposal', 100, 5), deal('proposal', 100, 10), deal('proposal', 100, 40)]);
+    renderIt(<KPICards />);
+    expect(screen.getAllByTestId('kpi-change')[0]).toHaveTextContent('+100%');
+  });
+
+  it('navigates with the router instead of NavigationContext', () => {
+    setDeals([deal('proposal', 100, 5)]);
+    renderIt(<KPICards />);
+    fireEvent.click(screen.getByText('Pipeline Value'));
+    expect(navigate).toHaveBeenLastCalledWith('/pipeline');
+    fireEvent.click(screen.getByText('Avg Deal Size'));
+    expect(navigate).toHaveBeenLastCalledWith('/analytics');
+  });
+});
+
+describe('MetricsCards', () => {
+  it('shows the same store-derived numbers as KPICards (no static figures)', () => {
+    setDeals([deal('proposal', 1000, 5), deal('closed-won', 4000, 5)]);
+    renderIt(<MetricsCards />);
+    const card = (title: string) => screen.getByText(title).closest('[role="button"]') as HTMLElement;
+    expect(card('Active Deals')).toHaveTextContent('1');
+    expect(card('Pipeline Value')).toHaveTextContent('$1,000');
+    expect(card('Won Deals')).toHaveTextContent('1');
+    expect(screen.queryByText('$247K')).toBeNull();
+    fireEvent.click(screen.getByText('Won Deals'));
+    expect(navigate).toHaveBeenLastCalledWith('/analytics');
   });
 });

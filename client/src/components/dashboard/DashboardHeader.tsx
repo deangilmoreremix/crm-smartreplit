@@ -19,6 +19,13 @@ import { useDealStore } from '../../store/dealStore';
 import { useContactStore } from '../../store/contactStore';
 import { Deal } from '../../types/deal';
 import ClearDemoDataModal from '../ClearDemoDataModal';
+import RestoreSampleData from '../RestoreSampleData';
+
+/** Sum of deal values still in play (excludes closed-won / closed-lost). */
+export const openPipelineValue = (deals: Deal[]): number =>
+  deals
+    .filter((d) => d.stage.id !== 'closed-won' && d.stage.id !== 'closed-lost')
+    .reduce((sum, d) => sum + d.value, 0);
 
 interface DashboardHeaderProps {
   title?: string;
@@ -97,12 +104,11 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           recentActivity
         );
 
-        if (greetingResult.greeting) {
-          setSmartGreeting(greetingResult.greeting);
-        }
+        setSmartGreeting(greetingResult.greeting);
       } catch (error) {
-        console.error('GPT-5 Smart Greeting Error:', error);
-        setSmartGreeting(`Good ${timeOfDay}! You have ${deals.length} deals.`);
+        // No AI greeting available: fall back to the static subtitle (no badge)
+        console.warn('Smart greeting unavailable:', error);
+        setSmartGreeting('');
       } finally {
         isGeneratingRef.current = false;
         setIsLoadingAI(false);
@@ -122,7 +128,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               {title}
             </h1>
-            {(smartGreeting || isLoadingAI) && (
+            {smartGreeting && (
               <div
                 className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs ${
                   isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600'
@@ -169,6 +175,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               Clear Demo Data
             </button>
           )}
+          {!showDemoData && <RestoreSampleData />}
           <div
             className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm flex items-center`}
           >
@@ -202,10 +209,10 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             </div>
             <div>
               <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                Pipeline Value (GPT-5 Analyzed)
+                Open pipeline value
               </div>
               <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                ${deals.reduce((sum: number, deal: Deal) => sum + deal.value, 0).toLocaleString()}
+                ${openPipelineValue(deals).toLocaleString()}
               </div>
             </div>
           </div>
@@ -223,7 +230,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             </div>
             <div>
               <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                AI Win Probability
+                Win Rate (closed deals)
               </div>
               <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {deals.length > 0
@@ -244,10 +251,10 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             </div>
             <div>
               <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                New Customers
+                Total Contacts
               </div>
               <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                {Object.keys(contacts).length || 34}
+                {Object.keys(contacts).length}
               </div>
             </div>
           </div>

@@ -1,41 +1,47 @@
 import React from 'react';
 import { cn } from '../utils/cn';
 
-export type ViewSwitcherType = 'table' | 'kanban' | 'calendar';
+export type ViewType = 'table' | 'kanban' | 'calendar';
 
-interface ViewSwitcherProps {
-  value: ViewSwitcherType;
-  onChange: (view: ViewSwitcherType) => void;
-  views?: ViewSwitcherType[];
+export interface ViewSwitcherProps {
+  value: ViewType;
+  onChange: (value: ViewType) => void;
+  views?: ViewType[];
   className?: string;
 }
 
-const LABELS: Record<ViewSwitcherType, string> = {
-  table: 'Table',
-  kanban: 'Kanban',
-  calendar: 'Calendar',
-};
+const LABELS: Record<ViewType, string> = { table: 'Table', kanban: 'Kanban', calendar: 'Calendar' };
 
 export const ViewSwitcher: React.FC<ViewSwitcherProps> = ({
   value,
   onChange,
-  views = ['table', 'kanban'],
+  views = ['table', 'kanban', 'calendar'],
   className,
 }) => (
-  <div className={cn('inline-flex rounded-md border border-gray-300 overflow-hidden', className)} role="group">
-    {views.map((view) => (
-      <button
-        key={view}
-        type="button"
-        aria-pressed={value === view}
-        onClick={() => onChange(view)}
-        className={cn(
-          'px-3 py-1.5 text-sm font-medium',
-          value === view ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-        )}
-      >
-        {LABELS[view]}
-      </button>
-    ))}
+  <div
+    role="tablist"
+    aria-label="View"
+    className={cn('inline-flex rounded-md border border-gray-200 bg-gray-50 p-0.5 dark:border-gray-700 dark:bg-gray-800', className)}
+  >
+    {views.map((view) => {
+      const active = view === value;
+      return (
+        <button
+          key={view}
+          type="button"
+          role="tab"
+          aria-selected={active}
+          onClick={() => onChange(view)}
+          className={cn(
+            'rounded px-3 py-1 text-sm font-medium transition-colors',
+            active
+              ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
+              : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
+          )}
+        >
+          {LABELS[view]}
+        </button>
+      );
+    })}
   </div>
 );

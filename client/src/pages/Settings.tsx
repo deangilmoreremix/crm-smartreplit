@@ -4,6 +4,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { Eye, EyeOff, Key, AlertCircle, Save, Trash2, CheckCircle, XCircle, Loader2, Plus, Settings as SettingsIcon } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useToast } from '../hooks/use-toast';
+import { DEFAULT_MODEL } from '@shared/aiModels';
 
 interface ApiKeyRecord {
   id: string;
@@ -255,7 +256,7 @@ const Settings: React.FC = () => {
                   onChange={(e) => setNewProvider(e.target.value as 'openai')}
                   className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 >
-                  <option value="openai">OpenAI (GPT-6.2 Sol, GPT-6.2 Astra)</option>
+                  <option value="openai">OpenAI</option>
                 </select>
               </div>
 
@@ -266,7 +267,7 @@ const Settings: React.FC = () => {
                     type={showNewKey ? 'text' : 'password'}
                     value={newApiKey}
                     onChange={(e) => setNewApiKey(e.target.value)}
-                    placeholder={newProvider === 'openai' ? 'sk-...' : 'AIza...'}
+                    placeholder="sk-..."
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none pr-10"
                   />
                   <button
@@ -278,11 +279,7 @@ const Settings: React.FC = () => {
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {newProvider === 'openai' ? (
-                    <>Get your key from <a href="https://platform.openai.com/account/api-keys" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">OpenAI dashboard</a></>
-                  ) : (
-                    <>Get your key from <a href="https://makersuite.google.com/app/apikey" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Google AI Studio</a></>
-                  )}
+                  Get your key from <a href="https://platform.openai.com/account/api-keys" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">OpenAI dashboard</a>
                 </p>
               </div>
 
@@ -303,7 +300,7 @@ const Settings: React.FC = () => {
                   type="text"
                   value={newModel}
                   onChange={(e) => setNewModel(e.target.value)}
-                  placeholder="gpt-6.2-sol"
+                  placeholder={DEFAULT_MODEL}
                   className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 />
                 <p className="text-xs text-gray-500 mt-1">Leave empty to use the default model</p>
@@ -396,7 +393,7 @@ const Settings: React.FC = () => {
                 <li>• All AI features use <strong>your own API keys</strong> — we never provide unlimited AI</li>
                 <li>• Only one key per provider can be the default — the default is used for all AI requests</li>
                 <li>• Your keys are stored securely and never shared with other users</li>
-                <li>• You're billed directly by OpenAI/Google for your usage</li>
+                <li>• You're billed directly by OpenAI for your usage</li>
                 <li>• Use the "Test" button to verify your key works before using AI features</li>
               </ul>
             </div>
