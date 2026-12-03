@@ -54,8 +54,8 @@ const FEATURE_CLIPS: [string, string, string][] = [
   ['ai-tools', 'The AI Tool Suite', '0:49'],
   ['ai-assistant', 'Your AI Assistant', '0:41'],
   ['communication', 'The Communication Hub', '0:38'],
-  ['analytics', 'Analytics and Goals', '0:40'],
-  ['white-label', 'White Label and the Agency Model', '1:32'],
+  ['analytics', 'Analytics and Goals', '0:41'],
+  ['white-label', 'White Label and the Agency Model', '1:33'],
 ];
 FEATURE_CLIPS.forEach(([id, title, dur]) => {
   VIDEOS[id] = entry(id, title, `${title}: a short look inside SmartCRM.`, dur, 'all');
