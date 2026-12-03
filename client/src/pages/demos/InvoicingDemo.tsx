@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { Receipt, DollarSign, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 
@@ -34,6 +35,7 @@ export default function InvoicingDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="Invoicing System" />
+      <DemoVideo id="S12" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Invoicing Demo</h1>
 

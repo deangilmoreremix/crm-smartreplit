@@ -6,6 +6,7 @@ import {
   LandingVideoFeaturePage,
   posterUrl,
   videoUrl,
+  videoById,
   videosForPage,
 } from '../../../config/landingVideos';
 
@@ -114,5 +115,34 @@ export const FeatureVideoSection: React.FC<{ page: LandingVideoFeaturePage }> = 
         )}
       </div>
     </section>
+  );
+};
+
+export const DemoVideo: React.FC<{ id: string }> = ({ id }) => {
+  const [open, setOpen] = useState(false);
+  const video = videoById(id);
+  if (!video) return null;
+  return (
+    <div className="px-6 pt-6" data-testid="demo-video">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-4 bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-100 p-3 pr-6 text-left transition-shadow"
+      >
+        <span className="relative w-40 aspect-video rounded-lg overflow-hidden bg-gray-100 shrink-0">
+          <img src={posterUrl(video)} alt="" loading="lazy" className="w-full h-full object-cover" />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/10">
+            <span className="bg-white/95 rounded-full p-2 shadow">
+              <Play size={16} className="text-blue-600" />
+            </span>
+          </span>
+        </span>
+        <span>
+          <span className="block font-semibold text-gray-900">Watch the 20-second demo</span>
+          <span className="block text-sm text-gray-500">{video.title}. Sample data.</span>
+        </span>
+      </button>
+      {open && <VideoModal video={video} onClose={() => setOpen(false)} />}
+    </div>
   );
 };

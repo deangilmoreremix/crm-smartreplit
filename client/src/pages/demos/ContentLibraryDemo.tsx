@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { FileText, Image, Video, Download, Eye } from 'lucide-react';
 
@@ -20,6 +21,7 @@ export default function ContentLibraryDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="Content Library" />
+      <DemoVideo id="S13" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Content Library Demo</h1>
 

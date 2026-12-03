@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { Phone, PhoneCall, PhoneMissed, PhoneIncoming, PhoneOutgoing, Clock } from 'lucide-react';
 
@@ -40,6 +41,7 @@ export default function PhoneSystemDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="Phone System" />
+      <DemoVideo id="S11" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Phone System Demo</h1>
 

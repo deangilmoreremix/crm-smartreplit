@@ -26,6 +26,7 @@ import {
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { FeatureVideoSection } from '../components/FeatureVideos';
 
 const FunctionAssistantFeaturePage: React.FC = () => {
   return (
@@ -630,6 +631,8 @@ const FunctionAssistantFeaturePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <FeatureVideoSection page="function-assistant" />
 
       <LandingFooter />
     </div>

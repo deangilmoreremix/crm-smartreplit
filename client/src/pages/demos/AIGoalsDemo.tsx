@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { Target, TrendingUp, Zap, CheckCircle, Clock, BarChart3 } from 'lucide-react';
 
@@ -36,6 +37,7 @@ export default function AIGoalsDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="AI Goals System" />
+      <DemoVideo id="S06" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">AI Goals Demo</h1>
 

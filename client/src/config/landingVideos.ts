@@ -10,6 +10,7 @@ export interface LandingVideo {
   title: string;
   category: string;
   featurePage?: LandingVideoFeaturePage;
+  alsoOn?: LandingVideoFeaturePage[];
 }
 
 export const PROMO_VIDEO_BASE_URL: string =
@@ -108,10 +109,10 @@ export const LANDING_VIDEOS: LandingVideo[] = [
   { id: "P03", slug: "P03-pipeline-board-layouts", title: "Board Layouts", category: "Pipeline & Deals", featurePage: "pipeline" },
   { id: "P04", slug: "P04-pipeline-command-palette", title: "Command Palette", category: "Pipeline & Deals", featurePage: "pipeline" },
   { id: "P05", slug: "P05-pipeline-ai-score-all", title: "AI Score All", category: "Pipeline & Deals", featurePage: "pipeline" },
-  { id: "P06", slug: "P06-pipeline-ask-ai-chat", title: "Ask AI Chat", category: "Pipeline & Deals", featurePage: "pipeline" },
+  { id: "P06", slug: "P06-pipeline-ask-ai-chat", title: "Ask AI Chat", category: "Pipeline & Deals", featurePage: "pipeline", alsoOn: ["function-assistant"] },
   { id: "P07", slug: "P07-pipeline-deal-detail", title: "Deal Detail", category: "Pipeline & Deals", featurePage: "pipeline" },
   { id: "P08", slug: "P08-pipeline-deal-ai-insights", title: "Deal AI Insights", category: "Pipeline & Deals", featurePage: "pipeline" },
-  { id: "P09", slug: "P09-pipeline-deal-assistant-chat", title: "Deal Assistant Chat", category: "Pipeline & Deals", featurePage: "pipeline" },
+  { id: "P09", slug: "P09-pipeline-deal-assistant-chat", title: "Deal Assistant Chat", category: "Pipeline & Deals", featurePage: "pipeline", alsoOn: ["function-assistant"] },
   { id: "P10", slug: "P10-pipeline-deal-email-composer", title: "Deal Email Composer", category: "Pipeline & Deals", featurePage: "pipeline" },
   { id: "P12", slug: "P12-pipeline-sdr-agents-hub", title: "SDR Agents Hub", category: "Pipeline & Deals", featurePage: "pipeline" },
   { id: "P13", slug: "P13-pipeline-sdr-live-run", title: "SDR Live Run", category: "Pipeline & Deals", featurePage: "pipeline" },
@@ -186,7 +187,7 @@ export const LANDING_VIDEOS: LandingVideo[] = [
   { id: "S29", slug: "S29-deal-intelligence", title: "Deal Intelligence", category: "SmartCRM Platform" },
   { id: "S30", slug: "S30-smartcrm-contact-analytics", title: "Contact Analytics", category: "SmartCRM Platform" },
   { id: "S31", slug: "S31-smartcrm-gtm-prompt-hub", title: "GTM Prompt Hub", category: "SmartCRM Platform" },
-  { id: "S32", slug: "S32-smartcrm-assistants", title: "Assistants", category: "SmartCRM Platform" },
+  { id: "S32", slug: "S32-smartcrm-assistants", title: "Assistants", category: "SmartCRM Platform", featurePage: "function-assistant" },
   { id: "S34", slug: "S34-smartcrm-deal-risk-monitor", title: "Deal Risk Monitor", category: "SmartCRM Platform" },
   { id: "S35", slug: "S35-smart-conversion-insights", title: "Smart Conversion Insights", category: "SmartCRM Platform" },
   { id: "S36", slug: "S36-smartcrm-pipeline-health-dashboard", title: "Pipeline Health Dashboard", category: "SmartCRM Platform" },
@@ -206,4 +207,7 @@ export const LANDING_VIDEOS: LandingVideo[] = [
 ];
 
 export const videosForPage = (page: LandingVideoFeaturePage): LandingVideo[] =>
-  LANDING_VIDEOS.filter((v) => v.featurePage === page);
+  LANDING_VIDEOS.filter((v) => v.featurePage === page || v.alsoOn?.includes(page));
+
+export const videoById = (id: string): LandingVideo | undefined =>
+  LANDING_VIDEOS.find((v) => v.id === id);
