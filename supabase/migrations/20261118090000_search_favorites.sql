@@ -1,7 +1,7 @@
 -- Search + favorites (stream S3). Idempotent; ownership is profile_id = auth.uid() on CRM tables.
 
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE EXTENSION IF NOT EXISTS unaccent;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;
 
 -- ---------------------------------------------------------------- favorites
 CREATE TABLE IF NOT EXISTS public.smartcrm_favorite_folders (
@@ -48,19 +48,19 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.smartcrm_favorites, public.smartc
 DO $$
 BEGIN
   IF to_regclass('public.smartcrm_contacts') IS NOT NULL THEN
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_first_name_trgm ON public.smartcrm_contacts USING gin (first_name gin_trgm_ops)';
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_last_name_trgm ON public.smartcrm_contacts USING gin (last_name gin_trgm_ops)';
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_email_trgm ON public.smartcrm_contacts USING gin (email gin_trgm_ops)';
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_company_trgm ON public.smartcrm_contacts USING gin (company gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_first_name_trgm ON public.smartcrm_contacts USING gin (first_name extensions.gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_last_name_trgm ON public.smartcrm_contacts USING gin (last_name extensions.gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_email_trgm ON public.smartcrm_contacts USING gin (email extensions.gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_contacts_company_trgm ON public.smartcrm_contacts USING gin (company extensions.gin_trgm_ops)';
   END IF;
   IF to_regclass('public.smartcrm_deals') IS NOT NULL THEN
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_deals_title_trgm ON public.smartcrm_deals USING gin (title gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_deals_title_trgm ON public.smartcrm_deals USING gin (title extensions.gin_trgm_ops)';
   END IF;
   IF to_regclass('public.smartcrm_tasks') IS NOT NULL THEN
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_tasks_title_trgm ON public.smartcrm_tasks USING gin (title gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_tasks_title_trgm ON public.smartcrm_tasks USING gin (title extensions.gin_trgm_ops)';
   END IF;
   IF to_regclass('public.smartcrm_crm_companies') IS NOT NULL THEN
-    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_companies_name_trgm ON public.smartcrm_crm_companies USING gin (name gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS smartcrm_companies_name_trgm ON public.smartcrm_crm_companies USING gin (name extensions.gin_trgm_ops)';
   END IF;
 END $$;
 

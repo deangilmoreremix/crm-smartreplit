@@ -70,10 +70,10 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT b.config
-  FROM public.domains d
-  JOIN public.smartcrm_whitelabel_branding b ON b.owner_id = d.tenant_id
-  WHERE lower(d.domain) = lower(p_host)
-    AND d.status = 'active'
+  FROM public.partner_wl_configs p
+  JOIN public.smartcrm_whitelabel_branding b ON b.owner_id = p.partner_id
+  WHERE lower(p.custom_domain) = lower(p_host)
+    AND p.is_active IS TRUE
   LIMIT 1;
 $$;
 
