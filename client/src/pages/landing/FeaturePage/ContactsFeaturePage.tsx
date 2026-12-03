@@ -21,6 +21,7 @@ import {
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { FeatureVideoSection } from '../components/FeatureVideos';
 
 const ContactsFeaturePage: React.FC = () => {
   return (
@@ -492,6 +493,8 @@ const ContactsFeaturePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <FeatureVideoSection page="contacts" />
 
       <LandingFooter />
     </div>

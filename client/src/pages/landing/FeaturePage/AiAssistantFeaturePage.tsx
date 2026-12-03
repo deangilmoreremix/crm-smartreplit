@@ -19,6 +19,7 @@ import {
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { FeatureVideoSection } from '../components/FeatureVideos';
 import FeatureCard from '../components/FeatureCard';
 import TestimonialCard from '../components/TestimonialCard';
 
@@ -272,6 +273,8 @@ const AiAssistantFeaturePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <FeatureVideoSection page="ai-assistant" />
 
       <LandingFooter />
     </div>

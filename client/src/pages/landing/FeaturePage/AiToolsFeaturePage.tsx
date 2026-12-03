@@ -20,6 +20,7 @@ import {
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { FeatureVideoSection } from '../components/FeatureVideos';
 import FeatureCard from '../components/FeatureCard';
 import TestimonialCard from '../components/TestimonialCard';
 
@@ -279,6 +280,8 @@ const AiToolsFeaturePage: React.FC = () => {
           <p className="mt-4 opacity-80">No credit card required</p>
         </div>
       </section>
+
+      <FeatureVideoSection page="ai-tools" />
 
       <LandingFooter />
     </div>

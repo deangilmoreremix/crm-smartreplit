@@ -183,6 +183,7 @@ const UserApiSettings = lazy(() => import('./pages/Settings'));
 import AiAssistantFeaturePage from './pages/landing/FeaturePage/AiAssistantFeaturePage';
 import AiToolsFeaturePage from './pages/landing/FeaturePage/AiToolsFeaturePage';
 import ContactsFeaturePage from './pages/landing/FeaturePage/ContactsFeaturePage';
+import FeaturesIndexPage from './pages/landing/FeaturePage/FeaturesIndexPage';
 import FunctionAssistantFeaturePage from './pages/landing/FeaturePage/FunctionAssistantFeaturePage';
 import ImageGeneratorFeaturePage from './pages/landing/FeaturePage/ImageGeneratorFeaturePage';
 import PipelineFeaturePage from './pages/landing/FeaturePage/PipelineFeaturePage';
@@ -1079,6 +1080,7 @@ function AppContent() {
             />
 
             {/* Feature showcase routes */}
+            <Route path="/features" element={<FeaturesIndexPage />} />
             <Route path="/features/ai-tools" element={<AiToolsFeaturePage />} />
             <Route path="/features/contacts" element={<ContactsFeaturePage />} />
             <Route path="/features/pipeline" element={<PipelineFeaturePage />} />
