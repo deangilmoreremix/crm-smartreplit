@@ -8,7 +8,7 @@ import { openVideo, VIDEO_CLOSED_EVENT } from '../../../lib/videoEvents';
 
 describe('video registry', () => {
   it('has the full cuts and feature clips', () => {
-    ['main', 'sales', 'agency', 'trailer', 'contacts', 'pipeline'].forEach((id) =>
+    ['main', 'trailer', 'contacts', 'pipeline'].forEach((id) =>
       expect(getVideo(id)?.src).toMatch(/\.mp4$/)
     );
     expect(getVideo('nope')).toBeUndefined();
@@ -25,9 +25,9 @@ describe('VideoPlayerModal', () => {
     window.addEventListener(VIDEO_CLOSED_EVENT, closed);
     render(<VideoPlayerModal />);
     expect(screen.queryByRole('dialog')).toBeNull();
-    act(() => openVideo('sales', 'test'));
-    expect(screen.getByRole('dialog', { name: /sales teams/i })).toBeTruthy();
-    expect((window as any).dataLayer[0]).toMatchObject({ event: 'video_open', video_id: 'sales' });
+    act(() => openVideo('main', 'test'));
+    expect(screen.getByRole('dialog', { name: /full walkthrough/i })).toBeTruthy();
+    expect((window as any).dataLayer[0]).toMatchObject({ event: 'video_open', video_id: 'main' });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(closed).toHaveBeenCalled();

@@ -31,14 +31,14 @@ describe('useWelcomeVideo', () => {
     vi.useRealTimers();
   });
 
-  it('opens the sales video once on the dashboard', () => {
+  it('opens the full walkthrough once on the dashboard', () => {
     const { result } = renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/dashboard') });
     expect(result.current).toBe(true);
     act(() => void vi.advanceTimersByTime(2100));
-    expect(opened).toEqual(['sales']);
+    expect(opened).toEqual(['main']);
     renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/dashboard') });
     act(() => void vi.advanceTimersByTime(2100));
-    expect(opened).toEqual(['sales']);
+    expect(opened).toEqual(['main']);
   });
 
   it('does nothing off the dashboard, while loading, or on small screens', () => {

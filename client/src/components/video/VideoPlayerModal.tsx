@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { VIDEOS, getVideo } from '../../config/videos';
+import { getVideo } from '../../config/videos';
 import { OPEN_VIDEO_EVENT, VIDEO_CLOSED_EVENT, trackVideo } from '../../lib/videoEvents';
 
 type OpenDetail = { id: string; source: string };
@@ -107,24 +107,6 @@ const VideoPlayerModal: React.FC = () => {
             <track kind="captions" src={video.captions} srcLang="en" label="English" default />
           )}
         </video>
-        <div className="flex flex-wrap gap-2 px-4 py-3">
-          {Object.values(VIDEOS)
-            .filter((v) => ['main', 'sales', 'agency'].includes(v.id) && v.id !== video.id)
-            .map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => {
-                  fired.current = new Set();
-                  setVideoId(v.id);
-                  trackVideo('video_open', { video_id: v.id, source: 'modal_switch' });
-                }}
-                className="rounded-full border border-white/30 px-3 py-1 text-sm text-white hover:bg-white/10"
-              >
-                Switch to: {v.title} ({v.durationLabel})
-              </button>
-            ))}
-        </div>
       </div>
     </div>
   );

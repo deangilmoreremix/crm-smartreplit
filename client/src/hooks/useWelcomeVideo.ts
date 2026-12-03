@@ -1,7 +1,6 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { EntitlementContext } from '../contexts/EntitlementContext';
 import { VIDEO_CLOSED_EVENT, openVideo } from '../lib/videoEvents';
 
 const KEY_PREFIX = 'smartcrm-welcome-video:v1:';
@@ -23,13 +22,12 @@ const safeSet = (k: string, v: string): void => {
 };
 
 /**
- * Opens the sales or agency video once per user on their first dashboard visit.
+ * Opens the full walkthrough once per user on their first dashboard visit.
  * Returns true while the popup is pending or open so other modals can wait.
  */
 export const useWelcomeVideo = (loading: boolean): boolean => {
   const { user, isAuthenticated } = useAuth();
   const { pathname } = useLocation();
-  const entitlements = useContext(EntitlementContext);
   const [active, setActive] = useState(false);
 
   const eligible =
@@ -40,14 +38,13 @@ export const useWelcomeVideo = (loading: boolean): boolean => {
     window.innerWidth >= 640;
   const key = user ? `${KEY_PREFIX}${user.id}` : null;
   const alreadySeen = key ? safeGet(key) !== null : true;
-  const isAgency = entitlements?.hasFeature('white_label') ?? false;
 
   useEffect(() => {
     if (!eligible || !key || alreadySeen) return;
     setActive(true);
     const timer = setTimeout(() => {
       safeSet(key, new Date().toISOString());
-      openVideo(isAgency ? 'agency' : 'sales', 'welcome_popup');
+      openVideo('main', 'welcome_popup');
     }, SHOW_DELAY_MS);
     const onClosed = () => setActive(false);
     window.addEventListener(VIDEO_CLOSED_EVENT, onClosed);
@@ -55,7 +52,7 @@ export const useWelcomeVideo = (loading: boolean): boolean => {
       clearTimeout(timer);
       window.removeEventListener(VIDEO_CLOSED_EVENT, onClosed);
     };
-  }, [eligible, key, alreadySeen, isAgency]);
+  }, [eligible, key, alreadySeen]);
 
   return active;
 };

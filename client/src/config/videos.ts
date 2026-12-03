@@ -39,20 +39,6 @@ export const VIDEOS: Record<string, VideoEntry> = {
     '13:30',
     'all'
   ),
-  sales: entry(
-    'sales',
-    'SmartCRM for Sales Teams',
-    'How SmartCRM runs your whole sales day in one place.',
-    '12:26',
-    'sales'
-  ),
-  agency: entry(
-    'agency',
-    'SmartCRM for Agencies',
-    'White-label SmartCRM and resell it as your own platform.',
-    '11:55',
-    'agency'
-  ),
   trailer: entry(
     'trailer',
     'SmartCRM in 70 Seconds',
