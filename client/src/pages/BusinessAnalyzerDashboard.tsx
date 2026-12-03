@@ -110,7 +110,7 @@ export default function BusinessAnalyzerDashboard() {
   const contactsArray = Object.values(contacts);
   const DAY = 86400000;
   const now = Date.now();
-  const wonDeals = dealsArray.filter((d) => String(d.stage) === 'closed-won');
+  const wonDeals = dealsArray.filter((d) => d.stage.id === 'closed-won');
   const closeTime = (d: any) => new Date(d.actualCloseDate || d.closedAt || d.updatedAt || d.createdAt).getTime();
   const inWindow = (time: number, fromDaysAgo: number, toDaysAgo: number) =>
     now - time < fromDaysAgo * DAY && now - time >= toDaysAgo * DAY;
@@ -125,7 +125,7 @@ export default function BusinessAnalyzerDashboard() {
   const won30 = wonDeals.filter((d) => inWindow(closeTime(d), 30, 0)).length;
   const wonPrev30 = wonDeals.filter((d) => inWindow(closeTime(d), 60, 30)).length;
   const openPipeline = dealsArray
-    .filter((d) => !['closed-won', 'closed-lost'].includes(String(d.stage)))
+    .filter((d) => !['closed-won', 'closed-lost'].includes(d.stage.id))
     .reduce((s, d) => s + d.value, 0);
 
   const metrics: BusinessMetric[] = [

@@ -9,7 +9,7 @@ import PageLayout from '../components/PageLayout';
 import { useConversionOptimization } from '../hooks/useAIAnalysis';
 import {
   Zap, TrendingUp, Target, Users, ArrowUpRight, ArrowDownRight,
-  Star, Activity, Lightbulb, CheckCircle, Sparkles,
+  Star, Activity, Lightbulb, CheckCircle, Sparkles, DollarSign,
 } from 'lucide-react';
 
 const SmartConversionInsights: React.FC = () => {
@@ -21,12 +21,12 @@ const SmartConversionInsights: React.FC = () => {
   const dealsArray = Object.values(deals);
   const contactsArray = Object.values(contacts);
   const totalDeals = dealsArray.length;
-  const wonDeals = dealsArray.filter(d => String(d.stage) === 'closed-won');
+  const wonDeals = dealsArray.filter(d => d.stage.id === 'closed-won');
   const conversionRate = totalDeals > 0 ? (wonDeals.length / totalDeals) * 100 : 0;
-  const highPotentialDeals = dealsArray.filter(d => d.probability >= 70 && !['closed-won', 'closed-lost'].includes(String(d.stage)));
+  const highPotentialDeals = dealsArray.filter(d => d.probability >= 70 && !['closed-won', 'closed-lost'].includes(d.stage.id));
   const stuckDeals = dealsArray.filter(d => {
     const days = Math.floor((Date.now() - new Date(d.updatedAt).getTime()) / (1000 * 60 * 60 * 24));
-    return days > 14 && !['closed-won', 'closed-lost'].includes(String(d.stage));
+    return days > 14 && !['closed-won', 'closed-lost'].includes(d.stage.id);
   });
   const topContacts = contactsArray.slice(0, 6);
 

@@ -21,8 +21,8 @@ const PipelineIntelligence: React.FC = () => {
 
   const dealsArray = Object.values(deals);
   const totalValue = dealsArray.reduce((s, d) => s + d.value, 0);
-  const activeDeals = dealsArray.filter(d => !['closed-won', 'closed-lost'].includes(String(d.stage)));
-  const wonDeals = dealsArray.filter(d => String(d.stage) === 'closed-won');
+  const activeDeals = dealsArray.filter(d => !['closed-won', 'closed-lost'].includes(d.stage.id));
+  const wonDeals = dealsArray.filter(d => d.stage.id === 'closed-won');
   const avgDealSize = activeDeals.length > 0 ? totalValue / activeDeals.length : 0;
   const topContacts = Object.values(contacts).slice(0, 6);
 
@@ -147,8 +147,8 @@ const PipelineIntelligence: React.FC = () => {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {Array.from(new Set(dealsArray.map(d => String(d.stage)))).map(stage => {
-              const stageDeals = dealsArray.filter(d => String(d.stage) === stage);
+            {Array.from(new Set(dealsArray.map(d => d.stage.id))).map(stage => {
+              const stageDeals = dealsArray.filter(d => d.stage.id === stage);
               return (
                 <div key={stage} className={`p-4 rounded-lg ${isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200'}`}>
                   <p className={`text-sm font-medium capitalize ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{stage.replace(/-/g, ' ')}</p>
