@@ -46,6 +46,7 @@ import FeatureDemo from '../components/landing/FeatureDemo';
 import InteractiveFeaturesGrid from '../components/landing/InteractiveFeaturesGrid';
 import ParticleBackground from '../components/landing/ParticleBackground';
 import NewFeaturesSection from '../components/landing/NewFeaturesSection';
+import LandingVideoSection from '../components/landing/LandingVideoSection';
 
 // New showcase components for comprehensive feature coverage
 import VideoCallShowcase from '../components/landing/VideoCallShowcase';
@@ -86,6 +87,8 @@ const LandingPage = () => {
       <DevBypassButton />
       <div className="bg-white content-stable">
         <LandingHeader />
+
+        <LandingVideoSection />
 
         {/* Main Content Area */}
         <main className="landing-content">
