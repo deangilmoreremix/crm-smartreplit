@@ -62,7 +62,7 @@ const CARDS: Card[] = [
 ];
 
 const FeatureVideoGrid: React.FC = () => (
-  <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+  <div className="relative z-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
     {CARDS.filter((c) => getVideo(c.id)).map((c) => (
       <div key={c.id} className="flex flex-col">
         <FeatureVideo id={c.id} source="landing_features" showLabel={false} />

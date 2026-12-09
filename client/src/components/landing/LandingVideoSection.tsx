@@ -7,7 +7,10 @@ const LandingVideoSection: React.FC = () => {
   const [failed, setFailed] = useState(false);
 
   return (
-    <section className="bg-gray-900 py-10 px-4" aria-labelledby="landing-video-heading">
+    <section
+      className="relative z-10 bg-gray-900 py-10 px-4"
+      aria-labelledby="landing-video-heading"
+    >
       <div className="mx-auto max-w-5xl text-center">
         <h2 id="landing-video-heading" className="text-2xl font-bold text-white md:text-3xl">
           Watch SmartCRM in action

@@ -106,3 +106,19 @@ describe('VideoFeaturePage and tour entry points', () => {
     );
   });
 });
+
+describe('landing video layers', () => {
+  it('sits above the page-wide background layer so it can be clicked', async () => {
+    const { default: LandingVideoSection } = await import('../../landing/LandingVideoSection');
+    const { default: FeatureVideoGrid } = await import('../../landing/FeatureVideoGrid');
+    const { MemoryRouter } = await import('react-router-dom');
+    const { container } = render(
+      <MemoryRouter>
+        <LandingVideoSection />
+        <FeatureVideoGrid />
+      </MemoryRouter>
+    );
+    expect(container.querySelector('section')?.className).toMatch(/relative z-10/);
+    expect(container.querySelector('.grid')?.className).toMatch(/relative z-10/);
+  });
+});
