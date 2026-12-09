@@ -21,9 +21,9 @@ const MetricsCards: React.FC = () => {
 
   const dealsArray = Object.values(deals);
   const openDeals = dealsArray.filter(
-    (d) => String(d.stage) !== 'closed-won' && String(d.stage) !== 'closed-lost'
+    (d) => d.stage.id !== 'closed-won' && d.stage.id !== 'closed-lost'
   );
-  const wonCount = dealsArray.filter((d) => String(d.stage) === 'closed-won').length;
+  const wonCount = dealsArray.filter((d) => d.stage.id === 'closed-won').length;
   const pipelineValue = openDeals.reduce((sum, d) => sum + d.value, 0);
   const avgDealSize = openDeals.length > 0 ? pipelineValue / openDeals.length : 0;
   // Last 30 days vs the previous 30, from real timestamps; null hides the badge

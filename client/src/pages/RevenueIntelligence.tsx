@@ -33,9 +33,9 @@ const RevenueIntelligence: React.FC = () => {
 
   // Calculate revenue metrics
   const dealsArray = Object.values(deals);
-  const wonDeals = dealsArray.filter((d) => String(d.stage) === 'closed-won');
+  const wonDeals = dealsArray.filter((d) => d.stage.id === 'closed-won');
   const activeDeals = dealsArray.filter(
-    (d) => !['closed-won', 'closed-lost'].includes(String(d.stage))
+    (d) => !['closed-won', 'closed-lost'].includes(d.stage.id)
   );
 
   const totalRevenue = wonDeals.reduce((sum, deal) => sum + deal.value, 0);

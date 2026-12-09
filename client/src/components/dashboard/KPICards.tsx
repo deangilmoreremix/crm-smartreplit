@@ -36,7 +36,7 @@ const KPICards: React.FC = () => {
   // Get active deals with their contacts
   const getActiveDealsWithContacts = () => {
     const activeDeals = Object.values(deals).filter(
-      (deal) => String(deal.stage) !== 'closed-won' && String(deal.stage) !== 'closed-lost'
+      (deal) => deal.stage.id !== 'closed-won' && deal.stage.id !== 'closed-lost'
     );
 
     return activeDeals
@@ -49,7 +49,7 @@ const KPICards: React.FC = () => {
 
   // Get won deals with their contacts
   const getWonDealsWithContacts = () => {
-    const wonDeals = Object.values(deals).filter((deal) => String(deal.stage) === 'closed-won');
+    const wonDeals = Object.values(deals).filter((deal) => deal.stage.id === 'closed-won');
 
     return wonDeals
       .map((deal) => ({
@@ -70,12 +70,12 @@ const KPICards: React.FC = () => {
     let wonValue = 0;
 
     dealsArray.forEach((deal) => {
-      if (String(deal.stage) !== 'closed-won' && String(deal.stage) !== 'closed-lost') {
+      if (deal.stage.id !== 'closed-won' && deal.stage.id !== 'closed-lost') {
         totalActiveDeals++;
         totalValue += deal.value;
       }
 
-      if (String(deal.stage) === 'closed-won') {
+      if (deal.stage.id === 'closed-won') {
         wonValue += deal.value;
       }
     });
@@ -84,7 +84,7 @@ const KPICards: React.FC = () => {
       totalActiveDeals,
       totalValue,
       avgDealSize: totalActiveDeals > 0 ? totalValue / totalActiveDeals : 0,
-      wonDeals: Object.values(deals).filter((d) => String(d.stage) === 'closed-won').length,
+      wonDeals: Object.values(deals).filter((d) => d.stage.id === 'closed-won').length,
     };
   };
 

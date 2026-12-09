@@ -39,7 +39,7 @@ const RecentActivity: React.FC = () => {
 
   // Upcoming = open deals, soonest expected close date first (deals without a date last)
   const upcomingDeals = Object.values(deals)
-    .filter((d) => String(d.stage) !== 'closed-won' && String(d.stage) !== 'closed-lost')
+    .filter((d) => d.stage.id !== 'closed-won' && d.stage.id !== 'closed-lost')
     .map((d) => ({ deal: d, due: toMs(d.expectedCloseDate ?? d.dueDate) }))
     .sort((a, b) => (a.due || Infinity) - (b.due || Infinity))
     .slice(0, 3);
@@ -56,7 +56,7 @@ const RecentActivity: React.FC = () => {
       icon: TrendingUp,
       color: 'text-blue-600',
       title: toMs(d.updatedAt) === toMs(d.createdAt) ? 'Deal created' : 'Deal updated',
-      description: `${d.title} - ${formatCurrency(d.value)} (${String(d.stage)})`,
+      description: `${d.title} - ${formatCurrency(d.value)} (${d.stage.name})`,
     })),
     ...tasks.map((t) => ({
       time: toMs(t.status === 'completed' ? (t.completedDate ?? t.updatedAt) : t.updatedAt),
