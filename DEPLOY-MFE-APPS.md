@@ -242,3 +242,15 @@ If you encounter any issues during deployment:
 2. Verify `dist/` folder contains `assets/remoteEntry.js` before uploading
 3. Ensure environment variable `VITE_ENABLE_MFE=true` is set
 4. Contact: https://github.com/Kilo-Org/kilocode/issues
+
+---
+
+## Standalone sites that must show the real application (not the `apps/*` stubs)
+
+| Domain | Netlify site | What to deploy |
+|---|---|---|
+| `research.smartcrm.vip` | `clever-syrniki-4df87f` | `apps/research/standalone/` (full-screen embed of ProductIntel Pro, `product-research-mod-uay0.bolt.host`) |
+| `analytics.smartcrm.vip` | `subtle-florentine-8fd315` | `apps/analytics/standalone/` (full-screen embed of the Business Intelligence Hub, `ai-analytics.smartcrm.vip`) |
+| `agency.smartcrm.vip` | `videoagencyai` | The AI Agent Suite app: in the `aiagentsuite` repo run `npm run build` and deploy `dist/` |
+
+The `apps/research` and `apps/agency` module-federation builds are placeholders with hard-coded sample data. Deploying them to these sites replaces the real application.

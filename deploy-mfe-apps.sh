@@ -10,9 +10,12 @@ set -e
 APPS=(
   "contacts:taupe-sprinkles-83c9ee:contacts.smartcrm.vip"
   "pipeline:cheery-syrniki-b5b6ca:pipeline.smartcrm.vip"
-  "analytics:dulcet-salmiakki-445c47:ai-analytics.smartcrm.vip"
+  # ai-analytics.smartcrm.vip (site dulcet-salmiakki-445c47) serves the real Business
+  # Intelligence Hub; do NOT deploy the apps/analytics stub to it.
   "calendar:voluble-vacherin-add80d:calendar.smartcrm.vip"
-  "agency:91317337-b416-4b44-94e9-a852ed448a79:agency.smartcrm.vip"
+  # agency.smartcrm.vip (site videoagencyai) serves the AI Agent Suite app
+  # (github.com/deangilmoreremix/aiagentsuite: npm run build, deploy dist/).
+  # Do NOT deploy apps/agency (a placeholder stub) to it.
 )
 
 echo "=========================================="
