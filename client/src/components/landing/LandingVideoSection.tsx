@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { VIDEOS } from '../../config/videos';
 import { openVideo, trackVideo } from '../../lib/videoEvents';
 
 const LandingVideoSection: React.FC = () => {
   const video = VIDEOS.main;
   const [failed, setFailed] = useState(false);
+  const opened = useRef(false);
 
   return (
     <section
@@ -35,9 +36,11 @@ const LandingVideoSection: React.FC = () => {
             playsInline
             preload="none"
             onError={() => setFailed(true)}
-            onPlay={() =>
-              trackVideo('video_open', { video_id: video.id, source: 'landing_section' })
-            }
+            onPlay={() => {
+              if (opened.current) return;
+              opened.current = true;
+              trackVideo('video_open', { video_id: video.id, source: 'landing_section' });
+            }}
             onEnded={() =>
               trackVideo('video_complete', { video_id: video.id, source: 'landing_section' })
             }

@@ -134,3 +134,18 @@ describe('opening the player while another video plays', () => {
     other.remove();
   });
 });
+
+describe('landing section analytics', () => {
+  it('reports video_open once even if playback is paused and resumed', async () => {
+    const { default: LandingVideoSection } = await import('../../landing/LandingVideoSection');
+    const w = window as unknown as { dataLayer: unknown[] };
+    w.dataLayer = [];
+    const { container } = render(<LandingVideoSection />);
+    const video = container.querySelector('video') as HTMLVideoElement;
+    fireEvent.play(video);
+    fireEvent.pause(video);
+    fireEvent.play(video);
+    const opens = w.dataLayer.filter((e) => (e as { event?: string }).event === 'video_open');
+    expect(opens).toHaveLength(1);
+  });
+});
