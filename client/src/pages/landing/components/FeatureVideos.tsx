@@ -11,7 +11,7 @@ import {
 } from '../../../config/landingVideos';
 import { videoContent } from '../../../config/landingVideoContent';
 
-const VideoModal: React.FC<{ video: LandingVideo; onClose: () => void }> = ({ video, onClose }) => {
+export const VideoModal: React.FC<{ video: LandingVideo; onClose: () => void }> = ({ video, onClose }) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -169,7 +169,11 @@ export const AutoplayVideo: React.FC<{
   id: string;
   className?: string;
   showBlurb?: boolean;
-}> = ({ id, className = '', showBlurb = false }) => {
+  /** Fill the parent box (cropped) instead of using a 16:9 card. */
+  fill?: boolean;
+  /** Set false to keep a hidden slide paused. */
+  active?: boolean;
+}> = ({ id, className = '', showBlurb = false, fill = false, active = true }) => {
   const video = videoById(id);
   const ref = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
@@ -179,6 +183,10 @@ export const AutoplayVideo: React.FC<{
   useEffect(() => {
     const el = ref.current;
     if (!el || reduceMotion) return;
+    if (!active) {
+      el.pause();
+      return;
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) el.play().catch(() => undefined);
@@ -188,17 +196,19 @@ export const AutoplayVideo: React.FC<{
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [reduceMotion]);
+  }, [reduceMotion, active]);
 
   if (!video) return null;
   const content = videoContent[id];
 
   return (
-    <div className={className} data-testid={`autoplay-video-${id}`}>
+    <div className={`${className}${fill ? ' h-full' : ''}`} data-testid={`autoplay-video-${id}`}>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="relative block w-full rounded-xl overflow-hidden shadow-xl border border-gray-200 bg-gray-100 group"
+        className={`relative block w-full overflow-hidden bg-gray-100 group ${
+          fill ? 'h-full' : 'rounded-xl shadow-xl border border-gray-200'
+        }`}
         aria-label={`Play ${video.title} with sound`}
       >
         <video
@@ -209,8 +219,13 @@ export const AutoplayVideo: React.FC<{
           loop
           playsInline
           preload="metadata"
-          className="w-full aspect-video object-cover"
+          className={`w-full ${fill ? 'h-full object-contain' : 'aspect-video object-cover'}`}
         />
+        {fill && (
+          <span className="absolute top-3 left-3 bg-black/60 text-white text-xs px-2 py-1 rounded-full">
+            Demo video · sample data
+          </span>
+        )}
         <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/60 text-white text-xs px-2 py-1 rounded-full opacity-90 group-hover:opacity-100">
           <Play size={12} /> Play with sound
         </span>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import {
@@ -19,9 +19,12 @@ import {
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
-import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
+import { AutoplayVideo, FeatureVideoSection, VideoModal } from '../components/FeatureVideos';
+import { videoById } from '../../../config/landingVideos';
 
 const FunctionAssistantFeaturePage: React.FC = () => {
+  const [showDemo, setShowDemo] = useState(false);
+  const demoVideo = videoById('P09');
   return (
     <div className="bg-white">
       <LandingHeader />
@@ -155,10 +158,16 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                   Watch our Function Assistant in action as it performs real tasks in the CRM based
                   on natural conversations.
                 </p>
-                <button className="inline-flex items-center px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
+                <button
+                  onClick={() => setShowDemo(true)}
+                  className="inline-flex items-center px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+                >
                   <Play size={18} className="mr-2" />
                   Watch Demo Video
                 </button>
+                {showDemo && demoVideo && (
+                  <VideoModal video={demoVideo} onClose={() => setShowDemo(false)} />
+                )}
               </div>
               <AutoplayVideo id="P09" className="w-full md:w-1/2 md:pl-8" showBlurb />
             </div>

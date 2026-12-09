@@ -84,24 +84,28 @@ const LandingHeader = () => {
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       AI Sales Tools
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/contacts"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Contact Management
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/pipeline"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Deal Pipeline
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/ai-assistant"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       AI Assistant
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/vision-analyzer"
@@ -120,6 +124,7 @@ const LandingHeader = () => {
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Function Assistant
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/speech-to-text"

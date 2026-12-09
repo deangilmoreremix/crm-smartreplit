@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Brain, Users, BarChart3, Search, PieChart, ArrowRight, Check } from 'lucide-react';
 import AnimatedFeatureIcon from './AnimatedFeatureIcon';
+import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface Feature {
@@ -11,6 +12,7 @@ interface Feature {
   color: string;
   benefits: string[];
   image: string;
+  videoId?: string;
 }
 
 const FeatureShowcase: React.FC = () => {
@@ -33,6 +35,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/8370380/pexels-photo-8370380.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'P06',
     },
     {
       id: 'contact-management',
@@ -49,6 +52,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'C01',
     },
     {
       id: 'analytics',
@@ -65,6 +69,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/6476589/pexels-photo-6476589.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'S09',
     },
     {
       id: 'semantic-search',
@@ -97,6 +102,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/7821874/pexels-photo-7821874.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'P18',
     },
   ];
 
@@ -164,13 +170,17 @@ const FeatureShowcase: React.FC = () => {
               style={{ animationDuration: '8s' }}
             ></div>
             <div className="relative h-full rounded-xl overflow-hidden shadow-xl border border-gray-100">
-              <img
-                src={currentFeature.image}
-                alt={currentFeature.title}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+              {currentFeature.videoId ? (
+                <AutoplayVideo id={currentFeature.videoId} fill />
+              ) : (
+                <img
+                  src={currentFeature.image}
+                  alt={currentFeature.title}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none"></div>
 
               <div className="absolute bottom-4 left-4 right-4 p-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg">
                 <h4 className="font-bold">{currentFeature.title}</h4>
