@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useWhitelabel } from '../contexts/WhitelabelContext';
 import { signUpWithEmail } from '../services/authService';
 import { PasswordStrengthIndicator } from '../components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '../utils/passwordValidation';
@@ -9,6 +10,7 @@ import { AlertCircle, Eye, EyeOff, CheckCircle } from 'lucide-react';
 const SignUpPage: React.FC = () => {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { config } = useWhitelabel();
 
   // Get app context from URL parameters for multi-tenant email routing
   const urlParams = new URLSearchParams(window.location.search);
@@ -81,6 +83,14 @@ const SignUpPage: React.FC = () => {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
+          {!config.logoUrl && (
+            <img
+              src="/smartcrm-mark-animated.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-16 w-16 mx-auto mb-4"
+            />
+          )}
           <h1 className={`text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
             Smart<span className="text-green-400">CRM</span>
           </h1>

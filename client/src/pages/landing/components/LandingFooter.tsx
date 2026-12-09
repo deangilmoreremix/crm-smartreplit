@@ -25,13 +25,11 @@ const LandingFooter = () => {
           {/* Company Info */}
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center space-x-3 text-2xl font-bold mb-6">
-              {config.logoUrl && (
-                <img
-                  src={config.logoUrl}
-                  alt={`${config.companyName || 'Company'} Logo`}
-                  className="h-8 w-8 object-contain"
-                />
-              )}
+              <img
+                src={config.logoUrl || '/smartcrm-mark.svg'}
+                alt={`${config.companyName || 'Company'} Logo`}
+                className="h-8 w-8 object-contain"
+              />
               <span
                 className="bg-clip-text text-transparent"
                 style={{
