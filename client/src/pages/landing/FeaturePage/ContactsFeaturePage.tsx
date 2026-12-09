@@ -2,26 +2,23 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import {
-  Users,
   Search,
   Tag,
   BarChart3,
   CheckCheck,
   ChevronRight,
-  ArrowRight,
   Play,
   Smartphone,
   Mail,
   MessageSquare,
   Star,
-  Filter,
   UserPlus,
   Brain,
 } from 'lucide-react';
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
-import { FeatureVideoSection } from '../components/FeatureVideos';
+import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
 
 const ContactsFeaturePage: React.FC = () => {
   return (
@@ -62,16 +59,7 @@ const ContactsFeaturePage: React.FC = () => {
                 No credit card required
               </div>
             </div>
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600/30 to-indigo-600/30 rounded-2xl blur-3xl opacity-20 transform rotate-3"></div>
-                <img
-                  src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-                  alt="Contact Management Interface"
-                  className="relative rounded-xl shadow-2xl border border-gray-200 w-full"
-                />
-              </div>
-            </div>
+            <AutoplayVideo id="C01" className="w-full lg:w-1/2" showBlurb />
           </div>
         </div>
       </section>

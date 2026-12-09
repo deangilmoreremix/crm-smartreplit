@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, X } from 'lucide-react';
 import {
@@ -9,6 +9,7 @@ import {
   videoById,
   videosForPage,
 } from '../../../config/landingVideos';
+import { videoContent } from '../../../config/landingVideoContent';
 
 const VideoModal: React.FC<{ video: LandingVideo; onClose: () => void }> = ({ video, onClose }) => {
   useEffect(() => {
@@ -41,9 +42,19 @@ const VideoModal: React.FC<{ video: LandingVideo; onClose: () => void }> = ({ vi
           playsInline
           className="w-full rounded-lg bg-black"
         />
-        <p className="text-white mt-3 text-sm">
-          {video.title}. Demo with sample data.
-        </p>
+        <div className="text-white mt-3 text-sm">
+          <p className="font-semibold">{video.title}</p>
+          {videoContent[video.id] && (
+            <>
+              <p className="mt-1 text-gray-200">{videoContent[video.id].blurb}</p>
+              <ul className="mt-2 list-disc list-inside text-gray-300">
+                {videoContent[video.id].bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -75,6 +86,9 @@ export const VideoCard: React.FC<{ video: LandingVideo; onPlay: (v: LandingVideo
     <div className="p-3">
       <h3 className="font-semibold text-gray-900 text-sm">{video.title}</h3>
       <p className="text-xs text-gray-500 mt-0.5">{video.category} · 20 sec</p>
+      {videoContent[video.id] && (
+        <p className="text-xs text-gray-600 mt-2 line-clamp-3">{videoContent[video.id].blurb}</p>
+      )}
     </div>
   </button>
 );
@@ -142,6 +156,75 @@ export const DemoVideo: React.FC<{ id: string }> = ({ id }) => {
           <span className="block text-sm text-gray-500">{video.title}. Sample data.</span>
         </span>
       </button>
+      {open && <VideoModal video={video} onClose={() => setOpen(false)} />}
+    </div>
+  );
+};
+
+/**
+ * Muted looping preview that plays only while on screen. Click opens the
+ * full video with sound and controls. Optionally shows the blurb underneath.
+ */
+export const AutoplayVideo: React.FC<{
+  id: string;
+  className?: string;
+  showBlurb?: boolean;
+}> = ({ id, className = '', showBlurb = false }) => {
+  const video = videoById(id);
+  const ref = useRef<HTMLVideoElement>(null);
+  const [open, setOpen] = useState(false);
+  const reduceMotion =
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduceMotion) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.play().catch(() => undefined);
+        else el.pause();
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduceMotion]);
+
+  if (!video) return null;
+  const content = videoContent[id];
+
+  return (
+    <div className={className} data-testid={`autoplay-video-${id}`}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="relative block w-full rounded-xl overflow-hidden shadow-xl border border-gray-200 bg-gray-100 group"
+        aria-label={`Play ${video.title} with sound`}
+      >
+        <video
+          ref={ref}
+          src={videoUrl(video)}
+          poster={posterUrl(video)}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="w-full aspect-video object-cover"
+        />
+        <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/60 text-white text-xs px-2 py-1 rounded-full opacity-90 group-hover:opacity-100">
+          <Play size={12} /> Play with sound
+        </span>
+      </button>
+      {showBlurb && content && (
+        <div className="mt-4">
+          <p className="text-gray-700">{content.blurb}</p>
+          <ul className="mt-2 space-y-1 text-sm text-gray-600 list-disc list-inside">
+            {content.bullets.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {open && <VideoModal video={video} onClose={() => setOpen(false)} />}
     </div>
   );

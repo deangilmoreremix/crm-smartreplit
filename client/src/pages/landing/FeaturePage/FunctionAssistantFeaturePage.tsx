@@ -2,31 +2,24 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import {
-  Zap,
   Search,
   Calendar,
   Database,
   Briefcase,
   ChevronRight,
   CheckCheck,
-  ArrowRight,
   Play,
   Star,
   Code,
-  MessageSquare,
   Users,
-  Mail,
-  Phone,
   HelpCircle,
   Shield,
-  Bot,
   Settings,
-  RefreshCw,
 } from 'lucide-react';
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
-import { FeatureVideoSection } from '../components/FeatureVideos';
+import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
 
 const FunctionAssistantFeaturePage: React.FC = () => {
   return (
@@ -68,91 +61,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 No credit card required
               </div>
             </div>
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-yellow-600/30 to-amber-600/30 rounded-2xl blur-3xl opacity-20 transform rotate-3"></div>
-                <div className="relative bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
-                  <div className="border-b border-gray-200 p-4 flex items-center justify-between">
-                    <div className="flex items-center">
-                      <Zap size={20} className="text-amber-600 mr-2" />
-                      <h3 className="font-semibold">Function Assistant</h3>
-                    </div>
-                    <div className="flex space-x-2">
-                      <div className="h-3 w-3 rounded-full bg-red-500"></div>
-                      <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
-                      <div className="h-3 w-3 rounded-full bg-green-500"></div>
-                    </div>
-                  </div>
-
-                  <div className="p-4">
-                    <div className="bg-gray-100 rounded-lg p-4 mb-3">
-                      <div className="flex items-start">
-                        <div className="bg-amber-100 p-1 rounded-full">
-                          <Bot size={20} className="text-amber-600" />
-                        </div>
-                        <div className="ml-3 text-sm text-gray-700">
-                          <p>
-                            I'm your CRM function assistant. I can help you find information and
-                            take actions in your CRM. What would you like to do today?
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="bg-amber-100 rounded-lg p-4 mb-3 ml-auto max-w-[80%]">
-                      <p className="text-sm text-gray-800">
-                        Find deals that are closing this month
-                      </p>
-                    </div>
-
-                    <div className="bg-gray-100 rounded-lg p-4 mb-3">
-                      <div className="flex items-start">
-                        <div className="bg-amber-100 p-1 rounded-full">
-                          <Bot size={20} className="text-amber-600" />
-                        </div>
-                        <div className="ml-3 text-sm text-gray-700">
-                          <p>I'll search for deals closing this month. Here's what I found:</p>
-                          <div className="bg-white rounded p-2 mt-2 border border-gray-200">
-                            <p className="font-medium">Deals closing in July 2025:</p>
-                            <ul className="mt-1 space-y-1">
-                              <li>• Software Renewal (Globex Corp) - $45,000</li>
-                              <li>• Annual Subscription (Stark Industries) - $36,000</li>
-                              <li>• Implementation Services (Umbrella Corp) - $50,000</li>
-                            </ul>
-                            <p className="text-xs text-gray-500 mt-2">Total value: $131,000</p>
-                          </div>
-                          <p className="mt-2">
-                            Would you like me to create a follow-up task for any of these deals?
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-gray-200 p-4">
-                    <div className="relative">
-                      <input
-                        type="text"
-                        placeholder="Type your message..."
-                        className="w-full p-2 pr-10 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                      />
-                      <button className="absolute right-2 top-2 text-amber-600 hover:text-amber-800">
-                        <ArrowRight size={20} />
-                      </button>
-                    </div>
-                    <div className="mt-2 flex justify-between text-xs text-gray-500">
-                      <div className="flex items-center">
-                        <Zap size={14} className="mr-1 text-amber-600" />
-                        <span>Function-calling enabled</span>
-                      </div>
-                      <button className="text-amber-600 hover:text-amber-800">
-                        Manage functions
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AutoplayVideo id="P06" className="w-full lg:w-1/2" showBlurb />
           </div>
         </div>
       </section>
@@ -251,13 +160,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                   Watch Demo Video
                 </button>
               </div>
-              <div className="w-full md:w-1/2 md:pl-8">
-                <img
-                  src="https://images.pexels.com/photos/7794382/pexels-photo-7794382.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-                  alt="Function Assistant Demo"
-                  className="rounded-lg shadow-md border border-gray-200"
-                />
-              </div>
+              <AutoplayVideo id="P09" className="w-full md:w-1/2 md:pl-8" showBlurb />
             </div>
           </div>
         </div>
