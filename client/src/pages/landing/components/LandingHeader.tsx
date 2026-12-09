@@ -4,243 +4,226 @@ import { HashLink } from 'react-router-hash-link';
 import { Menu, X, ChevronDown, Play } from 'lucide-react';
 import { useWhitelabel } from '../../../contexts/WhitelabelContext';
 
+const FEATURE_LINKS: { to: string; label: string; demo?: boolean }[] = [
+  { to: '/features/ai-tools', label: 'AI Sales Tools', demo: true },
+  { to: '/features/contacts', label: 'Contact Management', demo: true },
+  { to: '/features/pipeline', label: 'Deal Pipeline', demo: true },
+  { to: '/features/ai-assistant', label: 'AI Assistant', demo: true },
+  { to: '/features/vision-analyzer', label: 'Vision Analyzer' },
+  { to: '/features/image-generator', label: 'Image Generator' },
+  { to: '/features/function-assistant', label: 'Function Assistant', demo: true },
+  { to: '/features/speech-to-text', label: 'Speech to Text' },
+];
+
+const navLink =
+  'rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+
+const gradient = {
+  backgroundImage:
+    'linear-gradient(to right, var(--wl-primary-color, #2563EB), var(--wl-secondary-color, #4F46E5))',
+};
+
 const LandingHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
-
-  // Debug logging
-
   const { config } = useWhitelabel();
-  // Track scroll position to change header style
+
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 10) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Close menus with Escape
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFeaturesOpen(false);
+        setIsMenuOpen(false);
       }
     };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  const companyName = config.companyName || 'SmartCRM';
+  // Whitelabel logo if configured, otherwise the SmartCRM app icon, so a logo is always visible.
+  const logoSrc = config.logoUrl || '/icon.svg';
 
   return (
     <header
-      className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white shadow-md py-3' : 'bg-transparent py-5'
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-white/90 backdrop-blur-md transition-shadow duration-200 ${
+        isScrolled ? 'border-slate-200 shadow-sm' : 'border-slate-200/70'
       }`}
       data-testid="landing-header"
-      style={{ display: 'block', visibility: 'visible' }}
     >
-      <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center">
-          {/* Logo */}
-          <Link
-            to="/"
-            className="flex items-center space-x-3 text-2xl font-bold text-gray-900"
-            data-testid="logo-link"
-          >
-            {config.logoUrl && (
-              <img
-                src={config.logoUrl}
-                alt={`${config.companyName || 'Company'} Logo`}
-                className="h-8 w-8 object-contain"
-              />
-            )}
-            <span
-              className="bg-clip-text text-transparent"
-              style={{
-                backgroundImage: `linear-gradient(to right, var(--wl-primary-color, #3B82F6), var(--wl-secondary-color, #6366F1))`,
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        {/* Logo */}
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          data-testid="logo-link"
+          aria-label={`${companyName} home`}
+        >
+          <img
+            src={logoSrc}
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-lg object-contain"
+          />
+          <span className="text-xl font-bold tracking-tight text-slate-900">{companyName}</span>
+        </Link>
+
+        {/* Desktop navigation */}
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <div className="relative">
+            <button
+              type="button"
+              className={`${navLink} flex items-center`}
+              aria-expanded={featuresOpen}
+              aria-haspopup="true"
+              onClick={() => setFeaturesOpen(!featuresOpen)}
+              onBlur={(e) => {
+                if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) {
+                  setFeaturesOpen(false);
+                }
               }}
             >
-              {config.companyName || 'SmartCRM'}
-            </span>
-          </Link>
+              Features
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`ml-1 transition-transform ${featuresOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            <div className="relative">
-              <button
-                className="flex items-center text-gray-700 hover:text-blue-600 transition-colors"
-                onClick={() => setFeaturesOpen(!featuresOpen)}
-                onBlur={() => setTimeout(() => setFeaturesOpen(false), 200)}
+            {featuresOpen && (
+              <div
+                className="absolute left-0 top-full z-[100] mt-2 w-[580px] rounded-xl border border-slate-200 bg-white p-4 shadow-xl"
+                onBlur={(e) => {
+                  if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) {
+                    setFeaturesOpen(false);
+                  }
+                }}
               >
-                Features{' '}
-                <ChevronDown
-                  size={16}
-                  className={`ml-1 transition-transform ${featuresOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-
-              {featuresOpen && (
-                <div className="absolute top-full left-0 mt-1 bg-white rounded-lg shadow-xl border border-gray-100 p-4 w-[580px] z-[100]">
-                  <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1">
+                  {FEATURE_LINKS.map((f) => (
                     <Link
-                      to="/features/ai-tools"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
+                      key={f.to}
+                      to={f.to}
+                      onClick={() => setFeaturesOpen(false)}
+                      className="flex items-center rounded-lg p-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
                     >
-                      AI Sales Tools
-                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
+                      {f.label}
+                      {f.demo && (
+                        <Play
+                          size={12}
+                          className="ml-2 text-blue-500"
+                          role="img"
+                          aria-label="Has demo videos"
+                        />
+                      )}
                     </Link>
-                    <Link
-                      to="/features/contacts"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      Contact Management
-                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
-                    </Link>
-                    <Link
-                      to="/features/pipeline"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      Deal Pipeline
-                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
-                    </Link>
-                    <Link
-                      to="/features/ai-assistant"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      AI Assistant
-                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
-                    </Link>
-                    <Link
-                      to="/features/vision-analyzer"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      Vision Analyzer
-                    </Link>
-                    <Link
-                      to="/features/image-generator"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      Image Generator
-                    </Link>
-                    <Link
-                      to="/features/function-assistant"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      Function Assistant
-                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
-                    </Link>
-                    <Link
-                      to="/features/speech-to-text"
-                      className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
-                    >
-                      Speech to Text
-                    </Link>
-                  </div>
-                  <Link
-                    to="/features"
-                    className="mt-3 pt-3 border-t border-gray-100 flex items-center text-blue-600 hover:text-blue-700 font-medium"
-                  >
-                    <Play size={14} className="mr-2" />
-                    All features &amp; demo videos
-                  </Link>
+                  ))}
                 </div>
-              )}
-            </div>
-
-            <HashLink
-              smooth
-              to="/#pricing"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
-            >
-              Pricing
-            </HashLink>
-            <Link
-              to="/voice-profiles"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
-            >
-              Voice Profiles
-            </Link>
-            <HashLink
-              smooth
-              to="/#faq"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
-            >
-              FAQ
-            </HashLink>
-            <Link to="/signin" className="text-gray-700 hover:text-blue-600 transition-colors">
-              Sign In
-            </Link>
-            <Link
-              to="/signup"
-              className="text-white px-6 py-2 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
-              style={{
-                backgroundImage: `linear-gradient(to right, var(--wl-primary-color, #3B82F6), var(--wl-secondary-color, #6366F1))`,
-              }}
-            >
-              Get Started
-            </Link>
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button className="lg:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {isMenuOpen && (
-        <div className="lg:hidden bg-white shadow-lg p-4 mt-3">
-          {/* Mobile Logo */}
-          <div className="flex items-center space-x-3 pb-4 border-b border-gray-100 mb-4">
-            {config.logoUrl && (
-              <img
-                src={config.logoUrl}
-                alt={`${config.companyName || 'Company'} Logo`}
-                className="h-6 w-6 object-contain"
-              />
+                <Link
+                  to="/features"
+                  onClick={() => setFeaturesOpen(false)}
+                  className="mt-3 flex items-center border-t border-slate-100 pt-3 text-sm font-medium text-blue-700 hover:text-blue-800"
+                >
+                  <Play size={14} className="mr-2" aria-hidden="true" />
+                  All features &amp; demo videos
+                </Link>
+              </div>
             )}
-            <span
-              className="text-lg font-bold bg-clip-text text-transparent"
-              style={{
-                backgroundImage: `linear-gradient(to right, var(--wl-primary-color, #3B82F6), var(--wl-secondary-color, #6366F1))`,
-              }}
-            >
-              {config.companyName || 'SmartCRM'}
-            </span>
           </div>
 
-          <nav className="flex flex-col space-y-4">
-            <Link
-              to="/features/ai-tools"
-              className="text-gray-700 hover:text-blue-600 transition-colors py-2"
-            >
-              AI Sales Tools
-            </Link>
-            <Link
-              to="/features/contacts"
-              className="text-gray-700 hover:text-blue-600 transition-colors py-2"
-            >
-              Contact Management
-            </Link>
-            <Link
-              to="/features/pipeline"
-              className="text-gray-700 hover:text-blue-600 transition-colors py-2"
-            >
-              Deal Pipeline
-            </Link>
+          <HashLink smooth to="/#pricing" className={navLink}>
+            Pricing
+          </HashLink>
+          <HashLink smooth to="/#faq" className={navLink}>
+            FAQ
+          </HashLink>
+          <Link to="/signin" className={navLink}>
+            Sign In
+          </Link>
+          <Link
+            to="/signup"
+            className="ml-2 rounded-lg px-5 py-2 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            style={gradient}
+          >
+            Get Started
+          </Link>
+        </nav>
+
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          className="rounded-lg p-2 text-slate-800 hover:bg-slate-100 lg:hidden"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="landing-mobile-menu"
+        >
+          {isMenuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      {isMenuOpen && (
+        <div
+          id="landing-mobile-menu"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-200 bg-white p-4 lg:hidden"
+        >
+          <nav className="flex flex-col gap-1" aria-label="Mobile">
+            {FEATURE_LINKS.slice(0, 3).map((f) => (
+              <Link
+                key={f.to}
+                to={f.to}
+                onClick={() => setIsMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-700"
+              >
+                {f.label}
+              </Link>
+            ))}
             <Link
               to="/features"
-              className="text-gray-700 hover:text-blue-600 transition-colors py-2"
+              onClick={() => setIsMenuOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-700"
             >
               All features &amp; demo videos
             </Link>
-            <Link to="/signin" className="text-gray-700 hover:text-blue-600 transition-colors py-2">
+            <HashLink
+              smooth
+              to="/#pricing"
+              onClick={() => setIsMenuOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-700"
+            >
+              Pricing
+            </HashLink>
+            <HashLink
+              smooth
+              to="/#faq"
+              onClick={() => setIsMenuOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-700"
+            >
+              FAQ
+            </HashLink>
+            <Link
+              to="/signin"
+              onClick={() => setIsMenuOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-slate-700 hover:bg-slate-50 hover:text-blue-700"
+            >
               Sign In
             </Link>
             <Link
               to="/signup"
-              className="text-white px-6 py-2 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg w-fit"
-              style={{
-                backgroundImage: `linear-gradient(to right, var(--wl-primary-color, #3B82F6), var(--wl-secondary-color, #6366F1))`,
-              }}
+              onClick={() => setIsMenuOpen(false)}
+              className="mt-2 rounded-lg px-5 py-2.5 text-center font-semibold text-white shadow-sm"
+              style={gradient}
             >
               Get Started
             </Link>

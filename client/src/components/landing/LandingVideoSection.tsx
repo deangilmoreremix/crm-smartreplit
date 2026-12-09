@@ -8,7 +8,7 @@ const LandingVideoSection: React.FC = () => {
   const opened = useRef(false);
 
   return (
-    <section className="relative z-10 bg-white pt-20" aria-labelledby="landing-video-heading">
+    <section className="relative z-10 bg-white" aria-labelledby="landing-video-heading">
       <div className="bg-gray-900 px-4 py-10">
         <div className="mx-auto max-w-5xl text-center">
           <h2 id="landing-video-heading" className="text-2xl font-bold text-white md:text-3xl">

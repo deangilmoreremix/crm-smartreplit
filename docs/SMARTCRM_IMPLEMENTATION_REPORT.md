@@ -8,6 +8,9 @@ The brief covers a full redesign of every module. This pass delivered the **audi
 ## Landing page status (second pass)
 Done: window-scroll fix, Lenis, GSAP journey section, hero trailer CTA, parallax performance fix, debug overlay removal, lazy `LandingPage` and `/features/*` pages, 6 axe rule failures cleared. **Deliberately not done / needs your input:** (a) hero dashboard preview — the only existing captures are demo-mode frames with sample figures and a stray "0 Active" widget, which would read as real metrics; needs a clean approved screenshot; (b) headline/copy rewrite — marketing copy is yours to approve; (c) module-picker demo — `ProductDemo`, `EmbeddedDashboardDemo` and `InteractiveFeaturesGrid` already cover it and the brief forbids duplicates; (d) pricing/testimonials/logos/stats left untouched (see open decisions); (e) Three.js/Lottie not built.
 
+## Landing header and video placement (third pass)
+Header rebuilt (`LandingHeader.tsx`): solid white blurred bar, app-icon logo mark (`/icon.svg`, or the white-label `logoUrl`) plus solid-colour wordmark, pill hover links, "Voice Profiles" removed (the `/voice-profiles` route itself is untouched), keyboard/Escape-closable Features menu, accessible mobile menu now also including Pricing and FAQ. The demo video section was moved directly below the hero. Screenshots: `docs/screenshots/after/header-*` and `video-below-hero-*`.
+
 ## 1. Original issues identified
 See `SMARTCRM_DESIGN_AUDIT.md` (15 findings).
 ## 2. Previously installed

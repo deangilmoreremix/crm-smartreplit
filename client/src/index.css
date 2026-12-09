@@ -743,3 +743,15 @@ html.landing-window-scroll #root {
 html.landing-window-scroll .content-stable {
   overflow: clip;
 }
+
+/* Landing: the app-wide purple body gradient and the shell <main> padding must not show above the hero.
+   The fixed header is 4rem tall, so the landing content only needs that much clearance. */
+html.landing-window-scroll body {
+  background: #fff;
+}
+html.landing-window-scroll #main-content {
+  padding-top: 0;
+}
+html.landing-window-scroll .landing-content {
+  padding-top: 4rem;
+}

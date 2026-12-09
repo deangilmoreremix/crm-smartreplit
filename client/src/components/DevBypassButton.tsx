@@ -6,16 +6,15 @@ export const DevBypassButton: React.FC = () => {
   const [isDevMode, setIsDevMode] = useState(false);
 
   useEffect(() => {
-    // Check if we're in development environment
+    // Development hosts only, matching ALLOWED_DEV_DOMAINS in AuthContext. Production domains
+    // (e.g. smartcrm.vip) must not show a developer toggle to visitors.
     const hostname = window.location.hostname;
 
     const isDevelopmentEnvironment =
       (hostname.includes('localhost') ||
         hostname.includes('replit.dev') ||
         hostname.includes('github.dev') ||
-        hostname.includes('app.github.dev') ||
-        hostname.includes('smartcrm.vip') ||
-        hostname.includes('vercel.app')) &&
+        hostname.includes('app.github.dev')) &&
       !hostname.includes('replit.app');
 
     setIsDev(isDevelopmentEnvironment);
