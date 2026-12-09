@@ -152,7 +152,11 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   }`}
                   title="Save as text file"
                 >
-                  {saveSuccess ? <Check className="h-4 w-4 mr-1" /> : <Save className="h-4 w-4 mr-1" />}
+                  {saveSuccess ? (
+                    <Check className="h-4 w-4 mr-1" />
+                  ) : (
+                    <Save className="h-4 w-4 mr-1" />
+                  )}
                   {saveSuccess ? 'Saved!' : 'Save'}
                 </button>
                 <button

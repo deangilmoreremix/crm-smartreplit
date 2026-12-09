@@ -21,7 +21,12 @@ export const useOpenAIStream = () => {
         .filter((m) => m.role !== 'system')
         .map((m) => `${m.role}: ${m.content}`)
         .join('\n\n');
-      const { content } = await generateAI({ prompt, system: system || undefined, tier: tierForModel(model), maxTokens: 1000 });
+      const { content } = await generateAI({
+        prompt,
+        system: system || undefined,
+        tier: tierForModel(model),
+        maxTokens: 1000,
+      });
       if (content) onChunk(content);
       onComplete();
     } catch (error) {
@@ -74,7 +79,11 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 };
 
 // Save content to file
-export const saveToFile = (content: string, filename: string, mimeType: string = 'text/plain'): void => {
+export const saveToFile = (
+  content: string,
+  filename: string,
+  mimeType: string = 'text/plain'
+): void => {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

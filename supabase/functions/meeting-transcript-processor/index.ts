@@ -36,13 +36,19 @@ async function getUserFromToken(token: string) {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
-  
-  const { data: { user }, error } = await supabase.auth.getUser(token);
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser(token);
   if (error || !user) throw new Error('Invalid token');
   return user;
 }
 
-async function getOpenAIApiKey(supabase: ReturnType<typeof createClient>, userId: string): Promise<string> {
+async function getOpenAIApiKey(
+  supabase: ReturnType<typeof createClient>,
+  userId: string
+): Promise<string> {
   const { data, error } = await supabase
     .from('user_api_keys')
     .select('api_key')
@@ -65,7 +71,7 @@ async function processTranscriptWithOpenAI(
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -95,7 +101,7 @@ Provide a JSON response with the following structure:
   }
 
   const result = await response.json();
-  
+
   try {
     let outputText = '';
     if (result.output && result.output.length > 0) {
@@ -188,11 +194,11 @@ async function handleTranscriptProcessing(
   userId: string
 ) {
   const openAIApiKey = await getOpenAIApiKey(supabase, userId);
-  
+
   const processed = await processTranscriptWithOpenAI(payload.transcript, openAIApiKey);
-  
+
   const activity = await createContactActivity(supabase, payload, processed, userId);
-  
+
   return {
     success: true,
     activity_id: activity.id,
@@ -240,15 +246,17 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const user = await getUserFromToken(token);
-    
-    const result = await handleTranscriptProcessing(supabase, body, user.id);
-    
-    return createResponse({ success: true, ...result });
 
+    const result = await handleTranscriptProcessing(supabase, body, user.id);
+
+    return createResponse({ success: true, ...result });
   } catch (error) {
     console.error('Transcript processor error:', error);
-    return createResponse({
-      error: error instanceof Error ? error.message : 'Internal server error',
-    }, 500);
+    return createResponse(
+      {
+        error: error instanceof Error ? error.message : 'Internal server error',
+      },
+      500
+    );
   }
 });

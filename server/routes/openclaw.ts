@@ -1342,7 +1342,10 @@ async function executeCRMFunction(toolName: string, params: any, userId?: string
       }
 
       case 'open_remote_app': {
-        const remoteApps: Record<string, { url: string; module: string; description: string; available?: boolean }> = {
+        const remoteApps: Record<
+          string,
+          { url: string; module: string; description: string; available?: boolean }
+        > = {
           pipeline: {
             url: 'https://pipeline.smartcrm.vip',
             module: './PipelineApp',

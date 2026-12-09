@@ -51,10 +51,7 @@ class AIOrchestratorService {
   }
 
   private initializeStats() {
-    const models = [
-      'gpt-6.2-sol',
-      'gpt-6.2-astra',
-    ];
+    const models = ['gpt-6.2-sol', 'gpt-6.2-astra'];
 
     models.forEach((model) => {
       this.usageStats[model] = {

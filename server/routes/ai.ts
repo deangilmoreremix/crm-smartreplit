@@ -6,8 +6,20 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { toFile } from 'openai';
 import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
-import { respond, toResult, generateImage, webSearchTool, type RespondResult } from '../services/openaiResponses';
-import { ADVANCED_MODEL, IMAGE_MODEL, IMAGE_MODELS, EMBEDDING_MODEL, TRANSCRIBE_MODEL } from '../services/openaiModels';
+import {
+  respond,
+  toResult,
+  generateImage,
+  webSearchTool,
+  type RespondResult,
+} from '../services/openaiResponses';
+import {
+  ADVANCED_MODEL,
+  IMAGE_MODEL,
+  IMAGE_MODELS,
+  EMBEDDING_MODEL,
+  TRANSCRIBE_MODEL,
+} from '../services/openaiModels';
 import { requireAuth } from './auth';
 import { requireEntitlement } from '../middleware/entitlements';
 import { FeatureKey } from '../types/entitlements';
@@ -101,7 +113,9 @@ export function registerAIRoutes(app: Express) {
   // ---- OpenAI Responses API routes (all on the user's own key) ----
 
   const noKey = (res: Response) =>
-    res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+    res
+      .status(400)
+      .json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
 
   const sendResult = (res: Response, result: RespondResult, model: string) =>
     res.json({
@@ -116,7 +130,11 @@ export function registerAIRoutes(app: Express) {
     });
 
   /** Prompt plus optional images (URLs / data URLs) and files ({ url } or { filename, data } base64 data URL). */
-  const buildInput = (prompt: string, images?: string[], files?: Array<{ url?: string; filename?: string; data?: string }>) =>
+  const buildInput = (
+    prompt: string,
+    images?: string[],
+    files?: Array<{ url?: string; filename?: string; data?: string }>
+  ) =>
     images?.length || files?.length
       ? [
           {
@@ -125,7 +143,9 @@ export function registerAIRoutes(app: Express) {
               { type: 'input_text', text: prompt },
               ...(images || []).map((url) => ({ type: 'input_image', image_url: url })),
               ...(files || []).map((f) =>
-                f.url ? { type: 'input_file', file_url: f.url } : { type: 'input_file', filename: f.filename, file_data: f.data }
+                f.url
+                  ? { type: 'input_file', file_url: f.url }
+                  : { type: 'input_file', filename: f.filename, file_data: f.data }
               ),
             ],
           },
@@ -163,7 +183,9 @@ export function registerAIRoutes(app: Express) {
         json: schema ? { name: String(schemaName), schema } : Boolean(json),
         maxOutputTokens: maxTokens,
         // Web search is limited to research features (POST /api/ai/research)
-        ...(research ? { tools: [webSearchTool()], include: ['web_search_call.action.sources'] } : {}),
+        ...(research
+          ? { tools: [webSearchTool()], include: ['web_search_call.action.sources'] }
+          : {}),
         background: Boolean(background),
       });
       sendResult(res, result, model);
@@ -173,10 +195,14 @@ export function registerAIRoutes(app: Express) {
   };
 
   // Text / JSON / JSON Schema generation with optional image and file input (no web access)
-  app.post('/api/ai/generate', ...requireAITools, (req: Request, res: Response) => runRespond(req, res, false));
+  app.post('/api/ai/generate', ...requireAITools, (req: Request, res: Response) =>
+    runRespond(req, res, false)
+  );
 
   // Research with live web search and citations (social/contact research, enrichment, competitors, markets)
-  app.post('/api/ai/research', ...requireAITools, (req: Request, res: Response) => runRespond(req, res, true));
+  app.post('/api/ai/research', ...requireAITools, (req: Request, res: Response) =>
+    runRespond(req, res, true)
+  );
 
   // Poll a background response (long research jobs exceed the function time limit)
   app.get('/api/ai/responses/:id', ...requireAITools, async (req: Request, res: Response) => {
@@ -185,7 +211,11 @@ export function registerAIRoutes(app: Express) {
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
       const response = await (openaiData.client.responses as any).retrieve(req.params.id);
-      sendResult(res, toResult(response, Boolean(response?.text?.format && response.text.format.type !== 'text')), response.model);
+      sendResult(
+        res,
+        toResult(response, Boolean(response?.text?.format && response.text.format.type !== 'text')),
+        response.model
+      );
     } catch (error: any) {
       res.status(500).json({ success: false, error: error?.message || 'Failed to fetch response' });
     }
@@ -196,8 +226,20 @@ export function registerAIRoutes(app: Express) {
     const userId = (req as any).userId;
     try {
       const {
-        prompt, size, quality, images, model, n, background, output_format, output_compression,
-        complexity, frame_count, frame_duration_ms, mask, markup,
+        prompt,
+        size,
+        quality,
+        images,
+        model,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup,
       } = req.body || {};
       if (!prompt) return res.status(400).json({ error: 'prompt is required' });
       const openaiData = await createUserOpenAIClient(userId);
@@ -265,112 +307,124 @@ export function registerAIRoutes(app: Express) {
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
       const conversation = await (openaiData.client as any).conversations.create({
-        metadata: { app: 'smartcrm', ...(req.body?.title ? { title: String(req.body.title).slice(0, 512) } : {}) },
+        metadata: {
+          app: 'smartcrm',
+          ...(req.body?.title ? { title: String(req.body.title).slice(0, 512) } : {}),
+        },
       });
       res.json({ success: true, conversationId: conversation.id });
     } catch (error: any) {
-      res.status(500).json({ success: false, error: error?.message || 'Failed to create conversation' });
+      res
+        .status(500)
+        .json({ success: false, error: error?.message || 'Failed to create conversation' });
     }
   });
 
-  app.post('/api/ai/conversations/:id/messages', ...requireAITools, async (req: Request, res: Response) => {
-    const userId = (req as any).userId;
-    try {
-      const { message, system, tier = 'default' } = req.body || {};
-      if (!message) return res.status(400).json({ error: 'message is required' });
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const model = tier === 'advanced' ? ADVANCED_MODEL : openaiData.model;
-      const result = await respond(openaiData.client, {
-        model,
-        instructions: system ? String(system) : undefined,
-        input: String(message),
-        conversation: req.params.id,
-      });
-      sendResult(res, result, model);
-    } catch (error: any) {
-      res.status(500).json({ success: false, error: error?.message || 'Conversation request failed' });
+  app.post(
+    '/api/ai/conversations/:id/messages',
+    ...requireAITools,
+    async (req: Request, res: Response) => {
+      const userId = (req as any).userId;
+      try {
+        const { message, system, tier = 'default' } = req.body || {};
+        if (!message) return res.status(400).json({ error: 'message is required' });
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) return noKey(res);
+        const model = tier === 'advanced' ? ADVANCED_MODEL : openaiData.model;
+        const result = await respond(openaiData.client, {
+          model,
+          instructions: system ? String(system) : undefined,
+          input: String(message),
+          conversation: req.params.id,
+        });
+        sendResult(res, result, model);
+      } catch (error: any) {
+        res
+          .status(500)
+          .json({ success: false, error: error?.message || 'Conversation request failed' });
+      }
     }
-  });
+  );
 
-  app.get('/api/ai/conversations/:id/messages', ...requireAITools, async (req: Request, res: Response) => {
-    const userId = (req as any).userId;
-    try {
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
-      const page = await (openaiData.client as any).conversations.items.list(req.params.id, { order: 'asc', limit: 100 });
-      const messages = (page.data || [])
-        .filter((item: any) => item.type === 'message')
-        .map((item: any) => ({
-          id: item.id,
-          role: item.role,
-          text: (item.content || []).map((c: any) => c.text || '').join(''),
-        }));
-      res.json({ success: true, messages });
-    } catch (error: any) {
-      res.status(500).json({ success: false, error: error?.message || 'Failed to load conversation' });
+  app.get(
+    '/api/ai/conversations/:id/messages',
+    ...requireAITools,
+    async (req: Request, res: Response) => {
+      const userId = (req as any).userId;
+      try {
+        const openaiData = await createUserOpenAIClient(userId);
+        if (!openaiData) return noKey(res);
+        const page = await (openaiData.client as any).conversations.items.list(req.params.id, {
+          order: 'asc',
+          limit: 100,
+        });
+        const messages = (page.data || [])
+          .filter((item: any) => item.type === 'message')
+          .map((item: any) => ({
+            id: item.id,
+            role: item.role,
+            text: (item.content || []).map((c: any) => c.text || '').join(''),
+          }));
+        res.json({ success: true, messages });
+      } catch (error: any) {
+        res
+          .status(500)
+          .json({ success: false, error: error?.message || 'Failed to load conversation' });
+      }
     }
-  });
+  );
 
   // OpenAI Test
-  app.post(
-    '/api/openai/test',
-    ...requireAITools,
-    async (req: Request, res: Response) => {
-      const userId = (req as any).userId;
-      try {
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: 'No OpenAI API key configured',
-            message: 'Please add your OpenAI API key in Settings > API Keys',
-          });
-        }
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [{ role: 'user', content: 'Generate a business insight' }],
-          max_tokens: 200, // reasoning models need room; very small limits return empty text
+  app.post('/api/openai/test', ...requireAITools, async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    try {
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        return res.status(400).json({
+          error: 'No OpenAI API key configured',
+          message: 'Please add your OpenAI API key in Settings > API Keys',
         });
-        res.json({
-          success: true,
-          model: openaiData.model,
-          output: response.choices[0].message.content,
-        });
-      } catch (error: any) {
-        res.status(500).json({ error: error.message });
       }
+      const response = await openaiData.client.chat.completions.create({
+        model: openaiData.model,
+        messages: [{ role: 'user', content: 'Generate a business insight' }],
+        max_tokens: 200, // reasoning models need room; very small limits return empty text
+      });
+      res.json({
+        success: true,
+        model: openaiData.model,
+        output: response.choices[0].message.content,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-  );
+  });
 
   // Embeddings
-  app.post(
-    '/api/openai/embeddings',
-    ...requireAITools,
-    async (req: Request, res: Response) => {
-      const userId = (req as any).userId;
-      try {
-        const { text, model = EMBEDDING_MODEL } = req.body;
-        if (!text) return res.status(400).json({ error: 'Text required' });
+  app.post('/api/openai/embeddings', ...requireAITools, async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    try {
+      const { text, model = EMBEDDING_MODEL } = req.body;
+      if (!text) return res.status(400).json({ error: 'Text required' });
 
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: 'No OpenAI API key configured',
-            message: 'Please add your OpenAI API key in Settings > API Keys',
-          });
-        }
-
-        const response = await openaiData.client.embeddings.create({
-          model,
-          input: text,
-          encoding_format: 'float',
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        return res.status(400).json({
+          error: 'No OpenAI API key configured',
+          message: 'Please add your OpenAI API key in Settings > API Keys',
         });
-        res.json({ success: true, embedding: response.data[0].embedding, model });
-      } catch (error: any) {
-        res.status(500).json({ error: error.message });
       }
+
+      const response = await openaiData.client.embeddings.create({
+        model,
+        input: text,
+        encoding_format: 'float',
+      });
+      res.json({ success: true, embedding: response.data[0].embedding, model });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-  );
+  });
 
   // Image Generation
   app.post(
@@ -391,7 +445,12 @@ export function registerAIRoutes(app: Express) {
           });
         }
 
-        const response = await openaiData.client.images.generate({ model: imageModel, prompt, size, n: 1 });
+        const response = await openaiData.client.images.generate({
+          model: imageModel,
+          prompt,
+          size,
+          n: 1,
+        });
         res.json({ success: true, data: response.data, model: imageModel });
       } catch (error: any) {
         res.status(500).json({ error: error.message });
@@ -400,82 +459,80 @@ export function registerAIRoutes(app: Express) {
   );
 
   // Smart Greeting
-  app.post(
-    '/api/openai/smart-greeting',
-    ...requireAITools,
-    async (req: Request, res: Response) => {
-      const userId = (req as any).userId;
-      const { userMetrics, timeOfDay } = req.body;
+  app.post('/api/openai/smart-greeting', ...requireAITools, async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    const { userMetrics, timeOfDay } = req.body;
 
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) return noKey(res);
+    const openaiData = await createUserOpenAIClient(userId);
+    if (!openaiData) return noKey(res);
 
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are an expert business advisor. Generate personalized, strategic greetings that provide actionable insights based on user data.',
-            },
-            {
-              role: 'user',
-              content: `Generate a smart greeting for ${timeOfDay}. User metrics: ${JSON.stringify(userMetrics)}. Provide both a greeting and a strategic insight in JSON format.`,
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.7,
-          max_tokens: 300,
-        });
-        res.json({
-          ...JSON.parse(response.choices[0].message.content || '{}'),
-          source: openaiData.model,
-        });
-      } catch (error: any) {
-        // Report the failure instead of returning canned "insights" as if the AI produced them.
-        res.status(502).json({ success: false, error: error?.message || 'Smart greeting failed' });
-      }
+    try {
+      const response = await openaiData.client.chat.completions.create({
+        model: openaiData.model,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are an expert business advisor. Generate personalized, strategic greetings that provide actionable insights based on user data.',
+          },
+          {
+            role: 'user',
+            content: `Generate a smart greeting for ${timeOfDay}. User metrics: ${JSON.stringify(userMetrics)}. Provide both a greeting and a strategic insight in JSON format.`,
+          },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.7,
+        max_tokens: 300,
+      });
+      res.json({
+        ...JSON.parse(response.choices[0].message.content || '{}'),
+        source: openaiData.model,
+      });
+    } catch (error: any) {
+      // Report the failure instead of returning canned "insights" as if the AI produced them.
+      res.status(502).json({ success: false, error: error?.message || 'Smart greeting failed' });
     }
-  );
+  });
 
   // KPI Analysis
-  app.post(
-    '/api/openai/kpi-analysis',
-    ...requireAITools,
-    async (req: Request, res: Response) => {
-      const userId = (req as any).userId;
-      const { historicalData, currentMetrics } = req.body;
+  app.post('/api/openai/kpi-analysis', ...requireAITools, async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    const { historicalData, currentMetrics } = req.body;
 
-      const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
-      }
-
-      try {
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are an expert business analyst. Analyze KPI trends and provide strategic insights with actionable recommendations.',
-            },
-            {
-              role: 'user',
-              content: `Analyze these KPI trends: Historical: ${JSON.stringify(historicalData)}, Current: ${JSON.stringify(currentMetrics)}. Provide summary, trends, predictions, and recommendations in JSON format.`,
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.3,
-          max_tokens: 800,
+    const openaiData = await createUserOpenAIClient(userId);
+    if (!openaiData) {
+      return res
+        .status(400)
+        .json({
+          error: 'No OpenAI API key configured',
+          message: NO_KEY_MESSAGE,
+          needsApiKey: true,
         });
-        res.json(JSON.parse(response.choices[0].message.content || '{}'));
-      } catch (error) {
-        res.status(500).json({ error: (error as any)?.message || 'KPI analysis failed' });
-      }
     }
-  );
+
+    try {
+      const response = await openaiData.client.chat.completions.create({
+        model: openaiData.model,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are an expert business analyst. Analyze KPI trends and provide strategic insights with actionable recommendations.',
+          },
+          {
+            role: 'user',
+            content: `Analyze these KPI trends: Historical: ${JSON.stringify(historicalData)}, Current: ${JSON.stringify(currentMetrics)}. Provide summary, trends, predictions, and recommendations in JSON format.`,
+          },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.3,
+        max_tokens: 800,
+      });
+      res.json(JSON.parse(response.choices[0].message.content || '{}'));
+    } catch (error) {
+      res.status(500).json({ error: (error as any)?.message || 'KPI analysis failed' });
+    }
+  });
 
   // Deal Intelligence
   app.post(
@@ -487,7 +544,13 @@ export function registerAIRoutes(app: Express) {
 
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+        return res
+          .status(400)
+          .json({
+            error: 'No OpenAI API key configured',
+            message: NO_KEY_MESSAGE,
+            needsApiKey: true,
+          });
       }
 
       try {
@@ -525,7 +588,13 @@ export function registerAIRoutes(app: Express) {
 
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+        return res
+          .status(400)
+          .json({
+            error: 'No OpenAI API key configured',
+            message: NO_KEY_MESSAGE,
+            needsApiKey: true,
+          });
       }
 
       try {
@@ -554,122 +623,111 @@ export function registerAIRoutes(app: Express) {
   );
 
   // AI Respond endpoint
-  app.post(
-    '/api/respond',
-    ...requireAITools,
-    async (req: Request, res: Response) => {
-      const userId = (req as any).userId;
-      try {
-        const {
-          prompt,
-          imageUrl,
-          schema,
-          temperature = 0.4,
-          max_output_tokens = 2048,
-        } = req.body;
+  app.post('/api/respond', ...requireAITools, async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    try {
+      const { prompt, imageUrl, schema, temperature = 0.4, max_output_tokens = 2048 } = req.body;
 
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: 'No OpenAI API key configured',
-            message: NO_KEY_MESSAGE,
-            needsApiKey: true,
-          });
-        }
-
-        const messages: any[] = [
-          {
-            role: 'system',
-            content: 'You are a helpful sales + ops assistant for white-label CRM applications.',
-          },
-          {
-            role: 'user',
-            // JSON mode requires the word "json" in the messages
-            content:
-              (imageUrl ? `${prompt}\n\nImage URL: ${imageUrl}` : prompt) +
-              (schema ? `\n\nRespond with valid JSON matching this schema: ${JSON.stringify(schema)}` : ''),
-          },
-        ];
-
-        const response = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages,
-          temperature,
-          max_tokens: max_output_tokens,
-          response_format: schema ? { type: 'json_object' } : undefined,
-        });
-
-        res.json({
-          output_text: response.choices[0].message.content,
-          output: [
-            {
-              content: [
-                {
-                  type: 'output_text',
-                  text: response.choices[0].message.content,
-                },
-              ],
-            },
-          ],
-          model: response.model,
-          usage: response.usage,
-        });
-      } catch (error: any) {
-        console.error('AI API error:', error);
-        res.status(500).json({
-          error: 'Failed to process AI request',
-          message: error.message,
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        return res.status(400).json({
+          error: 'No OpenAI API key configured',
+          message: NO_KEY_MESSAGE,
+          needsApiKey: true,
         });
       }
+
+      const messages: any[] = [
+        {
+          role: 'system',
+          content: 'You are a helpful sales + ops assistant for white-label CRM applications.',
+        },
+        {
+          role: 'user',
+          // JSON mode requires the word "json" in the messages
+          content:
+            (imageUrl ? `${prompt}\n\nImage URL: ${imageUrl}` : prompt) +
+            (schema
+              ? `\n\nRespond with valid JSON matching this schema: ${JSON.stringify(schema)}`
+              : ''),
+        },
+      ];
+
+      const response = await openaiData.client.chat.completions.create({
+        model: openaiData.model,
+        messages,
+        temperature,
+        max_tokens: max_output_tokens,
+        response_format: schema ? { type: 'json_object' } : undefined,
+      });
+
+      res.json({
+        output_text: response.choices[0].message.content,
+        output: [
+          {
+            content: [
+              {
+                type: 'output_text',
+                text: response.choices[0].message.content,
+              },
+            ],
+          },
+        ],
+        model: response.model,
+        usage: response.usage,
+      });
+    } catch (error: any) {
+      console.error('AI API error:', error);
+      res.status(500).json({
+        error: 'Failed to process AI request',
+        message: error.message,
+      });
     }
-  );
+  });
 
   // Streaming endpoint
-  app.post(
-    '/api/stream',
-    ...requireAITools,
-    async (req: Request, res: Response) => {
-      const userId = (req as any).userId;
-      try {
-        const { prompt, temperature = 0.4, max_output_tokens = 2048 } = req.body;
+  app.post('/api/stream', ...requireAITools, async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    try {
+      const { prompt, temperature = 0.4, max_output_tokens = 2048 } = req.body;
 
-        const openaiData = await createUserOpenAIClient(userId);
-        if (!openaiData) {
-          return res.status(400).json({
-            error: 'No OpenAI API key configured',
-            message: 'Please add your OpenAI API key in Settings > AI Keys to use streaming features.',
-            needsApiKey: true,
-          });
-        }
-
-        res.setHeader('Content-Type', 'text/event-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.setHeader('Connection', 'keep-alive');
-
-        const stream = await openaiData.client.chat.completions.create({
-          model: openaiData.model,
-          messages: [{ role: 'user', content: prompt }],
-          temperature,
-          max_tokens: max_output_tokens,
-          stream: true,
+      const openaiData = await createUserOpenAIClient(userId);
+      if (!openaiData) {
+        return res.status(400).json({
+          error: 'No OpenAI API key configured',
+          message:
+            'Please add your OpenAI API key in Settings > AI Keys to use streaming features.',
+          needsApiKey: true,
         });
-
-        for await (const chunk of stream) {
-          const content = chunk.choices[0]?.delta?.content;
-          if (content) {
-            res.write(`data: ${JSON.stringify({ content })}\n\n`);
-          }
-        }
-
-        res.write('data: [DONE]\n\n');
-        res.end();
-      } catch (error: any) {
-        console.error('Streaming error:', error);
-        res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-        res.end();
       }
+
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+
+      const stream = await openaiData.client.chat.completions.create({
+        model: openaiData.model,
+        messages: [{ role: 'user', content: prompt }],
+        temperature,
+        max_tokens: max_output_tokens,
+        stream: true,
+      });
+
+      for await (const chunk of stream) {
+        const content = chunk.choices[0]?.delta?.content;
+        if (content) {
+          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+        }
+      }
+
+      res.write('data: [DONE]\n\n');
+      res.end();
+    } catch (error: any) {
+      console.error('Streaming error:', error);
+      res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+      res.end();
     }
-  );
+  });
 
   console.log('✅ AI routes registered (user API key mode)');
 }

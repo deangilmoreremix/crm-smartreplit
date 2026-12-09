@@ -69,14 +69,24 @@ function wrapClient(client: OpenAI): OpenAI {
 
   (client.chat.completions as any).create = async (params: any, options?: any) => {
     const request = chatToResponsesParams(params);
-    if (request.stream) return responsesStreamAsChatChunks((await createResponse(request, options)) as any);
+    if (request.stream)
+      return responsesStreamAsChatChunks((await createResponse(request, options)) as any);
     return responseToChatCompletion(await createResponse(request, options));
   };
 
   (client.images as any).generate = async (params: any) => {
     const { prompt, size, model, quality, n } = normalizeImageParams(params);
-    const { b64, mime } = await generateImage(client, { imageModel: model, prompt, size, quality, n });
-    return { created: Math.floor(Date.now() / 1000), data: b64.map((b) => ({ b64_json: b, url: `data:${mime};base64,${b}` })) };
+    const { b64, mime } = await generateImage(client, {
+      imageModel: model,
+      prompt,
+      size,
+      quality,
+      n,
+    });
+    return {
+      created: Math.floor(Date.now() / 1000),
+      data: b64.map((b) => ({ b64_json: b, url: `data:${mime};base64,${b}` })),
+    };
   };
 
   return client;

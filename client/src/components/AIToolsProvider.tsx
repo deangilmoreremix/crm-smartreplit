@@ -464,7 +464,11 @@ export const AIToolsProvider: React.FC<AIToolsProviderProps> = ({ children }) =>
           title: 'My Image Gallery',
           icon: <Image size={24} />,
           // Each user's own gallery folder (was a shared 'demo-user' folder visible to everyone)
-          component: user?.id ? <ImageGallery key={user.id} userId={user.id} /> : <p>Sign in to see your images.</p>,
+          component: user?.id ? (
+            <ImageGallery key={user.id} userId={user.id} />
+          ) : (
+            <p>Sign in to see your images.</p>
+          ),
         };
 
       default:

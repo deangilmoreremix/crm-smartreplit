@@ -117,7 +117,9 @@ router.get('/api/openai/models', requireAuth(), async (req: Request, res: Respon
     res.json({ models });
   } catch (error) {
     console.error('Models endpoint error:', error);
-    res.status(500).json({ error: 'Failed to fetch available models', models: RESPONSES_API_MODELS });
+    res
+      .status(500)
+      .json({ error: 'Failed to fetch available models', models: RESPONSES_API_MODELS });
   }
 });
 

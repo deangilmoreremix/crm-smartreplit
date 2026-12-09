@@ -11,7 +11,11 @@ describe('aiToolsApiService background jobs', () => {
       bodies.push(JSON.parse(init.body));
       const done = bodies.length === 3;
       return new Response(
-        JSON.stringify(done ? { success: true, forecast: { weighted_forecast: 7 } } : { success: true, pending: true, responseId: 'resp_9' }),
+        JSON.stringify(
+          done
+            ? { success: true, forecast: { weighted_forecast: 7 } }
+            : { success: true, pending: true, responseId: 'resp_9' }
+        ),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }) as any;

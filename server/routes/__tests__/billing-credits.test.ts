@@ -29,7 +29,9 @@ vi.mock('../auth', () => ({
     next();
   },
 }));
-vi.mock('../../middleware/entitlements', () => ({ requireEntitlement: () => (_q: any, _s: any, next: any) => next() }));
+vi.mock('../../middleware/entitlements', () => ({
+  requireEntitlement: () => (_q: any, _s: any, next: any) => next(),
+}));
 vi.mock('../../services/creditService', () => ({
   bonusFor: (c: number) => Math.floor(c * 0.25),
   CreditService: {
@@ -48,14 +50,30 @@ const app = () => {
   return a;
 };
 const authed = (r: request.Test) => r.set('Authorization', 'Bearer x');
-const pkg = { id: 'plan-1', planName: 'starter', displayName: 'Starter', description: '', basePriceCents: 2900, credits: 1000, bonusCredits: 250, features: [] };
+const pkg = {
+  id: 'plan-1',
+  planName: 'starter',
+  displayName: 'Starter',
+  description: '',
+  basePriceCents: 2900,
+  credits: 1000,
+  bonusCredits: 250,
+  features: [],
+};
 const body = { planId: 'plan-1', stripePaymentMethodId: 'pm_1' };
 
 beforeEach(() => {
   create.mockReset();
   credit.packages.mockReset().mockResolvedValue([pkg]);
   credit.findPurchase.mockReset().mockResolvedValue(null);
-  credit.purchase.mockReset().mockResolvedValue({ success: true, creditsPurchased: 1250, newBalance: 1250, transactionId: 't1' });
+  credit.purchase
+    .mockReset()
+    .mockResolvedValue({
+      success: true,
+      creditsPurchased: 1250,
+      newBalance: 1250,
+      transactionId: 't1',
+    });
 });
 
 describe('GET /api/billing/credit-packages', () => {
@@ -68,23 +86,36 @@ describe('GET /api/billing/credit-packages', () => {
   });
   it('returns an empty list when none are set up', async () => {
     credit.packages.mockResolvedValue([]);
-    expect((await authed(request(app()).get('/api/billing/credit-packages'))).body).toEqual({ packages: [] });
+    expect((await authed(request(app()).get('/api/billing/credit-packages'))).body).toEqual({
+      packages: [],
+    });
   });
 });
 
 describe('POST /api/billing/purchase-credits', () => {
   it('needs a login', async () => {
-    expect((await request(app()).post('/api/billing/purchase-credits').send(body)).status).toBe(401);
+    expect((await request(app()).post('/api/billing/purchase-credits').send(body)).status).toBe(
+      401
+    );
   });
 
-  it.each([[{}], [{ planId: 'plan-1' }], [{ stripePaymentMethodId: 'pm_1' }], [{ planId: 5, stripePaymentMethodId: 'pm' }]])('rejects %j', async (b) => {
-    expect((await authed(request(app()).post('/api/billing/purchase-credits')).send(b)).status).toBe(400);
+  it.each([
+    [{}],
+    [{ planId: 'plan-1' }],
+    [{ stripePaymentMethodId: 'pm_1' }],
+    [{ planId: 5, stripePaymentMethodId: 'pm' }],
+  ])('rejects %j', async (b) => {
+    expect(
+      (await authed(request(app()).post('/api/billing/purchase-credits')).send(b)).status
+    ).toBe(400);
     expect(create).not.toHaveBeenCalled();
   });
 
   it('404s for a package that does not exist and never charges', async () => {
     credit.packages.mockResolvedValue([]);
-    expect((await authed(request(app()).post('/api/billing/purchase-credits')).send(body)).status).toBe(404);
+    expect(
+      (await authed(request(app()).post('/api/billing/purchase-credits')).send(body)).status
+    ).toBe(404);
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -93,8 +124,19 @@ describe('POST /api/billing/purchase-credits', () => {
     const res = await authed(request(app()).post('/api/billing/purchase-credits')).send(body);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ success: true, creditsPurchased: 1250 });
-    expect(create.mock.calls[0][0]).toMatchObject({ amount: 2900, currency: 'usd', payment_method: 'pm_1', confirm: true, metadata: { userId: 'user-1', planId: 'plan-1' } });
-    expect(credit.purchase).toHaveBeenCalledWith({ userId: 'user-1', planId: 'plan-1', stripeTransactionId: 'pi_1', bonusCredits: 250 });
+    expect(create.mock.calls[0][0]).toMatchObject({
+      amount: 2900,
+      currency: 'usd',
+      payment_method: 'pm_1',
+      confirm: true,
+      metadata: { userId: 'user-1', planId: 'plan-1' },
+    });
+    expect(credit.purchase).toHaveBeenCalledWith({
+      userId: 'user-1',
+      planId: 'plan-1',
+      stripeTransactionId: 'pi_1',
+      bonusCredits: 250,
+    });
   });
 
   it('does not credit a payment that was already credited', async () => {
@@ -115,7 +157,9 @@ describe('POST /api/billing/purchase-credits', () => {
 
   it('credits nothing when the payment needs more steps', async () => {
     create.mockResolvedValue({ id: 'pi_2', status: 'requires_action' });
-    expect((await authed(request(app()).post('/api/billing/purchase-credits')).send(body)).status).toBe(402);
+    expect(
+      (await authed(request(app()).post('/api/billing/purchase-credits')).send(body)).status
+    ).toBe(402);
     expect(credit.purchase).not.toHaveBeenCalled();
   });
 

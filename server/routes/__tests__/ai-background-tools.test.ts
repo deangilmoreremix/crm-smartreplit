@@ -17,7 +17,10 @@ vi.mock('../../middleware/entitlements', () => ({
   requireEntitlement: () => (_req: any, _res: any, next: any) => next(),
 }));
 vi.mock('../../memory', () => ({
-  memoryService: { recordObservation: vi.fn(async () => {}), recordChatInteraction: vi.fn(async () => {}) },
+  memoryService: {
+    recordObservation: vi.fn(async () => {}),
+    recordChatInteraction: vi.fn(async () => {}),
+  },
 }));
 vi.mock('../../services/aiToolsService', async (importOriginal) => ({
   ...(await importOriginal<any>()),
@@ -40,15 +43,32 @@ describe('POST /api/ai/sales-forecast (background job)', () => {
   });
 
   it('returns pending while running, then the forecast when checked with responseId', async () => {
-    generateSalesForecast.mockResolvedValueOnce({ success: true, pending: true, responseId: 'resp_1', source: 'openai' });
-    const first = await request(app).post('/api/ai/sales-forecast').send({ deals: [{ value: 1 }] });
+    generateSalesForecast.mockResolvedValueOnce({
+      success: true,
+      pending: true,
+      responseId: 'resp_1',
+      source: 'openai',
+    });
+    const first = await request(app)
+      .post('/api/ai/sales-forecast')
+      .send({ deals: [{ value: 1 }] });
     expect(first.status).toBe(200);
     expect(first.body).toEqual({ success: true, pending: true, responseId: 'resp_1' });
 
-    generateSalesForecast.mockResolvedValueOnce({ success: true, data: { weighted_forecast: 5 }, source: 'openai' });
-    const second = await request(app).post('/api/ai/sales-forecast').send({ deals: [{ value: 1 }], responseId: 'resp_1' });
+    generateSalesForecast.mockResolvedValueOnce({
+      success: true,
+      data: { weighted_forecast: 5 },
+      source: 'openai',
+    });
+    const second = await request(app)
+      .post('/api/ai/sales-forecast')
+      .send({ deals: [{ value: 1 }], responseId: 'resp_1' });
     expect(generateSalesForecast).toHaveBeenLastCalledWith([{ value: 1 }], 'quarter', 'resp_1');
-    expect(second.body).toEqual({ success: true, forecast: { weighted_forecast: 5 }, source: 'openai' });
+    expect(second.body).toEqual({
+      success: true,
+      forecast: { weighted_forecast: 5 },
+      source: 'openai',
+    });
     // Follow-up checks don't count against the AI rate limit
     expect(checkAIRateLimit).toHaveBeenCalledTimes(1);
   });

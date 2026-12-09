@@ -58,7 +58,15 @@ describe('mapLegacyModel', () => {
 
 describe('request normalisation', () => {
   it('uses gpt-image parameters for images', () => {
-    expect(normalizeImageParams({ model: 'dall-e-3', prompt: 'x', size: '1792x1024', quality: 'hd', style: 'vivid' })).toEqual({
+    expect(
+      normalizeImageParams({
+        model: 'dall-e-3',
+        prompt: 'x',
+        size: '1792x1024',
+        quality: 'hd',
+        style: 'vivid',
+      })
+    ).toEqual({
       model: IMAGE_MODEL,
       prompt: 'x',
       size: '1536x1024',

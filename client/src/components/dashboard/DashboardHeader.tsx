@@ -13,12 +13,14 @@ import {
   Brain,
   Zap,
   Trash2,
+  PlayCircle,
 } from 'lucide-react';
 import { gpt5Service } from '../../services/gpt5Service';
 import { useDealStore } from '../../store/dealStore';
 import { useContactStore } from '../../store/contactStore';
 import { Deal } from '../../types/deal';
 import ClearDemoDataModal from '../ClearDemoDataModal';
+import { openVideo } from '../../lib/videoEvents';
 
 interface DashboardHeaderProps {
   title?: string;
@@ -155,6 +157,18 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         </div>
 
         <div className="flex items-center gap-4">
+          <button
+            onClick={() => openVideo('main', 'dashboard_button')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              isDark
+                ? 'bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 border border-violet-500/30'
+                : 'bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200'
+            }`}
+            data-testid="button-watch-tour"
+          >
+            <PlayCircle size={16} />
+            Watch the tour
+          </button>
           {showDemoData && (
             <button
               onClick={() => setShowClearModal(true)}

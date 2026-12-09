@@ -6,7 +6,9 @@ import React from 'react';
 import PublicForm from '../PublicForm';
 
 const form = {
-  id: 'f1', title: 'Feedback', description: 'Tell us',
+  id: 'f1',
+  title: 'Feedback',
+  description: 'Tell us',
   fields: [
     { id: 'n', type: 'text', label: 'Name', required: true },
     { id: 'r', type: 'rating', label: 'Rate us', required: false },
@@ -18,17 +20,30 @@ let postStatus = 201;
 beforeEach(() => {
   calls = [];
   postStatus = 201;
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    calls.push({ url, method: init?.method ?? 'GET', body: init?.body as string | undefined });
-    if (!init?.method) return { ok: url.endsWith('/missing') ? false : true, json: async () => (url.endsWith('/missing') ? { error: 'This form is not available' } : form) };
-    return { ok: postStatus < 400, json: async () => (postStatus < 400 ? { success: true } : { error: '"Name" is required' }) };
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, method: init?.method ?? 'GET', body: init?.body as string | undefined });
+      if (!init?.method)
+        return {
+          ok: url.endsWith('/missing') ? false : true,
+          json: async () =>
+            url.endsWith('/missing') ? { error: 'This form is not available' } : form,
+        };
+      return {
+        ok: postStatus < 400,
+        json: async () => (postStatus < 400 ? { success: true } : { error: '"Name" is required' }),
+      };
+    })
+  );
 });
 
 const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes><Route path="/f/:formId" element={<PublicForm />} /></Routes>
+      <Routes>
+        <Route path="/f/:formId" element={<PublicForm />} />
+      </Routes>
     </MemoryRouter>
   );
 
@@ -55,6 +70,8 @@ describe('PublicForm', () => {
 
   it('says so when the form is not available', async () => {
     renderAt('/f/missing');
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('This form is not available'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('This form is not available')
+    );
   });
 });

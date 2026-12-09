@@ -431,7 +431,15 @@ Provide analysis on:
         schema: {
           type: 'object',
           additionalProperties: false,
-          required: ['summary', 'keyFindings', 'growthProjections', 'opportunities', 'risks', 'recommendations', 'metrics'],
+          required: [
+            'summary',
+            'keyFindings',
+            'growthProjections',
+            'opportunities',
+            'risks',
+            'recommendations',
+            'metrics',
+          ],
           properties: {
             summary: { type: 'string' },
             keyFindings: list,

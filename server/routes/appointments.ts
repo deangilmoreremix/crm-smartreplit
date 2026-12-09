@@ -201,11 +201,18 @@ export function registerAppointmentRoutes(app: Express): void {
 
       const ai = await getUserOpenAIClient();
       if (!ai) {
-        return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+        return res
+          .status(400)
+          .json({
+            error: 'No OpenAI API key configured',
+            message: NO_KEY_MESSAGE,
+            needsApiKey: true,
+          });
       }
       const result = await respond(ai.client, {
         model: ai.model,
-        instructions: 'You are a sales meeting coach. Give concise, specific advice for this meeting.',
+        instructions:
+          'You are a sales meeting coach. Give concise, specific advice for this meeting.',
         input: `Meeting: ${JSON.stringify({ title, attendees, type, duration })}`,
         json: {
           name: 'appointment_insights',

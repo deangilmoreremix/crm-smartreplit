@@ -14,7 +14,15 @@ const toGptImageSize = (size?: string) => (size ? GPT_IMAGE_SIZES[size] || size 
 interface ImageGenerationOptions {
   prompt: string;
   model?: 'gpt-image-2.6-flare' | 'gpt-image-2.6-sunburst';
-  size?: 'auto' | '256x256' | '512x512' | '1024x1024' | '1792x1024' | '1024x1792' | '1536x1024' | '1024x1536';
+  size?:
+    | 'auto'
+    | '256x256'
+    | '512x512'
+    | '1024x1024'
+    | '1792x1024'
+    | '1024x1792'
+    | '1536x1024'
+    | '1024x1536';
   /** auto | low | medium | high | xhigh | max (legacy standard/hd are mapped on the server) */
   quality?: string;
   /** Not supported by GPT Image models; ignored. */
@@ -38,7 +46,6 @@ interface ImageGenerationResult {
 }
 
 class OpenAIImageService {
-
   /** Generate an image (GPT Image 2.6 on the user's OpenAI key; the server reports a missing key). */
   async generateImage(options: ImageGenerationOptions): Promise<ImageGenerationResult> {
     try {
@@ -91,7 +98,10 @@ class OpenAIImageService {
   }
 
   /** Create a variation of an image (GPT Image 2.6 edit with the image as input). */
-  async createVariation(imageFile: File, options?: Partial<ImageGenerationOptions>): Promise<ImageGenerationResult> {
+  async createVariation(
+    imageFile: File,
+    options?: Partial<ImageGenerationOptions>
+  ): Promise<ImageGenerationResult> {
     const size = toGptImageSize(options?.size);
     const [url] = await generateImageAI({
       prompt:

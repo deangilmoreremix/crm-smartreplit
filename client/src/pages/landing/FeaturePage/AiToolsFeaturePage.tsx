@@ -18,6 +18,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 
+import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 import FeatureCard from '../components/FeatureCard';
@@ -47,7 +48,7 @@ const AiToolsFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -89,6 +90,13 @@ const AiToolsFeaturePage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Feature video */}
+      <section className="bg-white pb-12">
+        <div className="container mx-auto max-w-4xl px-4">
+          <FeatureVideo id="ai-tools" />
         </div>
       </section>
 
@@ -264,7 +272,7 @@ const AiToolsFeaturePage: React.FC = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              to="/register"
+              to="/signup"
               className="px-8 py-4 bg-white text-blue-700 font-medium rounded-lg hover:shadow-lg transition duration-300"
             >
               Start Your Free Trial

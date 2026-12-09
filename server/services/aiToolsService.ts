@@ -35,12 +35,15 @@ const aiRateLimit = new Map<string, { count: number; resetAt: number }>();
 const AI_RATE_LIMIT_WINDOW_MS = 60_000;
 const AI_RATE_LIMIT_MAX = 30;
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of aiRateLimit) {
-    if (now > entry.resetAt) aiRateLimit.delete(key);
-  }
-}, 5 * 60 * 1000);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [key, entry] of aiRateLimit) {
+      if (now > entry.resetAt) aiRateLimit.delete(key);
+    }
+  },
+  5 * 60 * 1000
+);
 
 export function checkAIRateLimit(userId: string): boolean {
   const now = Date.now();
@@ -96,23 +99,26 @@ async function callAIJson(
 
     const content = response.choices[0].message.content || '';
     const parsedContent = parseJSONText(content);
-    if (parsedContent === undefined) throw new Error('The AI returned a response that was not valid JSON');
+    if (parsedContent === undefined)
+      throw new Error('The AI returned a response that was not valid JSON');
 
     // Record successful AI call to memory if userId provided
     if (userId && memoryService.isEnabled()) {
-      memoryService.recordObservation(
-        userId,
-        'tool_use',
-        `AI tool: ${toolName || 'unknown'} - model: ${model}`,
-        {
-          tool: toolName,
-          model,
-          userPrompt: userPrompt?.slice(0, 200),
-          tokensUsed: response.usage?.total_tokens || 0,
-          parsedResult: Object.keys(parsedContent).join(', '),
-          ...metadata,
-        }
-      ).catch(() => {});
+      memoryService
+        .recordObservation(
+          userId,
+          'tool_use',
+          `AI tool: ${toolName || 'unknown'} - model: ${model}`,
+          {
+            tool: toolName,
+            model,
+            userPrompt: userPrompt?.slice(0, 200),
+            tokensUsed: response.usage?.total_tokens || 0,
+            parsedResult: Object.keys(parsedContent).join(', '),
+            ...metadata,
+          }
+        )
+        .catch(() => {});
     }
 
     return {
@@ -130,12 +136,14 @@ async function callAIJson(
 
     // Record error in memory
     if (userId && memoryService.isEnabled()) {
-      memoryService.recordObservation(
-        userId,
-        'error',
-        `AI tool ${toolName || 'unknown'} failed: ${error.message}`,
-        { tool: toolName, model, error: error.message, ...metadata }
-      ).catch(() => {});
+      memoryService
+        .recordObservation(
+          userId,
+          'error',
+          `AI tool ${toolName || 'unknown'} failed: ${error.message}`,
+          { tool: toolName, model, error: error.message, ...metadata }
+        )
+        .catch(() => {});
     }
 
     return { success: false, error: error.message, source: 'fallback' };
@@ -176,7 +184,8 @@ async function callAIWithTools(
     if (result.status && result.status !== 'completed') {
       return { success: false, error: `The AI request ${result.status}`, source: 'fallback' };
     }
-    if (!result.data) return { success: false, error: 'The AI response was not valid JSON', source: 'fallback' };
+    if (!result.data)
+      return { success: false, error: 'The AI response was not valid JSON', source: 'fallback' };
     return {
       success: true,
       data: { ...result.data, ...(result.sources.length ? { sources: result.sources } : {}) },
@@ -252,7 +261,11 @@ export async function analyzeLeadScore(contactData: any): Promise<AIResult> {
   );
 }
 
-export async function generateDealIntelligence(dealData: any, contactHistory: any[], marketContext?: any): Promise<AIResult> {
+export async function generateDealIntelligence(
+  dealData: any,
+  contactHistory: any[],
+  marketContext?: any
+): Promise<AIResult> {
   return callAIJson(
     `You are an expert sales strategist. Provide comprehensive deal intelligence. Return JSON with: probability_score (number), risk_level (low/medium/high), key_factors (array), recommendations (array), confidence_level (number), estimated_close_days (number), value_optimization (string), competitive_threats (array), next_best_action (string).`,
     `Analyze this deal: ${JSON.stringify(dealData)}. Contact history: ${JSON.stringify(contactHistory)}. Market context: ${JSON.stringify(marketContext || {})}`,
@@ -297,7 +310,11 @@ export async function analyzeWinRate(deals: any[]): Promise<AIResult> {
   );
 }
 
-export async function generateSalesForecast(deals: any[], period: string = 'quarter', responseId?: string): Promise<AIResult> {
+export async function generateSalesForecast(
+  deals: any[],
+  period: string = 'quarter',
+  responseId?: string
+): Promise<AIResult> {
   // Numbers are computed with code_interpreter rather than estimated in text
   return callAIWithTools(
     `You are a sales forecasting expert. Use the python tool to compute the weighted forecast (value × probability), best and worst case from the deal data. Return JSON with: weighted_forecast (number), best_case (number), worst_case (number), confidence_level (number), period (string), monthly_breakdown (array of {month, forecast, probability}), key_drivers (array), risk_factors (array), recommendations (array).`,
@@ -338,7 +355,11 @@ export async function composeEmail(context: {
   );
 }
 
-export async function generateEmailReply(originalEmail: string, context: string, tone: string = 'professional'): Promise<AIResult> {
+export async function generateEmailReply(
+  originalEmail: string,
+  context: string,
+  tone: string = 'professional'
+): Promise<AIResult> {
   return callAIJson(
     `You are a sales communication expert. Generate a thoughtful reply. Return JSON with: subject (string), body (string), tone (string), key_points_addressed (array).`,
     `Generate reply to: "${originalEmail}". Context: ${context}. Tone: ${tone}`,
@@ -347,7 +368,11 @@ export async function generateEmailReply(originalEmail: string, context: string,
   );
 }
 
-export async function generateFollowUp(contactData: any, lastInteraction: string, purpose: string): Promise<AIResult> {
+export async function generateFollowUp(
+  contactData: any,
+  lastInteraction: string,
+  purpose: string
+): Promise<AIResult> {
   return callAIJson(
     `You are a sales follow-up expert. Generate a strategic follow-up plan. Return JSON with: subject (string), message (string), timing (string), channel (email/call/sms), urgency (high/medium/low), personalization_tips (array).`,
     `Generate follow-up for contact: ${JSON.stringify(contactData)}. Last interaction: ${lastInteraction}. Purpose: ${purpose}`,
@@ -356,7 +381,11 @@ export async function generateFollowUp(contactData: any, lastInteraction: string
   );
 }
 
-export async function handleObjection(objection: string, productInfo: string, contactData?: any): Promise<AIResult> {
+export async function handleObjection(
+  objection: string,
+  productInfo: string,
+  contactData?: any
+): Promise<AIResult> {
   return callAIJson(
     `You are a master sales objection handler. Provide expert strategies. Return JSON with: understanding_statement (string), reframing_strategy (string), response_options (array of strings), evidence_to_use (string), next_step (string), confidence_score (number).`,
     `Handle objection: "${objection}". Product: ${productInfo}. Contact: ${JSON.stringify(contactData || {})}`,
@@ -380,7 +409,10 @@ export async function generateProposal(context: {
   );
 }
 
-export async function generateAppointmentMessage(appointmentData: any, messageType: string = 'confirmation'): Promise<AIResult> {
+export async function generateAppointmentMessage(
+  appointmentData: any,
+  messageType: string = 'confirmation'
+): Promise<AIResult> {
   return callAIJson(
     `You are a scheduling assistant. Generate a professional appointment message. Return JSON with: subject (string), body (string), calendar_note (string), reminder_text (string).`,
     `Generate ${messageType} for appointment: ${JSON.stringify(appointmentData)}`,
@@ -403,7 +435,11 @@ export async function generateVideoEmailScript(context: {
   );
 }
 
-export async function generateSMSMessage(purpose: string, contactName: string, context: string): Promise<AIResult> {
+export async function generateSMSMessage(
+  purpose: string,
+  contactName: string,
+  context: string
+): Promise<AIResult> {
   return callAIJson(
     `You are a concise SMS message writer. Create a brief, effective SMS (max 160 chars). Return JSON with: message (string), character_count (number), follow_up_suggestion (string).`,
     `Generate SMS. Purpose: ${purpose}. Contact: ${contactName}. Context: ${context}`,
@@ -516,7 +552,10 @@ export async function generateCaseStudy(context: {
   );
 }
 
-export async function transformTestimonial(rawTestimonial: string, format: string = 'polished'): Promise<AIResult> {
+export async function transformTestimonial(
+  rawTestimonial: string,
+  format: string = 'polished'
+): Promise<AIResult> {
   return callAIJson(
     `You are a testimonial expert. Transform this testimonial into a powerful social proof piece. Return JSON with: polished_testimonial (string), short_quote (string), social_media_version (string), headline_suggestion (string), key_themes (array).`,
     `Transform testimonial (${format}): "${rawTestimonial}"`,
@@ -559,7 +598,10 @@ export async function speechToTextNote(audioContext: string): Promise<AIResult> 
   );
 }
 
-export async function createTaskFromDescription(description: string, context?: any): Promise<AIResult> {
+export async function createTaskFromDescription(
+  description: string,
+  context?: any
+): Promise<AIResult> {
   return callAIJson(
     `You are a task management assistant. Create a well-structured task. Return JSON with: title (string), description (string), priority (high/medium/low), estimated_duration (string), subtasks (array), due_date_suggestion (string), category (string).`,
     `Create task from: "${description}". Context: ${JSON.stringify(context || {})}`,
@@ -577,7 +619,10 @@ export async function generateMeetingNotes(meetingData: any): Promise<AIResult> 
   );
 }
 
-export async function suggestCalendarTimes(appointments: any[], preferences: any): Promise<AIResult> {
+export async function suggestCalendarTimes(
+  appointments: any[],
+  preferences: any
+): Promise<AIResult> {
   return callAIJson(
     `You are a scheduling assistant. Based on the user's existing appointments and preferences, suggest meeting times. Return JSON with: optimal_times (array of strings), scheduling_tips (array of strings), conflict_warnings (array of strings), productivity_score (number 0-100 based on how well the current calendar supports focused work).`,
     `Existing appointments: ${JSON.stringify(appointments || [])}. Preferences: ${JSON.stringify(preferences || {})}`,
@@ -586,7 +631,10 @@ export async function suggestCalendarTimes(appointments: any[], preferences: any
   );
 }
 
-export async function recommendPipelineStages(deals: any[], targetStage?: string): Promise<AIResult> {
+export async function recommendPipelineStages(
+  deals: any[],
+  targetStage?: string
+): Promise<AIResult> {
   return callAIJson(
     `You are a sales pipeline automation expert. Assess pipeline health and recommend a stage for each deal. Return JSON with: overall_health_score (number 0-100), bottlenecks (array of strings), recommendations (array of strings), stage_recommendations (array of {dealId, currentStage, recommendedStage, auto_actions (array of strings), reasoning}). Include one stage_recommendations entry per deal, using each deal's id as dealId.`,
     `Deals: ${JSON.stringify(deals)}${targetStage ? `. Target stage: ${targetStage}` : ''}`,
@@ -628,7 +676,12 @@ export async function analyzeImage(imageUrl: string, prompt?: string): Promise<A
         {
           role: 'user',
           content: [
-            { type: 'text', text: prompt || 'Analyze this image in detail. Describe what you see, extract any text, identify objects, and provide insights.' },
+            {
+              type: 'text',
+              text:
+                prompt ||
+                'Analyze this image in detail. Describe what you see, extract any text, identify objects, and provide insights.',
+            },
             { type: 'image_url', image_url: { url: imageUrl } },
           ],
         },
@@ -668,7 +721,11 @@ export async function generateRecommendations(context: {
   );
 }
 
-export async function researchTopic(topic: string, depth: string = 'comprehensive', responseId?: string): Promise<AIResult> {
+export async function researchTopic(
+  topic: string,
+  depth: string = 'comprehensive',
+  responseId?: string
+): Promise<AIResult> {
   // Research feature: live web search with citations
   return callAIWithTools(
     `You are an AI research assistant. Search the web and base findings on current sources. Return JSON with: summary (string), key_findings (array), sources_suggested (array of URLs you used), related_topics (array), market_implications (array), action_items (string).`,

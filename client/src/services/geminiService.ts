@@ -9,7 +9,18 @@ const STR = { type: 'string' };
 const LINKEDIN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['firstName', 'lastName', 'name', 'title', 'company', 'industry', 'location', 'socialProfiles', 'bio', 'confidence'],
+  required: [
+    'firstName',
+    'lastName',
+    'name',
+    'title',
+    'company',
+    'industry',
+    'location',
+    'socialProfiles',
+    'bio',
+    'confidence',
+  ],
   properties: {
     firstName: STR,
     lastName: STR,
@@ -35,7 +46,6 @@ const LINKEDIN_SCHEMA = {
 };
 
 class GeminiAIService {
-
   async isApiKeyConfigured(): Promise<boolean> {
     try {
       const response = await fetch('/api/openai/status');
@@ -81,7 +91,8 @@ class GeminiAIService {
         prompt: `Research the professional at this LinkedIn profile: ${linkedinUrl}`,
       });
       if (!data) throw new Error('The research returned no usable result');
-      const nonEmpty = (o: Record<string, any>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null));
+      const nonEmpty = (o: Record<string, any>) =>
+        Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null));
       return {
         ...nonEmpty(data),
         location: nonEmpty(data.location || {}),
@@ -283,7 +294,11 @@ Include: role and responsibilities, goals, challenges, buying motivations, objec
         })
       ).content,
 
-    generateMeetingAgenda: async (meetingPurpose: string, attendees: string[], previousNotes?: string) =>
+    generateMeetingAgenda: async (
+      meetingPurpose: string,
+      attendees: string[],
+      previousNotes?: string
+    ) =>
       (
         await generateAI({
           prompt: `Create a structured meeting agenda.
@@ -294,7 +309,11 @@ Include timed agenda items, owners, desired outcomes, and follow-up actions.`,
         })
       ).content,
 
-    generateQuickContent: async (contentType: string, prompt: string, length: 'short' | 'medium' | 'long' = 'medium') =>
+    generateQuickContent: async (
+      contentType: string,
+      prompt: string,
+      length: 'short' | 'medium' | 'long' = 'medium'
+    ) =>
       (
         await generateAI({
           prompt: `Write a ${length} ${contentType} for the following request. Return only the ${contentType} text.\n\n${prompt}`,
@@ -334,7 +353,9 @@ ${content}`,
         })
       ).content,
 
-    analyzeSentimentRealTime: async (text: string): Promise<{ sentiment: number; emotions: string[] }> => {
+    analyzeSentimentRealTime: async (
+      text: string
+    ): Promise<{ sentiment: number; emotions: string[] }> => {
       const { data: parsed } = await generateAI({
         maxTokens: 200,
         schemaName: 'realtime_sentiment',

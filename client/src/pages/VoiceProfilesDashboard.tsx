@@ -12,7 +12,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { useTheme } from '../contexts/ThemeContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -168,7 +174,8 @@ export default function VoiceProfilesDashboard() {
     queryClient.invalidateQueries({ queryKey: ['/api/voice/profiles'] });
     queryClient.invalidateQueries({ queryKey: ['/api/voice/stats'] });
   };
-  const failed = (e: unknown) => setActionError(e instanceof Error ? e.message : 'Something went wrong');
+  const failed = (e: unknown) =>
+    setActionError(e instanceof Error ? e.message : 'Something went wrong');
   const resetCreateForm = () => {
     setProfileName('');
     setProfileDescription('');
@@ -218,19 +225,30 @@ export default function VoiceProfilesDashboard() {
       return;
     }
     const langPrefix: Record<string, string> = {
-      english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it',
-      portuguese: 'pt', chinese: 'zh', japanese: 'ja',
+      english: 'en',
+      spanish: 'es',
+      french: 'fr',
+      german: 'de',
+      italian: 'it',
+      portuguese: 'pt',
+      chinese: 'zh',
+      japanese: 'ja',
     };
     const prefix = langPrefix[profile.language.toLowerCase()] ?? 'en';
     const utterance = new SpeechSynthesisUtterance(
       `Hello, this is ${profile.name}. This is how I sound for ${profile.useCase}.`
     );
-    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(prefix));
+    const voices = window.speechSynthesis
+      .getVoices()
+      .filter((v) => v.lang.toLowerCase().startsWith(prefix));
     const wantFemale = profile.voiceType === 'female';
     const wantMale = profile.voiceType === 'male';
     const matched =
-      voices.find((v) => (wantFemale && /female|woman|zira|samantha/i.test(v.name)) || (wantMale && /\bmale\b|man|david|daniel|alex/i.test(v.name))) ??
-      voices[0];
+      voices.find(
+        (v) =>
+          (wantFemale && /female|woman|zira|samantha/i.test(v.name)) ||
+          (wantMale && /\bmale\b|man|david|daniel|alex/i.test(v.name))
+      ) ?? voices[0];
     if (matched) utterance.voice = matched;
     utterance.lang = matched?.lang ?? prefix;
     utterance.onstart = () => setIsPlaying(true);
@@ -243,7 +261,12 @@ export default function VoiceProfilesDashboard() {
   // Voice Studio: record from the microphone and measure the take (level, share of time with speech, length)
   const recorderRef = useRef<MediaRecorder | null>(null);
   const meterRef = useRef<{ stop: () => void } | null>(null);
-  const [take, setTake] = useState<{ url: string; seconds: number; level: number; voiced: number } | null>(null);
+  const [take, setTake] = useState<{
+    url: string;
+    seconds: number;
+    level: number;
+    voiced: number;
+  } | null>(null);
   const [liveLevel, setLiveLevel] = useState(0);
 
   const startRecording = async () => {
@@ -370,9 +393,7 @@ export default function VoiceProfilesDashboard() {
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Usage</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">
-          {pct(stats.averageQuality)}
-        </div>
+        <div className="text-2xl font-bold text-orange-600">{pct(stats.averageQuality)}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Quality</div>
       </div>
     </div>
@@ -556,7 +577,12 @@ export default function VoiceProfilesDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label htmlFor="profile-name">Profile Name</Label>
-                  <Input id="profile-name" placeholder="Enter profile name" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
+                  <Input
+                    id="profile-name"
+                    placeholder="Enter profile name"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="voice-type">Voice Type</Label>
@@ -665,12 +691,21 @@ export default function VoiceProfilesDashboard() {
               </div>
 
               <div className="mt-6 flex justify-end gap-3">
-                <Button variant="outline" onClick={resetCreateForm}>Cancel</Button>
-                <Button onClick={() => createProfile.mutate()} disabled={!profileName.trim() || createProfile.isPending}>
+                <Button variant="outline" onClick={resetCreateForm}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => createProfile.mutate()}
+                  disabled={!profileName.trim() || createProfile.isPending}
+                >
                   Create Voice Profile
                 </Button>
               </div>
-              {actionError && <p role="alert" className="mt-3 text-sm text-red-600">{actionError}</p>}
+              {actionError && (
+                <p role="alert" className="mt-3 text-sm text-red-600">
+                  {actionError}
+                </p>
+              )}
             </div>
           </GlassCard>
         </TabsContent>
@@ -730,10 +765,21 @@ export default function VoiceProfilesDashboard() {
                   <div className="space-y-4">
                     <div>
                       <Label>Input Level</Label>
-                      <Progress value={(isRecording ? liveLevel : take?.level ?? 0) * 100} className="h-2" />
+                      <Progress
+                        value={(isRecording ? liveLevel : (take?.level ?? 0)) * 100}
+                        className="h-2"
+                      />
                       <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
-                        <span>{isRecording ? 'Live' : take ? 'Average of the last take' : 'Not recorded yet'}</span>
-                        <span>{isRecording || take ? pct(isRecording ? liveLevel : take?.level) : '—'}</span>
+                        <span>
+                          {isRecording
+                            ? 'Live'
+                            : take
+                              ? 'Average of the last take'
+                              : 'Not recorded yet'}
+                        </span>
+                        <span>
+                          {isRecording || take ? pct(isRecording ? liveLevel : take?.level) : '—'}
+                        </span>
                       </div>
                     </div>
 
@@ -765,11 +811,15 @@ export default function VoiceProfilesDashboard() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-blue-600">{take ? `${take.seconds.toFixed(1)} s` : '—'}</div>
+                      <div className="text-2xl font-bold text-blue-600">
+                        {take ? `${take.seconds.toFixed(1)} s` : '—'}
+                      </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Take Length</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-green-600">{take ? take.level.toFixed(2) : '—'}</div>
+                      <div className="text-2xl font-bold text-green-600">
+                        {take ? take.level.toFixed(2) : '—'}
+                      </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Level (0–1)</div>
                     </div>
                     <div className="text-center">
@@ -777,7 +827,15 @@ export default function VoiceProfilesDashboard() {
                       <div className="text-sm text-gray-600 dark:text-gray-400">Speech Share</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-orange-600">{take ? (take.level > 0.5 ? 'Loud' : take.level > 0.15 ? 'Medium' : 'Quiet') : '—'}</div>
+                      <div className="text-2xl font-bold text-orange-600">
+                        {take
+                          ? take.level > 0.5
+                            ? 'Loud'
+                            : take.level > 0.15
+                              ? 'Medium'
+                              : 'Quiet'
+                          : '—'}
+                      </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Loudness</div>
                     </div>
                   </div>
@@ -810,9 +868,7 @@ export default function VoiceProfilesDashboard() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">AI Optimization Score</span>
-                    <span className="font-semibold">
-                      {pct(stats.aiOptimizationScore)}
-                    </span>
+                    <span className="font-semibold">{pct(stats.aiOptimizationScore)}</span>
                   </div>
                   <Progress value={(stats.aiOptimizationScore ?? 0) * 100} className="h-2" />
 
@@ -1083,9 +1139,7 @@ export default function VoiceProfilesDashboard() {
                   <div className="text-xs text-gray-600 dark:text-gray-400">Usage Count</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-lg font-semibold">
-                    {pct(selectedProfile.quality)}
-                  </div>
+                  <div className="text-lg font-semibold">{pct(selectedProfile.quality)}</div>
                   <div className="text-xs text-gray-600 dark:text-gray-400">Quality</div>
                 </div>
                 <div className="text-center">
@@ -1152,7 +1206,11 @@ export default function VoiceProfilesDashboard() {
                 </div>
               )}
             </div>
-            {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
+            {actionError && (
+              <p role="alert" className="text-sm text-red-600">
+                {actionError}
+              </p>
+            )}
             <DialogFooter>
               <Button
                 variant="outline"

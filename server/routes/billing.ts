@@ -56,7 +56,10 @@ async function getStripe() {
 // fails only billing requests instead of the whole API at import time.
 let supabaseClient: ReturnType<typeof createClient> | null = null;
 const getSupabase = () =>
-  (supabaseClient ??= createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY')));
+  (supabaseClient ??= createClient(
+    requireEnv('SUPABASE_URL'),
+    requireEnv('SUPABASE_SERVICE_ROLE_KEY')
+  ));
 
 // Pricing for OpenClaw upgrade tiers
 const upgradePricing = {
@@ -122,7 +125,8 @@ router.post('/upgrade', async (req: Request, res: Response) => {
       super_admin: 7,
     };
 
-    const currentTierLevel = tierHierarchy[profile?.product_tier as keyof typeof tierHierarchy] || 0;
+    const currentTierLevel =
+      tierHierarchy[profile?.product_tier as keyof typeof tierHierarchy] || 0;
     const targetTierLevel = tierHierarchy[tierId as keyof typeof tierHierarchy] || 0;
 
     if (targetTierLevel <= currentTierLevel) {
@@ -260,7 +264,12 @@ router.get('/credit-packages', async (_req: Request, res: Response) => {
 router.post('/purchase-credits', async (req: Request, res: Response) => {
   const userId = (req as any).userId as string;
   const { planId, stripePaymentMethodId } = req.body ?? {};
-  if (typeof planId !== 'string' || typeof stripePaymentMethodId !== 'string' || !planId || !stripePaymentMethodId) {
+  if (
+    typeof planId !== 'string' ||
+    typeof stripePaymentMethodId !== 'string' ||
+    !planId ||
+    !stripePaymentMethodId
+  ) {
     return res.status(400).json({ error: 'planId and stripePaymentMethodId are required' });
   }
 
@@ -272,7 +281,9 @@ router.post('/purchase-credits', async (req: Request, res: Response) => {
 
     const stripeClient = await getStripe();
     if (!stripeClient) {
-      return res.status(503).json({ error: 'Payments are not configured yet, so nothing was charged' });
+      return res
+        .status(503)
+        .json({ error: 'Payments are not configured yet, so nothing was charged' });
     }
 
     let intent;
@@ -293,11 +304,14 @@ router.post('/purchase-credits', async (req: Request, res: Response) => {
       return res.status(402).json({ error: error?.message || 'The card was declined' });
     }
     if (intent.status !== 'succeeded') {
-      return res.status(402).json({ error: 'The payment could not be completed. Try another card.' });
+      return res
+        .status(402)
+        .json({ error: 'The payment could not be completed. Try another card.' });
     }
 
     const already = await CreditService.findPurchaseByStripeId(intent.id);
-    if (already) return res.json({ success: true, alreadyCredited: true, transactionId: already.id });
+    if (already)
+      return res.json({ success: true, alreadyCredited: true, transactionId: already.id });
 
     try {
       const result = await CreditService.purchaseCredits({

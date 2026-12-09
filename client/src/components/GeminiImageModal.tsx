@@ -82,10 +82,17 @@ export default function GeminiImageModal({ open, onClose }: Props) {
             .join('\n');
           const seedImages = parts
             .filter((part: any) => part?.inlineData?.data)
-            .map((part: any) => `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`);
-          const [dataUrl] = await generateImageAI({ prompt, images: seedImages.length ? seedImages : undefined });
+            .map(
+              (part: any) =>
+                `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`
+            );
+          const [dataUrl] = await generateImageAI({
+            prompt,
+            images: seedImages.length ? seedImages : undefined,
+          });
           if (!dataUrl) throw new Error('No image was generated');
-          const [, mimeType = 'image/png', data = ''] = dataUrl.match(/^data:([^;]+);base64,(.*)$/) || [];
+          const [, mimeType = 'image/png', data = ''] =
+            dataUrl.match(/^data:([^;]+);base64,(.*)$/) || [];
           return { candidates: [{ content: { parts: [{ inlineData: { data, mimeType } }] } }] };
         },
       },

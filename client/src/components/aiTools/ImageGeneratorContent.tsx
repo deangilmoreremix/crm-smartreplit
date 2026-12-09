@@ -21,8 +21,12 @@ const ImageGeneratorContent: React.FC = () => {
   const [revisedPrompt, setRevisedPrompt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [imageSize, setImageSize] = useState<'auto' | '1024x1024' | '1536x1024' | '1024x1536'>('auto');
-  const [imageModel, setImageModel] = useState<'gpt-image-2.6-flare' | 'gpt-image-2.6-sunburst'>('gpt-image-2.6-flare');
+  const [imageSize, setImageSize] = useState<'auto' | '1024x1024' | '1536x1024' | '1024x1536'>(
+    'auto'
+  );
+  const [imageModel, setImageModel] = useState<'gpt-image-2.6-flare' | 'gpt-image-2.6-sunburst'>(
+    'gpt-image-2.6-flare'
+  );
   const [imageQuality, setImageQuality] = useState<string>('auto');
   const [complexity, setComplexity] = useState<'low' | 'medium' | 'high'>('low');
   const [background, setBackground] = useState<'auto' | 'opaque' | 'transparent'>('auto');
@@ -54,7 +58,9 @@ const ImageGeneratorContent: React.FC = () => {
         complexity,
         background,
         output_format: outputFormat,
-        ...(outputFormat === 'gif' ? { frame_count: Math.min(16, Math.max(2, Math.round(frameCount) || 9)) } : {}),
+        ...(outputFormat === 'gif'
+          ? { frame_count: Math.min(16, Math.max(2, Math.round(frameCount) || 9)) }
+          : {}),
       });
 
       setGeneratedImageUrl(result.url);
@@ -100,8 +106,8 @@ const ImageGeneratorContent: React.FC = () => {
           <div>
             <h3 className="font-medium text-emerald-800">GPT Image 2.6 Generator</h3>
             <p className="text-sm text-emerald-700 mt-1">
-              Create professional images for presentations, proposals, and marketing materials. Flare is
-              fastest; Sunburst gives more detail.
+              Create professional images for presentations, proposals, and marketing materials.
+              Flare is fastest; Sunburst gives more detail.
             </p>
           </div>
         </div>
@@ -205,7 +211,10 @@ const ImageGeneratorContent: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="image-complexity" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="image-complexity"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Planning (complexity)
               </label>
               <select
@@ -221,7 +230,10 @@ const ImageGeneratorContent: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="image-format" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="image-format"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Format
               </label>
               <select
@@ -230,7 +242,8 @@ const ImageGeneratorContent: React.FC = () => {
                 onChange={(e) => {
                   const format = e.target.value as any;
                   setOutputFormat(format);
-                  if (format !== 'png' && format !== 'webp' && background === 'transparent') setBackground('auto');
+                  if (format !== 'png' && format !== 'webp' && background === 'transparent')
+                    setBackground('auto');
                 }}
                 className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
               >
@@ -243,7 +256,10 @@ const ImageGeneratorContent: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="image-background" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="image-background"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Background
               </label>
               <select
@@ -263,7 +279,10 @@ const ImageGeneratorContent: React.FC = () => {
 
           {outputFormat === 'gif' && (
             <div>
-              <label htmlFor="image-frames" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="image-frames"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 GIF frames (2–16)
               </label>
               <input

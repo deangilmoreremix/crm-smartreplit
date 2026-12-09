@@ -19,6 +19,7 @@ import {
   Brain,
 } from 'lucide-react';
 
+import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 
@@ -44,7 +45,7 @@ const ContactsFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -72,6 +73,13 @@ const ContactsFeaturePage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Feature video */}
+      <section className="bg-white pb-12">
+        <div className="container mx-auto max-w-4xl px-4">
+          <FeatureVideo id="contacts" />
         </div>
       </section>
 
@@ -311,7 +319,7 @@ const ContactsFeaturePage: React.FC = () => {
 
               <div className="flex items-center">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors mr-4"
                 >
                   Try It Free
@@ -483,7 +491,7 @@ const ContactsFeaturePage: React.FC = () => {
               contacts more effectively than ever before.
             </p>
             <Link
-              to="/register"
+              to="/signup"
               className="px-8 py-4 bg-white text-blue-700 font-medium rounded-lg hover:shadow-lg transition duration-300 inline-block"
             >
               Start Your Free Trial

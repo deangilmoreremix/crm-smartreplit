@@ -335,9 +335,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
             <Clock size={12} className="mr-1" />
             <span>Responses stream in real-time</span>
           </div>
-          <span className="text-indigo-600">
-            Powered by OpenAI
-          </span>
+          <span className="text-indigo-600">Powered by OpenAI</span>
         </div>
       </div>
     </div>

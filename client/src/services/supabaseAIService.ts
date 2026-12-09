@@ -63,7 +63,14 @@ const FALLBACK_MODELS: Record<string, AIModelConfig> = {
       input_per_1m_tokens: 8, // third-party source; verify on OpenAI's pricing page
       output_per_1m_tokens: 40,
     },
-    capabilities: ['text-generation', 'reasoning', 'function-calling', 'code-generation', 'vision', 'complex-tasks'],
+    capabilities: [
+      'text-generation',
+      'reasoning',
+      'function-calling',
+      'code-generation',
+      'vision',
+      'complex-tasks',
+    ],
     context_window: 1050000,
     max_tokens: 128000,
     is_active: true,

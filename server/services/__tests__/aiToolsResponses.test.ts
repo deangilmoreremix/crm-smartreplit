@@ -9,7 +9,12 @@ vi.mock('../userOpenAI', () => ({
     return {
       client: {
         responses: { create, retrieve },
-        chat: { completions: { create: async (p: any) => m.responseToChatCompletion(await create(m.chatToResponsesParams(p))) } },
+        chat: {
+          completions: {
+            create: async (p: any) =>
+              m.responseToChatCompletion(await create(m.chatToResponsesParams(p))),
+          },
+        },
       },
       model: 'gpt-6-luna',
     };
@@ -37,7 +42,11 @@ describe('aiToolsService on the Responses API', () => {
     expect(first).toMatchObject({ success: true, pending: true, responseId: 'resp_1' });
 
     retrieve.mockResolvedValue({ ...reply('{"weighted_forecast":50}'), id: 'resp_1' });
-    const second = await generateSalesForecast([{ value: 100, probability: 50 }], 'quarter', 'resp_1');
+    const second = await generateSalesForecast(
+      [{ value: 100, probability: 50 }],
+      'quarter',
+      'resp_1'
+    );
     expect(retrieve).toHaveBeenCalledWith('resp_1');
     expect(create).toHaveBeenCalledTimes(1);
     expect(second).toMatchObject({ success: true, data: { weighted_forecast: 50 } });
@@ -59,7 +68,9 @@ describe('aiToolsService on the Responses API', () => {
   });
 
   it('researchTopic uses web_search and returns citations', async () => {
-    create.mockResolvedValue(reply('{"summary":"s"}', [{ type: 'url_citation', url: 'https://src', title: 'Src' }]));
+    create.mockResolvedValue(
+      reply('{"summary":"s"}', [{ type: 'url_citation', url: 'https://src', title: 'Src' }])
+    );
     const result = await researchTopic('CRM market');
     const request = create.mock.calls[0][0];
     expect(request.tools).toEqual([{ type: 'web_search', search_context_size: 'medium' }]);
@@ -72,7 +83,9 @@ describe('aiToolsService on the Responses API', () => {
   it('generateSalesForecast uses code_interpreter', async () => {
     create.mockResolvedValue(reply('{"weighted_forecast":100}'));
     await generateSalesForecast([{ value: 200, probability: 50 }]);
-    expect(create.mock.calls[0][0].tools).toEqual([{ type: 'code_interpreter', container: { type: 'auto' } }]);
+    expect(create.mock.calls[0][0].tools).toEqual([
+      { type: 'code_interpreter', container: { type: 'auto' } },
+    ]);
   });
 
   it('non-research tools do not get web search', async () => {

@@ -11,9 +11,15 @@ describe('useContactStore.enrichContact (background job)', () => {
     globalThis.fetch = vi.fn(async (_url: string, init: any) => {
       bodies.push(init.body ? JSON.parse(init.body) : undefined);
       if (bodies.length < 3) {
-        return new Response(JSON.stringify({ pending: true, responseId: 'resp_e' }), { status: 202, headers: { 'Content-Type': 'application/json' } });
+        return new Response(JSON.stringify({ pending: true, responseId: 'resp_e' }), {
+          status: 202,
+          headers: { 'Content-Type': 'application/json' },
+        });
       }
-      return new Response(JSON.stringify({ enriched: true, data: { industry: 'SaaS' } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ enriched: true, data: { industry: 'SaaS' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }) as any;
 
     const promise = useContactStore.getState().enrichContact('c1');
@@ -21,6 +27,9 @@ describe('useContactStore.enrichContact (background job)', () => {
     await promise;
 
     expect(bodies).toEqual([undefined, { responseId: 'resp_e' }, { responseId: 'resp_e' }]);
-    expect(useContactStore.getState().contacts.c1).toMatchObject({ name: 'Jane', industry: 'SaaS' });
+    expect(useContactStore.getState().contacts.c1).toMatchObject({
+      name: 'Jane',
+      industry: 'SaaS',
+    });
   });
 });
