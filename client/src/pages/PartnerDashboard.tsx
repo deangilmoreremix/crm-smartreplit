@@ -155,7 +155,7 @@ export default function PartnerDashboard() {
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             <span className="text-sm font-medium">{isDark ? 'Light' : 'Dark'}</span>
           </button>
-          {partnerStats && (
+          {partnerStats?.tier && partnerStats?.status && (
             <div className="flex items-center gap-2">
               <Badge className={getTierBadgeColor(partnerStats.tier)}>
                 {partnerStats.tier.toUpperCase()} TIER
