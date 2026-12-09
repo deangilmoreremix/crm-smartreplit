@@ -94,8 +94,16 @@ export default function PartnerOnboardingPage() {
     }
   };
 
-  const nextStep = () => {
-    if (step < 4) setStep(step + 1);
+  const stepFields: Record<number, (keyof PartnerOnboardingForm)[]> = {
+    1: ['companyName', 'contactName', 'contactEmail', 'phone', 'website'],
+    2: ['businessType', 'expectedCustomers', 'subdomain', 'customDomain'],
+    3: ['primaryColor', 'secondaryColor', 'logo'],
+  };
+
+  const nextStep = async () => {
+    if (step >= 4) return;
+    if (!(await form.trigger(stepFields[step]))) return;
+    setStep(step + 1);
   };
 
   const prevStep = () => {
