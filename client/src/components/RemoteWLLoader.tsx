@@ -6,8 +6,9 @@ const RemoteWLLoader: React.FC = () => {
   const currentTheme = isDark ? 'dark' : 'light';
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isConnected, setIsConnected] = useState(false);
-  const IFRAME_ORIGIN = 'https://white-label.smartcrm.vip';
-  const REMOTE_URL = 'https://white-label.smartcrm.vip';
+  // white-label.smartcrm.vip has no DNS record; serve from the Netlify site until it does.
+  const IFRAME_ORIGIN = 'https://whitelabelplatformmanagement.netlify.app';
+  const REMOTE_URL = 'https://whitelabelplatformmanagement.netlify.app';
 
   // Handle iframe load events
   useEffect(() => {

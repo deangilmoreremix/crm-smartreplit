@@ -103,6 +103,15 @@ export async function waitForResponse(
   throw new Error('AI request timed out');
 }
 
+/**
+ * Maps a model ID or hint to the server tier. Astra (and older "advanced" IDs: gpt-6.1-sol, gpt-4o,
+ * gpt-4, gpt-4.1, o3, "pro") is the advanced tier; Sol and everything else uses the default tier.
+ */
+export const tierForModel = (model?: string): 'default' | 'advanced' =>
+  model && /astra|advanced|pro|6\.1-sol|^gpt-4o$|^gpt-4$|^gpt-4\.1$|^o3$/i.test(model)
+    ? 'advanced'
+    : 'default';
+
 export async function generateAI(options: GenerateOptions): Promise<GenerateResult> {
   const result = toResult(await postJSON('/api/ai/generate', options));
   if (options.background && result.responseId && result.status !== 'completed') {
@@ -129,9 +138,22 @@ export async function researchAI(
 /** Generate an image, or edit / vary one when `images` (URLs or data URLs) are passed. Returns data URLs. */
 export async function generateImageAI(options: {
   prompt: string;
+  /** gpt-image-2.6-flare (fast, default) or gpt-image-2.6-sunburst (detail; default for edits) */
+  model?: 'gpt-image-2.6-flare' | 'gpt-image-2.6-sunburst';
   size?: string;
+  /** auto | low | medium | high | xhigh | max */
   quality?: string;
+  n?: number;
+  background?: 'auto' | 'opaque' | 'transparent';
+  output_format?: 'png' | 'jpeg' | 'webp' | 'gif' | 'svg';
+  /** How much the model plans before rendering; low is fastest. */
+  complexity?: 'low' | 'medium' | 'high';
+  frame_count?: number;
+  frame_duration_ms?: number;
+  /** Images to edit/combine (data URLs); mask or markup apply to the first image. */
   images?: string[];
+  mask?: string;
+  markup?: string;
 }): Promise<string[]> {
   const data = await postJSON('/api/ai/image', options);
   return Array.isArray(data.images) ? data.images : [];
@@ -140,7 +162,9 @@ export async function generateImageAI(options: {
 /** Image analysis through the Responses API (image input). */
 export async function analyzeImageAI(imageUrl: string, prompt?: string): Promise<string> {
   const { content } = await generateAI({
-    prompt: prompt || "Analyze this image in detail. Describe what you see, extract any text, and give insights.",
+    prompt:
+      prompt ||
+      'Analyze this image in detail. Describe what you see, extract any text, and give insights.',
     images: [imageUrl],
   });
   return content;
@@ -169,7 +193,10 @@ export async function sendConversationMessage(
   options: { system?: string; tier?: 'default' | 'advanced' } = {}
 ): Promise<GenerateResult> {
   return toResult(
-    await postJSON(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`, { message, ...options })
+    await postJSON(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      message,
+      ...options,
+    })
   );
 }
 
@@ -179,8 +206,12 @@ export interface ConversationMessage {
   text: string;
 }
 
-export async function listConversationMessages(conversationId: string): Promise<ConversationMessage[]> {
-  const data = await getJSON(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`);
+export async function listConversationMessages(
+  conversationId: string
+): Promise<ConversationMessage[]> {
+  const data = await getJSON(
+    `/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`
+  );
   return Array.isArray(data.messages) ? data.messages : [];
 }
 
@@ -190,9 +221,15 @@ export async function listConversationMessages(conversationId: string): Promise<
 export const MAX_TRANSCRIBE_BYTES = 6 * 1024 * 1024;
 
 /** Transcribe an audio file or recording. The raw audio is sent as the request body. */
-export async function transcribeAudio(audio: Blob, filename = 'recording.webm', prompt?: string): Promise<string> {
+export async function transcribeAudio(
+  audio: Blob,
+  filename = 'recording.webm',
+  prompt?: string
+): Promise<string> {
   if (audio.size > MAX_TRANSCRIBE_BYTES) {
-    throw new Error('Audio file is too large (max 6 MB). Trim the recording or upload a compressed file.');
+    throw new Error(
+      'Audio file is too large (max 6 MB). Trim the recording or upload a compressed file.'
+    );
   }
   const params = new URLSearchParams({ filename, ...(prompt ? { prompt } : {}) });
   const response = await fetch(`/api/ai/transcribe?${params}`, {

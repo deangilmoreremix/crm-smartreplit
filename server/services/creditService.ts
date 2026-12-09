@@ -13,9 +13,15 @@ import {
 } from '../../shared/schema';
 import type * as schema from '../../shared/schema';
 
+/** Every credit package includes this share of its credits again as a bonus (the purchase page advertises it) */
+export const CREDIT_BONUS_RATE = 0.25;
+export const bonusFor = (credits: number) => Math.floor(credits * CREDIT_BONUS_RATE);
+
 export interface CreditPurchaseData {
   userId: string;
   planId: string;
+  /** Extra credits added to the purchase in the same transaction */
+  bonusCredits?: number;
   stripeTransactionId?: string;
   metadata?: Record<string, any>;
 }
@@ -96,11 +102,13 @@ export class CreditService {
 
       const planData = plan[0];
       const limits = planData.limits as Record<string, unknown>;
-      const creditAmount = limits?.credits || 0;
+      const baseCredits = limits?.credits || 0;
 
-      if (!creditAmount || typeof creditAmount !== 'number') {
+      if (!baseCredits || typeof baseCredits !== 'number') {
         throw new Error(`Plan ${data.planId} does not define credit amount`);
       }
+      const bonus = data.bonusCredits && data.bonusCredits > 0 ? Math.floor(data.bonusCredits) : 0;
+      const creditAmount = baseCredits + bonus;
 
       // Get current balance within transaction (with implicit lock)
       const currentBalance = await this.getCreditBalance(data.userId, tx);
@@ -134,7 +142,7 @@ export class CreditService {
         userId: data.userId,
         type: 'purchase',
         amount: creditAmount.toString(),
-        description: `Purchased ${creditAmount} credits (${planData.displayName})`,
+        description: `Purchased ${baseCredits} credits${bonus ? ` + ${bonus} bonus` : ''} (${planData.displayName})`,
         balanceBefore: currentBalance.availableCredits.toString(),
         balanceAfter: newAvailableCredits.toString(),
         stripeTransactionId: data.stripeTransactionId,
@@ -251,6 +259,16 @@ export class CreditService {
   /**
    * Get available credit packages/plans
    */
+  /** The purchase already recorded for a Stripe payment, if any (so a retry cannot credit twice) */
+  static async findPurchaseByStripeId(stripeTransactionId: string): Promise<{ id: string } | null> {
+    const rows = await db
+      .select({ id: creditTransactions.id })
+      .from(creditTransactions)
+      .where(eq(creditTransactions.stripeTransactionId, stripeTransactionId))
+      .limit(1);
+    return rows[0] ?? null;
+  }
+
   static async getCreditPackages(): Promise<any[]> {
     try {
       const packages = await db
@@ -267,6 +285,7 @@ export class CreditService {
           description: pkg.description,
           basePriceCents: pkg.basePriceCents,
           credits: limits?.credits || 0,
+          bonusCredits: bonusFor(Number(limits?.credits) || 0),
           features: pkg.features,
         };
       });

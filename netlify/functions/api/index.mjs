@@ -41,6 +41,8 @@ __export(schema_exports, {
   features: () => features,
   fieldMetadata: () => fieldMetadata,
   fieldTypes: () => fieldTypes,
+  formResponses: () => formResponses,
+  forms: () => forms,
   insertAppointmentSchema: () => insertAppointmentSchema,
   insertCommunicationSchema: () => insertCommunicationSchema,
   insertContactSchema: () => insertContactSchema,
@@ -48,6 +50,8 @@ __export(schema_exports, {
   insertDocumentSchema: () => insertDocumentSchema,
   insertNoteSchema: () => insertNoteSchema,
   insertTaskSchema: () => insertTaskSchema,
+  invoiceItems: () => invoiceItems,
+  invoices: () => invoices,
   leadAutomationSettings: () => leadAutomationSettings,
   notes: () => notes,
   objectMetadata: () => objectMetadata,
@@ -86,6 +90,7 @@ __export(schema_exports, {
   userWLSettings: () => userWLSettings,
   viewTypes: () => viewTypes,
   views: () => views,
+  voiceProfiles: () => voiceProfiles,
   whiteLabelPackages: () => whiteLabelPackages,
   workflowActions: () => workflowActions,
   workflowCredits: () => workflowCredits,
@@ -96,10 +101,10 @@ __export(schema_exports, {
   workflowTriggerTypes: () => workflowTriggerTypes,
   workflows: () => workflows
 });
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, unique, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
-var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects;
+var userRoles, productTiers, fieldTypes, viewTypes, workflowTriggerTypes, workflowRunStatus, actionTypes, profiles, contacts, partners, partnerTiers, partnerMetrics, partnerCustomers, commissions, payouts, featurePackages, tenantConfigs, userWLSettings, partnerWLConfigs, whiteLabelPackages, entitlements, roles, permissions, userRolesTable, appointments, notes, communications, documents, aiQueries, userAiTokens, tokenTransactions, userGeneratedImages, features, userFeatures, packageFeatures, userEntitlements, aiFeatureDefinitions, aiFeatureUsage, aiResellerPricing, workflows, workflowActions, workflowRuns, workflowRunLogs, workflowCredits, workflowTemplates, objectMetadata, fieldMetadata, relationMetadata, views, deals, tasks, billingCycles, usageEvents, userUsageLimits, billingNotifications, usagePlans, userApiKeys, contactCustomFields, contactActivities, automationRules, leadAutomationSettings, campaigns, campaignEnrollments, userCredits, creditTransactions, resellerCredits, resellerCreditTransactions, insertContactSchema, insertDealSchema, insertTaskSchema, insertAppointmentSchema, insertCommunicationSchema, insertNoteSchema, updateNoteSchema, insertDocumentSchema, prospectStatuses, prospectCircles, prospects, voiceProfiles, forms, formResponses, invoices, invoiceItems;
 var init_schema = __esm({
   "shared/schema.ts"() {
     "use strict";
@@ -923,6 +928,65 @@ var init_schema = __esm({
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
     });
+    voiceProfiles = pgTable("smartcrm_voice_profiles", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      name: text("name").notNull(),
+      description: text("description").notNull().default(""),
+      voiceType: text("voice_type").notNull().default("neutral"),
+      language: text("language").notNull().default("english"),
+      accent: text("accent").notNull().default("neutral"),
+      age: text("age").notNull().default("adult"),
+      personality: text("personality").notNull().default("professional"),
+      useCase: text("use_case").notNull().default("business"),
+      status: text("status").notNull().default("active"),
+      usageCount: integer("usage_count").notNull().default(0),
+      lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    forms = pgTable("smartcrm_forms", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      title: text("title").notNull(),
+      description: text("description").notNull().default(""),
+      status: text("status").notNull().default("draft"),
+      fields: jsonb("fields").notNull().default([]),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    formResponses = pgTable("smartcrm_form_responses", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      formId: uuid("form_id").references(() => forms.id, { onDelete: "cascade" }).notNull(),
+      answers: jsonb("answers").notNull().default({}),
+      completed: boolean("completed").notNull().default(false),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+    });
+    invoices = pgTable("smartcrm_invoices", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      profileId: uuid("profile_id").references(() => profiles.id).notNull(),
+      invoiceNumber: text("invoice_number").notNull(),
+      clientName: text("client_name").notNull(),
+      clientEmail: text("client_email").notNull().default(""),
+      currency: text("currency").notNull().default("usd"),
+      status: text("status").notNull().default("draft"),
+      dueDate: date("due_date").notNull(),
+      notes: text("notes").notNull().default(""),
+      sentAt: timestamp("sent_at", { withTimezone: true }),
+      paidAt: timestamp("paid_at", { withTimezone: true }),
+      createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+    }, (t) => ({
+      numberUnique: unique("smartcrm_invoices_profile_id_invoice_number_key").on(t.profileId, t.invoiceNumber)
+    }));
+    invoiceItems = pgTable("smartcrm_invoice_items", {
+      id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+      invoiceId: uuid("invoice_id").references(() => invoices.id, { onDelete: "cascade" }).notNull(),
+      description: text("description").notNull(),
+      quantity: decimal("quantity", { precision: 12, scale: 2 }).notNull().default("1"),
+      rateCents: integer("rate_cents").notNull().default(0),
+      position: integer("position").notNull().default(0)
+    });
   }
 });
 
@@ -976,15 +1040,19 @@ var init_db = __esm({
 // server/services/creditService.ts
 var creditService_exports = {};
 __export(creditService_exports, {
-  CreditService: () => CreditService
+  CREDIT_BONUS_RATE: () => CREDIT_BONUS_RATE,
+  CreditService: () => CreditService,
+  bonusFor: () => bonusFor
 });
-import { eq as eq7, and as and6, desc as desc6 } from "drizzle-orm";
-var CreditService;
+import { eq as eq4, and as and3, desc as desc3 } from "drizzle-orm";
+var CREDIT_BONUS_RATE, bonusFor, CreditService;
 var init_creditService = __esm({
   "server/services/creditService.ts"() {
     "use strict";
     init_db();
     init_schema();
+    CREDIT_BONUS_RATE = 0.25;
+    bonusFor = (credits) => Math.floor(credits * CREDIT_BONUS_RATE);
     CreditService = class {
       /**
        * Get user's credit balance
@@ -992,7 +1060,7 @@ var init_creditService = __esm({
       static async getCreditBalance(userId, tx) {
         const dbClient = tx || db;
         try {
-          const credits = await dbClient.select().from(userCredits).where(eq7(userCredits.userId, userId)).limit(1);
+          const credits = await dbClient.select().from(userCredits).where(eq4(userCredits.userId, userId)).limit(1);
           if (credits.length === 0) {
             const newCredits = {
               userId,
@@ -1025,16 +1093,18 @@ var init_creditService = __esm({
        */
       static async purchaseCredits(data) {
         return await db.transaction(async (tx) => {
-          const plan = await tx.select().from(usagePlans).where(eq7(usagePlans.id, data.planId)).limit(1);
+          const plan = await tx.select().from(usagePlans).where(eq4(usagePlans.id, data.planId)).limit(1);
           if (plan.length === 0) {
             throw new Error(`Plan ${data.planId} not found`);
           }
           const planData = plan[0];
           const limits = planData.limits;
-          const creditAmount = limits?.credits || 0;
-          if (!creditAmount || typeof creditAmount !== "number") {
+          const baseCredits = limits?.credits || 0;
+          if (!baseCredits || typeof baseCredits !== "number") {
             throw new Error(`Plan ${data.planId} does not define credit amount`);
           }
+          const bonus = data.bonusCredits && data.bonusCredits > 0 ? Math.floor(data.bonusCredits) : 0;
+          const creditAmount = baseCredits + bonus;
           const currentBalance = await this.getCreditBalance(data.userId, tx);
           const newTotalCredits = currentBalance.totalCredits + creditAmount;
           const newAvailableCredits = currentBalance.availableCredits + creditAmount;
@@ -1057,7 +1127,7 @@ var init_creditService = __esm({
             userId: data.userId,
             type: "purchase",
             amount: creditAmount.toString(),
-            description: `Purchased ${creditAmount} credits (${planData.displayName})`,
+            description: `Purchased ${baseCredits} credits${bonus ? ` + ${bonus} bonus` : ""} (${planData.displayName})`,
             balanceBefore: currentBalance.availableCredits.toString(),
             balanceAfter: newAvailableCredits.toString(),
             stripeTransactionId: data.stripeTransactionId
@@ -1088,7 +1158,7 @@ var init_creditService = __esm({
             usedCredits: newUsedCredits.toString(),
             availableCredits: newAvailableCredits.toString(),
             updatedAt: /* @__PURE__ */ new Date()
-          }).where(eq7(userCredits.userId, data.userId));
+          }).where(eq4(userCredits.userId, data.userId));
           const transaction = {
             userId: data.userId,
             type: "usage",
@@ -1125,7 +1195,7 @@ var init_creditService = __esm({
        */
       static async getCreditTransactionHistory(userId, limit = 50) {
         try {
-          const transactions = await db.select().from(creditTransactions).where(eq7(creditTransactions.userId, userId)).orderBy(desc6(creditTransactions.createdAt)).limit(limit);
+          const transactions = await db.select().from(creditTransactions).where(eq4(creditTransactions.userId, userId)).orderBy(desc3(creditTransactions.createdAt)).limit(limit);
           return transactions.map((transaction) => ({
             id: transaction.id,
             type: transaction.type,
@@ -1144,9 +1214,14 @@ var init_creditService = __esm({
       /**
        * Get available credit packages/plans
        */
+      /** The purchase already recorded for a Stripe payment, if any (so a retry cannot credit twice) */
+      static async findPurchaseByStripeId(stripeTransactionId) {
+        const rows = await db.select({ id: creditTransactions.id }).from(creditTransactions).where(eq4(creditTransactions.stripeTransactionId, stripeTransactionId)).limit(1);
+        return rows[0] ?? null;
+      }
       static async getCreditPackages() {
         try {
-          const packages = await db.select().from(usagePlans).where(and6(eq7(usagePlans.billingType, "pay_per_use"), eq7(usagePlans.isActive, true)));
+          const packages = await db.select().from(usagePlans).where(and3(eq4(usagePlans.billingType, "pay_per_use"), eq4(usagePlans.isActive, true)));
           return packages.map((pkg) => {
             const limits = pkg.limits;
             return {
@@ -1156,6 +1231,7 @@ var init_creditService = __esm({
               description: pkg.description,
               basePriceCents: pkg.basePriceCents,
               credits: limits?.credits || 0,
+              bonusCredits: bonusFor(Number(limits?.credits) || 0),
               features: pkg.features
             };
           });
@@ -1214,7 +1290,7 @@ var init_creditService = __esm({
             usedCredits: newUsedCredits.toString(),
             availableCredits: newAvailableCredits.toString(),
             updatedAt: /* @__PURE__ */ new Date()
-          }).where(eq7(userCredits.userId, userId));
+          }).where(eq4(userCredits.userId, userId));
           const transaction = {
             userId,
             type: "refund",
@@ -1261,9 +1337,11 @@ import OpenAI from "openai";
 import { eq, and, desc } from "drizzle-orm";
 
 // server/services/openaiModels.ts
-var DEFAULT_MODEL = "gpt-6-luna";
-var ADVANCED_MODEL = "gpt-6.1-sol";
-var IMAGE_MODEL = "gpt-image-2.5-flare";
+var DEFAULT_MODEL = "gpt-6.2-sol";
+var ADVANCED_MODEL = "gpt-6.2-astra";
+var IMAGE_MODEL = "gpt-image-2.6-flare";
+var IMAGE_EDIT_MODEL = "gpt-image-2.6-sunburst";
+var IMAGE_MODELS = ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst"];
 var EMBEDDING_MODEL = "text-embedding-3-small";
 var TRANSCRIBE_MODEL = "gpt-transcribe";
 var LEGACY_DEFAULT = /* @__PURE__ */ new Set([
@@ -1272,7 +1350,8 @@ var LEGACY_DEFAULT = /* @__PURE__ */ new Set([
   "gpt-4.1-mini",
   "gpt-4.1-nano",
   "o4-mini",
-  "o1-mini"
+  "o1-mini",
+  "gpt-6-luna"
 ]);
 var LEGACY_ADVANCED = /* @__PURE__ */ new Set([
   "gpt-4o",
@@ -1282,13 +1361,15 @@ var LEGACY_ADVANCED = /* @__PURE__ */ new Set([
   "o1",
   "o1-preview",
   "o3",
-  "gpt-5"
+  "gpt-5",
+  "gpt-6.1-sol"
 ]);
 function mapLegacyModel(model) {
   if (!model) return DEFAULT_MODEL;
   const base = model.replace(/-\d{4}-\d{2}-\d{2}$/, "").replace(/-\d{4}$/, "");
   if (LEGACY_DEFAULT.has(base)) return DEFAULT_MODEL;
   if (LEGACY_ADVANCED.has(base)) return ADVANCED_MODEL;
+  if (IMAGE_MODELS.includes(base)) return base;
   if (base.startsWith("dall-e") || base.includes("-image")) return IMAGE_MODEL;
   if (base.startsWith("gemini") || base.startsWith("gemma")) {
     return base.includes("pro") ? ADVANCED_MODEL : DEFAULT_MODEL;
@@ -1334,26 +1415,28 @@ function textFormat(json2) {
   if (json2 === true) return { format: { type: "json_object" } };
   return { format: { type: "json_schema", name: json2.name, schema: json2.schema, strict: true } };
 }
-function toResult(response, wantJson) {
-  const text2 = outputText(response);
-  let data;
-  if (wantJson && text2) {
-    try {
-      data = JSON.parse(text2);
-    } catch {
-      const match = text2.match(/\{[\s\S]*\}/);
-      if (match) {
-        try {
-          data = JSON.parse(match[0]);
-        } catch {
-        }
+function parseJSONText(text5) {
+  if (!text5) return void 0;
+  try {
+    return JSON.parse(text5);
+  } catch {
+    const match = text5.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return JSON.parse(match[0]);
+      } catch {
       }
     }
+    return void 0;
   }
+}
+function toResult(response, wantJson) {
+  const text5 = outputText(response);
+  const data = wantJson ? parseJSONText(text5) : void 0;
   return {
     id: response.id,
     status: response.status,
-    text: text2,
+    text: text5,
     data,
     sources: extractSources(response),
     images: extractImages(response),
@@ -1385,32 +1468,39 @@ var webSearchTool = (userLocation) => ({
   search_context_size: "medium",
   ...userLocation ? { user_location: { type: "approximate", ...userLocation } } : {}
 });
+var MIME = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
+var QUALITY = ["auto", "low", "medium", "high", "xhigh", "max"];
 async function generateImage(client, options) {
-  const input = options.inputImages?.length ? [
-    {
-      role: "user",
-      content: [
-        { type: "input_text", text: options.prompt },
-        ...options.inputImages.map((url) => ({ type: "input_image", image_url: url }))
-      ]
-    }
-  ] : options.prompt;
-  const result = await respond(client, {
-    model: options.model,
-    input,
-    tools: [
-      {
-        type: "image_generation",
-        model: IMAGE_MODEL,
-        ...options.size ? { size: options.size } : {},
-        ...options.quality ? { quality: options.quality } : {},
-        ...options.inputImages?.length ? { action: "edit" } : {}
-      }
-    ],
-    toolChoice: { type: "image_generation" }
-  });
-  if (!result.images.length) throw new Error(result.text || "No image was generated");
-  return { b64: result.images, responseId: result.id };
+  const editing = Boolean(options.inputImages?.length);
+  const model = options.imageModel && IMAGE_MODELS.includes(options.imageModel) ? options.imageModel : editing ? IMAGE_EDIT_MODEL : IMAGE_MODEL;
+  const quality = options.quality === "hd" ? "high" : options.quality === "standard" ? "medium" : options.quality;
+  let format = options.output_format;
+  if (options.background === "transparent" && (!format || format === "jpeg")) format = "png";
+  const body = { model, prompt: options.prompt };
+  if (options.size) body.size = options.size;
+  if (quality && QUALITY.includes(quality)) body.quality = quality;
+  if (options.n) body.n = Math.min(Math.max(options.n, 1), format === "svg" ? 1 : 4);
+  if (options.background) body.background = options.background;
+  if (format) body.output_format = format;
+  if (options.complexity) body.complexity = options.complexity;
+  if (options.output_compression !== void 0 && (format === "jpeg" || format === "webp")) {
+    body.output_compression = options.output_compression;
+  }
+  if (format === "gif") {
+    if (options.frame_count) body.frame_count = Math.min(Math.max(options.frame_count, 2), 16);
+    if (options.frame_duration_ms) body.frame_duration_ms = Math.max(options.frame_duration_ms, 20);
+  }
+  if (editing) {
+    if (options.mask && options.markup) throw new Error("Use either a mask or a markup overlay, not both");
+    body.images = options.inputImages.slice(0, 16).map((image_url) => ({ image_url }));
+    if (options.mask) body.mask = { image_url: options.mask };
+    if (options.markup) body.markup = { image_url: options.markup };
+  }
+  const data = await client.post(editing ? "/images/edits" : "/images/generations", { body });
+  const b64 = (data?.data || []).map((d) => d.b64_json).filter(Boolean);
+  if (!b64.length) throw new Error("No image was generated");
+  const outputFormat = data?.output_format || format || "png";
+  return { b64, model, outputFormat, mime: MIME[outputFormat] || "image/png" };
 }
 function contentToResponses(content) {
   if (typeof content === "string" || content == null) return content ?? "";
@@ -1438,19 +1528,19 @@ function chatToResponsesParams(params) {
   const input = messages.filter((m) => m.role !== "system" && m.role !== "developer").map(
     (m) => m.role === "tool" ? { type: "function_call_output", call_id: m.tool_call_id, output: String(m.content ?? "") } : { role: m.role, content: contentToResponses(m.content) }
   );
-  let text2;
-  if (response_format?.type === "json_object") text2 = { format: { type: "json_object" } };
+  let text5;
+  if (response_format?.type === "json_object") text5 = { format: { type: "json_object" } };
   if (response_format?.type === "json_schema") {
     const s = response_format.json_schema || {};
-    text2 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
+    text5 = { format: { type: "json_schema", name: s.name || "output", schema: s.schema, strict: s.strict ?? true } };
   }
-  const needsJsonHint = text2?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint = text5?.format?.type === "json_object" && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : "",
     ...instructions || needsJsonHint ? { instructions: `${instructions}${needsJsonHint ? "\nRespond with valid JSON." : ""}`.trim() } : {},
-    ...text2 ? { text: text2 } : {},
+    ...text5 ? { text: text5 } : {},
     ...maxTokens ? { max_output_tokens: maxTokens } : {},
     ...tools?.length ? {
       tools: tools.map(
@@ -1541,7 +1631,7 @@ function normalizeImageParams(params) {
     ...quality && !["hd", "standard"].includes(quality) ? { quality } : {}
   };
 }
-function wrapClient(client, defaultModel) {
+function wrapClient(client) {
   const responsesCreate = client.responses.create.bind(client.responses);
   const createResponse2 = (params, options) => {
     const { temperature: _temperature, top_p: _topP, ...rest } = params;
@@ -1554,9 +1644,9 @@ function wrapClient(client, defaultModel) {
     return responseToChatCompletion(await createResponse2(request, options));
   };
   client.images.generate = async (params) => {
-    const { prompt, size } = normalizeImageParams(params);
-    const { b64 } = await generateImage(client, { model: defaultModel, prompt, size });
-    return { created: Math.floor(Date.now() / 1e3), data: b64.map((b) => ({ b64_json: b, url: `data:image/png;base64,${b}` })) };
+    const { prompt, size, model, quality, n } = normalizeImageParams(params);
+    const { b64, mime } = await generateImage(client, { imageModel: model, prompt, size, quality, n });
+    return { created: Math.floor(Date.now() / 1e3), data: b64.map((b) => ({ b64_json: b, url: `data:${mime};base64,${b}` })) };
   };
   return client;
 }
@@ -1565,7 +1655,7 @@ async function getUserOpenAIClient(userId = currentUserId()) {
   const keyData = await getUserApiKey(userId);
   if (!keyData) return null;
   return {
-    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey }), mapLegacyModel(keyData.model)),
+    client: wrapClient(new OpenAI({ apiKey: keyData.apiKey })),
     model: mapLegacyModel(keyData.model)
   };
 }
@@ -2679,12 +2769,20 @@ Email: ${contact.email || ""}
 
 Search the web for this person and their company. Only include details you found; leave unknown fields empty.
 Return as JSON with keys: companySize, industry, socialProfiles, insights`;
-        const result = await respond(openai, {
+        const responseId = typeof req.body?.responseId === "string" ? req.body.responseId : void 0;
+        const result = responseId ? toResult(await openai.responses.retrieve(responseId), true) : await respond(openai, {
           model: ADVANCED_MODEL,
           input: prompt,
           json: true,
-          tools: [webSearchTool()]
+          tools: [webSearchTool()],
+          background: true
         });
+        if (result.status === "queued" || result.status === "in_progress") {
+          return res.status(202).json({ pending: true, responseId: result.id });
+        }
+        if (result.status && result.status !== "completed") {
+          return res.status(502).json({ error: `Enrichment ${result.status}` });
+        }
         try {
           if (!result.data) throw new Error("No JSON in response");
           enrichedData = { ...result.data, sources: result.sources };
@@ -2802,11 +2900,10 @@ Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
         const completion = await openai.chat.completions.create({
           model: ADVANCED_MODEL,
           messages: [{ role: "user", content: prompt }],
-          temperature: 0.3
+          response_format: { type: "json_object" }
         });
-        try {
-          scoreData = JSON.parse(completion.choices[0].message.content || "{}");
-        } catch (parseError) {
+        scoreData = parseJSONText(completion.choices[0].message.content || "");
+        if (!scoreData) {
           memoryService.recordObservation(
             userId,
             "error",
@@ -4981,6 +5078,7 @@ var FeatureKey = {
 };
 
 // server/routes/billing.ts
+init_creditService();
 var requireEnv = (name) => {
   const value = process.env[name];
   if (!value) {
@@ -5147,12 +5245,76 @@ router3.get("/plans", async (req, res) => {
     res.status(500).json({ error: "Failed to get plans" });
   }
 });
+router3.get("/credit-packages", async (_req, res) => {
+  try {
+    res.json({ packages: await CreditService.getCreditPackages() });
+  } catch (error) {
+    console.error("Error loading credit packages:", error);
+    res.status(500).json({ error: "Failed to load credit packages" });
+  }
+});
+router3.post("/purchase-credits", async (req, res) => {
+  const userId = req.userId;
+  const { planId, stripePaymentMethodId } = req.body ?? {};
+  if (typeof planId !== "string" || typeof stripePaymentMethodId !== "string" || !planId || !stripePaymentMethodId) {
+    return res.status(400).json({ error: "planId and stripePaymentMethodId are required" });
+  }
+  try {
+    const pkg = (await CreditService.getCreditPackages()).find((p) => p.id === planId);
+    if (!pkg || !pkg.basePriceCents || !pkg.credits) {
+      return res.status(404).json({ error: "That credit package is not available" });
+    }
+    const stripeClient = await getStripe();
+    if (!stripeClient) {
+      return res.status(503).json({ error: "Payments are not configured yet, so nothing was charged" });
+    }
+    let intent;
+    try {
+      intent = await stripeClient.paymentIntents.create(
+        {
+          amount: pkg.basePriceCents,
+          currency: "usd",
+          payment_method: stripePaymentMethodId,
+          confirm: true,
+          automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+          description: `${pkg.displayName} credit package`,
+          metadata: { userId, planId }
+        },
+        { idempotencyKey: `credits-${userId}-${planId}-${stripePaymentMethodId}` }
+      );
+    } catch (error) {
+      return res.status(402).json({ error: error?.message || "The card was declined" });
+    }
+    if (intent.status !== "succeeded") {
+      return res.status(402).json({ error: "The payment could not be completed. Try another card." });
+    }
+    const already = await CreditService.findPurchaseByStripeId(intent.id);
+    if (already) return res.json({ success: true, alreadyCredited: true, transactionId: already.id });
+    try {
+      const result = await CreditService.purchaseCredits({
+        userId,
+        planId,
+        stripeTransactionId: intent.id,
+        bonusCredits: bonusFor(pkg.credits)
+      });
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      console.error(`Payment ${intent.id} succeeded but crediting failed:`, error);
+      return res.status(500).json({
+        error: `Your card was charged but the credits could not be added. Contact support with reference ${intent.id}.`
+      });
+    }
+  } catch (error) {
+    console.error("Error purchasing credits:", error);
+    res.status(500).json({ error: "Failed to purchase credits" });
+  }
+});
 
 // server/routes/openclaw.ts
 import { Router as Router4 } from "express";
 init_db();
 init_schema();
-import { eq as eq4, and as and3, or, like, desc as desc3 } from "drizzle-orm";
+import { eq as eq5, and as and4, or, like, desc as desc4 } from "drizzle-orm";
 
 // server/routes/videos.ts
 var videoEmails = [];
@@ -5293,6 +5455,53 @@ function registerVideoRoutes(app2) {
     }
   });
 }
+function registerVideoScriptRoute(app2) {
+  app2.post("/api/videos/generate-script", async (req, res) => {
+    try {
+      const { recipient, purpose, tone, length } = req.body;
+      const ai = await getUserOpenAIClient();
+      if (!ai) {
+        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+      }
+      const result = await respond(ai.client, {
+        model: ai.model,
+        store: false,
+        instructions: "You write short, natural scripts for personal sales/marketing video messages. Write only words to be spoken.",
+        input: `Write a video message script.
+Recipient: ${recipient ? JSON.stringify(recipient) : "not specified"}
+Purpose: ${purpose || "general"}
+Tone: ${tone || "friendly"}
+Target length: ${length || "about 60 seconds"}`,
+        json: {
+          name: "video_script",
+          schema: {
+            type: "object",
+            properties: {
+              script: { type: "string" },
+              suggestions: { type: "array", items: { type: "string" } }
+            },
+            required: ["script", "suggestions"],
+            additionalProperties: false
+          }
+        }
+      });
+      if (!result.data?.script) {
+        return res.status(502).json({ error: "AI returned no script" });
+      }
+      const script = result.data.script;
+      res.json({
+        script,
+        tone,
+        estimatedDuration: Math.ceil(script.split(/\s+/).length / 150),
+        // minutes at ~150 words/min
+        suggestions: result.data.suggestions || []
+      });
+    } catch (error) {
+      console.error("Error generating script:", error);
+      res.status(500).json({ error: "Failed to generate script" });
+    }
+  });
+}
 
 // server/services/safeUrl.ts
 import { lookup } from "dns/promises";
@@ -5416,12 +5625,10 @@ async function fetchWithTimeout(url, options, timeoutMs = 1e4) {
     clearTimeout(timeout);
   }
 }
-function safeJsonParse(text2, fallback = {}) {
-  try {
-    return JSON.parse(text2);
-  } catch {
-    return fallback;
-  }
+function safeJsonParse(text5) {
+  const parsed = parseJSONText(text5);
+  if (parsed === void 0) throw new Error("The AI returned a response that was not valid JSON");
+  return parsed;
 }
 var crmTools = [
   // Contact Management
@@ -6052,6 +6259,9 @@ router4.post("/execute", async (req, res) => {
       return res.status(429).json({ error: "Rate limit exceeded for AI tools" });
     }
     const result = await executeCRMFunction(tool, parameters, userId);
+    if (result?.error) {
+      return res.status(422).json({ success: false, tool, error: result.error });
+    }
     res.json({ success: true, tool, result });
   } catch (error) {
     console.error("Tool execution error:", error);
@@ -6072,21 +6282,21 @@ async function executeCRMFunction(toolName, params, userId) {
         const query = params.query || "";
         const limit = params.limit || 10;
         const results = await db.select().from(contacts).where(
-          query ? and3(
-            eq4(contacts.profileId, userId),
+          query ? and4(
+            eq5(contacts.profileId, userId),
             or(
               like(contacts.firstName, `%${query}%`),
               like(contacts.lastName, `%${query}%`),
               like(contacts.email, `%${query}%`),
               like(contacts.company, `%${query}%`)
             )
-          ) : eq4(contacts.profileId, userId)
+          ) : eq5(contacts.profileId, userId)
         ).limit(limit);
         return { contacts: results, count: results.length };
       }
       case "get_contact_details": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         return contact || { error: "Contact not found" };
       }
       case "create_contact": {
@@ -6096,20 +6306,20 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "update_contact": {
         const contactId = parseInt(params.contactId);
-        const [updated] = await db.update(contacts).set({ ...params.data, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ ...params.data, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
         return updated || { error: "Contact not found" };
       }
       case "delete_contact": {
         const contactId = parseInt(params.contactId);
-        await db.delete(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        await db.delete(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         return { success: true, message: "Contact deleted" };
       }
       case "list_deals": {
         const limit = params.limit || 20;
         const stage = params.stage;
         const status = params.status;
-        let whereClause = eq4(deals.profileId, userId);
-        let results = await db.select().from(deals).where(eq4(deals.profileId, userId)).limit(limit);
+        let whereClause = eq5(deals.profileId, userId);
+        let results = await db.select().from(deals).where(eq5(deals.profileId, userId)).limit(limit);
         if (stage) results = results.filter((d) => d.stage === stage);
         if (status) results = results.filter((d) => d.status === status);
         return { deals: results, count: results.length };
@@ -6121,20 +6331,20 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "update_deal_stage": {
         const dealId = parseInt(params.dealId);
-        const [updated] = await db.update(deals).set({ stage: params.stage, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ stage: params.stage, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId))).returning();
         return updated || { error: "Deal not found" };
       }
       case "close_deal": {
         const dealId = parseInt(params.dealId);
         const status = params.status === "closed-won" ? "won" : "lost";
-        const [updated] = await db.update(deals).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId))).returning();
         return updated || { error: "Deal not found" };
       }
       case "list_tasks": {
         const limit = params.limit || 20;
         const status = params.status;
         const dueDate = params.dueDate;
-        let results = await db.select().from(tasks).where(eq4(tasks.profileId, userId)).limit(limit);
+        let results = await db.select().from(tasks).where(eq5(tasks.profileId, userId)).limit(limit);
         if (status) results = results.filter((t) => t.status === status);
         if (dueDate)
           results = results.filter(
@@ -6149,12 +6359,12 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "complete_task": {
         const taskId = parseInt(params.taskId);
-        const [updated] = await db.update(tasks).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(tasks.id, taskId), eq4(tasks.profileId, userId))).returning();
+        const [updated] = await db.update(tasks).set({ status: "completed", updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(tasks.id, taskId), eq5(tasks.profileId, userId))).returning();
         return updated || { error: "Task not found" };
       }
       case "delete_task": {
         const taskId = parseInt(params.taskId);
-        await db.delete(tasks).where(and3(eq4(tasks.id, taskId), eq4(tasks.profileId, userId)));
+        await db.delete(tasks).where(and4(eq5(tasks.id, taskId), eq5(tasks.profileId, userId)));
         return { success: true, message: "Task deleted" };
       }
       case "search_companies": {
@@ -6181,11 +6391,11 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "list_appointments": {
         const limit = params.limit || 20;
-        const date = params.date;
-        let results = await db.select().from(appointments).where(eq4(appointments.profileId, userId)).limit(limit);
-        if (date) {
+        const date2 = params.date;
+        let results = await db.select().from(appointments).where(eq5(appointments.profileId, userId)).limit(limit);
+        if (date2) {
           results = results.filter(
-            (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date
+            (a) => a.dateTime && a.dateTime.toISOString().split("T")[0] === date2
           );
         }
         return { appointments: results, count: results.length };
@@ -6201,7 +6411,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "cancel_appointment": {
         const appointmentId = String(params.appointmentId);
-        await db.delete(appointments).where(and3(eq4(appointments.id, appointmentId), eq4(appointments.profileId, userId)));
+        await db.delete(appointments).where(and4(eq5(appointments.id, appointmentId), eq5(appointments.profileId, userId)));
         return { success: true, message: "Appointment cancelled" };
       }
       case "send_email": {
@@ -6210,7 +6420,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let emailContactId = params.contactId ? parseInt(params.contactId) : null;
         if (!emailContactId) {
-          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and3(eq4(contacts.email, params.to), eq4(contacts.profileId, userId))).limit(1);
+          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and4(eq5(contacts.email, params.to), eq5(contacts.profileId, userId))).limit(1);
           if (existing) emailContactId = existing.id;
         }
         const [newComm] = await db.insert(communications).values({
@@ -6231,7 +6441,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let smsContactId = params.contactId ? parseInt(params.contactId) : null;
         if (!smsContactId) {
-          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and3(eq4(contacts.phone, params.to), eq4(contacts.profileId, userId))).limit(1);
+          const [existing] = await db.select({ id: contacts.id }).from(contacts).where(and4(eq5(contacts.phone, params.to), eq5(contacts.profileId, userId))).limit(1);
           if (existing) smsContactId = existing.id;
         }
         const [newComm] = await db.insert(communications).values({
@@ -6251,7 +6461,7 @@ async function executeCRMFunction(toolName, params, userId) {
           return { error: "workflowId is required" };
         }
         const ruleId = parseInt(params.workflowId);
-        const [rule] = await db.select().from(automationRules).where(and3(eq4(automationRules.id, ruleId), eq4(automationRules.profileId, userId)));
+        const [rule] = await db.select().from(automationRules).where(and4(eq5(automationRules.id, ruleId), eq5(automationRules.profileId, userId)));
         if (!rule) return { error: "Automation rule not found" };
         if (!rule.isActive) return { error: "Automation rule is inactive" };
         const actions = rule.actions || [];
@@ -6265,7 +6475,7 @@ async function executeCRMFunction(toolName, params, userId) {
             );
             results.push({
               action: action.type || action.tool,
-              success: true,
+              success: !actionResult?.error,
               result: actionResult
             });
           } catch (actionError) {
@@ -6284,10 +6494,10 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let entity = null;
         if (params.entityType === "deal") {
-          const [deal] = await db.select().from(deals).where(and3(eq4(deals.id, parseInt(params.entityId)), eq4(deals.profileId, userId)));
+          const [deal] = await db.select().from(deals).where(and4(eq5(deals.id, parseInt(params.entityId)), eq5(deals.profileId, userId)));
           entity = deal;
         } else if (params.entityType === "contact") {
-          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(params.entityId)), eq4(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, parseInt(params.entityId)), eq5(contacts.profileId, userId)));
           entity = contact;
         } else if (params.entityType === "company") {
           const { data } = await supabase.from("companies").select("*").eq("id", params.entityId).eq("owner_user_id", userId).single();
@@ -6316,7 +6526,7 @@ async function executeCRMFunction(toolName, params, userId) {
         return { entityType: params.entityType, entityId: params.entityId, ...insights };
       }
       case "get_pipeline_summary": {
-        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
         const totalValue = allDeals.reduce((sum, d) => sum + (d.value || 0), 0);
         const wonDeals = allDeals.filter((d) => d.status === "won");
         const wonValue = wonDeals.reduce((sum, d) => sum + (d.value || 0), 0);
@@ -6335,7 +6545,7 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "get_sales_forecast": {
-        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
         const openDeals = allDeals.filter((d) => d.status === "open");
         const totalPipeline = openDeals.reduce((sum, d) => sum + (d.value || 0), 0);
         const avgDealSize = openDeals.length > 0 ? totalPipeline / openDeals.length : 0;
@@ -6491,7 +6701,7 @@ async function executeCRMFunction(toolName, params, userId) {
         const contactId = parseInt(params.contactId);
         const limit = params.limit || 50;
         const type = params.type;
-        let results = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(limit);
+        let results = await db.select().from(communications).where(and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))).limit(limit);
         if (type) results = results.filter((c) => c.type === type);
         return { communications: results, count: results.length };
       }
@@ -6510,10 +6720,10 @@ async function executeCRMFunction(toolName, params, userId) {
         const limit = params.limit || 50;
         const contactId = params.contactId ? parseInt(params.contactId) : null;
         const dealId = params.dealId ? parseInt(params.dealId) : null;
-        const conditions = [eq4(notes.profileId, userId)];
-        if (contactId) conditions.push(eq4(notes.contactId, contactId));
-        if (dealId) conditions.push(eq4(notes.dealId, dealId));
-        const results = await db.select().from(notes).where(and3(...conditions)).limit(limit).orderBy(desc3(notes.createdAt));
+        const conditions = [eq5(notes.profileId, userId)];
+        if (contactId) conditions.push(eq5(notes.contactId, contactId));
+        if (dealId) conditions.push(eq5(notes.dealId, dealId));
+        const results = await db.select().from(notes).where(and4(...conditions)).limit(limit).orderBy(desc4(notes.createdAt));
         return { notes: results, count: results.length };
       }
       case "create_note": {
@@ -6528,33 +6738,33 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "delete_note": {
         const noteId = parseInt(params.noteId);
-        await db.delete(notes).where(and3(eq4(notes.id, noteId), eq4(notes.profileId, userId)));
+        await db.delete(notes).where(and4(eq5(notes.id, noteId), eq5(notes.profileId, userId)));
         return { success: true, message: "Note deleted" };
       }
       // Tags
       case "add_contact_tag": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentTags = contact.tags || [];
         const newTags = [.../* @__PURE__ */ new Set([...currentTags, params.tag])];
-        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
         return { contact: updated, tags: newTags };
       }
       case "remove_contact_tag": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentTags = contact.tags || [];
         const newTags = currentTags.filter((t) => t !== params.tag);
-        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ tags: newTags, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
         return { contact: updated, tags: newTags };
       }
       // Engagement & Interaction History
       case "get_contact_engagement": {
         const contactId = parseInt(params.contactId);
         const comms = await db.select().from(communications).where(
-          and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))
+          and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))
         );
         const emails = comms.filter((c) => c.type === "email");
         const calls = comms.filter((c) => c.type === "call");
@@ -6584,8 +6794,8 @@ async function executeCRMFunction(toolName, params, userId) {
       case "get_interaction_history": {
         const contactId = parseInt(params.contactId);
         const limit = params.limit || 50;
-        const comms = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(limit).orderBy(desc3(communications.sentAt), desc3(communications.createdAt));
-        const contactNotes = await db.select().from(notes).where(and3(eq4(notes.contactId, contactId), eq4(notes.profileId, userId))).limit(limit).orderBy(desc3(notes.createdAt));
+        const comms = await db.select().from(communications).where(and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))).limit(limit).orderBy(desc4(communications.sentAt), desc4(communications.createdAt));
+        const contactNotes = await db.select().from(notes).where(and4(eq5(notes.contactId, contactId), eq5(notes.profileId, userId))).limit(limit).orderBy(desc4(notes.createdAt));
         const interactions = [
           ...comms.map((c) => ({
             type: "communication",
@@ -6607,7 +6817,7 @@ async function executeCRMFunction(toolName, params, userId) {
       // AI Features
       case "analyze_lead_score": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -6678,7 +6888,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "generate_personalization": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -6689,7 +6899,7 @@ async function executeCRMFunction(toolName, params, userId) {
           });
           return { error: "Contact not found" };
         }
-        const comms = await db.select().from(communications).where(and3(eq4(communications.contactId, contactId), eq4(communications.profileId, userId))).limit(10);
+        const comms = await db.select().from(communications).where(and4(eq5(communications.contactId, contactId), eq5(communications.profileId, userId))).limit(10);
         const client = await getOpenAIClient();
         if (!client) {
           memoryService.recordObservation(
@@ -6751,7 +6961,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "enrich_contact": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(userId, "error", `enrich_contact: Contact ${contactId} not found`, {
             tool: "enrich_contact",
@@ -6770,23 +6980,15 @@ async function executeCRMFunction(toolName, params, userId) {
           return { error: NO_KEY_MESSAGE };
         }
         try {
-          const response = await client.chat.completions.create({
+          const research = await respond(client, {
             model: ADVANCED_MODEL,
-            messages: [
-              {
-                role: "system",
-                content: "You are a contact research expert. Enrich the contact with likely information based on what you know. Return JSON with fields: suggestedFields (object with field values to add), socialProfiles, companyInfo, industryInsights, confidence."
-              },
-              {
-                role: "user",
-                content: `Research and enrich this contact: ${JSON.stringify(contact)}`
-              }
-            ],
-            response_format: { type: "json_object" },
-            temperature: 0.5,
-            max_tokens: 1500
+            instructions: "You are a contact research expert. Search the web for this person and their company. Only include details you found in sources; leave unknown fields empty. Return JSON with fields: suggestedFields (object with field values to add), socialProfiles, companyInfo, industryInsights, confidence.",
+            input: `Research and enrich this contact: ${JSON.stringify(contact)}`,
+            json: true,
+            tools: [webSearchTool()]
           });
-          const result = safeJsonParse(response.choices[0].message.content || "{}");
+          if (!research.data) throw new Error("The AI returned a response that was not valid JSON");
+          const result = { ...research.data, sources: research.sources };
           memoryService.recordObservation(
             userId,
             "tool_use",
@@ -6818,7 +7020,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "social_media_research": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -6842,23 +7044,15 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         const platforms = params.platforms ? params.platforms.split(",").map((p) => p.trim()) : ["LinkedIn", "Twitter", "Instagram", "YouTube", "GitHub"];
         try {
-          const response = await client.chat.completions.create({
+          const research = await respond(client, {
             model: ADVANCED_MODEL,
-            messages: [
-              {
-                role: "system",
-                content: `You are a social media research expert. Research likely social media profiles for the contact on these platforms: ${platforms.join(", ")}. Return JSON with fields: profiles (array with platform, username, url, confidence), personalityInsights (object with communicationStyle, interests), engagementMetrics (object with bestPostingTimes, recommendedContent), monitoringRecommendations (array of strings).`
-              },
-              {
-                role: "user",
-                content: `Research social media for: ${JSON.stringify(contact)}`
-              }
-            ],
-            response_format: { type: "json_object" },
-            temperature: 0.5,
-            max_tokens: 1500
+            instructions: `You are a social media research expert. Search the web for this contact's public profiles on these platforms: ${platforms.join(", ")}. Only list profiles you actually found (with their real URL); never guess usernames or URLs. Return JSON with fields: profiles (array with platform, username, url, confidence), personalityInsights (object with communicationStyle, interests), engagementMetrics (object with bestPostingTimes, recommendedContent), monitoringRecommendations (array of strings).`,
+            input: `Research social media for: ${JSON.stringify(contact)}`,
+            json: true,
+            tools: [webSearchTool()]
           });
-          const result = safeJsonParse(response.choices[0].message.content || "{}");
+          if (!research.data) throw new Error("The AI returned a response that was not valid JSON");
+          const result = { ...research.data, sources: research.sources };
           memoryService.recordObservation(
             userId,
             "tool_use",
@@ -6889,8 +7083,8 @@ async function executeCRMFunction(toolName, params, userId) {
         }
       }
       case "analyze_sentiment": {
-        const text2 = params.text;
-        if (!text2) {
+        const text5 = params.text;
+        if (!text5) {
           memoryService.recordObservation(userId, "error", "analyze_sentiment: missing text parameter", {
             tool: "analyze_sentiment"
           }).catch(() => {
@@ -6915,7 +7109,7 @@ async function executeCRMFunction(toolName, params, userId) {
               },
               {
                 role: "user",
-                content: `Analyze the sentiment of: "${text2}"`
+                content: `Analyze the sentiment of: "${text5}"`
               }
             ],
             response_format: { type: "json_object" },
@@ -6932,7 +7126,7 @@ async function executeCRMFunction(toolName, params, userId) {
               sentiment: result.sentiment,
               score: result.score,
               confidence: result.confidence,
-              textLength: text2.length,
+              textLength: text5.length,
               keyPhrasesCount: result.keyPhrases?.length || 0
             }
           ).catch(() => {
@@ -6943,7 +7137,7 @@ async function executeCRMFunction(toolName, params, userId) {
             userId,
             "error",
             `analyze_sentiment failed: ${error instanceof Error ? error.message : String(error)}`,
-            { tool: "analyze_sentiment", textLength: text2.length }
+            { tool: "analyze_sentiment", textLength: text5.length }
           ).catch(() => {
           });
           return {
@@ -6954,7 +7148,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "generate_email_draft": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) {
           memoryService.recordObservation(
             userId,
@@ -7060,7 +7254,7 @@ async function executeCRMFunction(toolName, params, userId) {
         let errorCount = 0;
         for (const contactId of contactIds) {
           try {
-            const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+            const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
             if (contact) {
               try {
                 const response = await client.chat.completions.create({
@@ -7118,15 +7312,15 @@ async function executeCRMFunction(toolName, params, userId) {
         let contactList;
         if (params.contactIds) {
           const ids = params.contactIds.split(",").map((id) => parseInt(id.trim())).filter((id) => !isNaN(id));
-          contactList = await db.select().from(contacts).where(and3(eq4(contacts.profileId, userId), ...ids.map((id) => eq4(contacts.id, id))));
+          contactList = await db.select().from(contacts).where(and4(eq5(contacts.profileId, userId), ...ids.map((id) => eq5(contacts.id, id))));
         } else if (params.filters) {
-          const conditions = [eq4(contacts.profileId, userId)];
-          if (params.filters.status) conditions.push(eq4(contacts.status, params.filters.status));
+          const conditions = [eq5(contacts.profileId, userId)];
+          if (params.filters.status) conditions.push(eq5(contacts.status, params.filters.status));
           if (params.filters.industry)
-            conditions.push(eq4(contacts.industry, params.filters.industry));
-          contactList = await db.select().from(contacts).where(and3(...conditions)).limit(1e3);
+            conditions.push(eq5(contacts.industry, params.filters.industry));
+          contactList = await db.select().from(contacts).where(and4(...conditions)).limit(1e3);
         } else {
-          contactList = await db.select().from(contacts).where(eq4(contacts.profileId, userId)).limit(1e3);
+          contactList = await db.select().from(contacts).where(eq5(contacts.profileId, userId)).limit(1e3);
         }
         const csvHeader = "Name,Email,Phone,Company,Position,Status,Industry,Score,Location,Last Contact\n";
         const csvRows = contactList.map(
@@ -7139,10 +7333,10 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "search_contacts_advanced": {
-        const conditions = [eq4(contacts.profileId, userId)];
-        if (params.status) conditions.push(eq4(contacts.status, params.status));
-        if (params.industry) conditions.push(eq4(contacts.industry, params.industry));
-        if (params.source) conditions.push(eq4(contacts.source, params.source));
+        const conditions = [eq5(contacts.profileId, userId)];
+        if (params.status) conditions.push(eq5(contacts.status, params.status));
+        if (params.industry) conditions.push(eq5(contacts.industry, params.industry));
+        if (params.source) conditions.push(eq5(contacts.source, params.source));
         if (params.location) conditions.push(like(contacts.location, `%${params.location}%`));
         if (params.query) {
           conditions.push(
@@ -7154,7 +7348,7 @@ async function executeCRMFunction(toolName, params, userId) {
           );
         }
         const limit = params.limit || 50;
-        let results = await db.select().from(contacts).where(and3(...conditions)).limit(limit);
+        let results = await db.select().from(contacts).where(and4(...conditions)).limit(limit);
         if (params.interestLevel) {
           results = results.filter((c) => c.interestLevel === params.interestLevel);
         }
@@ -7178,7 +7372,7 @@ async function executeCRMFunction(toolName, params, userId) {
       // Deal AI
       case "analyze_deal": {
         const dealId = parseInt(params.dealId);
-        const [deal] = await db.select().from(deals).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId)));
+        const [deal] = await db.select().from(deals).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId)));
         if (!deal) {
           memoryService.recordObservation(userId, "error", `analyze_deal: Deal ${dealId} not found`, {
             tool: "analyze_deal",
@@ -7189,7 +7383,7 @@ async function executeCRMFunction(toolName, params, userId) {
         }
         let contact = null;
         if (deal.contactId) {
-          const [found] = await db.select().from(contacts).where(eq4(contacts.id, deal.contactId));
+          const [found] = await db.select().from(contacts).where(eq5(contacts.id, deal.contactId));
           contact = found;
         }
         const client = await getOpenAIClient();
@@ -7253,7 +7447,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       // Deal Analytics
       case "get_deal_analytics": {
-        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
         const wonDeals = allDeals.filter((d) => d.status === "won");
         const lostDeals = allDeals.filter((d) => d.status === "lost");
         const openDeals = allDeals.filter((d) => d.status === "open");
@@ -7288,7 +7482,7 @@ async function executeCRMFunction(toolName, params, userId) {
         };
       }
       case "get_deal_risks": {
-        const allDeals = await db.select().from(deals).where(eq4(deals.profileId, userId));
+        const allDeals = await db.select().from(deals).where(eq5(deals.profileId, userId));
         const now = /* @__PURE__ */ new Date();
         const highRisk = allDeals.filter((d) => {
           if (d.status !== "open") return false;
@@ -7323,36 +7517,36 @@ async function executeCRMFunction(toolName, params, userId) {
       // Contact Customization
       case "toggle_favorite": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFav = contact.isFavorite || false;
-        const [updated] = await db.update(contacts).set({ isFavorite: !currentFav, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ isFavorite: !currentFav, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
         return { contact: updated, isFavorite: !currentFav };
       }
       case "add_custom_field": {
         const contactId = parseInt(params.contactId);
         if (!params.key || !params.value) return { error: "Key and value are required" };
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFields = contact.customFields || {};
         const updatedFields = { ...currentFields, [params.key]: params.value };
-        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
         return { contact: updated, customFields: updatedFields };
       }
       case "remove_custom_field": {
         const contactId = parseInt(params.contactId);
         if (!params.key) return { error: "Key is required" };
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const currentFields = contact.customFields || {};
         const { [params.key]: _, ...updatedFields } = currentFields;
-        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId))).returning();
+        const [updated] = await db.update(contacts).set({ customFields: updatedFields, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId))).returning();
         return { contact: updated, customFields: updatedFields };
       }
       // Social Monitoring
       case "setup_social_monitoring": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         const platforms = params.platforms ? params.platforms.split(",").map((p) => p.trim()) : ["LinkedIn", "Twitter"];
         const alertTypes = params.alertTypes ? params.alertTypes.split(",").map((a) => a.trim()) : ["job_change", "new_content", "engagement"];
@@ -7367,7 +7561,7 @@ async function executeCRMFunction(toolName, params, userId) {
       }
       case "get_social_alerts": {
         const contactId = parseInt(params.contactId);
-        const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, contactId), eq4(contacts.profileId, userId)));
+        const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, contactId), eq5(contacts.profileId, userId)));
         if (!contact) return { error: "Contact not found" };
         return {
           contactId,
@@ -7513,7 +7707,7 @@ async function executeCRMFunction(toolName, params, userId) {
         const dealId = parseInt(params.dealId);
         const stage = params.stage;
         if (!stage) return { error: "Stage is required" };
-        const [updated] = await db.update(deals).set({ stage, updatedAt: /* @__PURE__ */ new Date() }).where(and3(eq4(deals.id, dealId), eq4(deals.profileId, userId))).returning();
+        const [updated] = await db.update(deals).set({ stage, updatedAt: /* @__PURE__ */ new Date() }).where(and4(eq5(deals.id, dealId), eq5(deals.profileId, userId))).returning();
         return updated ? { deal: updated, message: `Deal moved to ${stage}` } : { error: "Deal not found" };
       }
       // Shared State Sync
@@ -7639,7 +7833,7 @@ Input data: ${JSON.stringify(input)}`;
         if (!client) return { error: NO_KEY_MESSAGE };
         let contactInfo = "";
         if (contactId) {
-          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(contactId)), eq4(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, parseInt(contactId)), eq5(contacts.profileId, userId)));
           if (contact) {
             contactInfo = `Contact: ${contact.firstName} ${contact.lastName} (${contact.email})`;
           }
@@ -7677,7 +7871,7 @@ Provide meeting scheduling suggestions.`
         if (!client) return { error: NO_KEY_MESSAGE };
         const contactInfo = [];
         for (const cid of contactIds.slice(0, 5)) {
-          const [contact] = await db.select().from(contacts).where(and3(eq4(contacts.id, parseInt(cid)), eq4(contacts.profileId, userId)));
+          const [contact] = await db.select().from(contacts).where(and4(eq5(contacts.id, parseInt(cid)), eq5(contacts.profileId, userId)));
           if (contact) {
             contactInfo.push({
               name: `${contact.firstName} ${contact.lastName}`,
@@ -7727,12 +7921,12 @@ Preparation: ${scheduling.preparation_notes || ""}`
         const appointmentId = params.appointmentId;
         if (!appointmentId) return { error: "Appointment ID is required" };
         const [appointment] = await db.select().from(appointments).where(
-          and3(eq4(appointments.id, String(appointmentId)), eq4(appointments.profileId, userId))
+          and4(eq5(appointments.id, String(appointmentId)), eq5(appointments.profileId, userId))
         );
         if (!appointment) return { error: "Appointment not found" };
         const client = await getOpenAIClient();
         if (!client) return { error: NO_KEY_MESSAGE };
-        const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and3(eq4(notes.contactId, appointment.contactId), eq4(notes.profileId, userId))) : [];
+        const relatedNotes = appointment.contactId ? await db.select().from(notes).where(and4(eq5(notes.contactId, appointment.contactId), eq5(notes.profileId, userId))) : [];
         const response = await client.chat.completions.create({
           model: ADVANCED_MODEL,
           messages: [
@@ -9009,17 +9203,17 @@ var router8 = Router8();
 var RESPONSES_API_MODELS = [
   {
     id: DEFAULT_MODEL,
-    name: "GPT-6 Luna",
-    description: "Efficient model for high-volume, everyday tasks",
-    pricing: "$0.10 / $0.50 per 1M tokens",
-    contextLength: "1M tokens"
+    name: "GPT-6.2 Sol",
+    description: "OpenAI's go-to model for everyday work",
+    pricing: "$2.00 / $10.00 per 1M tokens",
+    contextLength: "1.05M tokens"
   },
   {
     id: ADVANCED_MODEL,
-    name: "GPT-6.1 Sol",
-    description: "Near-flagship model for complex analysis and reasoning",
-    pricing: "$2.00 / $10.00 per 1M tokens",
-    contextLength: "1.05M tokens"
+    name: "GPT-6.2 Astra",
+    description: "More capable model for difficult analysis and reasoning",
+    pricing: "See OpenAI pricing",
+    contextLength: "See OpenAI model page"
   }
 ];
 function extractResponseText(response) {
@@ -12058,9 +12252,9 @@ var TenantProvisioner = class {
    * Get trial end date (14 days from now)
    */
   getTrialEndDate() {
-    const date = /* @__PURE__ */ new Date();
-    date.setDate(date.getDate() + 14);
-    return date.toISOString();
+    const date2 = /* @__PURE__ */ new Date();
+    date2.setDate(date2.getDate() + 14);
+    return date2.toISOString();
   }
   /**
    * Get tenant by ID
@@ -13704,7 +13898,7 @@ router13.get("/stream/:tenantId", async (req, res) => {
 var whitelabel_default = router13;
 
 // server/routes/messaging.ts
-import { and as and4, desc as desc4, eq as eq5 } from "drizzle-orm";
+import { and as and5, desc as desc5, eq as eq6 } from "drizzle-orm";
 init_db();
 init_schema();
 
@@ -13768,7 +13962,7 @@ var toMessage = (row) => ({
 });
 var noDb = (res) => res.status(503).json({ error: "Database not configured" });
 async function userMessages(userId) {
-  return db.select().from(communications).where(and4(eq5(communications.profileId, userId), eq5(communications.type, "sms"))).orderBy(desc4(communications.createdAt));
+  return db.select().from(communications).where(and5(eq6(communications.profileId, userId), eq6(communications.type, "sms"))).orderBy(desc5(communications.createdAt));
 }
 function registerMessagingRoutes(app2) {
   app2.use("/api/messaging", requireAuth(), requireEntitlement(FeatureKey.TEXT_MESSAGES));
@@ -13868,10 +14062,10 @@ function registerMessagingRoutes(app2) {
     try {
       if (!db) return noDb(res);
       const [row] = await db.select().from(communications).where(
-        and4(
-          eq5(communications.id, req.params.id),
-          eq5(communications.profileId, req.userId),
-          eq5(communications.type, "sms")
+        and5(
+          eq6(communications.id, req.params.id),
+          eq6(communications.profileId, req.userId),
+          eq6(communications.type, "sms")
         )
       );
       if (!row) return res.status(404).json({ error: "Message not found" });
@@ -13889,10 +14083,10 @@ function registerMessagingRoutes(app2) {
         return res.status(400).json({ error: "Invalid status" });
       }
       const [row] = await db.update(communications).set({ status, updatedAt: /* @__PURE__ */ new Date() }).where(
-        and4(
-          eq5(communications.id, req.params.id),
-          eq5(communications.profileId, req.userId),
-          eq5(communications.type, "sms")
+        and5(
+          eq6(communications.id, req.params.id),
+          eq6(communications.profileId, req.userId),
+          eq6(communications.type, "sms")
         )
       ).returning();
       if (!row) return res.status(404).json({ error: "Message not found" });
@@ -13905,7 +14099,7 @@ function registerMessagingRoutes(app2) {
 }
 
 // server/routes/phone.ts
-import { and as and5, desc as desc5, eq as eq6 } from "drizzle-orm";
+import { and as and6, desc as desc6, eq as eq7 } from "drizzle-orm";
 init_db();
 init_schema();
 var CALL_FIELDS = ["caller", "duration", "status", "sentiment", "transcript", "recording", "gpt5Analysis"];
@@ -13917,7 +14111,7 @@ var toCall = (row) => ({
 });
 var noDb2 = (res) => res.status(503).json({ error: "Database not configured" });
 async function findCall(userId, id) {
-  const [row] = await db.select().from(communications).where(and5(eq6(communications.id, id), eq6(communications.profileId, userId), eq6(communications.type, "call")));
+  const [row] = await db.select().from(communications).where(and6(eq7(communications.id, id), eq7(communications.profileId, userId), eq7(communications.type, "call")));
   return row;
 }
 var ANALYSIS_SCHEMA = {
@@ -13937,7 +14131,7 @@ function registerPhoneRoutes(app2) {
   app2.get("/api/phone/calls", async (req, res) => {
     try {
       if (!db) return noDb2(res);
-      const rows = await db.select().from(communications).where(and5(eq6(communications.profileId, req.userId), eq6(communications.type, "call"))).orderBy(desc5(communications.createdAt));
+      const rows = await db.select().from(communications).where(and6(eq7(communications.profileId, req.userId), eq7(communications.type, "call"))).orderBy(desc6(communications.createdAt));
       res.json(rows.map(toCall));
     } catch (error) {
       console.error("Error fetching calls:", error);
@@ -13947,7 +14141,7 @@ function registerPhoneRoutes(app2) {
   app2.get("/api/phone/stats", async (req, res) => {
     try {
       if (!db) return noDb2(res);
-      const rows = await db.select().from(communications).where(and5(eq6(communications.profileId, req.userId), eq6(communications.type, "call")));
+      const rows = await db.select().from(communications).where(and6(eq7(communications.profileId, req.userId), eq7(communications.type, "call")));
       const calls = rows.map(toCall);
       const answered = calls.filter((c) => c.status === "completed");
       res.json({
@@ -14007,7 +14201,7 @@ function registerPhoneRoutes(app2) {
         ..."transcript" in updates ? { content: String(updates.transcript ?? "") } : {},
         ..."status" in updates ? { status: String(updates.status) } : {},
         updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq6(communications.id, row.id)).returning();
+      }).where(eq7(communications.id, row.id)).returning();
       res.json(toCall(updated));
     } catch (error) {
       console.error("Error updating call:", error);
@@ -14038,7 +14232,7 @@ ${call.transcript}`,
       });
       if (!result.data) return res.status(502).json({ error: "The AI response was not valid JSON" });
       const { sentiment, ...analysis } = result.data;
-      await db.update(communications).set({ metadata: { ...row.metadata, sentiment, gpt5Analysis: analysis }, updatedAt: /* @__PURE__ */ new Date() }).where(eq6(communications.id, row.id));
+      await db.update(communications).set({ metadata: { ...row.metadata, sentiment, gpt5Analysis: analysis }, updatedAt: /* @__PURE__ */ new Date() }).where(eq7(communications.id, row.id));
       res.json(analysis);
     } catch (error) {
       console.error("Error analyzing call:", error);
@@ -14115,14 +14309,14 @@ function registerAppointmentRoutes(app2) {
   });
   app2.post("/api/appointments", async (req, res) => {
     try {
-      const { title, date, time, duration, attendees, type, priority, notes: notes2 } = req.body;
-      if (!title || !date || !time) {
+      const { title, date: date2, time, duration, attendees, type, priority, notes: notes2 } = req.body;
+      if (!title || !date2 || !time) {
         return res.status(400).json({ error: "Title, date, and time are required" });
       }
       const newAppointment = {
         id: crypto.randomUUID(),
         title,
-        date,
+        date: date2,
         time,
         duration: duration || 60,
         attendees: attendees || [],
@@ -14189,19 +14383,30 @@ function registerAppointmentRoutes(app2) {
   app2.post("/api/appointments/generate-insights", async (req, res) => {
     try {
       const { title, attendees, type, duration } = req.body;
-      const insights = {
-        optimalTime: "10:00 AM",
-        preparationNotes: [
-          "Review attendee profiles and previous interactions",
-          "Prepare agenda and key discussion points",
-          "Have relevant materials ready for reference"
-        ],
-        followUpActions: [
-          "Send meeting summary and action items",
-          "Schedule follow-up if needed",
-          "Update CRM with meeting outcomes"
-        ]
-      };
+      const ai = await getUserOpenAIClient();
+      if (!ai) {
+        return res.status(400).json({ error: "No OpenAI API key configured", message: NO_KEY_MESSAGE, needsApiKey: true });
+      }
+      const result = await respond(ai.client, {
+        model: ai.model,
+        instructions: "You are a sales meeting coach. Give concise, specific advice for this meeting.",
+        input: `Meeting: ${JSON.stringify({ title, attendees, type, duration })}`,
+        json: {
+          name: "appointment_insights",
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["optimalTime", "preparationNotes", "followUpActions"],
+            properties: {
+              optimalTime: { type: "string" },
+              preparationNotes: { type: "array", items: { type: "string" } },
+              followUpActions: { type: "array", items: { type: "string" } }
+            }
+          }
+        }
+      });
+      if (!result.data) throw new Error("The AI returned an unreadable response");
+      const insights = result.data;
       res.json(insights);
     } catch (error) {
       console.error("Error generating appointment insights:", error);
@@ -14885,11 +15090,7 @@ function registerAIRoutes(app2) {
         let success = false;
         for (const model of modelsToTry) {
           try {
-            await openaiData.client.chat.completions.create({
-              model,
-              messages: [{ role: "user", content: "test" }],
-              max_tokens: 1
-            });
+            await openaiData.client.models.retrieve(model);
             results.openai = {
               available: true,
               model,
@@ -15010,18 +15211,47 @@ function registerAIRoutes(app2) {
   app2.post("/api/ai/image", ...requireAITools, async (req, res) => {
     const userId = req.userId;
     try {
-      const { prompt, size, quality, images } = req.body || {};
+      const {
+        prompt,
+        size,
+        quality,
+        images,
+        model,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup
+      } = req.body || {};
       if (!prompt) return res.status(400).json({ error: "prompt is required" });
       const openaiData = await createUserOpenAIClient(userId);
       if (!openaiData) return noKey(res);
-      const { b64, responseId } = await generateImage(openaiData.client, {
-        model: openaiData.model,
+      const result = await generateImage(openaiData.client, {
+        imageModel: model,
         prompt: String(prompt),
         size,
         quality,
+        n,
+        background,
+        output_format,
+        output_compression,
+        complexity,
+        frame_count,
+        frame_duration_ms,
+        mask,
+        markup,
         inputImages: Array.isArray(images) ? images : void 0
       });
-      res.json({ success: true, images: b64.map((b) => `data:image/png;base64,${b}`), responseId, model: IMAGE_MODEL });
+      res.json({
+        success: true,
+        images: result.b64.map((b) => `data:${result.mime};base64,${b}`),
+        model: result.model,
+        outputFormat: result.outputFormat
+      });
     } catch (error) {
       res.status(500).json({ success: false, error: error?.message || "Image generation failed" });
     }
@@ -15115,7 +15345,8 @@ function registerAIRoutes(app2) {
         const response = await openaiData.client.chat.completions.create({
           model: openaiData.model,
           messages: [{ role: "user", content: "Generate a business insight" }],
-          max_tokens: 50
+          max_tokens: 200
+          // reasoning models need room; very small limits return empty text
         });
         res.json({
           success: true,
@@ -15133,8 +15364,8 @@ function registerAIRoutes(app2) {
     async (req, res) => {
       const userId = req.userId;
       try {
-        const { text: text2, model = EMBEDDING_MODEL } = req.body;
-        if (!text2) return res.status(400).json({ error: "Text required" });
+        const { text: text5, model = EMBEDDING_MODEL } = req.body;
+        if (!text5) return res.status(400).json({ error: "Text required" });
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
           return res.status(400).json({
@@ -15144,7 +15375,7 @@ function registerAIRoutes(app2) {
         }
         const response = await openaiData.client.embeddings.create({
           model,
-          input: text2,
+          input: text5,
           encoding_format: "float"
         });
         res.json({ success: true, embedding: response.data[0].embedding, model });
@@ -15160,6 +15391,7 @@ function registerAIRoutes(app2) {
       const userId = req.userId;
       try {
         const { prompt, model = IMAGE_MODEL, size = "1024x1024" } = req.body;
+        const imageModel = IMAGE_MODELS.includes(model) ? model : IMAGE_MODEL;
         if (!prompt) return res.status(400).json({ error: "Prompt required" });
         const openaiData = await createUserOpenAIClient(userId);
         if (!openaiData) {
@@ -15168,8 +15400,8 @@ function registerAIRoutes(app2) {
             message: "Please add your OpenAI API key in Settings > API Keys"
           });
         }
-        const response = await openaiData.client.images.generate({ model, prompt, size, n: 1 });
-        res.json({ success: true, data: response.data, model });
+        const response = await openaiData.client.images.generate({ model: imageModel, prompt, size, n: 1 });
+        res.json({ success: true, data: response.data, model: imageModel });
       } catch (error) {
         res.status(500).json({ error: error.message });
       }
@@ -15182,14 +15414,7 @@ function registerAIRoutes(app2) {
       const userId = req.userId;
       const { userMetrics, timeOfDay } = req.body;
       const openaiData = await createUserOpenAIClient(userId);
-      if (!openaiData) {
-        return res.json({
-          greeting: `Good ${timeOfDay}! You have ${userMetrics?.totalDeals || 0} deals.`,
-          insight: userMetrics?.totalValue > 5e4 ? "Strong momentum" : "Growing steadily",
-          source: "fallback",
-          needsApiKey: true
-        });
-      }
+      if (!openaiData) return noKey(res);
       try {
         const response = await openaiData.client.chat.completions.create({
           model: openaiData.model,
@@ -15212,11 +15437,7 @@ function registerAIRoutes(app2) {
           source: openaiData.model
         });
       } catch (error) {
-        res.json({
-          greeting: `Good ${timeOfDay}!`,
-          insight: "Your pipeline is growing",
-          source: "fallback"
-        });
+        res.status(502).json({ success: false, error: error?.message || "Smart greeting failed" });
       }
     }
   );
@@ -15451,7 +15672,7 @@ function registerApiKeyRoutes(app2) {
       }
       const keys = await db.query.userApiKeys.findMany({
         where: eq10(userApiKeys.userId, userId),
-        orderBy: (userApiKeys2, { desc: desc14 }) => [desc14(userApiKeys2.createdAt)]
+        orderBy: (userApiKeys2, { desc: desc17 }) => [desc17(userApiKeys2.createdAt)]
       });
       const maskedKeys = keys.map((key) => ({
         ...key,
@@ -15694,7 +15915,8 @@ function registerApiKeyRoutes(app2) {
           key: {
             id: anyKey.id,
             provider: anyKey.provider,
-            apiKey: anyKey.apiKey,
+            apiKey: maskApiKey(anyKey.apiKey),
+            // never send the plaintext key to the browser
             model: anyKey.model
           }
         });
@@ -15704,7 +15926,8 @@ function registerApiKeyRoutes(app2) {
         key: {
           id: activeKey.id,
           provider: activeKey.provider,
-          apiKey: activeKey.apiKey,
+          apiKey: maskApiKey(activeKey.apiKey),
+          // never send the plaintext key to the browser
           model: activeKey.model
         }
       });
@@ -15799,8 +16022,9 @@ async function callAIJson(systemPrompt, userPrompt, model = DEFAULT_MODEL, maxTo
       temperature: 0.3,
       max_tokens: maxTokens
     });
-    const content = response.choices[0].message.content || "{}";
-    const parsedContent = JSON.parse(content);
+    const content = response.choices[0].message.content || "";
+    const parsedContent = parseJSONText(content);
+    if (parsedContent === void 0) throw new Error("The AI returned a response that was not valid JSON");
     if (userId && memoryService.isEnabled()) {
       memoryService.recordObservation(
         userId,
@@ -15841,18 +16065,25 @@ async function callAIJson(systemPrompt, userPrompt, model = DEFAULT_MODEL, maxTo
     return { success: false, error: error.message, source: "fallback" };
   }
 }
-async function callAIWithTools(systemPrompt, userPrompt, tools, model = ADVANCED_MODEL, maxTokens = 4e3) {
+async function callAIWithTools(systemPrompt, userPrompt, tools, model = ADVANCED_MODEL, maxTokens = 4e3, responseId) {
   const client = await getOpenAIClient2();
   if (!client) return { success: false, error: NO_KEY_MESSAGE, source: "fallback" };
   try {
-    const result = await respond(client, {
+    const result = responseId ? toResult(await client.responses.retrieve(responseId), true) : await respond(client, {
       model,
       instructions: systemPrompt,
       input: userPrompt,
       json: true,
       tools,
-      maxOutputTokens: maxTokens
+      maxOutputTokens: maxTokens,
+      background: true
     });
+    if (result.status === "queued" || result.status === "in_progress") {
+      return { success: true, pending: true, responseId: result.id, source: "openai" };
+    }
+    if (result.status && result.status !== "completed") {
+      return { success: false, error: `The AI request ${result.status}`, source: "fallback" };
+    }
     if (!result.data) return { success: false, error: "The AI response was not valid JSON", source: "fallback" };
     return {
       success: true,
@@ -15918,11 +16149,14 @@ async function analyzeWinRate(deals2) {
     700
   );
 }
-async function generateSalesForecast(deals2, period = "quarter") {
+async function generateSalesForecast(deals2, period = "quarter", responseId) {
   return callAIWithTools(
     `You are a sales forecasting expert. Use the python tool to compute the weighted forecast (value \xD7 probability), best and worst case from the deal data. Return JSON with: weighted_forecast (number), best_case (number), worst_case (number), confidence_level (number), period (string), monthly_breakdown (array of {month, forecast, probability}), key_drivers (array), risk_factors (array), recommendations (array).`,
     `Generate ${period} sales forecast for: ${JSON.stringify(deals2)}`,
-    [CODE_INTERPRETER]
+    [CODE_INTERPRETER],
+    ADVANCED_MODEL,
+    4e3,
+    responseId
   );
 }
 async function analyzeLiveDeals(deals2) {
@@ -16061,11 +16295,14 @@ async function transformTestimonial(rawTestimonial, format = "polished") {
     300
   );
 }
-async function analyzeBusiness(businessData) {
+async function analyzeBusiness(businessData, responseId) {
   return callAIWithTools(
     `You are a senior business consultant. Use web search to check the business's website, market and competitors. Return JSON with: swot_analysis (object with strengths/weaknesses/opportunities/threats), market_position (string), growth_opportunities (array), risk_factors (array), strategic_recommendations (array), kpi_suggestions (array), competitive_advantages (array).`,
     `Analyze this business: ${JSON.stringify(businessData)}`,
-    [webSearchTool()]
+    [webSearchTool()],
+    ADVANCED_MODEL,
+    4e3,
+    responseId
   );
 }
 async function summarizeMeeting(transcript) {
@@ -16174,11 +16411,14 @@ async function generateRecommendations(context) {
     600
   );
 }
-async function researchTopic(topic, depth = "comprehensive") {
+async function researchTopic(topic, depth = "comprehensive", responseId) {
   return callAIWithTools(
     `You are an AI research assistant. Search the web and base findings on current sources. Return JSON with: summary (string), key_findings (array), sources_suggested (array of URLs you used), related_topics (array), market_implications (array), action_items (string).`,
     `Research topic: "${topic}". Depth: ${depth}`,
-    [webSearchTool()]
+    [webSearchTool()],
+    ADVANCED_MODEL,
+    4e3,
+    responseId
   );
 }
 async function generateReasoning(task, data) {
@@ -16415,12 +16655,15 @@ function registerAISalesToolsRoutes(app2) {
     ...requireSalesIntelligence,
     async (req, res) => {
       const userId = req.userId;
-      if (!checkAIRateLimit2(userId)) {
+      if (!req.body?.responseId && !checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { deals: deals2, period } = req.body;
+      const { deals: deals2, period, responseId } = req.body;
       if (!deals2) return res.status(400).json({ error: "Deals data required" });
-      const result = await generateSalesForecast(deals2, period || "quarter");
+      const result = await generateSalesForecast(deals2, period || "quarter", responseId);
+      if (result.pending) {
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         res.json({ success: true, forecast: result.data, source: result.source });
       } else {
@@ -16898,9 +17141,9 @@ function registerAIContentRoutes(app2) {
       if (!checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { topic, speakerName, date, duration, keyTakeaways } = req.body;
+      const { topic, speakerName, date: date2, duration, keyTakeaways } = req.body;
       if (!topic) return res.status(400).json({ error: "Topic required" });
-      const result = await generateWebinarInvite({ topic, speakerName: speakerName || "Expert Speaker", date: date || "TBD", duration: duration || "60 minutes", keyTakeaways: keyTakeaways || [] });
+      const result = await generateWebinarInvite({ topic, speakerName: speakerName || "Expert Speaker", date: date2 || "TBD", duration: duration || "60 minutes", keyTakeaways: keyTakeaways || [] });
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -16970,12 +17213,15 @@ function registerAIContentRoutes(app2) {
       const sessionId = req.body.sessionId || `session-${Date.now()}`;
       memoryService.recordObservation(userId, "user_prompt", JSON.stringify(req.body), { endpoint: req.path }).catch(() => {
       });
-      if (!checkAIRateLimit2(userId)) {
+      if (!req.body?.responseId && !checkAIRateLimit2(userId)) {
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { businessData } = req.body;
+      const { businessData, responseId } = req.body;
       if (!businessData) return res.status(400).json({ error: "Business data required" });
-      const result = await analyzeBusiness(businessData);
+      const result = await analyzeBusiness(businessData, responseId);
+      if (result.pending) {
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -17346,18 +17592,21 @@ function registerAIAdvancedRoutes(app2) {
       const sessionId = req.body.sessionId || `session-${Date.now()}`;
       memoryService.recordObservation(userId, "user_prompt", JSON.stringify(req.body), { endpoint: req.path }).catch(() => {
       });
-      if (!checkAIRateLimit2(userId)) {
+      if (!req.body?.responseId && !checkAIRateLimit2(userId)) {
         memoryService.recordObservation(userId, "error", "Error in " + req.path + ": Rate limit exceeded", { endpoint: req.path }).catch(() => {
         });
         return res.status(429).json({ error: "Rate limit exceeded" });
       }
-      const { topic, depth } = req.body;
+      const { topic, depth, responseId } = req.body;
       if (!topic) {
         memoryService.recordObservation(userId, "error", "Error in " + req.path + ": Topic required", { endpoint: req.path }).catch(() => {
         });
         return res.status(400).json({ error: "Topic required" });
       }
-      const result = await researchTopic(topic, depth || "comprehensive");
+      const result = await researchTopic(topic, depth || "comprehensive", responseId);
+      if (result.pending) {
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {
         });
@@ -18629,7 +18878,9 @@ function prospectStats(rows, circleCount, now = /* @__PURE__ */ new Date()) {
     activeCircles: circleCount,
     conversionRate: total ? rows.filter((r) => r.status === "converted").length / total : 0,
     engagementRate: avg(rows),
-    monthlyGrowth: growth(rows, now)
+    monthlyGrowth: growth(rows, now),
+    aiAccuracy: null
+    // nothing measures prediction accuracy, so it is reported as unknown
   };
 }
 function circleSummary(circle, rows, now = /* @__PURE__ */ new Date()) {
@@ -18751,6 +19002,567 @@ function registerProspectingRoutes(app2) {
   }));
 }
 
+// server/routes/voiceProfiles.ts
+import { and as and17, desc as desc14, eq as eq18, sql as sql12 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/voiceProfiles.ts
+var VOICE_TYPES = ["male", "female", "neutral"];
+var VOICE_STATUSES = ["active", "training", "inactive"];
+var text2 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var TEXT_FIELDS = [
+  ["description", 1e3],
+  ["language", 40],
+  ["accent", 40],
+  ["age", 40],
+  ["personality", 60],
+  ["useCase", 60]
+];
+function parseVoiceProfile(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.name !== void 0 || !partial) {
+    const name = text2(b.name, 100);
+    if (!name) return { error: "name is required" };
+    out.name = name;
+  }
+  for (const [key, max] of TEXT_FIELDS) {
+    if (b[key] !== void 0) {
+      const v = text2(b[key], max);
+      if (v === void 0) return { error: `${key} must be text` };
+      out[key] = v;
+    }
+  }
+  if (b.voiceType !== void 0) {
+    if (!VOICE_TYPES.includes(b.voiceType)) return { error: `voiceType must be one of ${VOICE_TYPES.join(", ")}` };
+    out.voiceType = b.voiceType;
+  }
+  if (b.status !== void 0) {
+    if (!VOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${VOICE_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  return { value: out };
+}
+function voiceStats(rows, now = /* @__PURE__ */ new Date()) {
+  const used = rows.filter((r) => r.usageCount > 0).sort((a, b) => b.usageCount - a.usageCount);
+  return {
+    totalProfiles: rows.length,
+    activeProfiles: rows.filter((r) => r.status === "active").length,
+    totalUsage: rows.reduce((sum, r) => sum + r.usageCount, 0),
+    mostUsedProfile: used[0]?.name ?? "-",
+    languageSupport: new Set(rows.map((r) => r.language.toLowerCase())).size,
+    monthlyGrowth: growth(rows, now),
+    // Nothing measures voice quality or optimisation, so these are reported as unknown rather than invented
+    averageQuality: null,
+    aiOptimizationScore: null
+  };
+}
+
+// server/routes/voiceProfiles.ts
+var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var toApi = (v) => ({
+  id: v.id,
+  name: v.name,
+  description: v.description,
+  voiceType: v.voiceType,
+  language: v.language,
+  accent: v.accent,
+  age: v.age,
+  personality: v.personality,
+  useCase: v.useCase,
+  status: v.status,
+  createdDate: v.createdAt.toISOString(),
+  lastUsed: (v.lastUsedAt ?? v.createdAt).toISOString(),
+  usageCount: v.usageCount,
+  quality: null
+});
+function registerVoiceProfileRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      console.error("Voice profiles error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  app2.get("/api/voice/profiles", auth, guard(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq18(voiceProfiles.profileId, req.userId)).orderBy(desc14(voiceProfiles.createdAt));
+    res.json(rows.map(toApi));
+  }));
+  app2.post("/api/voice/profiles", auth, guard(async (req, res) => {
+    const parsed = parseVoiceProfile(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(voiceProfiles).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(toApi(row));
+  }));
+  app2.patch("/api/voice/profiles/:id", auth, guard(async (req, res) => {
+    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const parsed = parseVoiceProfile(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(voiceProfiles).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Voice profile not found" });
+    res.json(toApi(row));
+  }));
+  app2.delete("/api/voice/profiles/:id", auth, guard(async (req, res) => {
+    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const removed = await db.delete(voiceProfiles).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning({ id: voiceProfiles.id });
+    if (!removed.length) return res.status(404).json({ error: "Voice profile not found" });
+    res.json({ success: true });
+  }));
+  app2.post("/api/voice/profiles/:id/use", auth, guard(async (req, res) => {
+    if (!UUID4.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
+    const [row] = await db.update(voiceProfiles).set({ usageCount: sql12`${voiceProfiles.usageCount} + 1`, lastUsedAt: /* @__PURE__ */ new Date() }).where(and17(eq18(voiceProfiles.id, req.params.id), eq18(voiceProfiles.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Voice profile not found" });
+    res.json(toApi(row));
+  }));
+  app2.get("/api/voice/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(voiceProfiles).where(eq18(voiceProfiles.profileId, req.userId));
+    res.json(voiceStats(rows));
+  }));
+}
+
+// server/routes/forms.ts
+import { and as and18, desc as desc15, eq as eq19, inArray as inArray3 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/forms.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+var FIELD_TYPES = ["text", "email", "select", "radio", "checkbox", "textarea", "rating"];
+var FORM_STATUSES = ["draft", "published", "archived"];
+var CHOICE = ["select", "radio", "checkbox"];
+var text3 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+function parseFields(input) {
+  if (!Array.isArray(input) || input.length > 50) return { error: "fields must be a list of at most 50 fields" };
+  const out = [];
+  const ids = /* @__PURE__ */ new Set();
+  for (const f of input) {
+    if (!f || typeof f !== "object") return { error: "each field must be an object" };
+    const label = text3(f.label, 200);
+    if (!label) return { error: "every field needs a label" };
+    if (!FIELD_TYPES.includes(f.type)) return { error: `field type must be one of ${FIELD_TYPES.join(", ")}` };
+    const type = f.type;
+    const id = text3(f.id, 64) || randomUUID2();
+    if (ids.has(id)) return { error: "field ids must be unique" };
+    ids.add(id);
+    const field = { id, type, label, required: f.required === true };
+    if (CHOICE.includes(type)) {
+      const options = Array.isArray(f.options) ? f.options.map((o) => text3(o, 200)).filter(Boolean) : [];
+      if (options.length === 0) return { error: `"${label}" needs at least one option` };
+      field.options = options;
+    }
+    const placeholder = text3(f.placeholder, 200);
+    if (placeholder) field.placeholder = placeholder;
+    out.push(field);
+  }
+  return { value: out };
+}
+function parseForm(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.title !== void 0 || !partial) {
+    const title = text3(b.title, 200);
+    if (!title) return { error: "title is required" };
+    out.title = title;
+  }
+  if (b.description !== void 0) {
+    const d = text3(b.description, 2e3);
+    if (d === void 0) return { error: "description must be text" };
+    out.description = d;
+  }
+  if (b.status !== void 0) {
+    if (!FORM_STATUSES.includes(b.status)) return { error: `status must be one of ${FORM_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.fields !== void 0) {
+    const f = parseFields(b.fields);
+    if ("error" in f) return f;
+    out.fields = f.value;
+  }
+  return { value: out };
+}
+function validateAnswers(fields, answers) {
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return { error: "answers must be an object" };
+  const given = answers;
+  const known = new Set(fields.map((f) => f.id));
+  if (Object.keys(given).some((k) => !known.has(k))) return { error: "answers include a field this form does not have" };
+  const out = {};
+  let answered = 0;
+  for (const f of fields) {
+    const raw = given[f.id];
+    const empty = raw === void 0 || raw === null || raw === "" || Array.isArray(raw) && raw.length === 0;
+    if (empty) {
+      if (f.required) return { error: `"${f.label}" is required` };
+      continue;
+    }
+    if (f.type === "rating") {
+      const n = Number(raw);
+      if (!Number.isInteger(n) || n < 1 || n > 5) return { error: `"${f.label}" must be a rating from 1 to 5` };
+      out[f.id] = n;
+    } else if (f.type === "checkbox") {
+      if (!Array.isArray(raw) || !raw.every((v) => typeof v === "string" && f.options.includes(v))) {
+        return { error: `"${f.label}" has an answer that is not one of its options` };
+      }
+      out[f.id] = raw;
+    } else if (f.type === "select" || f.type === "radio") {
+      if (typeof raw !== "string" || !f.options.includes(raw)) return { error: `"${f.label}" has an answer that is not one of its options` };
+      out[f.id] = raw;
+    } else {
+      if (typeof raw !== "string") return { error: `"${f.label}" must be text` };
+      const v = raw.trim().slice(0, 5e3);
+      if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: `"${f.label}" must be an email address` };
+      out[f.id] = v;
+    }
+    answered += 1;
+  }
+  return { value: out, completed: fields.length > 0 && answered === fields.length };
+}
+var DAY2 = 24 * 60 * 60 * 1e3;
+function formSummary(form, responses) {
+  const mine = responses.filter((r) => r.formId === form.id);
+  return {
+    responses: mine.length,
+    completionRate: mine.length ? mine.filter((r) => r.completed).length / mine.length : 0
+  };
+}
+function formStats(forms2, responses, now = /* @__PURE__ */ new Date()) {
+  const t = now.getTime();
+  const within = (from, to) => responses.filter((r) => t - r.createdAt.getTime() >= from && t - r.createdAt.getTime() < to).length;
+  return {
+    totalForms: forms2.length,
+    activeForms: forms2.filter((f) => f.status === "published").length,
+    totalResponses: responses.length,
+    averageCompletionRate: responses.length ? responses.filter((r) => r.completed).length / responses.length : 0,
+    monthlyGrowth: growth(responses, now),
+    // Nothing scores forms, so this is reported as unknown rather than invented
+    aiOptimizationScore: null,
+    trends: { thisWeek: within(0, 7 * DAY2), lastWeek: within(7 * DAY2, 14 * DAY2), thisMonth: within(0, 30 * DAY2), lastMonth: within(30 * DAY2, 60 * DAY2) }
+  };
+}
+
+// server/routes/forms.ts
+var UUID5 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var withCounts = (f, responses) => ({
+  id: f.id,
+  title: f.title,
+  description: f.description,
+  status: f.status,
+  fields: f.fields,
+  createdDate: f.createdAt.toISOString(),
+  lastModified: f.updatedAt.toISOString(),
+  ...formSummary(f, responses)
+});
+function registerFormRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      console.error("Forms error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idOk = (req, res) => {
+    if (!UUID5.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return false;
+    }
+    return true;
+  };
+  const responsesFor = async (ids) => ids.length ? await db.select().from(formResponses).where(inArray3(formResponses.formId, ids)) : [];
+  app2.get("/api/forms", auth, guard(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq19(forms.profileId, req.userId)).orderBy(desc15(forms.createdAt));
+    const responses = await responsesFor(rows.map((r) => r.id));
+    res.json(rows.map((f) => withCounts(f, responses)));
+  }));
+  app2.get("/api/forms/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(forms).where(eq19(forms.profileId, req.userId));
+    const responses = await responsesFor(rows.map((r) => r.id));
+    res.json(formStats(rows, responses));
+  }));
+  app2.get("/api/forms/:id/responses", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [form] = await db.select({ id: forms.id }).from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId)));
+    if (!form) return res.status(404).json({ error: "Form not found" });
+    const rows = await db.select().from(formResponses).where(eq19(formResponses.formId, form.id)).orderBy(desc15(formResponses.createdAt)).limit(500);
+    res.json(rows);
+  }));
+  app2.post("/api/forms", auth, guard(async (req, res) => {
+    const parsed = parseForm(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const [row] = await db.insert(forms).values({ ...parsed.value, profileId: req.userId }).returning();
+    res.status(201).json(withCounts(row, []));
+  }));
+  app2.post("/api/forms/:id/duplicate", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [src] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId)));
+    if (!src) return res.status(404).json({ error: "Form not found" });
+    const [row] = await db.insert(forms).values({ profileId: req.userId, title: `${src.title} (copy)`.slice(0, 200), description: src.description, status: "draft", fields: src.fields }).returning();
+    res.status(201).json(withCounts(row, []));
+  }));
+  app2.patch("/api/forms/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const parsed = parseForm(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [row] = await db.update(forms).set({ ...parsed.value, updatedAt: /* @__PURE__ */ new Date() }).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId))).returning();
+    if (!row) return res.status(404).json({ error: "Form not found" });
+    res.json(withCounts(row, await responsesFor([row.id])));
+  }));
+  app2.delete("/api/forms/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const removed = await db.delete(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.profileId, req.userId))).returning({ id: forms.id });
+    if (!removed.length) return res.status(404).json({ error: "Form not found" });
+    res.json({ success: true });
+  }));
+  app2.get("/api/public/forms/:id", apiLimiter, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [f] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.status, "published")));
+    if (!f) return res.status(404).json({ error: "This form is not available" });
+    res.json({ id: f.id, title: f.title, description: f.description, fields: f.fields });
+  }));
+  app2.post("/api/public/forms/:id/responses", apiLimiter, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [f] = await db.select().from(forms).where(and18(eq19(forms.id, req.params.id), eq19(forms.status, "published")));
+    if (!f) return res.status(404).json({ error: "This form is not available" });
+    const checked = validateAnswers(f.fields, req.body?.answers);
+    if ("error" in checked) return res.status(400).json({ error: checked.error });
+    await db.insert(formResponses).values({ formId: f.id, answers: checked.value, completed: checked.completed });
+    res.status(201).json({ success: true });
+  }));
+}
+
+// server/routes/invoices.ts
+import { and as and19, asc as asc3, desc as desc16, eq as eq20, inArray as inArray4 } from "drizzle-orm";
+init_db();
+init_schema();
+
+// server/services/invoices.ts
+var INVOICE_STATUSES = ["draft", "sent", "paid", "cancelled"];
+var CURRENCIES = ["usd", "eur", "gbp", "cad"];
+var text4 = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : void 0;
+var DATE = /^\d{4}-\d{2}-\d{2}$/;
+var toCents = (dollars) => {
+  const n = Number(dollars);
+  return Number.isFinite(n) && n >= 0 && n <= 1e7 ? Math.round(n * 100) : null;
+};
+function parseItems(input) {
+  if (!Array.isArray(input) || input.length === 0 || input.length > 100) return { error: "An invoice needs between 1 and 100 items" };
+  const out = [];
+  for (const i of input) {
+    const description = text4(i?.description, 300);
+    if (!description) return { error: "Every item needs a description" };
+    const quantity = Number(i?.quantity ?? 1);
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1e6) return { error: `"${description}" needs a quantity above 0` };
+    const rateCents = toCents(i?.rate);
+    if (rateCents === null) return { error: `"${description}" needs a rate of 0 or more` };
+    out.push({ description, quantity: Math.round(quantity * 100) / 100, rateCents });
+  }
+  return { value: out };
+}
+function parseInvoice(body, partial) {
+  const b = body && typeof body === "object" ? body : {};
+  const out = {};
+  if (b.clientName !== void 0 || !partial) {
+    const n = text4(b.clientName, 200);
+    if (!n) return { error: "clientName is required" };
+    out.clientName = n;
+  }
+  if (b.clientEmail !== void 0) {
+    const e = text4(b.clientEmail, 200);
+    if (e === void 0 || e !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { error: "clientEmail must be an email address" };
+    out.clientEmail = e;
+  }
+  if (b.invoiceNumber !== void 0) {
+    const n = text4(b.invoiceNumber, 40);
+    if (!n) return { error: "invoiceNumber cannot be empty" };
+    out.invoiceNumber = n;
+  }
+  if (b.currency !== void 0) {
+    if (!CURRENCIES.includes(b.currency)) return { error: `currency must be one of ${CURRENCIES.join(", ")}` };
+    out.currency = b.currency;
+  }
+  if (b.status !== void 0) {
+    if (!INVOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${INVOICE_STATUSES.join(", ")}` };
+    out.status = b.status;
+  }
+  if (b.dueDate !== void 0 || !partial) {
+    if (typeof b.dueDate !== "string" || !DATE.test(b.dueDate) || Number.isNaN(Date.parse(b.dueDate))) return { error: "dueDate must be a date like 2026-12-31" };
+    out.dueDate = b.dueDate;
+  }
+  if (b.notes !== void 0) out.notes = text4(b.notes, 2e3) ?? "";
+  if (b.items !== void 0 || !partial) {
+    const items = parseItems(b.items);
+    if ("error" in items) return items;
+    out.items = items.value;
+  }
+  return { value: out };
+}
+function nextInvoiceNumber(existing) {
+  const highest = existing.reduce((max, n) => {
+    const m = /^INV-(\d+)$/.exec(n);
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
+  return `INV-${String(highest + 1).padStart(4, "0")}`;
+}
+var totalCents = (items) => items.reduce((sum, i) => sum + Math.round(Number(i.quantity) * i.rateCents), 0);
+function effectiveStatus(status, dueDate, now = /* @__PURE__ */ new Date()) {
+  return status === "sent" && dueDate < now.toISOString().slice(0, 10) ? "overdue" : status;
+}
+function canMove(from, to) {
+  if (from === to) return true;
+  const allowed = { draft: ["sent", "cancelled"], sent: ["paid", "cancelled", "draft"], paid: [], cancelled: [] };
+  return (allowed[from] ?? []).includes(to);
+}
+function invoiceStats(rows, now = /* @__PURE__ */ new Date()) {
+  const live = rows.filter((r) => r.status !== "cancelled");
+  const eff = (r) => effectiveStatus(r.status, r.dueDate, now);
+  const paid = live.filter((r) => r.status === "paid");
+  const outstanding = live.filter((r) => r.status === "sent");
+  const sum = (list) => list.reduce((s, r) => s + r.cents, 0);
+  const issuedCents = sum(paid) + sum(outstanding);
+  const payDays = paid.filter((r) => r.sentAt && r.paidAt).map((r) => (r.paidAt.getTime() - r.sentAt.getTime()) / 864e5);
+  return {
+    totalRevenue: sum(paid) / 100,
+    pendingInvoices: live.filter((r) => eff(r) === "sent").length,
+    paidInvoices: paid.length,
+    overdueInvoices: live.filter((r) => eff(r) === "overdue").length,
+    averageInvoiceValue: live.length ? sum(live) / live.length / 100 : 0,
+    collectionRate: issuedCents ? sum(paid) / issuedCents : 0,
+    monthlyGrowth: growth(paid.filter((r) => r.paidAt).map((r) => ({ createdAt: r.paidAt })), now),
+    averagePaymentDays: payDays.length ? payDays.reduce((a, b) => a + b, 0) / payDays.length : null
+  };
+}
+
+// server/routes/invoices.ts
+var UUID6 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var present = (inv, items) => {
+  const mine = items.filter((i) => i.invoiceId === inv.id).sort((a, b) => a.position - b.position);
+  return {
+    id: inv.id,
+    invoiceNumber: inv.invoiceNumber,
+    clientName: inv.clientName,
+    clientEmail: inv.clientEmail,
+    currency: inv.currency,
+    notes: inv.notes,
+    amount: totalCents(mine) / 100,
+    status: effectiveStatus(inv.status, inv.dueDate),
+    dueDate: inv.dueDate,
+    createdDate: inv.createdAt.toISOString(),
+    items: mine.map((i) => ({
+      id: i.id,
+      description: i.description,
+      quantity: Number(i.quantity),
+      rate: i.rateCents / 100,
+      amount: Math.round(Number(i.quantity) * i.rateCents) / 100
+    }))
+  };
+};
+function registerInvoiceRoutes(app2) {
+  const auth = requireAuth({ checkEntitlement: false });
+  const guard = (h) => async (req, res) => {
+    try {
+      if (!db) return res.status(503).json({ error: "Database not configured" });
+      await h(req, res);
+    } catch (error) {
+      if (error?.code === "23505") return res.status(409).json({ error: "You already have an invoice with that number" });
+      console.error("Invoices error:", error);
+      if (!res.headersSent) res.status(500).json({ error: "Request failed" });
+    }
+  };
+  const idOk = (req, res) => {
+    if (!UUID6.test(req.params.id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return false;
+    }
+    return true;
+  };
+  const itemsOf = async (ids) => ids.length ? await db.select().from(invoiceItems).where(inArray4(invoiceItems.invoiceId, ids)).orderBy(asc3(invoiceItems.position)) : [];
+  const mine = (id, userId) => and19(eq20(invoices.id, id), eq20(invoices.profileId, userId));
+  app2.get("/api/invoices", auth, guard(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq20(invoices.profileId, req.userId)).orderBy(desc16(invoices.createdAt));
+    const items = await itemsOf(rows.map((r) => r.id));
+    res.json(rows.map((r) => present(r, items)));
+  }));
+  app2.get("/api/invoices/stats", auth, guard(async (req, res) => {
+    const rows = await db.select().from(invoices).where(eq20(invoices.profileId, req.userId));
+    const items = await itemsOf(rows.map((r) => r.id));
+    res.json(
+      invoiceStats(
+        rows.map((r) => ({
+          status: r.status,
+          dueDate: r.dueDate,
+          cents: totalCents(items.filter((i) => i.invoiceId === r.id)),
+          sentAt: r.sentAt,
+          paidAt: r.paidAt,
+          createdAt: r.createdAt
+        }))
+      )
+    );
+  }));
+  app2.get("/api/invoices/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [inv] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
+    if (!inv) return res.status(404).json({ error: "Invoice not found" });
+    res.json(present(inv, await itemsOf([inv.id])));
+  }));
+  app2.post("/api/invoices", auth, guard(async (req, res) => {
+    const parsed = parseInvoice(req.body, false);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    const { items, status, ...fields } = parsed.value;
+    if (status && status !== "draft" && status !== "sent") return res.status(400).json({ error: "A new invoice is a draft or sent" });
+    const existing = await db.select({ n: invoices.invoiceNumber }).from(invoices).where(eq20(invoices.profileId, req.userId));
+    const invoiceNumber = fields.invoiceNumber ?? nextInvoiceNumber(existing.map((e) => e.n));
+    const created = await db.transaction(async (tx) => {
+      const [inv] = await tx.insert(invoices).values({ ...fields, invoiceNumber, status: status ?? "draft", sentAt: status === "sent" ? /* @__PURE__ */ new Date() : null, profileId: req.userId }).returning();
+      const rows = await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position }))).returning();
+      return present(inv, rows);
+    });
+    res.status(201).json(created);
+  }));
+  app2.patch("/api/invoices/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const parsed = parseInvoice(req.body, true);
+    if ("error" in parsed) return res.status(400).json({ error: parsed.error });
+    if (Object.keys(parsed.value).length === 0) return res.status(400).json({ error: "Nothing to update" });
+    const [current] = await db.select().from(invoices).where(mine(req.params.id, req.userId));
+    if (!current) return res.status(404).json({ error: "Invoice not found" });
+    const { items, status, ...fields } = parsed.value;
+    const editsContent = items !== void 0 || Object.keys(fields).length > 0;
+    if (editsContent && current.status !== "draft") return res.status(409).json({ error: "Only a draft invoice can be edited" });
+    if (status && !canMove(current.status, status)) {
+      return res.status(409).json({ error: `A ${current.status} invoice cannot become ${status}` });
+    }
+    const stamps = {};
+    if (status === "sent" && current.status !== "sent") stamps.sentAt = /* @__PURE__ */ new Date();
+    if (status === "draft") stamps.sentAt = null;
+    if (status === "paid") stamps.paidAt = /* @__PURE__ */ new Date();
+    const updated = await db.transaction(async (tx) => {
+      const [inv] = await tx.update(invoices).set({ ...fields, ...status ? { status } : {}, ...stamps, updatedAt: /* @__PURE__ */ new Date() }).where(mine(req.params.id, req.userId)).returning();
+      if (items) {
+        await tx.delete(invoiceItems).where(eq20(invoiceItems.invoiceId, inv.id));
+        await tx.insert(invoiceItems).values(items.map((i, position) => ({ invoiceId: inv.id, description: i.description, quantity: String(i.quantity), rateCents: i.rateCents, position })));
+      }
+      const rows = await tx.select().from(invoiceItems).where(eq20(invoiceItems.invoiceId, inv.id));
+      return present(inv, rows);
+    });
+    res.json(updated);
+  }));
+  app2.delete("/api/invoices/:id", auth, guard(async (req, res) => {
+    if (!idOk(req, res)) return;
+    const [current] = await db.select({ status: invoices.status }).from(invoices).where(mine(req.params.id, req.userId));
+    if (!current) return res.status(404).json({ error: "Invoice not found" });
+    if (current.status === "paid") return res.status(409).json({ error: "A paid invoice cannot be deleted" });
+    await db.delete(invoices).where(mine(req.params.id, req.userId));
+    res.json({ success: true });
+  }));
+}
+
 // server/routes/index.ts
 async function registerRoutes(app2) {
   console.log("Registering auth routes at /api/auth");
@@ -18770,6 +19582,7 @@ async function registerRoutes(app2) {
   registerPhoneRoutes(app2);
   console.log("Registering video routes");
   registerVideoRoutes(app2);
+  registerVideoScriptRoute(app2);
   console.log("Registering appointment routes");
   registerAppointmentRoutes(app2);
   console.log("Registering AI routes");
@@ -18812,6 +19625,9 @@ async function registerRoutes(app2) {
   registerLeadAutomationRoutes(app2);
   registerFeatureManagementRoutes(app2);
   registerProspectingRoutes(app2);
+  registerVoiceProfileRoutes(app2);
+  registerFormRoutes(app2);
+  registerInvoiceRoutes(app2);
 }
 
 // server/log.ts
@@ -18882,26 +19698,7 @@ async function checkSupabase() {
 async function checkExternalAPIs() {
   const start = Date.now();
   const results = [];
-  try {
-    const openaiKey = process.env.OPENAI_API_KEY;
-    if (!openaiKey) {
-      results.push({ service: "openai", status: "warning", message: "API key not configured" });
-    } else {
-      results.push({ service: "openai", status: "healthy", message: "API key configured" });
-    }
-  } catch (error) {
-    results.push({ service: "openai", status: "unhealthy", message: error.message });
-  }
-  try {
-    const googleKey = process.env.GOOGLE_AI_API_KEY;
-    if (!googleKey) {
-      results.push({ service: "google_ai", status: "warning", message: "API key not configured" });
-    } else {
-      results.push({ service: "google_ai", status: "healthy", message: "API key configured" });
-    }
-  } catch (error) {
-    results.push({ service: "google_ai", status: "unhealthy", message: error.message });
-  }
+  results.push({ service: "openai", status: "healthy", message: "Uses each user's own API key" });
   const hasUnhealthy = results.some((r) => r.status === "unhealthy");
   const hasWarning = results.some((r) => r.status === "warning");
   return {

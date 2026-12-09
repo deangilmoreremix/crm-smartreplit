@@ -19,133 +19,205 @@ export function registerAISalesToolsRoutes(app: Express): void {
     requireEntitlement(FeatureKey.SALES_INTELLIGENCE),
   ];
 
-   // AI Sales Assistant - General sales advice
-   app.post(
-     '/api/ai/sales-assistant',
-     ...requireSalesIntelligence,
-     async (req: Request, res: Response) => {
-       const userId = (req as any).userId;
-       const sessionId = req.body.sessionId || `session-${Date.now()}`;
-       memoryService.recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path }).catch(() => {});
+  // AI Sales Assistant - General sales advice
+  app.post(
+    '/api/ai/sales-assistant',
+    ...requireSalesIntelligence,
+    async (req: Request, res: Response) => {
+      const userId = (req as any).userId;
+      const sessionId = req.body.sessionId || `session-${Date.now()}`;
+      memoryService
+        .recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path })
+        .catch(() => {});
 
-       if (!aiService.checkAIRateLimit(userId)) {
-         memoryService.recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path }).catch(() => {});
-         return res.status(429).json({ error: 'Rate limit exceeded. Try again in 60 seconds.' });
-       }
+      if (!aiService.checkAIRateLimit(userId)) {
+        memoryService
+          .recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(429).json({ error: 'Rate limit exceeded. Try again in 60 seconds.' });
+      }
 
-       const { question, context } = req.body;
-       if (!question) {
-         memoryService.recordObservation(userId, 'error', 'Missing question', { endpoint: req.path }).catch(() => {});
-         return res.status(400).json({ error: 'Question required' });
-       }
+      const { question, context } = req.body;
+      if (!question) {
+        memoryService
+          .recordObservation(userId, 'error', 'Missing question', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(400).json({ error: 'Question required' });
+      }
 
-       const result = await aiService.generateReasoning(question, context || {});
-       if (result.success) {
-         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {});
-         res.json({ success: true, response: result.data, source: result.source });
-       } else {
-         memoryService.recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), { endpoint: req.path }).catch(() => {});
-         sendAIError(res, result.error);
-       }
-     }
-   );
+      const result = await aiService.generateReasoning(question, context || {});
+      if (result.success) {
+        memoryService
+          .recordChatInteraction(
+            userId,
+            sessionId,
+            JSON.stringify(req.body),
+            JSON.stringify(result.data),
+            { endpoint: req.path }
+          )
+          .catch(() => {});
+        res.json({ success: true, response: result.data, source: result.source });
+      } else {
+        memoryService
+          .recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), {
+            endpoint: req.path,
+          })
+          .catch(() => {});
+        sendAIError(res, result.error);
+      }
+    }
+  );
 
-   // AI Lead Scoring
-   app.post(
-     '/api/ai/lead-score',
-     ...requireSalesIntelligence,
-     async (req: Request, res: Response) => {
-       const userId = (req as any).userId;
-       const sessionId = req.body.sessionId || `session-${Date.now()}`;
-       memoryService.recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path }).catch(() => {});
+  // AI Lead Scoring
+  app.post(
+    '/api/ai/lead-score',
+    ...requireSalesIntelligence,
+    async (req: Request, res: Response) => {
+      const userId = (req as any).userId;
+      const sessionId = req.body.sessionId || `session-${Date.now()}`;
+      memoryService
+        .recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path })
+        .catch(() => {});
 
-       if (!aiService.checkAIRateLimit(userId)) {
-         memoryService.recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path }).catch(() => {});
-         return res.status(429).json({ error: 'Rate limit exceeded' });
-       }
+      if (!aiService.checkAIRateLimit(userId)) {
+        memoryService
+          .recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(429).json({ error: 'Rate limit exceeded' });
+      }
 
-       const { contactData } = req.body;
-       if (!contactData) {
-         memoryService.recordObservation(userId, 'error', 'Missing contactData', { endpoint: req.path }).catch(() => {});
-         return res.status(400).json({ error: 'Contact data required' });
-       }
+      const { contactData } = req.body;
+      if (!contactData) {
+        memoryService
+          .recordObservation(userId, 'error', 'Missing contactData', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(400).json({ error: 'Contact data required' });
+      }
 
-       const result = await aiService.analyzeLeadScore(contactData);
-       if (result.success) {
-         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {});
-         res.json({ success: true, scoring: result.data, source: result.source });
-       } else {
-         memoryService.recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), { endpoint: req.path }).catch(() => {});
-         sendAIError(res, result.error);
-       }
-     }
-   );
+      const result = await aiService.analyzeLeadScore(contactData);
+      if (result.success) {
+        memoryService
+          .recordChatInteraction(
+            userId,
+            sessionId,
+            JSON.stringify(req.body),
+            JSON.stringify(result.data),
+            { endpoint: req.path }
+          )
+          .catch(() => {});
+        res.json({ success: true, scoring: result.data, source: result.source });
+      } else {
+        memoryService
+          .recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), {
+            endpoint: req.path,
+          })
+          .catch(() => {});
+        sendAIError(res, result.error);
+      }
+    }
+  );
 
-   // Deal Intelligence
-   app.post(
-     '/api/ai/deal-intelligence',
-     ...requireSalesIntelligence,
-     async (req: Request, res: Response) => {
-       const userId = (req as any).userId;
-       const sessionId = req.body.sessionId || `session-${Date.now()}`;
-       memoryService.recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path }).catch(() => {});
+  // Deal Intelligence
+  app.post(
+    '/api/ai/deal-intelligence',
+    ...requireSalesIntelligence,
+    async (req: Request, res: Response) => {
+      const userId = (req as any).userId;
+      const sessionId = req.body.sessionId || `session-${Date.now()}`;
+      memoryService
+        .recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path })
+        .catch(() => {});
 
-       if (!aiService.checkAIRateLimit(userId)) {
-         memoryService.recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path }).catch(() => {});
-         return res.status(429).json({ error: 'Rate limit exceeded' });
-       }
+      if (!aiService.checkAIRateLimit(userId)) {
+        memoryService
+          .recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(429).json({ error: 'Rate limit exceeded' });
+      }
 
-       const { dealData, contactHistory, marketContext } = req.body;
-       if (!dealData) {
-         memoryService.recordObservation(userId, 'error', 'Missing dealData', { endpoint: req.path }).catch(() => {});
-         return res.status(400).json({ error: 'Deal data required' });
-       }
+      const { dealData, contactHistory, marketContext } = req.body;
+      if (!dealData) {
+        memoryService
+          .recordObservation(userId, 'error', 'Missing dealData', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(400).json({ error: 'Deal data required' });
+      }
 
-       const result = await aiService.generateDealIntelligence(
-         dealData,
-         contactHistory || [],
-         marketContext
-       );
-       if (result.success) {
-         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {});
-         res.json({ success: true, intelligence: result.data, source: result.source });
-       } else {
-         memoryService.recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), { endpoint: req.path }).catch(() => {});
-         sendAIError(res, result.error);
-       }
-     }
-   );
+      const result = await aiService.generateDealIntelligence(
+        dealData,
+        contactHistory || [],
+        marketContext
+      );
+      if (result.success) {
+        memoryService
+          .recordChatInteraction(
+            userId,
+            sessionId,
+            JSON.stringify(req.body),
+            JSON.stringify(result.data),
+            { endpoint: req.path }
+          )
+          .catch(() => {});
+        res.json({ success: true, intelligence: result.data, source: result.source });
+      } else {
+        memoryService
+          .recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), {
+            endpoint: req.path,
+          })
+          .catch(() => {});
+        sendAIError(res, result.error);
+      }
+    }
+  );
 
-   // Pipeline Intelligence
-   app.post(
-     '/api/ai/pipeline-intelligence',
-     ...requireSalesIntelligence,
-     async (req: Request, res: Response) => {
-       const userId = (req as any).userId;
-       const sessionId = req.body.sessionId || `session-${Date.now()}`;
-       memoryService.recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path }).catch(() => {});
+  // Pipeline Intelligence
+  app.post(
+    '/api/ai/pipeline-intelligence',
+    ...requireSalesIntelligence,
+    async (req: Request, res: Response) => {
+      const userId = (req as any).userId;
+      const sessionId = req.body.sessionId || `session-${Date.now()}`;
+      memoryService
+        .recordObservation(userId, 'user_prompt', JSON.stringify(req.body), { endpoint: req.path })
+        .catch(() => {});
 
-       if (!aiService.checkAIRateLimit(userId)) {
-         memoryService.recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path }).catch(() => {});
-         return res.status(429).json({ error: 'Rate limit exceeded' });
-       }
+      if (!aiService.checkAIRateLimit(userId)) {
+        memoryService
+          .recordObservation(userId, 'error', 'Rate limit exceeded', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(429).json({ error: 'Rate limit exceeded' });
+      }
 
-       const { deals } = req.body;
-       if (!deals) {
-         memoryService.recordObservation(userId, 'error', 'Missing deals data', { endpoint: req.path }).catch(() => {});
-         return res.status(400).json({ error: 'Deals data required' });
-       }
+      const { deals } = req.body;
+      if (!deals) {
+        memoryService
+          .recordObservation(userId, 'error', 'Missing deals data', { endpoint: req.path })
+          .catch(() => {});
+        return res.status(400).json({ error: 'Deals data required' });
+      }
 
-       const result = await aiService.analyzePipelineHealth(deals);
-       if (result.success) {
-         memoryService.recordChatInteraction(userId, sessionId, JSON.stringify(req.body), JSON.stringify(result.data), { endpoint: req.path }).catch(() => {});
-         res.json({ success: true, analysis: result.data, source: result.source });
-       } else {
-         memoryService.recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), { endpoint: req.path }).catch(() => {});
-         sendAIError(res, result.error);
-       }
-     }
-   );
+      const result = await aiService.analyzePipelineHealth(deals);
+      if (result.success) {
+        memoryService
+          .recordChatInteraction(
+            userId,
+            sessionId,
+            JSON.stringify(req.body),
+            JSON.stringify(result.data),
+            { endpoint: req.path }
+          )
+          .catch(() => {});
+        res.json({ success: true, analysis: result.data, source: result.source });
+      } else {
+        memoryService
+          .recordObservation(userId, 'error', 'Failed: ' + (result?.error || 'endpoint error'), {
+            endpoint: req.path,
+          })
+          .catch(() => {});
+        sendAIError(res, result.error);
+      }
+    }
+  );
 
   // Deal Risk Monitor
   app.post(
@@ -218,14 +290,18 @@ export function registerAISalesToolsRoutes(app: Express): void {
     ...requireSalesIntelligence,
     async (req: Request, res: Response) => {
       const userId = (req as any).userId;
-      if (!aiService.checkAIRateLimit(userId)) {
+      if (!req.body?.responseId && !aiService.checkAIRateLimit(userId)) {
         return res.status(429).json({ error: 'Rate limit exceeded' });
       }
 
-      const { deals, period } = req.body;
+      const { deals, period, responseId } = req.body;
       if (!deals) return res.status(400).json({ error: 'Deals data required' });
 
-      const result = await aiService.generateSalesForecast(deals, period || 'quarter');
+      const result = await aiService.generateSalesForecast(deals, period || 'quarter', responseId);
+      if (result.pending) {
+        // Background job still running: the client repeats the request with this responseId
+        return res.json({ success: true, pending: true, responseId: result.responseId });
+      }
       if (result.success) {
         res.json({ success: true, forecast: result.data, source: result.source });
       } else {

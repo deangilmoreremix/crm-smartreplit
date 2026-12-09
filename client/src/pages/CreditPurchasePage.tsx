@@ -58,9 +58,10 @@ const CreditPurchasePage: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         // Transform and enhance the packages with generous offerings
-        const enhancedPackages: CreditPackage[] = data.packages.map((pkg: any) => ({
+        const enhancedPackages: CreditPackage[] = (data.packages ?? []).map((pkg: any) => ({
           ...pkg,
-          bonusCredits: Math.floor(pkg.credits * 0.25), // 25% bonus
+          // The server decides (and grants) the bonus; 25% is the fallback for an older server
+          bonusCredits: pkg.bonusCredits ?? Math.floor(pkg.credits * 0.25),
           features: [
             `${pkg.credits + (pkg.bonusCredits || 0)} AI Credits Total`,
             ...(pkg.bonusCredits ? [`${pkg.bonusCredits} Bonus Credits Included`] : []),
@@ -181,6 +182,11 @@ const CreditPurchasePage: React.FC = () => {
 
         {/* Credit Packages */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {packages.length === 0 && (
+            <p className="col-span-full text-center text-gray-600">
+              No credit packages are available yet. Please check back soon.
+            </p>
+          )}
           {packages.map((pkg) => (
             <Card
               key={pkg.id}
@@ -276,38 +282,44 @@ const CreditPurchasePage: React.FC = () => {
         {(() => {
           const { isDark } = useTheme();
           return (
-        <div className="mt-16 max-w-3xl mx-auto">
-          <h3 className={`text-2xl font-bold text-center mb-8 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-            Frequently Asked Questions
-          </h3>
-          <div className="space-y-4">
-            <GlassCard className="p-6">
-              <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>What can I use AI credits for?</h4>
-              <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
-                AI credits can be used for any of our AI tools including the AI Assistant, Vision
-                Analyzer, Image Generator, Function Assistant, and all other AI-powered features
-                in the platform.
-              </p>
-            </GlassCard>
+            <div className="mt-16 max-w-3xl mx-auto">
+              <h3
+                className={`text-2xl font-bold text-center mb-8 ${isDark ? 'text-white' : 'text-gray-900'}`}
+              >
+                Frequently Asked Questions
+              </h3>
+              <div className="space-y-4">
+                <GlassCard className="p-6">
+                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    What can I use AI credits for?
+                  </h4>
+                  <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
+                    AI credits can be used for any of our AI tools including the AI Assistant,
+                    Vision Analyzer, Image Generator, Function Assistant, and all other AI-powered
+                    features in the platform.
+                  </p>
+                </GlassCard>
 
-            <GlassCard className="p-6">
-              <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Do credits expire?</h4>
-              <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
-                No, your AI credits never expire. You can use them whenever you're ready.
-              </p>
-            </GlassCard>
+                <GlassCard className="p-6">
+                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    Do credits expire?
+                  </h4>
+                  <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
+                    No, your AI credits never expire. You can use them whenever you're ready.
+                  </p>
+                </GlassCard>
 
-            <GlassCard className="p-6">
-              <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                Can I share credits with my team?
-              </h4>
-              <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
-                Credits are tied to your account. Team members use their own credits for AI
-                operations.
-              </p>
-            </GlassCard>
-          </div>
-        </div>
+                <GlassCard className="p-6">
+                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    Can I share credits with my team?
+                  </h4>
+                  <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
+                    Credits are tied to your account. Team members use their own credits for AI
+                    operations.
+                  </p>
+                </GlassCard>
+              </div>
+            </div>
           );
         })()}
       </div>

@@ -17,6 +17,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 
+import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
@@ -44,7 +45,7 @@ const PipelineFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -63,6 +64,13 @@ const PipelineFeaturePage: React.FC = () => {
             </div>
             <AutoplayVideo id="P01" className="w-full lg:w-1/2" showBlurb />
           </div>
+        </div>
+      </section>
+
+      {/* Feature video */}
+      <section className="bg-white pb-12">
+        <div className="container mx-auto max-w-4xl px-4">
+          <FeatureVideo id="pipeline" />
         </div>
       </section>
 
@@ -531,7 +539,7 @@ const PipelineFeaturePage: React.FC = () => {
               sales pipeline.
             </p>
             <Link
-              to="/register"
+              to="/signup"
               className="px-8 py-4 bg-white text-blue-700 font-medium rounded-lg hover:shadow-lg transition duration-300 inline-block"
             >
               Start Your Free Trial

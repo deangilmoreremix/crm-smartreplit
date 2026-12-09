@@ -19,7 +19,7 @@ import whitelabelRoutes from './whitelabel';
 // Import register functions
 import { registerMessagingRoutes } from './messaging';
 import { registerPhoneRoutes } from './phone';
-import { registerVideoRoutes } from './videos';
+import { registerVideoRoutes, registerVideoScriptRoute } from './videos';
 import { registerAppointmentRoutes } from './appointments';
 import { registerAIPricingRoutes } from './aiPricing';
 import { registerAIRoutes } from './ai';
@@ -34,6 +34,9 @@ import { registerPartnersRoutes } from './partners';
 import { registerLeadAutomationRoutes } from './leadAutomation';
 import { registerFeatureManagementRoutes } from './featureManagement';
 import { registerProspectingRoutes } from './prospecting';
+import { registerVoiceProfileRoutes } from './voiceProfiles';
+import { registerFormRoutes } from './forms';
+import { registerInvoiceRoutes } from './invoices';
 
 export async function registerRoutes(app: Express): Promise<void> {
   // Register authentication routes
@@ -72,6 +75,7 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register video routes
   console.log('Registering video routes');
   registerVideoRoutes(app);
+  registerVideoScriptRoute(app); // after registerVideoRoutes, so its /api/videos auth + entitlement apply
 
   // Register appointment routes
   console.log('Registering appointment routes');
@@ -155,4 +159,7 @@ export async function registerRoutes(app: Express): Promise<void> {
   registerLeadAutomationRoutes(app);
   registerFeatureManagementRoutes(app);
   registerProspectingRoutes(app);
+  registerVoiceProfileRoutes(app);
+  registerFormRoutes(app);
+  registerInvoiceRoutes(app);
 }

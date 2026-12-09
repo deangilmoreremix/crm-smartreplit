@@ -1,5 +1,6 @@
 /**
- * OpenAI Responses API (/v1/responses) — the only OpenAI text/vision/image interface the app uses.
+ * OpenAI Responses API (/v1/responses) — the OpenAI text/vision interface the app uses.
+ * Images use the Images API with GPT Image 2.6 (see generateImage).
  *
  * - `respond()` is the high-level helper for features (instructions, multimodal input, JSON / JSON Schema output,
  *   built-in tools such as web_search / code_interpreter / image_generation, conversations, background mode).
@@ -9,7 +10,7 @@
  * Data retention: requests default to store:false; only conversation features pass store:true.
  */
 import type OpenAI from 'openai';
-import { mapLegacyModel, IMAGE_MODEL } from './openaiModels';
+import { mapLegacyModel, IMAGE_MODEL, IMAGE_EDIT_MODEL, IMAGE_MODELS } from './openaiModels';
 
 export interface UrlSource {
   url: string;
@@ -49,7 +50,8 @@ export interface RespondResult {
 
 /** Text of all output_text parts (the SDK's `output_text` is only set on non-streamed create()). */
 export function outputText(response: any): string {
-  if (typeof response?.output_text === 'string' && response.output_text) return response.output_text;
+  if (typeof response?.output_text === 'string' && response.output_text)
+    return response.output_text;
   const parts: string[] = [];
   for (const item of response?.output || []) {
     if (item.type === 'message') {
@@ -65,7 +67,8 @@ export function extractSources(response: any): UrlSource[] {
     if (item.type !== 'message') continue;
     for (const c of item.content || []) {
       for (const a of c.annotations || []) {
-        if (a.type === 'url_citation' && a.url && !seen.has(a.url)) seen.set(a.url, { url: a.url, title: a.title });
+        if (a.type === 'url_citation' && a.url && !seen.has(a.url))
+          seen.set(a.url, { url: a.url, title: a.title });
       }
     }
   }
@@ -84,23 +87,27 @@ function textFormat(json: RespondOptions['json']) {
   return { format: { type: 'json_schema', name: json.name, schema: json.schema, strict: true } };
 }
 
-export function toResult(response: any, wantJson: boolean): RespondResult {
-  const text = outputText(response);
-  let data: any;
-  if (wantJson && text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      const match = text.match(/\{[\s\S]*\}/);
-      if (match) {
-        try {
-          data = JSON.parse(match[0]);
-        } catch {
-          /* leave undefined */
-        }
+/** Parse a model's JSON reply, tolerating ```json fences or text around the object; undefined if unparseable. */
+export function parseJSONText(text: string): any {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return JSON.parse(match[0]);
+      } catch {
+        /* fall through */
       }
     }
+    return undefined;
   }
+}
+
+export function toResult(response: any, wantJson: boolean): RespondResult {
+  const text = outputText(response);
+  const data = wantJson ? parseJSONText(text) : undefined;
   return {
     id: response.id,
     status: response.status,
@@ -116,7 +123,8 @@ export function toResult(response: any, wantJson: boolean): RespondResult {
 export async function respond(client: OpenAI, options: RespondOptions): Promise<RespondResult> {
   // json_object mode requires the word "JSON" in the input or instructions
   const instructions =
-    options.json === true && !/json/i.test(`${options.instructions || ''} ${JSON.stringify(options.input)}`)
+    options.json === true &&
+    !/json/i.test(`${options.instructions || ''} ${JSON.stringify(options.input)}`)
       ? `${options.instructions ? options.instructions + '\n' : ''}Respond with valid JSON.`
       : options.instructions;
 
@@ -133,50 +141,114 @@ export async function respond(client: OpenAI, options: RespondOptions): Promise<
     ...(options.background ? { background: true } : {}),
     ...(options.include?.length ? { include: options.include } : {}),
     // Background mode and conversations need stored responses; everything else is not retained
-    store: options.store ?? Boolean(options.background || options.conversation || options.previousResponseId),
+    store:
+      options.store ??
+      Boolean(options.background || options.conversation || options.previousResponseId),
   });
   return toResult(response, Boolean(options.json));
 }
 
 /** Built-in web search (research features only). */
-export const webSearchTool = (userLocation?: { country?: string; city?: string; region?: string }) => ({
+export const webSearchTool = (userLocation?: {
+  country?: string;
+  city?: string;
+  region?: string;
+}) => ({
   type: 'web_search',
   search_context_size: 'medium',
   ...(userLocation ? { user_location: { type: 'approximate', ...userLocation } } : {}),
 });
 
 /** Generate (or edit, when inputImages are given) an image with the image_generation tool. */
+export interface ImageOptions {
+  prompt: string;
+  /** gpt-image-2.6-flare (default for generation) or gpt-image-2.6-sunburst (default for edits). */
+  imageModel?: string;
+  size?: string;
+  quality?: string;
+  n?: number;
+  background?: 'auto' | 'opaque' | 'transparent';
+  output_format?: 'png' | 'jpeg' | 'webp' | 'gif' | 'svg';
+  output_compression?: number;
+  complexity?: 'low' | 'medium' | 'high';
+  frame_count?: number;
+  frame_duration_ms?: number;
+  /** Images to edit or combine (URLs or data URLs, up to 16). When set, the edits endpoint is used. */
+  inputImages?: string[];
+  /** PNG mask (transparent = area to change); cannot be combined with markup. */
+  mask?: string;
+  /** Transparent PNG overlay with marks drawn over the first image. */
+  markup?: string;
+  /** Kept for older callers; the image model is chosen by imageModel. */
+  model?: string;
+}
+
+const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+};
+const QUALITY = ['auto', 'low', 'medium', 'high', 'xhigh', 'max'];
+
+/**
+ * Generate or edit images with GPT Image 2.6 on the Images API (/v1/images/generations, /v1/images/edits).
+ * Returns base64 images plus their data-URL MIME type.
+ */
 export async function generateImage(
   client: OpenAI,
-  options: { model: string; prompt: string; size?: string; quality?: string; inputImages?: string[] }
-): Promise<{ b64: string[]; responseId: string }> {
-  const input = options.inputImages?.length
-    ? [
-        {
-          role: 'user',
-          content: [
-            { type: 'input_text', text: options.prompt },
-            ...options.inputImages.map((url) => ({ type: 'input_image', image_url: url })),
-          ],
-        },
-      ]
-    : options.prompt;
-  const result = await respond(client, {
-    model: options.model,
-    input,
-    tools: [
-      {
-        type: 'image_generation',
-        model: IMAGE_MODEL,
-        ...(options.size ? { size: options.size } : {}),
-        ...(options.quality ? { quality: options.quality } : {}),
-        ...(options.inputImages?.length ? { action: 'edit' } : {}),
-      },
-    ],
-    toolChoice: { type: 'image_generation' },
+  options: ImageOptions
+): Promise<{
+  b64: string[];
+  responseId?: string;
+  model: string;
+  outputFormat: string;
+  mime: string;
+}> {
+  const editing = Boolean(options.inputImages?.length);
+  const model =
+    options.imageModel && IMAGE_MODELS.includes(options.imageModel)
+      ? options.imageModel
+      : editing
+        ? IMAGE_EDIT_MODEL
+        : IMAGE_MODEL;
+  // Older UI values (DALL-E): hd/standard quality
+  const quality =
+    options.quality === 'hd' ? 'high' : options.quality === 'standard' ? 'medium' : options.quality;
+  let format = options.output_format;
+  if (options.background === 'transparent' && (!format || format === 'jpeg')) format = 'png';
+
+  const body: Record<string, unknown> = { model, prompt: options.prompt };
+  if (options.size) body.size = options.size;
+  if (quality && QUALITY.includes(quality)) body.quality = quality;
+  if (options.n) body.n = Math.min(Math.max(options.n, 1), format === 'svg' ? 1 : 4);
+  if (options.background) body.background = options.background;
+  if (format) body.output_format = format;
+  if (options.complexity) body.complexity = options.complexity;
+  if (options.output_compression !== undefined && (format === 'jpeg' || format === 'webp')) {
+    body.output_compression = options.output_compression;
+  }
+  if (format === 'gif') {
+    if (options.frame_count) body.frame_count = Math.min(Math.max(options.frame_count, 2), 16);
+    if (options.frame_duration_ms) body.frame_duration_ms = Math.max(options.frame_duration_ms, 20);
+  }
+  if (editing) {
+    if (options.mask && options.markup)
+      throw new Error('Use either a mask or a markup overlay, not both');
+    body.images = options.inputImages!.slice(0, 16).map((image_url) => ({ image_url }));
+    if (options.mask) body.mask = { image_url: options.mask };
+    if (options.markup) body.markup = { image_url: options.markup };
+  }
+
+  // client.post sends the JSON body as-is (the SDK's typed images.* methods predate the 2.6 parameters).
+  const data: any = await (client as any).post(editing ? '/images/edits' : '/images/generations', {
+    body,
   });
-  if (!result.images.length) throw new Error(result.text || 'No image was generated');
-  return { b64: result.images, responseId: result.id };
+  const b64 = (data?.data || []).map((d: any) => d.b64_json).filter(Boolean);
+  if (!b64.length) throw new Error('No image was generated');
+  const outputFormat = data?.output_format || format || 'png';
+  return { b64, model, outputFormat, mime: MIME[outputFormat] || 'image/png' };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -189,7 +261,11 @@ function contentToResponses(content: any): any {
     if (part.type === 'text') return { type: 'input_text', text: part.text };
     if (part.type === 'image_url') {
       const url = typeof part.image_url === 'string' ? part.image_url : part.image_url?.url;
-      return { type: 'input_image', image_url: url, ...(part.image_url?.detail ? { detail: part.image_url.detail } : {}) };
+      return {
+        type: 'input_image',
+        image_url: url,
+        ...(part.image_url?.detail ? { detail: part.image_url.detail } : {}),
+      };
     }
     return part;
   });
@@ -209,7 +285,11 @@ export function chatToResponsesParams(params: any): any {
 
   const instructions = messages
     .filter((m: any) => m.role === 'system' || m.role === 'developer')
-    .map((m: any) => (typeof m.content === 'string' ? m.content : (m.content || []).map((p: any) => p.text).join('\n')))
+    .map((m: any) =>
+      typeof m.content === 'string'
+        ? m.content
+        : (m.content || []).map((p: any) => p.text).join('\n')
+    )
     .join('\n\n');
 
   const input = messages
@@ -224,17 +304,29 @@ export function chatToResponsesParams(params: any): any {
   if (response_format?.type === 'json_object') text = { format: { type: 'json_object' } };
   if (response_format?.type === 'json_schema') {
     const s = response_format.json_schema || {};
-    text = { format: { type: 'json_schema', name: s.name || 'output', schema: s.schema, strict: s.strict ?? true } };
+    text = {
+      format: {
+        type: 'json_schema',
+        name: s.name || 'output',
+        schema: s.schema,
+        strict: s.strict ?? true,
+      },
+    };
   }
   // json_object mode requires the word "JSON" in the context
-  const needsJsonHint = text?.format?.type === 'json_object' && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint =
+    text?.format?.type === 'json_object' &&
+    !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
 
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : '',
     ...(instructions || needsJsonHint
-      ? { instructions: `${instructions}${needsJsonHint ? '\nRespond with valid JSON.' : ''}`.trim() }
+      ? {
+          instructions:
+            `${instructions}${needsJsonHint ? '\nRespond with valid JSON.' : ''}`.trim(),
+        }
       : {}),
     ...(text ? { text } : {}),
     ...(maxTokens ? { max_output_tokens: maxTokens } : {}),
@@ -254,7 +346,12 @@ export function chatToResponsesParams(params: any): any {
         }
       : {}),
     ...(tool_choice
-      ? { tool_choice: typeof tool_choice === 'object' && tool_choice.function ? { type: 'function', name: tool_choice.function.name } : tool_choice }
+      ? {
+          tool_choice:
+            typeof tool_choice === 'object' && tool_choice.function
+              ? { type: 'function', name: tool_choice.function.name }
+              : tool_choice,
+        }
       : {}),
     ...(stream ? { stream: true } : {}),
     store: false,
@@ -285,7 +382,11 @@ export function responseToChatCompletion(response: any): any {
               }
             : {}),
         },
-        finish_reason: calls.length ? 'tool_calls' : response.status === 'incomplete' ? 'length' : 'stop',
+        finish_reason: calls.length
+          ? 'tool_calls'
+          : response.status === 'incomplete'
+            ? 'length'
+            : 'stop',
       },
     ],
     usage: response.usage
@@ -299,12 +400,20 @@ export function responseToChatCompletion(response: any): any {
 }
 
 /** Adapt a Responses event stream to Chat Completions chunks ({choices:[{delta:{content}}]}). */
-export async function* responsesStreamAsChatChunks(stream: AsyncIterable<any>): AsyncGenerator<any> {
+export async function* responsesStreamAsChatChunks(
+  stream: AsyncIterable<any>
+): AsyncGenerator<any> {
   for await (const event of stream) {
     if (event.type === 'response.output_text.delta') {
-      yield { object: 'chat.completion.chunk', choices: [{ index: 0, delta: { content: event.delta } }] };
+      yield {
+        object: 'chat.completion.chunk',
+        choices: [{ index: 0, delta: { content: event.delta } }],
+      };
     } else if (event.type === 'response.completed') {
-      yield { object: 'chat.completion.chunk', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] };
+      yield {
+        object: 'chat.completion.chunk',
+        choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+      };
     } else if (event.type === 'error' || event.type === 'response.failed') {
       throw new Error(event.message || event.response?.error?.message || 'OpenAI stream failed');
     }

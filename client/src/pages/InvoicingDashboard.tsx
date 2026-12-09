@@ -13,10 +13,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { useTheme } from '../contexts/ThemeContext';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import CommunicationDashboard from '../components/CommunicationDashboard';
 import GlassCard from '../components/GlassCard';
 import { gpt5Communication } from '../services/gpt5CommunicationService';
@@ -50,6 +57,8 @@ interface Invoice {
   status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled';
   dueDate: string;
   createdDate: string;
+  notes?: string;
+  currency?: string;
   items: InvoiceItem[];
   gpt5Optimization?: {
     suggestedAmount: number;
@@ -73,7 +82,8 @@ interface BillingStats {
   overdueInvoices: number;
   averageInvoiceValue: number;
   collectionRate: number;
-  monthlyGrowth: number;
+  monthlyGrowth: number | null;
+  averagePaymentDays?: number | null;
 }
 
 export default function InvoicingDashboard() {
@@ -98,6 +108,98 @@ export default function InvoicingDashboard() {
   const { data: stats, isLoading: statsLoading } = useQuery<BillingStats>({
     queryKey: ['/api/invoices/stats'],
     refetchInterval: 30000,
+  });
+
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['/api/invoices'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/invoices/stats'] });
+  };
+  type Line = { description: string; quantity: string; rate: string };
+  type Draft = {
+    id?: string;
+    clientName: string;
+    clientEmail: string;
+    dueDate: string;
+    notes: string;
+    lines: Line[];
+  };
+  const termsDays = (terms: string) => Number(/^net(\d+)$/.exec(terms)?.[1] ?? 30);
+  const dueIn = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  const blankDraft = (): Draft => ({
+    clientName: '',
+    clientEmail: '',
+    dueDate: dueIn(termsDays(paymentTerms)),
+    notes: '',
+    lines: [{ description: '', quantity: '1', rate: '' }],
+  });
+  const [draft, setDraft] = useState<Draft>(blankDraft());
+  const [formError, setFormError] = useState<string | null>(null);
+  const failed = (e: unknown) =>
+    setFormError(e instanceof Error ? e.message : 'Something went wrong');
+  const openEditor = (d: Draft) => {
+    setDraft(d);
+    setFormError(null);
+    setShowCreateModal(true);
+  };
+  const templates: Record<string, Line[]> = {
+    professional: [{ description: 'Professional services', quantity: '1', rate: '' }],
+    modern: [
+      { description: 'Project work', quantity: '1', rate: '' },
+      { description: 'Expenses', quantity: '1', rate: '' },
+    ],
+    creative: [
+      { description: 'Design and concept', quantity: '1', rate: '' },
+      { description: 'Revisions', quantity: '1', rate: '' },
+    ],
+  };
+  const draftTotal = draft.lines.reduce(
+    (sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.rate) || 0),
+    0
+  );
+
+  const saveInvoice = useMutation({
+    mutationFn: () => {
+      const body = JSON.stringify({
+        clientName: draft.clientName,
+        clientEmail: draft.clientEmail,
+        dueDate: draft.dueDate,
+        notes: draft.notes,
+        currency,
+        items: draft.lines.map((l) => ({
+          description: l.description,
+          quantity: Number(l.quantity),
+          rate: Number(l.rate),
+        })),
+      });
+      return draft.id
+        ? apiRequest(`/api/invoices/${draft.id}`, { method: 'PATCH', body })
+        : apiRequest('/api/invoices', { method: 'POST', body });
+    },
+    onSuccess: () => {
+      setShowCreateModal(false);
+      setSelectedInvoice(null);
+      refresh();
+    },
+    onError: failed,
+  });
+  const changeStatus = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      apiRequest(`/api/invoices/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    onSuccess: (updated: Invoice) => {
+      setSelectedInvoice(updated);
+      setFormError(null);
+      refresh();
+    },
+    onError: failed,
+  });
+  const deleteInvoice = useMutation({
+    mutationFn: (id: string) => apiRequest(`/api/invoices/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      setSelectedInvoice(null);
+      refresh();
+    },
+    onError: failed,
   });
 
   const optimizeInvoiceAmount = async (baseAmount: number, clientInfo: any) => {
@@ -139,7 +241,7 @@ export default function InvoicingDashboard() {
   const actionButtons = [
     <Button
       key="create-invoice"
-      onClick={() => setShowCreateModal(true)}
+      onClick={() => openEditor(blankDraft())}
       className="bg-green-600 hover:bg-green-700"
     >
       <Plus className="h-4 w-4 mr-2" />
@@ -270,22 +372,28 @@ export default function InvoicingDashboard() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Total Revenue</span>
-                    <span className="font-semibold">${stats.totalRevenue.toLocaleString()}</span>
+                    <span className="font-semibold">
+                      ${(stats?.totalRevenue ?? 0).toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Average Invoice Value</span>
                     <span className="font-semibold">
-                      ${stats.averageInvoiceValue.toLocaleString()}
+                      ${(stats?.averageInvoiceValue ?? 0).toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Collection Rate</span>
-                    <span className="font-semibold">{Math.round(stats.collectionRate * 100)}%</span>
+                    <span className="font-semibold">
+                      {Math.round((stats?.collectionRate ?? 0) * 100)}%
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth</span>
                     <span className="font-semibold text-green-600">
-                      +{Math.round(stats.monthlyGrowth * 100)}%
+                      {stats?.monthlyGrowth == null
+                        ? '—'
+                        : `${(stats?.monthlyGrowth ?? 0) >= 0 ? '+' : ''}${Math.round((stats?.monthlyGrowth ?? 0) * 100)}%`}
                     </span>
                   </div>
                 </div>
@@ -303,19 +411,27 @@ export default function InvoicingDashboard() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Paid This Month</span>
-                    <span className="font-semibold text-green-600">{stats.paidInvoices}</span>
+                    <span className="font-semibold text-green-600">{stats?.paidInvoices ?? 0}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Pending Payment</span>
-                    <span className="font-semibold text-yellow-600">{stats.pendingInvoices}</span>
+                    <span className="font-semibold text-yellow-600">
+                      {stats?.pendingInvoices ?? 0}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Overdue</span>
-                    <span className="font-semibold text-red-600">{stats.overdueInvoices}</span>
+                    <span className="font-semibold text-red-600">
+                      {stats?.overdueInvoices ?? 0}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Average Payment Time</span>
-                    <span className="font-semibold">12 days</span>
+                    <span className="font-semibold">
+                      {stats?.averagePaymentDays == null
+                        ? '—'
+                        : `${stats.averagePaymentDays.toFixed(1)} days`}
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -426,7 +542,11 @@ export default function InvoicingDashboard() {
             </CardHeader>
             <CardContent className="px-0 pb-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-blue-50">
+                <GlassCard
+                  variant="elevated"
+                  className="p-4 cursor-pointer hover:bg-blue-50"
+                  onClick={() => openEditor({ ...blankDraft(), lines: templates.professional })}
+                >
                   <div className="text-center">
                     <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600" />
                     <h3 className="font-medium">Professional</h3>
@@ -434,7 +554,11 @@ export default function InvoicingDashboard() {
                   </div>
                 </GlassCard>
 
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-green-50">
+                <GlassCard
+                  variant="elevated"
+                  className="p-4 cursor-pointer hover:bg-green-50"
+                  onClick={() => openEditor({ ...blankDraft(), lines: templates.modern })}
+                >
                   <div className="text-center">
                     <FileText className="h-8 w-8 mx-auto mb-2 text-green-600" />
                     <h3 className="font-medium">Modern</h3>
@@ -442,7 +566,11 @@ export default function InvoicingDashboard() {
                   </div>
                 </GlassCard>
 
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-purple-50">
+                <GlassCard
+                  variant="elevated"
+                  className="p-4 cursor-pointer hover:bg-purple-50"
+                  onClick={() => openEditor({ ...blankDraft(), lines: templates.creative })}
+                >
                   <div className="text-center">
                     <FileText className="h-8 w-8 mx-auto mb-2 text-purple-600" />
                     <h3 className="font-medium">Creative</h3>
@@ -604,9 +732,205 @@ export default function InvoicingDashboard() {
                 </div>
               )}
             </div>
+            {formError && (
+              <p role="alert" className="text-sm text-red-600">
+                {formError}
+              </p>
+            )}
+            <DialogFooter>
+              {selectedInvoice.status === 'draft' && (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      openEditor({
+                        id: selectedInvoice.id,
+                        clientName: selectedInvoice.clientName,
+                        clientEmail: selectedInvoice.clientEmail,
+                        dueDate: selectedInvoice.dueDate,
+                        notes: selectedInvoice.notes ?? '',
+                        lines: selectedInvoice.items.map((i) => ({
+                          description: i.description,
+                          quantity: String(i.quantity),
+                          rate: String(i.rate),
+                        })),
+                      })
+                    }
+                  >
+                    Edit invoice
+                  </Button>
+                  <Button
+                    onClick={() => changeStatus.mutate({ id: selectedInvoice.id, status: 'sent' })}
+                  >
+                    Mark as sent
+                  </Button>
+                </>
+              )}
+              {(selectedInvoice.status === 'sent' || selectedInvoice.status === 'overdue') && (
+                <Button
+                  onClick={() => changeStatus.mutate({ id: selectedInvoice.id, status: 'paid' })}
+                >
+                  Mark as paid
+                </Button>
+              )}
+              {selectedInvoice.status !== 'paid' && selectedInvoice.status !== 'cancelled' && (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    changeStatus.mutate({ id: selectedInvoice.id, status: 'cancelled' })
+                  }
+                >
+                  Cancel invoice
+                </Button>
+              )}
+              {selectedInvoice.status !== 'paid' && (
+                <Button variant="outline" onClick={() => deleteInvoice.mutate(selectedInvoice.id)}>
+                  Delete invoice
+                </Button>
+              )}
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
+
+      <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{draft.id ? 'Edit Invoice' : 'Create Invoice'}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="invoice-client">Client name</Label>
+                <Input
+                  id="invoice-client"
+                  value={draft.clientName}
+                  onChange={(e) => setDraft({ ...draft, clientName: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="invoice-email">Client email</Label>
+                <Input
+                  id="invoice-email"
+                  type="email"
+                  value={draft.clientEmail}
+                  onChange={(e) => setDraft({ ...draft, clientEmail: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="invoice-due">Due date</Label>
+                <Input
+                  id="invoice-due"
+                  type="date"
+                  value={draft.dueDate}
+                  onChange={(e) => setDraft({ ...draft, dueDate: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Items</Label>
+              {draft.lines.map((line, i) => (
+                <div key={i} className="grid grid-cols-12 gap-2">
+                  <Input
+                    className="col-span-6"
+                    aria-label={`Item ${i + 1} description`}
+                    placeholder="Description"
+                    value={line.description}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        lines: draft.lines.map((l, j) =>
+                          j === i ? { ...l, description: e.target.value } : l
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    className="col-span-2"
+                    aria-label={`Item ${i + 1} quantity`}
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={line.quantity}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        lines: draft.lines.map((l, j) =>
+                          j === i ? { ...l, quantity: e.target.value } : l
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    className="col-span-3"
+                    aria-label={`Item ${i + 1} rate`}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Rate"
+                    value={line.rate}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        lines: draft.lines.map((l, j) =>
+                          j === i ? { ...l, rate: e.target.value } : l
+                        ),
+                      })
+                    }
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="col-span-1"
+                    aria-label={`Remove item ${i + 1}`}
+                    disabled={draft.lines.length === 1}
+                    onClick={() =>
+                      setDraft({ ...draft, lines: draft.lines.filter((_, j) => j !== i) })
+                    }
+                  >
+                    ×
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    lines: [...draft.lines, { description: '', quantity: '1', rate: '' }],
+                  })
+                }
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add item
+              </Button>
+              <div className="text-right font-semibold">Total: ${draftTotal.toFixed(2)}</div>
+            </div>
+            <div>
+              <Label htmlFor="invoice-notes">Notes</Label>
+              <Textarea
+                id="invoice-notes"
+                rows={2}
+                value={draft.notes}
+                onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
+              />
+            </div>
+            {formError && (
+              <p role="alert" className="text-sm text-red-600">
+                {formError}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => saveInvoice.mutate()}
+              disabled={!draft.clientName.trim() || saveInvoice.isPending}
+            >
+              {draft.id ? 'Save changes' : 'Create invoice'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </CommunicationDashboard>
   );
 }

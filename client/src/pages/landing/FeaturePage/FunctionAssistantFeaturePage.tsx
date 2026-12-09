@@ -17,6 +17,7 @@ import {
   Settings,
 } from 'lucide-react';
 
+import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 import { AutoplayVideo, FeatureVideoSection, VideoModal } from '../components/FeatureVideos';
@@ -47,7 +48,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-yellow-600 to-amber-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -66,6 +67,13 @@ const FunctionAssistantFeaturePage: React.FC = () => {
             </div>
             <AutoplayVideo id="P06" className="w-full lg:w-1/2" showBlurb />
           </div>
+        </div>
+      </section>
+
+      {/* Feature video */}
+      <section className="bg-white pb-12">
+        <div className="container mx-auto max-w-4xl px-4">
+          <FeatureVideo id="ai-assistant" />
         </div>
       </section>
 
@@ -458,7 +466,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <Link
-                    to="/register"
+                    to="/signup"
                     className="px-6 py-3 bg-white text-amber-600 font-medium rounded-md hover:bg-gray-100 transition-colors"
                   >
                     Start Free Trial

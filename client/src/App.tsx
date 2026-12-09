@@ -22,6 +22,8 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { useNotificationsHelpers } from './hooks/useNotifications';
 import { EntitlementProvider } from './contexts/EntitlementContext';
+import VideoPlayerModal from './components/video/VideoPlayerModal';
+import { useWelcomeVideo } from './hooks/useWelcomeVideo';
 import { RoleProvider } from './components/RoleBasedAccess';
 import { FeatureKey } from './types/entitlements';
 import { NavbarPositionProvider, useNavbarPosition } from './contexts/NavbarPositionContext';
@@ -62,6 +64,7 @@ const TextMessages = lazy(() => import('./pages/TextMessages'));
 // Authentication
 const Login = lazy(() => import('./pages/Auth/Login'));
 const SignInPage = lazy(() => import('./pages/SignInPage'));
+const PublicForm = lazy(() => import('./pages/PublicForm'));
 const SignUpPage = lazy(() => import('./pages/SignUpPage'));
 const ForgotPassword = lazy(() => import('./pages/Auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/Auth/ResetPassword'));
@@ -188,6 +191,7 @@ import FunctionAssistantFeaturePage from './pages/landing/FeaturePage/FunctionAs
 import ImageGeneratorFeaturePage from './pages/landing/FeaturePage/ImageGeneratorFeaturePage';
 import PipelineFeaturePage from './pages/landing/FeaturePage/PipelineFeaturePage';
 import SemanticSearchFeaturePage from './pages/landing/FeaturePage/SemanticSearchFeaturePage';
+import VideoFeaturePage from './pages/landing/FeaturePage/VideoFeaturePage';
 import VisionAnalyzerFeaturePage from './pages/landing/FeaturePage/VisionAnalyzerFeaturePage';
 
 // Additional whitelabel imports
@@ -254,40 +258,40 @@ function App() {
         <NotificationProvider>
           <EntitlementProvider>
             <ThemeProvider>
-            <DemoDataProvider>
-              <TenantProvider>
-                <WhitelabelProvider>
-                  <FederationProvider>
-                    <CompanyProvider>
-                      <AIToolsProvider>
-                        <ModalsProvider>
-                          <EnhancedHelpProvider>
-                            <VideoCallProvider>
-                              <NavigationProvider>
-                                <DashboardLayoutProvider>
-                                  <AIConfigurationProvider>
-                                    <AIProvider>
-                                      <RoleProvider>
-                                        <NavbarPositionProvider>
-                                          <AppContent />
-                                        </NavbarPositionProvider>
-                                      </RoleProvider>
-                                    </AIProvider>
-                                  </AIConfigurationProvider>
-                                </DashboardLayoutProvider>
-                              </NavigationProvider>
-                            </VideoCallProvider>
-                          </EnhancedHelpProvider>
-                        </ModalsProvider>
-                      </AIToolsProvider>
-                    </CompanyProvider>
-                  </FederationProvider>
-                </WhitelabelProvider>
-              </TenantProvider>
-            </DemoDataProvider>
-          </ThemeProvider>
-        </EntitlementProvider>
-      </NotificationProvider>
+              <DemoDataProvider>
+                <TenantProvider>
+                  <WhitelabelProvider>
+                    <FederationProvider>
+                      <CompanyProvider>
+                        <AIToolsProvider>
+                          <ModalsProvider>
+                            <EnhancedHelpProvider>
+                              <VideoCallProvider>
+                                <NavigationProvider>
+                                  <DashboardLayoutProvider>
+                                    <AIConfigurationProvider>
+                                      <AIProvider>
+                                        <RoleProvider>
+                                          <NavbarPositionProvider>
+                                            <AppContent />
+                                          </NavbarPositionProvider>
+                                        </RoleProvider>
+                                      </AIProvider>
+                                    </AIConfigurationProvider>
+                                  </DashboardLayoutProvider>
+                                </NavigationProvider>
+                              </VideoCallProvider>
+                            </EnhancedHelpProvider>
+                          </ModalsProvider>
+                        </AIToolsProvider>
+                      </CompanyProvider>
+                    </FederationProvider>
+                  </WhitelabelProvider>
+                </TenantProvider>
+              </DemoDataProvider>
+            </ThemeProvider>
+          </EntitlementProvider>
+        </NotificationProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -312,7 +316,7 @@ const AuthStateSync = () => {
     broadcastToRemotes('AUTH_STATE_CHANGED', {
       user,
       session,
-      isAuthenticated
+      isAuthenticated,
     });
   }, [user, session, isAuthenticated, updateSharedData, updateSharedState, broadcastToRemotes]);
 
@@ -344,11 +348,12 @@ function AppContent() {
   const { apiConfig } = useAIApiKeys();
   const hasOpenClawKey = Boolean(apiConfig?.openclaw?.apiKey?.trim());
   const { CommandMenuComponent } = useCommandMenu();
- 
+  const welcomeVideoActive = useWelcomeVideo(loading);
+
   // Check for OpenClaw setup on app load - only for authenticated users
   // Uses the unified key system (Option A integration)
   React.useEffect(() => {
-    if (isAuthenticated && !loading && !hasOpenClawKey) {
+    if (isAuthenticated && !loading && !hasOpenClawKey && !welcomeVideoActive) {
       // Only show once per user (prevents nagging on every login)
       const hasSeenSetup = localStorage.getItem('openclaw-setup-seen');
       if (hasSeenSetup) return;
@@ -360,7 +365,7 @@ function AppContent() {
       }, 2500);
       return () => clearTimeout(timer);
     }
-  }, [isAuthenticated, loading, hasOpenClawKey]);
+  }, [isAuthenticated, loading, hasOpenClawKey, welcomeVideoActive]);
 
   // Listen for OpenClaw setup requests from dashboard banner (only when logged in)
   // This opens the unified AIApiKeySettings with OpenClaw pre-selected
@@ -433,725 +438,782 @@ function AppContent() {
     <ShortcutProvider>
       <GlobalShortcuts>
         <DragDropContext onDragEnd={handleNavbarDragEnd}>
-          <a href="#main-content" className="skip-nav">Skip to main content</a>
+          <a href="#main-content" className="skip-nav">
+            Skip to main content
+          </a>
           <div className="min-h-screen" role="banner">
             <AuthStateSync />
+            <VideoPlayerModal />
             <WhitelabelFederationSync />
             <EdgeZones />
             <LinkRedirect />
             <RemoteAppRefreshManager />
             <Suspense fallback={<LoadingSpinner message="Loading page..." size="lg" />}>
               <main id="main-content" role="main">
-              <Routes>
-            {/* Landing page as root - no navbar */}
-            <Route path="/" element={<LandingPage />} />
+                <Routes>
+                  {/* Landing page as root - no navbar */}
+                  <Route path="/" element={<LandingPage />} />
 
-            {/* Dashboard embed - no navbar */}
-            <Route path="/dashboard-embed" element={<DashboardEmbed />} />
+                  {/* Dashboard embed - no navbar */}
+                  <Route path="/dashboard-embed" element={<DashboardEmbed />} />
 
-            {/* Auth pages */}
-            <Route path="/auth/login" element={<Login />} />
-            <Route path="/auth/forgot-password" element={<ForgotPassword />} />
-            <Route path="/auth/reset-password" element={<ResetPassword />} />
-            <Route path="/auth/recovery" element={<ForgotPassword />} />
-            <Route path="/auth/confirm" element={<AuthConfirm />} />
-            <Route path="/auth/callback" element={<AuthConfirm />} />
-            <Route path="/dev-bypass" element={<DevBypassPage />} />
-            <Route path="/signin" element={<SignInPage />} />
-            <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/voice-profiles" element={<VoiceProfiles />} />
+                  {/* Public form: anyone with the link can answer a published form */}
+                  <Route path="/f/:formId" element={<PublicForm />} />
 
-            {/* Automation Configuration */}
-            <Route
-              path="/automations/:id"
-              element={
-                <ProtectedRoute featureKey="lead_automation">
-                  <Navbar />
-                  <AutomationConfig />
-                </ProtectedRoute>
-              }
-            />
+                  {/* Auth pages */}
+                  <Route path="/auth/login" element={<Login />} />
+                  <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/auth/reset-password" element={<ResetPassword />} />
+                  <Route path="/auth/recovery" element={<ForgotPassword />} />
+                  <Route path="/auth/confirm" element={<AuthConfirm />} />
+                  <Route path="/auth/callback" element={<AuthConfirm />} />
+                  <Route path="/dev-bypass" element={<DevBypassPage />} />
+                  <Route path="/signin" element={<SignInPage />} />
+                  <Route path="/signup" element={<SignUpPage />} />
+                  <Route path="/voice-profiles" element={<VoiceProfiles />} />
 
-            {/* Upgrade/Paywall Page */}
-            <Route path="/upgrade" element={<UpgradePage />} />
-
-            {/* Credit Purchase Page */}
-            <Route
-              path="/buy-credits"
-              element={
-                <ProtectedRoute featureKey="buy_credits">
-                  <Navbar />
-                  <CreditPurchasePage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Demo Dashboard - Public access for sales page embedding */}
-            <Route path="/demo-dashboard" element={<DemoDashboard />} />
-
-            {/* Demo Recorder - Record and generate GIFs/videos */}
-            <Route
-              path="/demo-recorder"
-              element={
-                <ProtectedRoute>
-                  <Navbar />
-                  <DemoRecorder />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Public Demo Pages - No authentication required */}
-            <Route path="/demo/contacts" element={<ContactsDemo />} />
-            <Route path="/demo/pipeline" element={<PipelineDemo />} />
-            <Route path="/demo/communication" element={<CommunicationDemo />} />
-            <Route path="/demo/calendar" element={<CalendarDemo />} />
-            <Route path="/demo/ai-goals" element={<AIGoalsDemo />} />
-            <Route path="/demo/ai-tools" element={<AIToolsDemo />} />
-            <Route path="/demo/phone-system" element={<PhoneSystemDemo />} />
-            <Route path="/demo/video-email" element={<VideoEmailDemo />} />
-            <Route path="/demo/invoicing" element={<InvoicingDemo />} />
-            <Route path="/demo/content-library" element={<ContentLibraryDemo />} />
-            <Route path="/demo/forms-surveys" element={<FormsSurveysDemo />} />
-            <Route path="/demo/appointments" element={<AppointmentsDemo />} />
-            <Route path="/demo/analytics" element={<AnalyticsDemo />} />
-
-            {/* Core pages */}
-            <Route
-              path="/system-overview"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.SYSTEM_MONITORING}>
-                  <Navbar />
-                  <SystemOverview />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.DASHBOARD}>
-                  <Navbar />
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/analytics"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.ANALYTICS}>
-                  <Navbar />
-                  <Analytics />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/analytics/deals"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.DEAL_INTELLIGENCE_DASHBOARD}>
-                  <Navbar />
-                  <DealIntelligenceDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/analytics/contacts"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CONTACT_ANALYTICS_DASHBOARD}>
-                  <Navbar />
-                  <ContactAnalyticsDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/ai-integration"
-              element={
-                <ProtectedRoute>
-                  <Navbar />
-                  <AIIntegration />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* White Label Customization */}
-            <Route
-              path="/white-label"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.WHITE_LABEL_CUSTOMIZATION}>
-                  <Navbar />
-                  <WhiteLabelCustomization />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* White Label Management Routes */}
-            <Route
-              path="/white-label-management"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.WHITE_LABEL_MANAGEMENT}>
-                  <Navbar />
-                  <WhiteLabelManagementDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/package-builder"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PACKAGE_BUILDER}>
-                  <Navbar />
-                  <WhiteLabelPackageBuilder />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/revenue-sharing"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.REVENUE_SHARING}>
-                  <Navbar />
-                  <RevenueSharingPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/partner-dashboard"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PARTNER_DASHBOARD}>
-                  <Navbar />
-                  <PartnerDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/partner-onboarding"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PARTNER_ONBOARDING}>
-                  <Navbar />
-                  <PartnerOnboardingPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* AI Goals - Requires Sales Maximizer or higher */}
-            <Route
-              path="/ai-goals"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.AI_GOALS}>
-                  <Navbar />
-                  <AIGoalsWithRemote />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* AI Tools - Requires AI Boost Unlimited */}
-            <Route
-              path="/ai-tools"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.AI_TOOLS}>
-                  <Navbar />
-                  <AITools />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* GTM Prompt Library Analytics */}
-            <Route
-              path="/gtm-prompt-hub"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.AI_TOOLS}>
-                  <Navbar />
-                  <GTMPromptHub />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* AI Assistants */}
-            <Route
-              path="/assistants"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.AI_TOOLS}>
-                  <Navbar />
-                  <AssistantsDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Tasks */}
-            <Route
-              path="/tasks"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.TASK_MANAGEMENT}>
-                  <Navbar />
-                  <TasksNew />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Calendar - deprecated, redirect to appointments */}
-            <Route path="/calendar" element={<Navigate to="/appointments" replace />} />
-
-            {/* Communication Apps */}
-            <Route
-              path="/appointments"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.APPOINTMENTS}>
-                  <Navbar />
-                  <Appointments />
-                </ProtectedRoute>
-              }
-            />
-            {/* Appointments Dashboard - deprecated, redirect to appointments */}
-            <Route path="/appointments-dashboard" element={<Navigate to="/appointments" replace />} />
-            <Route
-              path="/video-email"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.VIDEO_EMAIL}>
-                  <Navbar />
-                  <VideoEmailDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/text-messages"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.TEXT_MESSAGES}>
-                  <Navbar />
-                  <TextMessagingDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/phone-system"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PHONE_SYSTEM}>
-                  <Navbar />
-                  <PhoneSystemDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/invoicing"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.INVOICING}>
-                  <Navbar />
-                  <InvoicingDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/lead-automation"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.LEAD_AUTOMATION}>
-                  <Navbar />
-                  <LeadAutomationDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/circle-prospecting"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CIRCLE_PROSPECTING}>
-                  <Navbar />
-                  <CircleProspectingDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/forms"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.FORMS_SURVEYS}>
-                  <Navbar />
-                  <FormsSurveysDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/business-analysis"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.BUSINESS_ANALYZER}>
-                  <Navbar />
-                  <BusinessAnalyzerDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/content-library"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CONTENT_LIBRARY}>
-                  <Navbar />
-                  <ContentLibraryDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/voice-profiles"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.VOICE_PROFILES}>
-                  <Navbar />
-                  <VoiceProfilesDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Communication */}
-            <Route
-              path="/communication"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.COMMUNICATION_HUB}>
-                  <Navbar />
-                  <Communication />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Analytics Remote Routes */}
-            <Route
-              path="/analytics-remote"
-              element={
-                <ProtectedRoute>
-                  <Navbar />
-                  <AnalyticsRemotePage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Communication and CRM Tools */}
-            <Route
-              path="/appointments-basic"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.APPOINTMENTS}>
-                  <Navbar />
-                  <Appointments />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/video-email-basic"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.VIDEO_EMAIL}>
-                  <Navbar />
-                  <PlaceholderPage
-                    title="Video Email"
-                    description="Video email functionality coming soon..."
+                  {/* Automation Configuration */}
+                  <Route
+                    path="/automations/:id"
+                    element={
+                      <ProtectedRoute featureKey="lead_automation">
+                        <Navbar />
+                        <AutomationConfig />
+                      </ProtectedRoute>
+                    }
                   />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/text-messages"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.TEXT_MESSAGES}>
-                  <Navbar />
-                  <TextMessages />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/phone-system"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PHONE_SYSTEM}>
-                  <Navbar />
-                  <PhoneSystem />
-                </ProtectedRoute>
-              }
-            />
 
-            <Route
-              path="/voice-profiles"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.VOICE_PROFILES}>
-                  <Navbar />
-                  <VoiceProfiles />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/communication-hub"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.COMMUNICATION_HUB}>
-                  <Navbar />
-                  <CommunicationHub />
-                </ProtectedRoute>
-              }
-            />
+                  {/* Upgrade/Paywall Page */}
+                  <Route path="/upgrade" element={<UpgradePage />} />
 
-            {/* Business Intelligence and Remote Apps */}
-            <Route
-              path="/business-intel"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.BUSINESS_INTELLIGENCE}>
-                  <Navbar />
-                  <BusinessIntelPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/intel"
-              element={
-                <ProtectedRoute>
-                  <Navbar />
-                  <IntelPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/wl"
-              element={
-                <ProtectedRoute>
-                  <Navbar />
-                  <WLPage />
-                </ProtectedRoute>
-              }
-            />
+                  {/* Credit Purchase Page */}
+                  <Route
+                    path="/buy-credits"
+                    element={
+                      <ProtectedRoute featureKey="buy_credits">
+                        <Navbar />
+                        <CreditPurchasePage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Admin Routes - Nested */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.ADMIN_PANEL}>
-                  <AdminLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<AdminDashboard />} />
-              <Route path="users" element={<UserManagement />} />
-              <Route path="analytics" element={<AdminAnalytics />} />
-              <Route path="settings" element={<AdminSettings />} />
-              <Route path="feature-management" element={<FeatureManagement />} />
-              <Route path="bulk-import" element={<BulkImportPage />} />
-            </Route>
+                  {/* Demo Dashboard - Public access for sales page embedding */}
+                  <Route path="/demo-dashboard" element={<DemoDashboard />} />
 
-            {/* Bulk Import Route - Protected alias for backwards compatibility */}
-            <Route
-              path="/bulk-import"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.ADMIN_PANEL}>
-                  <Navigate to="/admin/bulk-import" replace />
-                </ProtectedRoute>
-              }
-            />
+                  {/* Demo Recorder - Record and generate GIFs/videos */}
+                  <Route
+                    path="/demo-recorder"
+                    element={
+                      <ProtectedRoute>
+                        <Navbar />
+                        <DemoRecorder />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Feature Management Route - Protected alias for backwards compatibility */}
-            <Route
-              path="/feature-management"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.FEATURE_MANAGEMENT}>
-                  <Navigate to="/admin/feature-management" replace />
-                </ProtectedRoute>
-              }
-            />
+                  {/* Public Demo Pages - No authentication required */}
+                  <Route path="/demo/contacts" element={<ContactsDemo />} />
+                  <Route path="/demo/pipeline" element={<PipelineDemo />} />
+                  <Route path="/demo/communication" element={<CommunicationDemo />} />
+                  <Route path="/demo/calendar" element={<CalendarDemo />} />
+                  <Route path="/demo/ai-goals" element={<AIGoalsDemo />} />
+                  <Route path="/demo/ai-tools" element={<AIToolsDemo />} />
+                  <Route path="/demo/phone-system" element={<PhoneSystemDemo />} />
+                  <Route path="/demo/video-email" element={<VideoEmailDemo />} />
+                  <Route path="/demo/invoicing" element={<InvoicingDemo />} />
+                  <Route path="/demo/content-library" element={<ContentLibraryDemo />} />
+                  <Route path="/demo/forms-surveys" element={<FormsSurveysDemo />} />
+                  <Route path="/demo/appointments" element={<AppointmentsDemo />} />
+                  <Route path="/demo/analytics" element={<AnalyticsDemo />} />
 
-            {/* User API Key Settings */}
-            <Route
-              path="/settings/api-keys"
-              element={
-                <ProtectedRoute>
-                  <Navbar />
-                  <UserApiSettings />
-                </ProtectedRoute>
-              }
-            />
+                  {/* Core pages */}
+                  <Route
+                    path="/system-overview"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.SYSTEM_MONITORING}>
+                        <Navbar />
+                        <SystemOverview />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.DASHBOARD}>
+                        <Navbar />
+                        <Dashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/analytics"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.ANALYTICS}>
+                        <Navbar />
+                        <Analytics />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/analytics/deals"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.DEAL_INTELLIGENCE_DASHBOARD}>
+                        <Navbar />
+                        <DealIntelligenceDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/analytics/contacts"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CONTACT_ANALYTICS_DASHBOARD}>
+                        <Navbar />
+                        <ContactAnalyticsDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/ai-integration"
+                    element={
+                      <ProtectedRoute>
+                        <Navbar />
+                        <AIIntegration />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Sales Intelligence Routes */}
-            <Route
-              path="/pipeline-intelligence"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PIPELINE_INTELLIGENCE}>
-                  <Navbar />
-                  <PipelineIntelligence />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/deal-risk-monitor"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.DEAL_RISK_MONITOR}>
-                  <Navbar />
-                  <DealRiskMonitor />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/smart-conversion-insights"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.SMART_CONVERSION_INSIGHTS}>
-                  <Navbar />
-                  <SmartConversionInsights />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/pipeline-health-dashboard"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PIPELINE_HEALTH_DASHBOARD}>
-                  <Navbar />
-                  <PipelineHealthDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/sales-cycle-analytics"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.SALES_CYCLE_ANALYTICS}>
-                  <Navbar />
-                  <SalesCycleAnalytics />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/win-rate-intelligence"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.WIN_RATE_INTELLIGENCE}>
-                  <Navbar />
-                  <WinRateIntelligence />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/ai-sales-forecast"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.AI_SALES_FORECAST}>
-                  <Navbar />
-                  <AISalesForecast />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/live-deal-analysis"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.LIVE_DEAL_ANALYSIS}>
-                  <Navbar />
-                  <LiveDealAnalysis />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/competitor-insights"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.COMPETITOR_INSIGHTS}>
-                  <Navbar />
-                  <CompetitorInsights />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/revenue-intelligence"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.REVENUE_INTELLIGENCE}>
-                  <Navbar />
-                  <RevenueIntelligence />
-                </ProtectedRoute>
-              }
-            />
+                  {/* White Label Customization */}
+                  <Route
+                    path="/white-label"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.WHITE_LABEL_CUSTOMIZATION}>
+                        <Navbar />
+                        <WhiteLabelCustomization />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Contacts and Pipeline Routes */}
-            <Route
-              path="/contacts"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CONTACTS}>
-                  <Navbar />
-                  <ContactsWorking />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/contacts/duplicates"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CONTACTS}>
-                  <Navbar />
-                  <DuplicateContacts />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/contacts/relationships"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CONTACTS}>
-                  <Navbar />
-                  <ContactRelationships />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/pipeline"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.PIPELINE}>
-                  <Navbar />
-                  <PipelinePage />
-                </ProtectedRoute>
-              }
-            />
+                  {/* White Label Management Routes */}
+                  <Route
+                    path="/white-label-management"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.WHITE_LABEL_MANAGEMENT}>
+                        <Navbar />
+                        <WhiteLabelManagementDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/package-builder"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PACKAGE_BUILDER}>
+                        <Navbar />
+                        <WhiteLabelPackageBuilder />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/revenue-sharing"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.REVENUE_SHARING}>
+                        <Navbar />
+                        <RevenueSharingPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/partner-dashboard"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PARTNER_DASHBOARD}>
+                        <Navbar />
+                        <PartnerDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/partner-onboarding"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PARTNER_ONBOARDING}>
+                        <Navbar />
+                        <PartnerOnboardingPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Feature showcase routes */}
-            <Route path="/features" element={<FeaturesIndexPage />} />
-            <Route path="/features/ai-tools" element={<AiToolsFeaturePage />} />
-            <Route path="/features/contacts" element={<ContactsFeaturePage />} />
-            <Route path="/features/pipeline" element={<PipelineFeaturePage />} />
-            <Route path="/features/ai-assistant" element={<AiAssistantFeaturePage />} />
-            <Route path="/features/vision-analyzer" element={<VisionAnalyzerFeaturePage />} />
-            <Route path="/features/image-generator" element={<ImageGeneratorFeaturePage />} />
-            <Route path="/features/function-assistant" element={<FunctionAssistantFeaturePage />} />
-            <Route path="/features/speech-to-text" element={<SemanticSearchFeaturePage />} />
+                  {/* AI Goals - Requires Sales Maximizer or higher */}
+                  <Route
+                    path="/ai-goals"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.AI_GOALS}>
+                        <Navbar />
+                        <AIGoalsWithRemote />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Remote App Routes */}
-            <Route
-              path="/funnelcraft-ai"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.FUNNELCRAFT_AI}>
-                  <Navbar />
-                  <FunnelCraftPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/smartcrm-closer"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.SMARTCRM_CLOSER}>
-                  <Navbar />
-                  <SmartCRMPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/content-ai"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.CONTENT_AI}>
-                  <Navbar />
-                  <ContentAIPage />
-                </ProtectedRoute>
-              }
-            />
+                  {/* AI Tools - Requires AI Boost Unlimited */}
+                  <Route
+                    path="/ai-tools"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.AI_TOOLS}>
+                        <Navbar />
+                        <AITools />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* OpenClaw AI CRM */}
-            <Route
-              path="/openclaw"
-              element={
-                <ProtectedRoute featureKey={FeatureKey.OPENCLAW}>
-                  <Navbar />
-                  <OpenClawPage />
-                </ProtectedRoute>
-              }
-            />
+                  {/* GTM Prompt Library Analytics */}
+                  <Route
+                    path="/gtm-prompt-hub"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.AI_TOOLS}>
+                        <Navbar />
+                        <GTMPromptHub />
+                      </ProtectedRoute>
+                    }
+                  />
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+                  {/* AI Assistants */}
+                  <Route
+                    path="/assistants"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.AI_TOOLS}>
+                        <Navbar />
+                        <AssistantsDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Tasks */}
+                  <Route
+                    path="/tasks"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.TASK_MANAGEMENT}>
+                        <Navbar />
+                        <TasksNew />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Calendar - deprecated, redirect to appointments */}
+                  <Route path="/calendar" element={<Navigate to="/appointments" replace />} />
+
+                  {/* Communication Apps */}
+                  <Route
+                    path="/appointments"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.APPOINTMENTS}>
+                        <Navbar />
+                        <Appointments />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {/* Appointments Dashboard - deprecated, redirect to appointments */}
+                  <Route
+                    path="/appointments-dashboard"
+                    element={<Navigate to="/appointments" replace />}
+                  />
+                  <Route
+                    path="/video-email"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.VIDEO_EMAIL}>
+                        <Navbar />
+                        <VideoEmailDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/text-messages"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.TEXT_MESSAGES}>
+                        <Navbar />
+                        <TextMessagingDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/phone-system"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PHONE_SYSTEM}>
+                        <Navbar />
+                        <PhoneSystemDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/invoicing"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.INVOICING}>
+                        <Navbar />
+                        <InvoicingDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/lead-automation"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.LEAD_AUTOMATION}>
+                        <Navbar />
+                        <LeadAutomationDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/circle-prospecting"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CIRCLE_PROSPECTING}>
+                        <Navbar />
+                        <CircleProspectingDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/forms"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.FORMS_SURVEYS}>
+                        <Navbar />
+                        <FormsSurveysDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/business-analysis"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.BUSINESS_ANALYZER}>
+                        <Navbar />
+                        <BusinessAnalyzerDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/content-library"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CONTENT_LIBRARY}>
+                        <Navbar />
+                        <ContentLibraryDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/voice-profiles"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.VOICE_PROFILES}>
+                        <Navbar />
+                        <VoiceProfilesDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Communication */}
+                  <Route
+                    path="/communication"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.COMMUNICATION_HUB}>
+                        <Navbar />
+                        <Communication />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Analytics Remote Routes */}
+                  <Route
+                    path="/analytics-remote"
+                    element={
+                      <ProtectedRoute>
+                        <Navbar />
+                        <AnalyticsRemotePage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Communication and CRM Tools */}
+                  <Route
+                    path="/appointments-basic"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.APPOINTMENTS}>
+                        <Navbar />
+                        <Appointments />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/video-email-basic"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.VIDEO_EMAIL}>
+                        <Navbar />
+                        <PlaceholderPage
+                          title="Video Email"
+                          description="Video email functionality coming soon..."
+                        />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/text-messages"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.TEXT_MESSAGES}>
+                        <Navbar />
+                        <TextMessages />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/phone-system"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PHONE_SYSTEM}>
+                        <Navbar />
+                        <PhoneSystem />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  <Route
+                    path="/voice-profiles"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.VOICE_PROFILES}>
+                        <Navbar />
+                        <VoiceProfiles />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/communication-hub"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.COMMUNICATION_HUB}>
+                        <Navbar />
+                        <CommunicationHub />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Business Intelligence and Remote Apps */}
+                  <Route
+                    path="/business-intel"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.BUSINESS_INTELLIGENCE}>
+                        <Navbar />
+                        <BusinessIntelPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/intel"
+                    element={
+                      <ProtectedRoute>
+                        <Navbar />
+                        <IntelPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/wl"
+                    element={
+                      <ProtectedRoute>
+                        <Navbar />
+                        <WLPage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Admin Routes - Nested */}
+                  <Route
+                    path="/admin"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.ADMIN_PANEL}>
+                        <AdminLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route index element={<AdminDashboard />} />
+                    <Route path="users" element={<UserManagement />} />
+                    <Route path="analytics" element={<AdminAnalytics />} />
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route path="feature-management" element={<FeatureManagement />} />
+                    <Route path="bulk-import" element={<BulkImportPage />} />
+                  </Route>
+
+                  {/* Bulk Import Route - Protected alias for backwards compatibility */}
+                  <Route
+                    path="/bulk-import"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.ADMIN_PANEL}>
+                        <Navigate to="/admin/bulk-import" replace />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Feature Management Route - Protected alias for backwards compatibility */}
+                  <Route
+                    path="/feature-management"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.FEATURE_MANAGEMENT}>
+                        <Navigate to="/admin/feature-management" replace />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* User API Key Settings */}
+                  <Route
+                    path="/settings/api-keys"
+                    element={
+                      <ProtectedRoute>
+                        <Navbar />
+                        <UserApiSettings />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Sales Intelligence Routes */}
+                  <Route
+                    path="/pipeline-intelligence"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PIPELINE_INTELLIGENCE}>
+                        <Navbar />
+                        <PipelineIntelligence />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/deal-risk-monitor"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.DEAL_RISK_MONITOR}>
+                        <Navbar />
+                        <DealRiskMonitor />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/smart-conversion-insights"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.SMART_CONVERSION_INSIGHTS}>
+                        <Navbar />
+                        <SmartConversionInsights />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/pipeline-health-dashboard"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PIPELINE_HEALTH_DASHBOARD}>
+                        <Navbar />
+                        <PipelineHealthDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/sales-cycle-analytics"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.SALES_CYCLE_ANALYTICS}>
+                        <Navbar />
+                        <SalesCycleAnalytics />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/win-rate-intelligence"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.WIN_RATE_INTELLIGENCE}>
+                        <Navbar />
+                        <WinRateIntelligence />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/ai-sales-forecast"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.AI_SALES_FORECAST}>
+                        <Navbar />
+                        <AISalesForecast />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/live-deal-analysis"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.LIVE_DEAL_ANALYSIS}>
+                        <Navbar />
+                        <LiveDealAnalysis />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/competitor-insights"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.COMPETITOR_INSIGHTS}>
+                        <Navbar />
+                        <CompetitorInsights />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/revenue-intelligence"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.REVENUE_INTELLIGENCE}>
+                        <Navbar />
+                        <RevenueIntelligence />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Contacts and Pipeline Routes */}
+                  <Route
+                    path="/contacts"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CONTACTS}>
+                        <Navbar />
+                        <ContactsWorking />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/contacts/duplicates"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CONTACTS}>
+                        <Navbar />
+                        <DuplicateContacts />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/contacts/relationships"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CONTACTS}>
+                        <Navbar />
+                        <ContactRelationships />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/pipeline"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.PIPELINE}>
+                        <Navbar />
+                        <PipelinePage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Feature showcase routes */}
+                  <Route path="/features" element={<FeaturesIndexPage />} />
+                  <Route path="/features/ai-tools" element={<AiToolsFeaturePage />} />
+                  <Route path="/features/contacts" element={<ContactsFeaturePage />} />
+                  <Route
+                    path="/features/communication"
+                    element={
+                      <VideoFeaturePage
+                        videoId="communication"
+                        title="Every Conversation in One Place"
+                        intro="Email, calls, messages and video meetings live in one hub, so nothing about a customer gets lost."
+                        points={[
+                          'Send and track email without leaving the CRM',
+                          'Log calls and messages against the right contact automatically',
+                          'Run video meetings and keep the history with the deal',
+                        ]}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/features/analytics"
+                    element={
+                      <VideoFeaturePage
+                        videoId="analytics"
+                        title="Analytics and Goals"
+                        intro="See revenue, contacts and conversion in one dashboard and track progress against your goals."
+                        points={[
+                          'Live dashboards for revenue, pipeline and activity',
+                          'Set goals and see how close the team is',
+                          'Spot what is working and where deals stall',
+                        ]}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/features/white-label"
+                    element={
+                      <VideoFeaturePage
+                        videoId="white-label"
+                        title="White Label SmartCRM"
+                        intro="Brand SmartCRM as your own platform and resell it to your clients as an agency."
+                        points={[
+                          'Your logo, colors and domain across the whole app',
+                          'Manage client accounts from one agency view',
+                          'Build a recurring revenue stream on top of SmartCRM',
+                        ]}
+                      />
+                    }
+                  />
+                  <Route path="/features/pipeline" element={<PipelineFeaturePage />} />
+                  <Route path="/features/ai-assistant" element={<AiAssistantFeaturePage />} />
+                  <Route path="/features/vision-analyzer" element={<VisionAnalyzerFeaturePage />} />
+                  <Route path="/features/image-generator" element={<ImageGeneratorFeaturePage />} />
+                  <Route
+                    path="/features/function-assistant"
+                    element={<FunctionAssistantFeaturePage />}
+                  />
+                  <Route path="/features/speech-to-text" element={<SemanticSearchFeaturePage />} />
+
+                  {/* Remote App Routes */}
+                  <Route
+                    path="/funnelcraft-ai"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.FUNNELCRAFT_AI}>
+                        <Navbar />
+                        <FunnelCraftPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/smartcrm-closer"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.SMARTCRM_CLOSER}>
+                        <Navbar />
+                        <SmartCRMPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/content-ai"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.CONTENT_AI}>
+                        <Navbar />
+                        <ContentAIPage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* OpenClaw AI CRM */}
+                  <Route
+                    path="/openclaw"
+                    element={
+                      <ProtectedRoute featureKey={FeatureKey.OPENCLAW}>
+                        <Navbar />
+                        <OpenClawPage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Fallback */}
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
               </main>
-        </Suspense>
+            </Suspense>
 
-        {/* Toaster for notifications */}
-        <Toaster />
+            {/* Toaster for notifications */}
+            <Toaster />
 
-        {/* OpenClaw Setup - uses unified AIApiKeySettings with OpenClaw pre-selected */}
-        {isAuthenticated && (
-          <AIApiKeySettings
-            open={showOpenClawSetup}
-            onOpenChange={setShowOpenClawSetup}
-            preferOpenClawOnOpen={true}
-          />
-        )}
+            {/* OpenClaw Setup - uses unified AIApiKeySettings with OpenClaw pre-selected */}
+            {isAuthenticated && (
+              <AIApiKeySettings
+                open={showOpenClawSetup}
+                onOpenChange={setShowOpenClawSetup}
+                preferOpenClawOnOpen={true}
+              />
+            )}
 
-        <CommandMenuComponent />
+            <CommandMenuComponent />
 
-        {/* ElevenLabs widgets removed to prevent performance issues */}
-      </div>
+            {/* ElevenLabs widgets removed to prevent performance issues */}
+          </div>
         </DragDropContext>
       </GlobalShortcuts>
     </ShortcutProvider>

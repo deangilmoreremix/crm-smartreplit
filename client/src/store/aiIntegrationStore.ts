@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { generateAI } from '../services/aiGenerate';
-import { useContactStore } from '../hooks/useContactStore';
+import { generateAI, tierForModel } from '../services/aiGenerate';
+import { useContactStore, fetchContactEnrichment } from '../hooks/useContactStore';
 import { useDealStore } from './dealStore';
 import { devtools } from 'zustand/middleware';
 import {
@@ -135,7 +135,7 @@ export const useAIIntegrationStore = create<AIIntegrationState>()(
       workflows: [],
       workflowExecutions: [],
       models: [],
-      activeModel: 'gpt-6-luna',
+      activeModel: 'gpt-6.2-sol',
       suggestions: [],
       pendingSuggestions: 0,
       enrichmentRequests: [],
@@ -198,7 +198,9 @@ export const useAIIntegrationStore = create<AIIntegrationState>()(
         if (!rule) return false;
         // There is no automation engine behind these client-side rules; previously this waited
         // a second and recorded a fake successful run
-        console.warn(`Automation rule "${rule.name}" was not run: rule execution is not available yet`);
+        console.warn(
+          `Automation rule "${rule.name}" was not run: rule execution is not available yet`
+        );
         return false;
       },
 
@@ -212,7 +214,11 @@ export const useAIIntegrationStore = create<AIIntegrationState>()(
           const contacts = Object.values(useContactStore.getState().contacts || {}).slice(0, 50);
           const deals = Object.values(useDealStore.getState().deals || {}).slice(0, 50);
           if (contacts.length === 0 && deals.length === 0) {
-            set((state) => ({ insights: [], newInsights: 0, loading: { ...state.loading, insights: false } }));
+            set((state) => ({
+              insights: [],
+              newInsights: 0,
+              loading: { ...state.loading, insights: false },
+            }));
             return;
           }
 
@@ -229,12 +235,18 @@ Deals: ${JSON.stringify(deals.map((d: any) => ({ id: d.id, title: d.title, value
                   items: {
                     type: 'object',
                     properties: {
-                      type: { type: 'string', enum: ['opportunity', 'risk', 'prediction', 'recommendation', 'anomaly'] },
+                      type: {
+                        type: 'string',
+                        enum: ['opportunity', 'risk', 'prediction', 'recommendation', 'anomaly'],
+                      },
                       title: { type: 'string' },
                       description: { type: 'string' },
                       confidence: { type: 'number' },
                       impact: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
-                      category: { type: 'string', enum: ['sales', 'marketing', 'customer_service', 'operations', 'finance'] },
+                      category: {
+                        type: 'string',
+                        enum: ['sales', 'marketing', 'customer_service', 'operations', 'finance'],
+                      },
                       recommendations: { type: 'array', items: { type: 'string' } },
                       relatedEntities: {
                         type: 'array',
@@ -250,7 +262,16 @@ Deals: ${JSON.stringify(deals.map((d: any) => ({ id: d.id, title: d.title, value
                         },
                       },
                     },
-                    required: ['type', 'title', 'description', 'confidence', 'impact', 'category', 'recommendations', 'relatedEntities'],
+                    required: [
+                      'type',
+                      'title',
+                      'description',
+                      'confidence',
+                      'impact',
+                      'category',
+                      'recommendations',
+                      'relatedEntities',
+                    ],
                     additionalProperties: false,
                   },
                 },
@@ -261,22 +282,29 @@ Deals: ${JSON.stringify(deals.map((d: any) => ({ id: d.id, title: d.title, value
           });
 
           const now = new Date();
-          const insights: AIInsight[] = (result.data?.insights || []).map((item: any, index: number) => ({
-            id: `insight_${now.getTime()}_${index}`,
-            type: item.type,
-            title: item.title,
-            description: item.description,
-            confidence: Math.max(0, Math.min(1, Number(item.confidence) || 0)),
-            impact: item.impact,
-            category: item.category,
-            data: { metrics: {}, trends: [], predictions: [], recommendations: item.recommendations || [] },
-            actionable: (item.recommendations || []).length > 0,
-            relatedEntities: item.relatedEntities || [],
-            tags: [],
-            createdAt: now,
-            updatedAt: now,
-            status: 'new',
-          }));
+          const insights: AIInsight[] = (result.data?.insights || []).map(
+            (item: any, index: number) => ({
+              id: `insight_${now.getTime()}_${index}`,
+              type: item.type,
+              title: item.title,
+              description: item.description,
+              confidence: Math.max(0, Math.min(1, Number(item.confidence) || 0)),
+              impact: item.impact,
+              category: item.category,
+              data: {
+                metrics: {},
+                trends: [],
+                predictions: [],
+                recommendations: item.recommendations || [],
+              },
+              actionable: (item.recommendations || []).length > 0,
+              relatedEntities: item.relatedEntities || [],
+              tags: [],
+              createdAt: now,
+              updatedAt: now,
+              status: 'new',
+            })
+          );
 
           set((state) => ({
             insights,
@@ -442,14 +470,30 @@ Context: ${JSON.stringify(context)}`,
                   items: {
                     type: 'object',
                     properties: {
-                      type: { type: 'string', enum: ['email_reply', 'task_creation', 'deal_action', 'contact_update', 'meeting_scheduling'] },
+                      type: {
+                        type: 'string',
+                        enum: [
+                          'email_reply',
+                          'task_creation',
+                          'deal_action',
+                          'contact_update',
+                          'meeting_scheduling',
+                        ],
+                      },
                       title: { type: 'string' },
                       description: { type: 'string' },
                       preview: { type: 'string' },
                       confidence: { type: 'number' },
                       reasoning: { type: 'string' },
                     },
-                    required: ['type', 'title', 'description', 'preview', 'confidence', 'reasoning'],
+                    required: [
+                      'type',
+                      'title',
+                      'description',
+                      'preview',
+                      'confidence',
+                      'reasoning',
+                    ],
                     additionalProperties: false,
                   },
                 },
@@ -460,19 +504,21 @@ Context: ${JSON.stringify(context)}`,
           });
 
           const now = new Date();
-          const suggestions: SmartSuggestion[] = (result.data?.suggestions || []).map((item: any, index: number) => ({
-            id: `suggestion_${now.getTime()}_${index}`,
-            type: item.type,
-            title: item.title,
-            description: item.description,
-            context,
-            action: { type: item.type, config: {}, preview: item.preview },
-            confidence: Math.max(0, Math.min(1, Number(item.confidence) || 0)),
-            reasoning: item.reasoning,
-            aiModel: result.model,
-            createdAt: now,
-            status: 'pending',
-          }));
+          const suggestions: SmartSuggestion[] = (result.data?.suggestions || []).map(
+            (item: any, index: number) => ({
+              id: `suggestion_${now.getTime()}_${index}`,
+              type: item.type,
+              title: item.title,
+              description: item.description,
+              context,
+              action: { type: item.type, config: {}, preview: item.preview },
+              confidence: Math.max(0, Math.min(1, Number(item.confidence) || 0)),
+              reasoning: item.reasoning,
+              aiModel: result.model,
+              createdAt: now,
+              status: 'pending',
+            })
+          );
 
           set((state) => ({
             suggestions: [...suggestions, ...state.suggestions],
@@ -538,15 +584,17 @@ Context: ${JSON.stringify(context)}`,
             throw new Error(`Enrichment for ${request.entityType} records is not available yet`);
           }
           // Real enrichment: the server researches the contact with web search
-          const response = await fetch(`/api/contacts/${request.entityId}/enrich`, { method: 'POST' });
-          const body = await response.json().catch(() => ({}));
+          const { response, result: body } = await fetchContactEnrichment(request.entityId);
           if (!response.ok || !body.data) {
             throw new Error(body.message || body.error || `Enrichment failed (${response.status})`);
           }
           const now = new Date();
           const results = Object.entries(body.data)
             .filter(([field]) => field !== 'sources')
-            .filter(([field]) => !request.requestedFields?.length || request.requestedFields.includes(field))
+            .filter(
+              ([field]) =>
+                !request.requestedFields?.length || request.requestedFields.includes(field)
+            )
             .map(([field, value]) => ({
               field,
               value,
@@ -629,7 +677,7 @@ Context: ${JSON.stringify(context)}`,
 
         const result = await generateAI({
           prompt,
-          tier: /sol|advanced/i.test(`${model.id} ${model.name}`) ? 'advanced' : 'default',
+          tier: tierForModel(model.id),
         });
         return result.content;
       },
@@ -678,7 +726,9 @@ Context: ${JSON.stringify(context)}`,
           activeRules,
           // Rules last run today (per-run history is not stored)
           executionsToday: automationRules.filter(
-            (rule) => rule.lastExecuted && new Date(rule.lastExecuted).toDateString() === new Date().toDateString()
+            (rule) =>
+              rule.lastExecuted &&
+              new Date(rule.lastExecuted).toDateString() === new Date().toDateString()
           ).length,
           successRate,
           topPerformingRules: automationRules

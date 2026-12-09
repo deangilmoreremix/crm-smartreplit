@@ -1,7 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog';
 import { Button } from '../ui/button';
-import { ChevronLeft, ChevronRight, Check, X, Shield, Key, Zap, Brain, Globe, BookOpen, Bot } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  X,
+  Shield,
+  Key,
+  Zap,
+  Brain,
+  Globe,
+  BookOpen,
+  Bot,
+} from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { supabase } from '../../lib/supabase';
 import { useAIApiKeys } from '../../hooks/useAIApiKeys';
@@ -20,7 +32,7 @@ interface AIApiKeySettingsProps {
 export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
   open,
   onOpenChange,
-  preferOpenClawOnOpen = false
+  preferOpenClawOnOpen = false,
 }) => {
   const { user } = useAuthStore();
   const { apiConfig, isLoading, saveApiKeys, testConnection } = useAIApiKeys();
@@ -28,8 +40,8 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [provider, setProvider] = useState<'openai' | 'openclaw'>('openai');
   const [localApiConfig, setLocalApiConfig] = useState({
-    openai: { apiKey: '', model: 'gpt-6-luna' },
-    openclaw: { apiKey: '', model: 'default', baseUrl: '' }
+    openai: { apiKey: '', model: 'gpt-6.2-sol' },
+    openclaw: { apiKey: '', model: 'default', baseUrl: '' },
   });
   const [isSaving, setIsSaving] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
@@ -48,16 +60,43 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
     { title: 'Choose Your AI Provider', description: 'Select OpenAI or OpenClaw AI' },
     { title: 'Select Your Model', description: 'Choose the model that best fits your needs' },
     { title: 'Enter Your API Key', description: 'Provide your secure API key' },
-    { title: 'Verify & Complete', description: 'Test the connection and finish setup' }
+    { title: 'Verify & Complete', description: 'Test the connection and finish setup' },
   ];
 
-  const currentModels = provider === 'openai' ? [
-    { value: 'gpt-6-luna', label: 'GPT-6 Luna', description: 'Efficient model for high-volume, everyday CRM tasks', pricing: '$0.10 / $0.50 per 1M tokens', contextLength: '1M tokens' },
-    { value: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', description: 'Near-flagship model for complex analysis and reasoning', pricing: '$2.00 / $10.00 per 1M tokens', contextLength: '1.05M tokens' }
-  ] : [
-    { value: 'default', label: 'OpenClaw Default', description: 'Standard OpenClaw AI configuration', pricing: 'Custom pricing', contextLength: 'Varies by deployment' },
-    { value: 'enhanced', label: 'OpenClaw Enhanced', description: 'Enhanced AI capabilities for advanced CRM tasks', pricing: 'Custom pricing', contextLength: 'Varies by deployment' }
-  ];
+  const currentModels =
+    provider === 'openai'
+      ? [
+          {
+            value: 'gpt-6.2-sol',
+            label: 'GPT-6.2 Sol',
+            description: "OpenAI's go-to model for everyday CRM work",
+            pricing: '$2.00 / $10.00 per 1M tokens',
+            contextLength: '1.05M tokens',
+          },
+          {
+            value: 'gpt-6.2-astra',
+            label: 'GPT-6.2 Astra',
+            description: 'More capable model for difficult analysis and reasoning',
+            pricing: 'See OpenAI pricing',
+            contextLength: 'See OpenAI model page',
+          },
+        ]
+      : [
+          {
+            value: 'default',
+            label: 'OpenClaw Default',
+            description: 'Standard OpenClaw AI configuration',
+            pricing: 'Custom pricing',
+            contextLength: 'Varies by deployment',
+          },
+          {
+            value: 'enhanced',
+            label: 'OpenClaw Enhanced',
+            description: 'Enhanced AI capabilities for advanced CRM tasks',
+            pricing: 'Custom pricing',
+            contextLength: 'Varies by deployment',
+          },
+        ];
 
   useEffect(() => {
     if (isOpen) {
@@ -66,8 +105,15 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
       // Pre-populate from saved config so user sees what they already have
       if (apiConfig) {
         setLocalApiConfig({
-          openai: { apiKey: apiConfig.openai?.apiKey || '', model: apiConfig.openai?.model || 'gpt-6-luna' },
-          openclaw: { apiKey: apiConfig.openclaw?.apiKey || '', model: apiConfig.openclaw?.model || 'default', baseUrl: apiConfig.openclaw?.baseUrl || '' }
+          openai: {
+            apiKey: apiConfig.openai?.apiKey || '',
+            model: apiConfig.openai?.model || 'gpt-6.2-sol',
+          },
+          openclaw: {
+            apiKey: apiConfig.openclaw?.apiKey || '',
+            model: apiConfig.openclaw?.model || 'default',
+            baseUrl: apiConfig.openclaw?.baseUrl || '',
+          },
         });
         // Auto-select the provider that has a saved key (or default to openai / openclaw)
         if (preferOpenClawOnOpen) {
@@ -89,23 +135,23 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
   };
 
   const handleModelSelect = (modelValue: string) => {
-    setLocalApiConfig(prev => ({
+    setLocalApiConfig((prev) => ({
       ...prev,
       [provider]: {
         ...prev[provider],
-        model: modelValue
-      }
+        model: modelValue,
+      },
     }));
     setCurrentStep(2);
   };
 
   const handleApiKeyChange = (key: string) => {
-    setLocalApiConfig(prev => ({
+    setLocalApiConfig((prev) => ({
       ...prev,
       [provider]: {
         ...prev[provider],
-        apiKey: key
-      }
+        apiKey: key,
+      },
     }));
   };
 
@@ -155,18 +201,22 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
         <div className="flex items-center mb-4">
           {steps.map((step, index) => (
             <React.Fragment key={index}>
-              <div className={`flex items-center ${currentStep >= index ? 'text-blue-600' : 'text-gray-500'}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                  currentStep >= index 
-                  ? 'bg-blue-100 text-blue-600' 
-                  : 'bg-gray-200 text-gray-600'
-                }`}>
+              <div
+                className={`flex items-center ${currentStep >= index ? 'text-blue-600' : 'text-gray-500'}`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                    currentStep >= index ? 'bg-blue-100 text-blue-600' : 'bg-gray-200 text-gray-600'
+                  }`}
+                >
                   {currentStep > index ? <Check size={16} /> : index + 1}
                 </div>
                 <span className="ml-2 text-sm font-medium hidden sm:inline">{step.title}</span>
               </div>
               {index < steps.length - 1 && (
-                <div className={`flex-1 h-0.5 mx-4 ${currentStep > index ? 'bg-blue-200' : 'bg-gray-200'}`} />
+                <div
+                  className={`flex-1 h-0.5 mx-4 ${currentStep > index ? 'bg-blue-200' : 'bg-gray-200'}`}
+                />
               )}
             </React.Fragment>
           ))}
@@ -178,7 +228,9 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
           {currentStep === 0 && (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-800">Choose Your AI Provider</h3>
-              <p className="text-gray-600">Select which AI provider you want to use for enhanced CRM features.</p>
+              <p className="text-gray-600">
+                Select which AI provider you want to use for enhanced CRM features.
+              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleProviderSelect('openai')}
@@ -188,7 +240,9 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                     <Brain size={24} className="text-white" />
                   </div>
                   <h4 className="font-semibold text-gray-800 mb-2">OpenAI</h4>
-                  <p className="text-sm text-gray-600">GPT-6 Luna and GPT-6.1 Sol for everyday tasks and advanced analysis.</p>
+                  <p className="text-sm text-gray-600">
+                    GPT-6.2 Sol and GPT-6.2 Astra for everyday tasks and advanced analysis.
+                  </p>
                 </button>
                 <button
                   onClick={() => handleProviderSelect('openclaw')}
@@ -198,7 +252,10 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                     <Bot size={24} className="text-white" />
                   </div>
                   <h4 className="font-semibold text-gray-800 mb-2">OpenClaw AI</h4>
-                  <p className="text-sm text-gray-600">AI-powered CRM automation with specialized deal intelligence and workflow optimization.</p>
+                  <p className="text-sm text-gray-600">
+                    AI-powered CRM automation with specialized deal intelligence and workflow
+                    optimization.
+                  </p>
                 </button>
               </div>
             </div>
@@ -233,9 +290,11 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                         </div>
                       </div>
                       {localApiConfig[provider].model === model.value && (
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                          provider === 'openai' ? 'bg-blue-500' : 'bg-teal-500'
-                        }`}>
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                            provider === 'openai' ? 'bg-blue-500' : 'bg-teal-500'
+                          }`}
+                        >
                           <Check size={14} className="text-white" />
                         </div>
                       )}
@@ -269,12 +328,16 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                       type="password"
                       value={localApiConfig[provider]?.apiKey || ''}
                       onChange={(e) =>
-                        setLocalApiConfig(prev => ({
+                        setLocalApiConfig((prev) => ({
                           ...prev,
-                          [provider]: { ...prev[provider], apiKey: e.target.value }
+                          [provider]: { ...prev[provider], apiKey: e.target.value },
                         }))
                       }
-                      placeholder={provider === 'openai' ? 'sk-XXXXXXXXXXXXXXXXXXXX' : 'oc-skr-XXXXXXXXXXXXXXXXXXXX'}
+                      placeholder={
+                        provider === 'openai'
+                          ? 'sk-XXXXXXXXXXXXXXXXXXXX'
+                          : 'oc-skr-XXXXXXXXXXXXXXXXXXXX'
+                      }
                       className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                   </div>
@@ -289,7 +352,9 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Custom Base URL
-                      <span className="ml-1 text-gray-400 font-normal">(optional — for self-hosted instances)</span>
+                      <span className="ml-1 text-gray-400 font-normal">
+                        (optional — for self-hosted instances)
+                      </span>
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -299,9 +364,9 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                         type="text"
                         value={localApiConfig.openclaw.baseUrl || ''}
                         onChange={(e) =>
-                          setLocalApiConfig(prev => ({
+                          setLocalApiConfig((prev) => ({
                             ...prev,
-                            openclaw: { ...prev.openclaw, baseUrl: e.target.value }
+                            openclaw: { ...prev.openclaw, baseUrl: e.target.value },
                           }))
                         }
                         placeholder="https://api.openclaw.example.com"
@@ -315,12 +380,20 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                 )}
 
                 {testResult && (
-                  <div className={`p-3 rounded-lg ${testResult.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                  <div
+                    className={`p-3 rounded-lg ${testResult.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
+                  >
                     <div className="flex items-center">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center mr-2 ${
-                        testResult.success ? 'bg-green-100' : 'bg-red-100'
-                      }`}>
-                        {testResult.success ? <Check size={14} className="text-green-600" /> : <X size={14} className="text-red-600" />}
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center mr-2 ${
+                          testResult.success ? 'bg-green-100' : 'bg-red-100'
+                        }`}
+                      >
+                        {testResult.success ? (
+                          <Check size={14} className="text-green-600" />
+                        ) : (
+                          <X size={14} className="text-red-600" />
+                        )}
                       </div>
                       <span className={testResult.success ? 'text-green-800' : 'text-red-800'}>
                         {testResult.message}
@@ -350,11 +423,12 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                 <h3 className="text-lg font-semibold text-gray-800">Ready to Complete Setup!</h3>
                 <p className="text-gray-600 mt-2">
                   You've selected{' '}
-                  <strong>
-                    {provider === 'openai' ? 'OpenAI' : 'OpenClaw AI'}
-                  </strong>
+                  <strong>{provider === 'openai' ? 'OpenAI' : 'OpenClaw AI'}</strong>
                   {provider !== 'openclaw' && (
-                    <> with the <strong>{localApiConfig[provider].model}</strong> model.</>
+                    <>
+                      {' '}
+                      with the <strong>{localApiConfig[provider].model}</strong> model.
+                    </>
                   )}
                   {provider === 'openclaw' && (
                     <>
@@ -406,7 +480,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
             <ChevronLeft size={16} className="mr-1" />
             Back
           </Button>
-          
+
           <div className="flex space-x-2">
             {currentStep < 3 && (
               <Button
