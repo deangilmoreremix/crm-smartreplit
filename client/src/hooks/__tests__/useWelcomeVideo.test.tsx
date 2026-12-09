@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { OPEN_VIDEO_EVENT } from '../../lib/videoEvents';
+import { OPEN_VIDEO_EVENT, VIDEO_CLOSED_EVENT } from '../../lib/videoEvents';
 
 const auth: { user: any; isAuthenticated: boolean } = { user: { id: 'u1' }, isAuthenticated: true };
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => auth }));
@@ -51,6 +51,24 @@ describe('useWelcomeVideo', () => {
     renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/dashboard') });
     act(() => void vi.advanceTimersByTime(2100));
     expect(opened).toEqual(['main']);
+  });
+
+  it('releases other modals if cancelled before opening, and until closed once open', () => {
+    const { result, unmount } = renderHook(() => useWelcomeVideo(false), {
+      wrapper: wrap('/dashboard'),
+    });
+    expect(result.current).toBe(true);
+    unmount();
+    const second = renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/contacts') });
+    expect(second.result.current).toBe(false);
+
+    const third = renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/dashboard') });
+    act(() => void vi.advanceTimersByTime(2100));
+    expect(opened).toEqual(['main']);
+    third.rerender();
+    expect(third.result.current).toBe(true);
+    act(() => void window.dispatchEvent(new CustomEvent(VIDEO_CLOSED_EVENT)));
+    expect(third.result.current).toBe(false);
   });
 
   it('does nothing on other pages, while loading, or on small screens', () => {

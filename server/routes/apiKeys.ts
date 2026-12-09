@@ -117,7 +117,10 @@ export function registerApiKeyRoutes(app: Express) {
           })
           .where(eq(userApiKeys.id, existingKeys[0].id))
           .returning();
-        return res.json({ success: true, key: { ...updatedKey, apiKey: maskApiKey(updatedKey.apiKey) } });
+        return res.json({
+          success: true,
+          key: { ...updatedKey, apiKey: maskApiKey(updatedKey.apiKey) },
+        });
       }
 
       // If setting as default, unset any existing default for this provider
@@ -160,62 +163,66 @@ export function registerApiKeyRoutes(app: Express) {
   });
 
   // Test an API key
-  app.post('/api/user/api-keys/:id/test', requireApiKeyAuth, async (req: Request, res: Response) => {
-    try {
-      const userId = (req as any).userId;
-      const keyId = req.params.id;
+  app.post(
+    '/api/user/api-keys/:id/test',
+    requireApiKeyAuth,
+    async (req: Request, res: Response) => {
+      try {
+        const userId = (req as any).userId;
+        const keyId = req.params.id;
 
-      if (!userId) {
-        return res.status(401).json({ error: 'Unauthorized' });
+        if (!userId) {
+          return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        if (!db) {
+          return res.status(503).json({ error: 'Database not available' });
+        }
+
+        // Get the key
+        const apiKeyRecord = await db.query.userApiKeys.findFirst({
+          where: and(eq(userApiKeys.id, keyId), eq(userApiKeys.userId, userId)),
+        });
+
+        if (!apiKeyRecord) {
+          return res.status(404).json({ error: 'API key not found' });
+        }
+
+        let testResult: { success: boolean; error?: string };
+
+        if (apiKeyRecord.provider === 'openai') {
+          testResult = await testOpenAIKey(apiKeyRecord.apiKey);
+        } else if (apiKeyRecord.provider === 'openclaw') {
+          testResult = await testOpenClawKey(
+            apiKeyRecord.apiKey,
+            (apiKeyRecord.metadata as any)?.base_url
+          );
+        } else {
+          return res.status(400).json({ error: 'Unknown provider' });
+        }
+
+        // Update the key with test results
+        await db
+          .update(userApiKeys)
+          .set({
+            lastTestedAt: new Date(),
+            testStatus: testResult.success ? 'success' : 'failed',
+            testError: testResult.error || null,
+            updatedAt: new Date(),
+          })
+          .where(eq(userApiKeys.id, keyId));
+
+        res.json({
+          success: testResult.success,
+          provider: apiKeyRecord.provider,
+          error: testResult.error || null,
+        });
+      } catch (error) {
+        console.error('Error testing API key:', error);
+        res.status(500).json({ error: 'Failed to test API key' });
       }
-
-      if (!db) {
-        return res.status(503).json({ error: 'Database not available' });
-      }
-
-      // Get the key
-      const apiKeyRecord = await db.query.userApiKeys.findFirst({
-        where: and(eq(userApiKeys.id, keyId), eq(userApiKeys.userId, userId)),
-      });
-
-      if (!apiKeyRecord) {
-        return res.status(404).json({ error: 'API key not found' });
-      }
-
-      let testResult: { success: boolean; error?: string };
-
-      if (apiKeyRecord.provider === 'openai') {
-        testResult = await testOpenAIKey(apiKeyRecord.apiKey);
-      } else if (apiKeyRecord.provider === 'openclaw') {
-        testResult = await testOpenClawKey(
-          apiKeyRecord.apiKey,
-          (apiKeyRecord.metadata as any)?.base_url
-        );
-      } else {
-        return res.status(400).json({ error: 'Unknown provider' });
-      }
-
-      // Update the key with test results
-      await db
-        .update(userApiKeys)
-        .set({
-          lastTestedAt: new Date(),
-          testStatus: testResult.success ? 'success' : 'failed',
-          testError: testResult.error || null,
-          updatedAt: new Date(),
-        })
-        .where(eq(userApiKeys.id, keyId));
-
-      res.json({
-        success: testResult.success,
-        provider: apiKeyRecord.provider,
-        error: testResult.error || null,
-      });
-    } catch (error) {
-      console.error('Error testing API key:', error);
-      res.status(500).json({ error: 'Failed to test API key' });
     }
-  });
+  );
 
   // Update an API key
   app.put('/api/user/api-keys/:id', requireApiKeyAuth, async (req: Request, res: Response) => {
@@ -331,73 +338,77 @@ export function registerApiKeyRoutes(app: Express) {
     }
   });
 
-  // Get the active API key for a specific provider (for internal use by AI routes)
-  app.get('/api/user/api-keys/active/:provider', requireApiKeyAuth, async (req: Request, res: Response) => {
-    try {
-      const userId = (req as any).userId;
-      const provider = req.params.provider;
+  // Get the active API key's metadata for a provider (the key itself is masked; AI routes read it server-side)
+  app.get(
+    '/api/user/api-keys/active/:provider',
+    requireApiKeyAuth,
+    async (req: Request, res: Response) => {
+      try {
+        const userId = (req as any).userId;
+        const provider = req.params.provider;
 
-      if (!userId) {
-        return res.status(401).json({ error: 'Unauthorized' });
-      }
+        if (!userId) {
+          return res.status(401).json({ error: 'Unauthorized' });
+        }
 
-      if (!db) {
-        return res.status(503).json({ error: 'Database not available' });
-      }
+        if (!db) {
+          return res.status(503).json({ error: 'Database not available' });
+        }
 
-      if (!SUPPORTED_PROVIDERS.includes(provider)) {
-        return res.status(400).json({ error: 'Provider must be "openai" or "openclaw"' });
-      }
+        if (!SUPPORTED_PROVIDERS.includes(provider)) {
+          return res.status(400).json({ error: 'Provider must be "openai" or "openclaw"' });
+        }
 
-      // Get the default active key for this provider
-      const activeKey = await db.query.userApiKeys.findFirst({
-        where: and(
-          eq(userApiKeys.userId, userId),
-          eq(userApiKeys.provider, provider),
-          eq(userApiKeys.isActive, true),
-          eq(userApiKeys.isDefault, true)
-        ),
-      });
-
-      if (!activeKey) {
-        // Fallback to any active key
-        const anyKey = await db.query.userApiKeys.findFirst({
+        // Get the default active key for this provider
+        const activeKey = await db.query.userApiKeys.findFirst({
           where: and(
             eq(userApiKeys.userId, userId),
             eq(userApiKeys.provider, provider),
-            eq(userApiKeys.isActive, true)
+            eq(userApiKeys.isActive, true),
+            eq(userApiKeys.isDefault, true)
           ),
         });
 
-        if (!anyKey) {
-          return res.status(404).json({ error: `No active ${provider} API key found` });
+        if (!activeKey) {
+          // Fallback to any active key
+          const anyKey = await db.query.userApiKeys.findFirst({
+            where: and(
+              eq(userApiKeys.userId, userId),
+              eq(userApiKeys.provider, provider),
+              eq(userApiKeys.isActive, true)
+            ),
+          });
+
+          if (!anyKey) {
+            return res.status(404).json({ error: `No active ${provider} API key found` });
+          }
+
+          return res.json({
+            success: true,
+            key: {
+              id: anyKey.id,
+              provider: anyKey.provider,
+              apiKey: maskApiKey(anyKey.apiKey), // never send the plaintext key to the browser
+              model: anyKey.model,
+            },
+          });
         }
 
-        return res.json({
+        res.json({
           success: true,
           key: {
-            id: anyKey.id,
-            provider: anyKey.provider,
-            apiKey: anyKey.apiKey,
-            model: anyKey.model,
+            id: activeKey.id,
+            provider: activeKey.provider,
+            apiKey: maskApiKey(activeKey.apiKey), // never send the plaintext key to the browser
+            model: activeKey.model,
           },
         });
+      } catch (error) {
+        console.error('Error fetching active API key:', error);
+        res.status(500).json({ error: 'Failed to fetch active API key' });
       }
-
-      res.json({
-        success: true,
-        key: {
-          id: activeKey.id,
-          provider: activeKey.provider,
-          apiKey: activeKey.apiKey,
-          model: activeKey.model,
-        },
-      });
-    } catch (error) {
-      console.error('Error fetching active API key:', error);
-      res.status(500).json({ error: 'Failed to fetch active API key' });
     }
-  });
+  );
 
   console.log('✅ API key routes registered');
 }

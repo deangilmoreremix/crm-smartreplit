@@ -38,7 +38,7 @@ interface GenerateResponse {
 
 class OpenAIService {
   private apiKey: string;
-  private defaultModel: string = 'gpt-6-luna';
+  private defaultModel: string = 'gpt-6.2-sol';
 
   constructor(apiKey?: string) {
     // API key is now handled server-side only
@@ -218,8 +218,8 @@ class OpenAIService {
 
     // Default pricing if model not in database
     const pricing: Record<string, number> = {
-      'gpt-6-luna': 0.0001,
-      'gpt-6.1-sol': 0.002,
+      'gpt-6.2-sol': 0.0001,
+      'gpt-6.2-astra': 0.002,
     };
 
     const costPer1kTokens = pricing[model] || 0.0015;
@@ -239,15 +239,7 @@ class OpenAIService {
     customerId?: string,
     model?: string
   ): Promise<{ subject: string; body: string }> {
-    const serverAvailable = await this.isServerAvailable();
-    if (!serverAvailable) {
-      console.warn('AI service not available, returning fallback email');
-      return {
-        subject: `Following up: ${context.purpose}`,
-        body: `Dear ${context.recipient},\n\nI hope this email finds you well.\n\n[AI service temporarily unavailable - please try again later]\n\nBest regards`,
-      };
-    }
-
+    // No canned fallback email: errors (e.g. missing API key) are thrown so the UI can show them.
     const tone = context.tone || 'professional';
     const systemPrompt = `You are a professional email writing assistant. Write clear, engaging emails that drive action. Always format your response as JSON with subject and body fields. Do not wrap the JSON in markdown code blocks.`;
 
@@ -272,7 +264,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || 'gpt-6-luna',
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'email-generation',
         temperature: 0.7,
@@ -291,10 +283,7 @@ class OpenAIService {
       }
     } catch (error) {
       console.error('Error generating email with OpenAI:', error);
-      return {
-        subject: `Following up: ${context.purpose}`,
-        body: `Dear ${context.recipient},\n\nI hope this email finds you well.\n\n[Generated content unavailable - please try again]\n\nBest regards`,
-      };
+      throw error;
     }
   }
 
@@ -338,7 +327,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || 'gpt-6-luna',
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'deal-insights',
         temperature: 0.3,
@@ -411,7 +400,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || 'gpt-6-luna',
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'pipeline-health',
         temperature: 0.3,
@@ -506,7 +495,7 @@ class OpenAIService {
     try {
       const response = await this.generateContent({
         messages,
-        model: model || 'gpt-6-luna',
+        model: model || 'gpt-6.2-sol',
         customerId,
         featureUsed: 'meeting-agenda',
         temperature: 0.7,

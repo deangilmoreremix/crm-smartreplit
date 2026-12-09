@@ -1,53 +1,53 @@
- import type { Express } from 'express';
-  import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
-  import { ADVANCED_MODEL } from '../services/openaiModels';
-  import { respond, webSearchTool } from '../services/openaiResponses';
-  import { eq, and, desc, sql } from 'drizzle-orm';
-  import {
-    contacts,
-    deals,
-    tasks,
-    appointments,
-    communications,
-    notes,
-    documents,
-    insertContactSchema,
-    insertDealSchema,
-    insertTaskSchema,
-    insertAppointmentSchema,
-    insertCommunicationSchema,
-    insertNoteSchema,
-    updateNoteSchema,
-    insertDocumentSchema,
-    contactActivities,
-    contactCustomFields,
-    tenantConfigs,
-    profiles,
-  } from '../../shared/schema.js';
- import { requireAuth } from './auth';
-  import { memoryService } from '../memory';
+import type { Express } from 'express';
+import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
+import { ADVANCED_MODEL } from '../services/openaiModels';
+import { respond, toResult, webSearchTool, parseJSONText } from '../services/openaiResponses';
+import { eq, and, desc, sql } from 'drizzle-orm';
+import {
+  contacts,
+  deals,
+  tasks,
+  appointments,
+  communications,
+  notes,
+  documents,
+  insertContactSchema,
+  insertDealSchema,
+  insertTaskSchema,
+  insertAppointmentSchema,
+  insertCommunicationSchema,
+  insertNoteSchema,
+  updateNoteSchema,
+  insertDocumentSchema,
+  contactActivities,
+  contactCustomFields,
+  tenantConfigs,
+  profiles,
+} from '../../shared/schema.js';
+import { requireAuth } from './auth';
+import { memoryService } from '../memory';
 
-  export function registerCRMRoutes(app: Express): void {
-    // ==================== CONTACTS API ====================
+export function registerCRMRoutes(app: Express): void {
+  // ==================== CONTACTS API ====================
 
-    // Get all contacts for the authenticated user
-    app.get('/api/contacts', requireAuth({ checkEntitlement: false }), async (req, res) => {
-      try {
-        const userId = (req as any).userId;
+  // Get all contacts for the authenticated user
+  app.get('/api/contacts', requireAuth({ checkEntitlement: false }), async (req, res) => {
+    try {
+      const userId = (req as any).userId;
 
-        const { db } = await import('../db');
-        const userContacts = await db
-          .select()
-          .from(contacts)
-          .where(eq(contacts.profileId, userId))
-          .orderBy(desc(contacts.createdAt));
+      const { db } = await import('../db');
+      const userContacts = await db
+        .select()
+        .from(contacts)
+        .where(eq(contacts.profileId, userId))
+        .orderBy(desc(contacts.createdAt));
 
-        res.json(userContacts);
-      } catch (error) {
-        console.error('Error fetching contacts:', error);
-        res.status(500).json({ error: 'Failed to fetch contacts' });
-      }
-    });
+      res.json(userContacts);
+    } catch (error) {
+      console.error('Error fetching contacts:', error);
+      res.status(500).json({ error: 'Failed to fetch contacts' });
+    }
+  });
 
   // Get a single contact
   app.get('/api/contacts/:id', requireAuth({ checkEntitlement: false }), async (req, res, next) => {
@@ -157,94 +157,98 @@
   });
 
   // Find potential duplicate contacts
-  app.get('/api/contacts/duplicates', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.get(
+    '/api/contacts/duplicates',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const userContacts = await db
-        .select()
-        .from(contacts)
-        .where(eq(contacts.profileId, userId))
-        .orderBy(desc(contacts.createdAt));
+        const { db } = await import('../db');
+        const userContacts = await db
+          .select()
+          .from(contacts)
+          .where(eq(contacts.profileId, userId))
+          .orderBy(desc(contacts.createdAt));
 
-      const groups: any[] = [];
-      const seen = new Set<string>();
+        const groups: any[] = [];
+        const seen = new Set<string>();
 
-      const normalize = (value: string | null | undefined) =>
-        (value || '')
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, '')
-          .slice(0, 120);
+        const normalize = (value: string | null | undefined) =>
+          (value || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '')
+            .slice(0, 120);
 
-      const makeKey = (ids: string[]) => [...ids].sort().join('::');
+        const makeKey = (ids: string[]) => [...ids].sort().join('::');
 
-      const addPair = (a: any, b: any, reason: string) => {
-        const key = makeKey([String(a.id), String(b.id)]);
-        if (seen.has(key)) return;
-        seen.add(key);
+        const addPair = (a: any, b: any, reason: string) => {
+          const key = makeKey([String(a.id), String(b.id)]);
+          if (seen.has(key)) return;
+          seen.add(key);
 
-        groups.push({
-          contactA: a,
-          contactB: b,
-          reason,
-          matchScore: reason === 'email' ? 95 : reason === 'phone' ? 90 : 70,
-          merged: {
-            id: a.id,
-            firstName: a.firstName || b.firstName || '',
-            lastName: a.lastName || b.lastName || '',
-            email: a.email || b.email || '',
-            phone: a.phone || b.phone || '',
-            company: a.company || b.company || '',
-            position: a.position || b.position || '',
-            industry: a.industry || b.industry || '',
-            status: a.status || b.status || 'active',
-            notes: [a.notes, b.notes].filter(Boolean).join('\n---\n'),
-            tags: Array.from(new Set([...(a.tags || []), ...(b.tags || [])])),
-          },
-        });
-      };
+          groups.push({
+            contactA: a,
+            contactB: b,
+            reason,
+            matchScore: reason === 'email' ? 95 : reason === 'phone' ? 90 : 70,
+            merged: {
+              id: a.id,
+              firstName: a.firstName || b.firstName || '',
+              lastName: a.lastName || b.lastName || '',
+              email: a.email || b.email || '',
+              phone: a.phone || b.phone || '',
+              company: a.company || b.company || '',
+              position: a.position || b.position || '',
+              industry: a.industry || b.industry || '',
+              status: a.status || b.status || 'active',
+              notes: [a.notes, b.notes].filter(Boolean).join('\n---\n'),
+              tags: Array.from(new Set([...(a.tags || []), ...(b.tags || [])])),
+            },
+          });
+        };
 
-      // Compare all pairs
-      for (let i = 0; i < userContacts.length; i++) {
-        for (let j = i + 1; j < userContacts.length; j++) {
-          const a = userContacts[i];
-          const b = userContacts[j];
+        // Compare all pairs
+        for (let i = 0; i < userContacts.length; i++) {
+          for (let j = i + 1; j < userContacts.length; j++) {
+            const a = userContacts[i];
+            const b = userContacts[j];
 
-          const sameEmail =
-            normalize(a.email).length > 3 &&
-            normalize(b.email).length > 3 &&
-            normalize(a.email) === normalize(b.email);
-          const samePhone =
-            normalize(a.phone).length > 3 &&
-            normalize(b.phone).length > 3 &&
-            normalize(a.phone) === normalize(b.phone);
-          const sameNameCompany =
-            normalize(a.firstName).length > 1 &&
-            normalize(a.lastName).length > 1 &&
-            normalize(b.firstName).length > 1 &&
-            normalize(b.lastName).length > 1 &&
-            normalize(a.firstName) === normalize(b.firstName) &&
-            normalize(a.lastName) === normalize(b.lastName) &&
-            normalize(a.company).length > 1 &&
-            normalize(a.company) === normalize(b.company);
+            const sameEmail =
+              normalize(a.email).length > 3 &&
+              normalize(b.email).length > 3 &&
+              normalize(a.email) === normalize(b.email);
+            const samePhone =
+              normalize(a.phone).length > 3 &&
+              normalize(b.phone).length > 3 &&
+              normalize(a.phone) === normalize(b.phone);
+            const sameNameCompany =
+              normalize(a.firstName).length > 1 &&
+              normalize(a.lastName).length > 1 &&
+              normalize(b.firstName).length > 1 &&
+              normalize(b.lastName).length > 1 &&
+              normalize(a.firstName) === normalize(b.firstName) &&
+              normalize(a.lastName) === normalize(b.lastName) &&
+              normalize(a.company).length > 1 &&
+              normalize(a.company) === normalize(b.company);
 
-          if (sameEmail) {
-            addPair(a, b, 'email');
-          } else if (samePhone) {
-            addPair(a, b, 'phone');
-          } else if (sameNameCompany) {
-            addPair(a, b, 'name_company');
+            if (sameEmail) {
+              addPair(a, b, 'email');
+            } else if (samePhone) {
+              addPair(a, b, 'phone');
+            } else if (sameNameCompany) {
+              addPair(a, b, 'name_company');
+            }
           }
         }
-      }
 
-      res.json({ duplicates: groups });
-    } catch (error) {
-      console.error('Error finding duplicates:', error);
-      res.status(500).json({ error: 'Failed to find duplicates' });
+        res.json({ duplicates: groups });
+      } catch (error) {
+        console.error('Error finding duplicates:', error);
+        res.status(500).json({ error: 'Failed to find duplicates' });
+      }
     }
-  });
+  );
 
   // Merge duplicate contacts
   app.post('/api/contacts/merge', requireAuth({ checkEntitlement: false }), async (req, res) => {
@@ -664,28 +668,32 @@
   });
 
   // Delete an appointment
-  app.delete('/api/appointments/:id', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.delete(
+    '/api/appointments/:id',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const appointmentId = parseInt(req.params.id);
+        const { db } = await import('../db');
+        const appointmentId = parseInt(req.params.id);
 
-      const [deletedAppointment] = await db
-        .delete(appointments)
-        .where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId)))
-        .returning();
+        const [deletedAppointment] = await db
+          .delete(appointments)
+          .where(and(eq(appointments.id, appointmentId), eq(appointments.profileId, userId)))
+          .returning();
 
-      if (!deletedAppointment) {
-        return res.status(404).json({ error: 'Appointment not found' });
+        if (!deletedAppointment) {
+          return res.status(404).json({ error: 'Appointment not found' });
+        }
+
+        res.json({ message: 'Appointment deleted successfully' });
+      } catch (error: any) {
+        console.error('Error deleting appointment:', error);
+        res.status(500).json({ error: 'Failed to delete appointment' });
       }
-
-      res.json({ message: 'Appointment deleted successfully' });
-    } catch (error: any) {
-      console.error('Error deleting appointment:', error);
-      res.status(500).json({ error: 'Failed to delete appointment' });
     }
-  });
+  );
 
   // ==================== COMMUNICATIONS API ====================
 
@@ -753,24 +761,28 @@
   });
 
   // Get notes by contact
-  app.get('/api/notes/contact/:contactId', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.get(
+    '/api/notes/contact/:contactId',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const contactId = parseInt(req.params.contactId);
-      const contactNotes = await db
-        .select()
-        .from(notes)
-        .where(and(eq(notes.contactId, contactId), eq(notes.profileId, userId)))
-        .orderBy(desc(notes.createdAt));
+        const { db } = await import('../db');
+        const contactId = parseInt(req.params.contactId);
+        const contactNotes = await db
+          .select()
+          .from(notes)
+          .where(and(eq(notes.contactId, contactId), eq(notes.profileId, userId)))
+          .orderBy(desc(notes.createdAt));
 
-      res.json(contactNotes);
-    } catch (error) {
-      console.error('Error fetching contact notes:', error);
-      res.status(500).json({ error: 'Failed to fetch notes' });
+        res.json(contactNotes);
+      } catch (error) {
+        console.error('Error fetching contact notes:', error);
+        res.status(500).json({ error: 'Failed to fetch notes' });
+      }
     }
-  });
+  );
 
   // Get notes by deal
   app.get('/api/notes/deal/:dealId', requireAuth({ checkEntitlement: false }), async (req, res) => {
@@ -966,10 +978,13 @@
       const { name, domain, config } = req.body;
       const { db } = await import('../db');
 
-      const [newTenant] = await db.insert(tenantConfigs).values({
-        tenantId: domain || `tenant-${Date.now()}`,
-        config: config || {},
-      }).returning();
+      const [newTenant] = await db
+        .insert(tenantConfigs)
+        .values({
+          tenantId: domain || `tenant-${Date.now()}`,
+          config: config || {},
+        })
+        .returning();
 
       res.status(201).json(newTenant);
     } catch (error: any) {
@@ -984,7 +999,8 @@
       const updates = req.body;
       const { db } = await import('../db');
 
-      const [updatedTenant] = await db.update(tenantConfigs)
+      const [updatedTenant] = await db
+        .update(tenantConfigs)
         .set({ ...updates, updatedAt: new Date() })
         .where(eq(tenantConfigs.id, id))
         .returning();
@@ -1030,7 +1046,10 @@
         });
       }
 
-      const existing = await db.select().from(tenantConfigs).where(eq(tenantConfigs.tenantId, domain));
+      const existing = await db
+        .select()
+        .from(tenantConfigs)
+        .where(eq(tenantConfigs.tenantId, domain));
       const isAvailable = existing.length === 0;
 
       res.json({
@@ -1053,10 +1072,14 @@
         return res.status(400).json({ error: 'tenantId and domain are required' });
       }
 
-      const [existing] = await db.select().from(tenantConfigs).where(eq(tenantConfigs.id, tenantId));
+      const [existing] = await db
+        .select()
+        .from(tenantConfigs)
+        .where(eq(tenantConfigs.id, tenantId));
       const currentConfig = existing?.config || {};
 
-      const [updated] = await db.update(tenantConfigs)
+      const [updated] = await db
+        .update(tenantConfigs)
         .set({ config: { ...currentConfig, domain } })
         .where(eq(tenantConfigs.id, tenantId))
         .returning();
@@ -1086,7 +1109,10 @@
       const { domain } = req.params;
       const { db } = await import('../db');
 
-      const [tenant] = await db.select().from(tenantConfigs).where(eq(tenantConfigs.tenantId, domain));
+      const [tenant] = await db
+        .select()
+        .from(tenantConfigs)
+        .where(eq(tenantConfigs.tenantId, domain));
       const isConfigured = !!tenant;
 
       res.json({
@@ -1111,8 +1137,14 @@
 
       const [userCount] = await db.select({ count: sql<number>`count(*)` }).from(profiles);
       const [contactCount] = await db.select({ count: sql<number>`count(*)` }).from(contacts);
-      const activityCount = await db.select({ count: sql<number>`count(*)` }).from(contactActivities);
-      const tenant = await db.select().from(tenantConfigs).where(eq(tenantConfigs.id, tenantId)).then(r => r[0]);
+      const activityCount = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(contactActivities);
+      const tenant = await db
+        .select()
+        .from(tenantConfigs)
+        .where(eq(tenantConfigs.id, tenantId))
+        .then((r) => r[0]);
 
       const findings = [
         {
@@ -1130,7 +1162,10 @@
           severity: userCount.count > 0 ? 'low' : 'medium',
           category: 'authentication',
           title: 'Access Control Review',
-          description: userCount.count > 0 ? 'User access controls are configured via Supabase auth and role-based entitlements.' : 'No users detected in system.',
+          description:
+            userCount.count > 0
+              ? 'User access controls are configured via Supabase auth and role-based entitlements.'
+              : 'No users detected in system.',
           impact: 'Proper access controls reduce unauthorized access risk',
           remediation: 'Review role assignments and entitlement packages quarterly',
           status: userCount.count > 0 ? 'resolved' : 'open',
@@ -1147,7 +1182,11 @@
         },
       ];
 
-      const overallRisk = findings.some(f => f.severity === 'high') ? 'high' : findings.some(f => f.severity === 'medium') ? 'medium' : 'low';
+      const overallRisk = findings.some((f) => f.severity === 'high')
+        ? 'high'
+        : findings.some((f) => f.severity === 'medium')
+          ? 'medium'
+          : 'low';
 
       const auditResult = {
         tenantId,
@@ -1199,7 +1238,9 @@
       const { db } = await import('../db');
 
       const [contactCount] = await db.select({ count: sql<number>`count(*)` }).from(contacts);
-      const [activityCount] = await db.select({ count: sql<number>`count(*)` }).from(contactActivities);
+      const [activityCount] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(contactActivities);
       const [tenant] = await db.select().from(tenantConfigs).where(eq(tenantConfigs.id, tenantId));
       const hasTenantConfig = !!tenant;
 
@@ -1212,11 +1253,16 @@
           compliant: hasTenantConfig && contactCount.count > 0,
           lastAudit,
           nextAudit,
-          evidence: contactCount.count > 0 ? 'Contact records present with createdAt/updatedAt timestamps' : 'No personal data detected',
+          evidence:
+            contactCount.count > 0
+              ? 'Contact records present with createdAt/updatedAt timestamps'
+              : 'No personal data detected',
         },
         soc2: {
           compliant: hasTenantConfig,
-          message: hasTenantConfig ? 'Tenant configuration present' : 'Tenant configuration missing',
+          message: hasTenantConfig
+            ? 'Tenant configuration present'
+            : 'Tenant configuration missing',
           lastAudit,
           expectedCompletion: nextAudit,
         },
@@ -1227,7 +1273,8 @@
         },
       };
 
-      const overallCompliance = standards.gdpr.compliant && standards.soc2.compliant ? 'compliant' : 'partial';
+      const overallCompliance =
+        standards.gdpr.compliant && standards.soc2.compliant ? 'compliant' : 'partial';
 
       const complianceStatus = {
         tenantId,
@@ -1243,8 +1290,11 @@
     }
   });
 
-    // Enrich contact with AI data
-    app.post('/api/contacts/:id/enrich', requireAuth({ checkEntitlement: false }), async (req, res) => {
+  // Enrich contact with AI data
+  app.post(
+    '/api/contacts/:id/enrich',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
       const userId = (req as any).userId;
       try {
         const contactId = parseInt(req.params.id);
@@ -1258,13 +1308,15 @@
           .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
 
         if (!contact) {
-          memoryService.recordObservation(
-            userId,
-            'error',
-            `Enrichment failed: Contact ${contactId} not found`,
-            { endpoint: '/api/contacts/:id/enrich', contactId }
-          ).catch(() => {});
-          
+          memoryService
+            .recordObservation(
+              userId,
+              'error',
+              `Enrichment failed: Contact ${contactId} not found`,
+              { endpoint: '/api/contacts/:id/enrich', contactId }
+            )
+            .catch(() => {});
+
           return res.status(404).json({ error: 'Contact not found' });
         }
 
@@ -1272,7 +1324,13 @@
         try {
           const openaiData = await getUserOpenAIClient(userId);
           if (!openaiData) {
-            return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+            return res
+              .status(400)
+              .json({
+                error: 'No OpenAI API key configured',
+                message: NO_KEY_MESSAGE,
+                needsApiKey: true,
+              });
           }
           const openai = openaiData.client;
           const prompt = `Enrich this contact's information with additional professional details:
@@ -1285,35 +1343,52 @@ Email: ${contact.email || ''}
 Search the web for this person and their company. Only include details you found; leave unknown fields empty.
 Return as JSON with keys: companySize, industry, socialProfiles, insights`;
 
-          // Research feature: Responses API with live web search; citations saved with the data
-          const result = await respond(openai, {
-            model: ADVANCED_MODEL,
-            input: prompt,
-            json: true,
-            tools: [webSearchTool()],
-          });
+          // Research feature: Responses API with live web search; citations saved with the data.
+          // Web search can outlast the serverless time limit, so it runs as a background response:
+          // the first call starts it and the client repeats the request with responseId until done.
+          const responseId =
+            typeof req.body?.responseId === 'string' ? req.body.responseId : undefined;
+          const result = responseId
+            ? toResult(await (openai.responses as any).retrieve(responseId), true)
+            : await respond(openai, {
+                model: ADVANCED_MODEL,
+                input: prompt,
+                json: true,
+                tools: [webSearchTool()],
+                background: true,
+              });
+          if (result.status === 'queued' || result.status === 'in_progress') {
+            return res.status(202).json({ pending: true, responseId: result.id });
+          }
+          if (result.status && result.status !== 'completed') {
+            return res.status(502).json({ error: `Enrichment ${result.status}` });
+          }
 
           try {
             if (!result.data) throw new Error('No JSON in response');
             enrichedData = { ...result.data, sources: result.sources };
           } catch (parseError) {
-            memoryService.recordObservation(
-              userId,
-              'error',
-              `Enrichment parsing failed for contact ${contactId}`,
-              { endpoint: '/api/contacts/:id/enrich', contactId, error: 'JSON parse error' }
-            ).catch(() => {});
-            
+            memoryService
+              .recordObservation(
+                userId,
+                'error',
+                `Enrichment parsing failed for contact ${contactId}`,
+                { endpoint: '/api/contacts/:id/enrich', contactId, error: 'JSON parse error' }
+              )
+              .catch(() => {});
+
             return res.status(500).json({ error: 'Failed to parse enrichment data' });
           }
         } catch (aiError) {
-          memoryService.recordObservation(
-            userId,
-            'error',
-            `Enrichment AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : 'Unknown'}`,
-            { endpoint: '/api/contacts/:id/enrich', contactId }
-          ).catch(() => {});
-          
+          memoryService
+            .recordObservation(
+              userId,
+              'error',
+              `Enrichment AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : 'Unknown'}`,
+              { endpoint: '/api/contacts/:id/enrich', contactId }
+            )
+            .catch(() => {});
+
           return res.status(500).json({ error: 'Enrichment failed' });
         }
 
@@ -1335,68 +1410,91 @@ Return as JSON with keys: companySize, industry, socialProfiles, insights`;
         });
 
         // Record successful enrichment in memory
-        memoryService.recordObservation(
-          userId,
-          'tool_use',
-          `Contact enrichment completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
-          {
-            endpoint: 'contact_enrichment',
-            contactId,
-            contactName: `${contact.firstName} ${contact.lastName}`,
-            enrichedFields: Object.keys(enrichedData),
-            fieldsCount: Object.keys(enrichedData).length,
-            company: contact.company,
-            industry: enrichedData.industry || contact.industry,
-          }
-        ).catch(() => {});
+        memoryService
+          .recordObservation(
+            userId,
+            'tool_use',
+            `Contact enrichment completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
+            {
+              endpoint: 'contact_enrichment',
+              contactId,
+              contactName: `${contact.firstName} ${contact.lastName}`,
+              enrichedFields: Object.keys(enrichedData),
+              fieldsCount: Object.keys(enrichedData).length,
+              company: contact.company,
+              industry: enrichedData.industry || contact.industry,
+            }
+          )
+          .catch(() => {});
 
         res.json({ enriched: true, data: enrichedData, contact: updatedContact });
       } catch (error: any) {
         console.error('Error enriching contact:', error);
-        
-        memoryService.recordObservation(
-          userId,
-          'error',
-          `Enrichment exception for contact ${req.params.id}: ${error.message}`,
-          { endpoint: '/api/contacts/:id/enrich', contactId: req.params.id, stack: error.stack?.slice(0, 200) }
-        ).catch(() => {});
-        
+
+        memoryService
+          .recordObservation(
+            userId,
+            'error',
+            `Enrichment exception for contact ${req.params.id}: ${error.message}`,
+            {
+              endpoint: '/api/contacts/:id/enrich',
+              contactId: req.params.id,
+              stack: error.stack?.slice(0, 200),
+            }
+          )
+          .catch(() => {});
+
         res.status(500).json({ error: 'Enrichment failed', details: error.message });
       }
-     });
+    }
+  );
 
-    // Get enrichment history
-    app.get('/api/contacts/:id/enrichment-history', requireAuth({ checkEntitlement: false }), async (req, res) => {
-     try {
+  // Get enrichment history
+  app.get(
+    '/api/contacts/:id/enrichment-history',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
         const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const contactId = parseInt(req.params.id);
+        const { db } = await import('../db');
+        const contactId = parseInt(req.params.id);
 
-      const [contact] = await db.select().from(contacts).where(eq(contacts.id, contactId));
-      if (!contact) {
-        return res.status(404).json({ error: 'Contact not found' });
+        const [contact] = await db.select().from(contacts).where(eq(contacts.id, contactId));
+        if (!contact) {
+          return res.status(404).json({ error: 'Contact not found' });
+        }
+
+        const history = await db
+          .select()
+          .from(contactActivities)
+          .where(
+            and(
+              eq(contactActivities.contactId, contactId),
+              eq(contactActivities.activityType, 'enrichment')
+            )
+          )
+          .orderBy(desc(contactActivities.createdAt));
+
+        res.json(
+          history.map((h: any) => ({
+            timestamp: h.createdAt,
+            source: 'OpenAI',
+            data: h.metadata,
+          }))
+        );
+      } catch (error) {
+        console.error('Error fetching enrichment history:', error);
+        res.status(500).json({ error: 'Failed to fetch enrichment history' });
       }
-
-      const history = await db
-        .select()
-        .from(contactActivities)
-        .where(and(eq(contactActivities.contactId, contactId), eq(contactActivities.activityType, 'enrichment')))
-        .orderBy(desc(contactActivities.createdAt));
-
-      res.json(history.map((h: any) => ({
-        timestamp: h.createdAt,
-        source: 'OpenAI',
-        data: h.metadata,
-      })));
-    } catch (error) {
-      console.error('Error fetching enrichment history:', error);
-      res.status(500).json({ error: 'Failed to fetch enrichment history' });
     }
-  });
+  );
 
-    // Score contact with AI
-    app.post('/api/contacts/:id/score', requireAuth({ checkEntitlement: false }), async (req, res) => {
+  // Score contact with AI
+  app.post(
+    '/api/contacts/:id/score',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
       const userId = (req as any).userId;
       try {
         const contactId = parseInt(req.params.id);
@@ -1409,13 +1507,13 @@ Return as JSON with keys: companySize, industry, socialProfiles, insights`;
           .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
 
         if (!contact) {
-          memoryService.recordObservation(
-            userId,
-            'error',
-            `Scoring failed: Contact ${contactId} not found`,
-            { endpoint: '/api/contacts/:id/score', contactId }
-          ).catch(() => {});
-          
+          memoryService
+            .recordObservation(userId, 'error', `Scoring failed: Contact ${contactId} not found`, {
+              endpoint: '/api/contacts/:id/score',
+              contactId,
+            })
+            .catch(() => {});
+
           return res.status(404).json({ error: 'Contact not found' });
         }
 
@@ -1423,7 +1521,13 @@ Return as JSON with keys: companySize, industry, socialProfiles, insights`;
         try {
           const openaiData = await getUserOpenAIClient(userId);
           if (!openaiData) {
-            return res.status(400).json({ error: 'No OpenAI API key configured', message: NO_KEY_MESSAGE, needsApiKey: true });
+            return res
+              .status(400)
+              .json({
+                error: 'No OpenAI API key configured',
+                message: NO_KEY_MESSAGE,
+                needsApiKey: true,
+              });
           }
           const openai = openaiData.client;
           const prompt = `Score this contact's sales potential on a scale of 0-100:
@@ -1439,29 +1543,32 @@ Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
           const completion = await openai.chat.completions.create({
             model: ADVANCED_MODEL,
             messages: [{ role: 'user', content: prompt }],
-            temperature: 0.3,
+            response_format: { type: 'json_object' },
           });
 
-          try {
-            scoreData = JSON.parse(completion.choices[0].message.content || '{}');
-          } catch (parseError) {
-            memoryService.recordObservation(
-              userId,
-              'error',
-              `Scoring parsing failed for contact ${contactId}`,
-              { endpoint: '/api/contacts/:id/score', contactId, error: 'JSON parse error' }
-            ).catch(() => {});
-            
+          scoreData = parseJSONText(completion.choices[0].message.content || '');
+          if (!scoreData) {
+            memoryService
+              .recordObservation(
+                userId,
+                'error',
+                `Scoring parsing failed for contact ${contactId}`,
+                { endpoint: '/api/contacts/:id/score', contactId, error: 'JSON parse error' }
+              )
+              .catch(() => {});
+
             return res.status(500).json({ error: 'Failed to parse scoring data' });
           }
         } catch (aiError) {
-          memoryService.recordObservation(
-            userId,
-            'error',
-            `Scoring AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : 'Unknown'}`,
-            { endpoint: '/api/contacts/:id/score', contactId }
-          ).catch(() => {});
-          
+          memoryService
+            .recordObservation(
+              userId,
+              'error',
+              `Scoring AI call failed for contact ${contactId}: ${aiError instanceof Error ? aiError.message : 'Unknown'}`,
+              { endpoint: '/api/contacts/:id/score', contactId }
+            )
+            .catch(() => {});
+
           return res.status(500).json({ error: 'Scoring failed' });
         }
 
@@ -1483,21 +1590,23 @@ Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
         });
 
         // Record successful scoring in memory
-        memoryService.recordObservation(
-          userId,
-          'tool_use',
-          `Contact scoring completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
-          {
-            endpoint: 'contact_scoring',
-            contactId,
-            contactName: `${contact.firstName} ${contact.lastName}`,
-            score: scoreData.score,
-            leadScore: scoreData.lead_score,
-            engagementScore: scoreData.engagement_score,
-            rationale: scoreData.rationale?.slice(0, 200),
-            company: contact.company,
-          }
-        ).catch(() => {});
+        memoryService
+          .recordObservation(
+            userId,
+            'tool_use',
+            `Contact scoring completed for ${contact.firstName} ${contact.lastName} (ID: ${contactId})`,
+            {
+              endpoint: 'contact_scoring',
+              contactId,
+              contactName: `${contact.firstName} ${contact.lastName}`,
+              score: scoreData.score,
+              leadScore: scoreData.lead_score,
+              engagementScore: scoreData.engagement_score,
+              rationale: scoreData.rationale?.slice(0, 200),
+              company: contact.company,
+            }
+          )
+          .catch(() => {});
 
         res.json({
           score: scoreData.score,
@@ -1508,207 +1617,256 @@ Return JSON with: score (0-100), rationale, lead_score, engagement_score`;
         });
       } catch (error: any) {
         console.error('Error scoring contact:', error);
-        
-        memoryService.recordObservation(
-          userId,
-          'error',
-          `Scoring exception for contact ${req.params.id}: ${error.message}`,
-          { endpoint: '/api/contacts/:id/score', contactId: req.params.id, stack: error.stack?.slice(0, 200) }
-        ).catch(() => {});
-        
+
+        memoryService
+          .recordObservation(
+            userId,
+            'error',
+            `Scoring exception for contact ${req.params.id}: ${error.message}`,
+            {
+              endpoint: '/api/contacts/:id/score',
+              contactId: req.params.id,
+              stack: error.stack?.slice(0, 200),
+            }
+          )
+          .catch(() => {});
+
         res.status(500).json({ error: 'Scoring failed', details: error.message });
       }
-     });
+    }
+  );
 
   // Get scoring stats
-  app.get('/api/contacts/scoring-stats', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.get(
+    '/api/contacts/scoring-stats',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
+        const { db } = await import('../db');
 
-      const userContacts = await db
-        .select()
-        .from(contacts)
-        .where(eq(contacts.profileId, userId));
+        const userContacts = await db.select().from(contacts).where(eq(contacts.profileId, userId));
 
-      const scores = userContacts
-        .map((c: any) => parseFloat(c.score || '0'))
-        .filter((s: number) => !isNaN(s));
+        const scores = userContacts
+          .map((c: any) => parseFloat(c.score || '0'))
+          .filter((s: number) => !isNaN(s));
 
-      const averageScore = scores.length > 0 ? scores.reduce((a: number, b: number) => a + b, 0) / scores.length : 0;
-      const highPriority = userContacts.filter((c: any) => parseFloat(c.score || '0') > 0.7).length;
+        const averageScore =
+          scores.length > 0 ? scores.reduce((a: number, b: number) => a + b, 0) / scores.length : 0;
+        const highPriority = userContacts.filter(
+          (c: any) => parseFloat(c.score || '0') > 0.7
+        ).length;
 
-      res.json({
-        averageAiScore: Math.round(averageScore * 100),
-        totalContacts: userContacts.length,
-        highPriorityCount: highPriority,
-      });
-    } catch (error) {
-      console.error('Error fetching scoring stats:', error);
-      res.status(500).json({ error: 'Failed to fetch scoring stats' });
+        res.json({
+          averageAiScore: Math.round(averageScore * 100),
+          totalContacts: userContacts.length,
+          highPriorityCount: highPriority,
+        });
+      } catch (error) {
+        console.error('Error fetching scoring stats:', error);
+        res.status(500).json({ error: 'Failed to fetch scoring stats' });
+      }
     }
-  });
+  );
 
   // Update custom fields (with merge support)
-  app.put('/api/contacts/:id/custom-fields', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.put(
+    '/api/contacts/:id/custom-fields',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const contactId = parseInt(req.params.id);
-      const { customFields } = req.body;
+        const { db } = await import('../db');
+        const contactId = parseInt(req.params.id);
+        const { customFields } = req.body;
 
-      const [contact] = await db
-        .select()
-        .from(contacts)
-        .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+        const [contact] = await db
+          .select()
+          .from(contacts)
+          .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
 
-      if (!contact) {
-        return res.status(404).json({ error: 'Contact not found' });
-      }
-
-      if (customFields) {
-        const validKey = (key: string) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(key);
-        const invalidKeys = Object.keys(customFields).filter((k) => !validKey(k));
-        if (invalidKeys.length > 0) {
-          return res.status(400).json({ error: 'Invalid custom field keys' });
+        if (!contact) {
+          return res.status(404).json({ error: 'Contact not found' });
         }
+
+        if (customFields) {
+          const validKey = (key: string) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(key);
+          const invalidKeys = Object.keys(customFields).filter((k) => !validKey(k));
+          if (invalidKeys.length > 0) {
+            return res.status(400).json({ error: 'Invalid custom field keys' });
+          }
+        }
+
+        // Merge with existing custom fields
+        const mergedFields = { ...(contact.customFields || {}), ...(customFields || {}) };
+
+        await db.delete(contactCustomFields).where(eq(contactCustomFields.contactId, contactId));
+
+        if (mergedFields && Object.keys(mergedFields).length > 0) {
+          await db.insert(contactCustomFields).values(
+            Object.entries(mergedFields).map(([key, value]) => ({
+              contactId: contactId,
+              fieldKey: key,
+              fieldValue: value,
+            }))
+          );
+        }
+
+        await db
+          .update(contacts)
+          .set({ customFields: mergedFields })
+          .where(eq(contacts.id, contactId));
+
+        res.json({ updated: true, customFields: mergedFields });
+      } catch (error) {
+        console.error('Error updating custom fields:', error);
+        res.status(500).json({ error: 'Failed to update custom fields' });
       }
-
-      // Merge with existing custom fields
-      const mergedFields = { ...(contact.customFields || {}), ...(customFields || {}) };
-
-      await db.delete(contactCustomFields).where(eq(contactCustomFields.contactId, contactId));
-
-      if (mergedFields && Object.keys(mergedFields).length > 0) {
-        await db.insert(contactCustomFields).values(
-          Object.entries(mergedFields).map(([key, value]) => ({
-            contactId: contactId,
-            fieldKey: key,
-            fieldValue: value,
-          }))
-        );
-      }
-
-      await db.update(contacts).set({ customFields: mergedFields }).where(eq(contacts.id, contactId));
-
-      res.json({ updated: true, customFields: mergedFields });
-    } catch (error) {
-      console.error('Error updating custom fields:', error);
-      res.status(500).json({ error: 'Failed to update custom fields' });
     }
-  });
+  );
 
   // Delete specific custom field
-  app.delete('/api/contacts/:id/custom-fields/:key', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.delete(
+    '/api/contacts/:id/custom-fields/:key',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const contactId = parseInt(req.params.id);
-      const fieldKey = req.params.key;
+        const { db } = await import('../db');
+        const contactId = parseInt(req.params.id);
+        const fieldKey = req.params.key;
 
-      const [contact] = await db
-        .select()
-        .from(contacts)
-        .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+        const [contact] = await db
+          .select()
+          .from(contacts)
+          .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
 
-      if (!contact) {
-        return res.status(404).json({ error: 'Contact not found' });
+        if (!contact) {
+          return res.status(404).json({ error: 'Contact not found' });
+        }
+
+        await db
+          .delete(contactCustomFields)
+          .where(
+            and(
+              eq(contactCustomFields.contactId, contactId),
+              eq(contactCustomFields.fieldKey, fieldKey)
+            )
+          );
+
+        const updatedFields = { ...(contact.customFields || {}) };
+        delete updatedFields[fieldKey];
+
+        await db
+          .update(contacts)
+          .set({ customFields: updatedFields })
+          .where(eq(contacts.id, contactId));
+
+        res.json({ deleted: true });
+      } catch (error) {
+        console.error('Error deleting custom field:', error);
+        res.status(500).json({ error: 'Failed to delete custom field' });
       }
-
-      await db
-        .delete(contactCustomFields)
-        .where(and(eq(contactCustomFields.contactId, contactId), eq(contactCustomFields.fieldKey, fieldKey)));
-
-      const updatedFields = { ...(contact.customFields || {}) };
-      delete updatedFields[fieldKey];
-
-      await db.update(contacts).set({ customFields: updatedFields }).where(eq(contacts.id, contactId));
-
-      res.json({ deleted: true });
-    } catch (error) {
-      console.error('Error deleting custom field:', error);
-      res.status(500).json({ error: 'Failed to delete custom field' });
     }
-  });
+  );
 
   // Get contact activities
-  app.get('/api/contacts/:id/activities', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.get(
+    '/api/contacts/:id/activities',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const contactId = parseInt(req.params.id);
-      const type = req.query.type as string | undefined;
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 20;
+        const { db } = await import('../db');
+        const contactId = parseInt(req.params.id);
+        const type = req.query.type as string | undefined;
+        const page = parseInt(req.query.page as string) || 1;
+        const limit = parseInt(req.query.limit as string) || 20;
 
-      const [contact] = await db
-        .select()
-        .from(contacts)
-        .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+        const [contact] = await db
+          .select()
+          .from(contacts)
+          .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
 
-      if (!contact) {
-        return res.status(404).json({ error: 'Contact not found' });
+        if (!contact) {
+          return res.status(404).json({ error: 'Contact not found' });
+        }
+
+        const conditions = [eq(contactActivities.contactId, contactId)];
+        if (type) {
+          conditions.push(eq(contactActivities.activityType, type));
+        }
+
+        const offset = (page - 1) * limit;
+        const activities = await db
+          .select()
+          .from(contactActivities)
+          .where(and(...conditions))
+          .orderBy(desc(contactActivities.createdAt))
+          .limit(limit)
+          .offset(offset);
+
+        res.json(activities);
+      } catch (error) {
+        console.error('Error fetching activities:', error);
+        res.status(500).json({ error: 'Failed to fetch activities' });
       }
-
-      const conditions = [eq(contactActivities.contactId, contactId)];
-      if (type) {
-        conditions.push(eq(contactActivities.activityType, type));
-      }
-
-      const offset = (page - 1) * limit;
-      const activities = await db
-        .select()
-        .from(contactActivities)
-        .where(and(...conditions))
-        .orderBy(desc(contactActivities.createdAt))
-        .limit(limit)
-        .offset(offset);
-
-      res.json(activities);
-    } catch (error) {
-      console.error('Error fetching activities:', error);
-      res.status(500).json({ error: 'Failed to fetch activities' });
     }
-  });
+  );
 
   // Create activity
-  app.post('/api/contacts/:id/activities', requireAuth({ checkEntitlement: false }), async (req, res) => {
-    try {
-      const userId = (req as any).userId;
+  app.post(
+    '/api/contacts/:id/activities',
+    requireAuth({ checkEntitlement: false }),
+    async (req, res) => {
+      try {
+        const userId = (req as any).userId;
 
-      const { db } = await import('../db');
-      const contactId = parseInt(req.params.id);
-      const { activityType, description, metadata } = req.body;
+        const { db } = await import('../db');
+        const contactId = parseInt(req.params.id);
+        const { activityType, description, metadata } = req.body;
 
-      const [contact] = await db
-        .select()
-        .from(contacts)
-        .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
+        const [contact] = await db
+          .select()
+          .from(contacts)
+          .where(and(eq(contacts.id, contactId), eq(contacts.profileId, userId)));
 
-      if (!contact) {
-        return res.status(404).json({ error: 'Contact not found' });
+        if (!contact) {
+          return res.status(404).json({ error: 'Contact not found' });
+        }
+
+        const validTypes = [
+          'email',
+          'call',
+          'meeting',
+          'note',
+          'enrichment',
+          'scoring',
+          'task_completed',
+        ];
+        if (!validTypes.includes(activityType)) {
+          return res.status(400).json({ error: 'Invalid activity type' });
+        }
+
+        const [activity] = await db
+          .insert(contactActivities)
+          .values({
+            contactId: contactId,
+            activityType: activityType,
+            description: description || '',
+            metadata: metadata || {},
+          })
+          .returning();
+
+        res.status(201).json(activity);
+      } catch (error) {
+        console.error('Error creating activity:', error);
+        res.status(500).json({ error: 'Failed to create activity' });
       }
-
-      const validTypes = ['email', 'call', 'meeting', 'note', 'enrichment', 'scoring', 'task_completed'];
-      if (!validTypes.includes(activityType)) {
-        return res.status(400).json({ error: 'Invalid activity type' });
-      }
-
-      const [activity] = await db.insert(contactActivities).values({
-        contactId: contactId,
-        activityType: activityType,
-        description: description || '',
-        metadata: metadata || {},
-      }).returning();
-
-      res.status(201).json(activity);
-    } catch (error) {
-      console.error('Error creating activity:', error);
-      res.status(500).json({ error: 'Failed to create activity' });
     }
-  });
+  );
 }

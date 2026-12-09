@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { VIDEO_CLOSED_EVENT, openVideo } from '../lib/videoEvents';
@@ -43,20 +43,29 @@ export const useWelcomeVideo = (loading: boolean): boolean => {
   const alreadySeen =
     safeGet(VISITOR_KEY) !== null || (userKey ? safeGet(userKey) !== null : false);
 
+  const shown = useRef(false);
+
+  useEffect(() => {
+    const onClosed = () => setActive(false);
+    window.addEventListener(VIDEO_CLOSED_EVENT, onClosed);
+    return () => window.removeEventListener(VIDEO_CLOSED_EVENT, onClosed);
+  }, []);
+
   useEffect(() => {
     if (!eligible || alreadySeen) return;
     setActive(true);
     const timer = setTimeout(() => {
       const now = new Date().toISOString();
+      shown.current = true;
       safeSet(VISITOR_KEY, now);
       if (userKey) safeSet(userKey, now);
       openVideo('main', 'welcome_popup');
     }, SHOW_DELAY_MS);
-    const onClosed = () => setActive(false);
-    window.addEventListener(VIDEO_CLOSED_EVENT, onClosed);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener(VIDEO_CLOSED_EVENT, onClosed);
+      // Cancelled before it opened (e.g. navigated away): release other modals.
+      // Once opened, stay active until the player announces it closed.
+      if (!shown.current) setActive(false);
     };
   }, [eligible, alreadySeen, userKey]);
 

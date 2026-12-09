@@ -41,6 +41,13 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
     setTimeout(() => setSaveSuccess(false), 2000);
   };
 
+  // AI results are usually Markdown, so Download keeps them as a .md file (Save writes plain .txt)
+  const handleDownload = () => {
+    if (!result) return;
+    const filename = generateFilename(resultTitle.toLowerCase().replace(/\s+/g, '-'), 'md');
+    saveToFile(result, filename, 'text/markdown');
+  };
+
   const handlePreview = () => {
     if (!result) return;
     const preview = window.open('', '_blank', 'width=800,height=600');
@@ -145,13 +152,17 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   }`}
                   title="Save as text file"
                 >
-                  {saveSuccess ? <Check className="h-4 w-4 mr-1" /> : <Save className="h-4 w-4 mr-1" />}
+                  {saveSuccess ? (
+                    <Check className="h-4 w-4 mr-1" />
+                  ) : (
+                    <Save className="h-4 w-4 mr-1" />
+                  )}
                   {saveSuccess ? 'Saved!' : 'Save'}
                 </button>
                 <button
                   onClick={handleDownload}
                   className="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors ring-1 ring-gray-200"
-                  title="Download as text file"
+                  title="Download as Markdown file"
                 >
                   <Download className="h-4 w-4 mr-1" />
                   Download
@@ -234,8 +245,14 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
 
                 // Regular paragraphs with subtle highlights for important phrases
                 if (line.trim()) {
-                  // Highlight text in backticks
-                  const formattedText = line.replace(
+                  // Escape the AI text first (it can echo untrusted input, e.g. web pages), then highlight backticks
+                  const escaped = line
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+                  const formattedText = escaped.replace(
                     /`(.*?)`/g,
                     '<span class="px-1 bg-indigo-50 text-indigo-700 rounded font-mono text-sm">$1</span>'
                   );
