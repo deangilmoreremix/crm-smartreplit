@@ -1,10 +1,13 @@
 import { create } from 'zustand';
 import { Contact } from '../types/contact';
 import { logger } from '../services/logger.service';
+import { avatarCollection } from '../utils/avatars';
 import Fuse from 'fuse.js';
 
 interface ContactStore {
   contacts: Record<string, Contact>;
+  demoEnabled: boolean;
+  setDemoEnabled: (enabled: boolean) => void;
   isLoading: boolean;
   error: string | null;
   searchTerm: string;
@@ -35,6 +38,157 @@ interface ContactStore {
   enrichContact: (id: string) => Promise<void>;
   scoreContact: (id: string) => Promise<number>;
 }
+
+/** Sample contacts shown only while demo data is enabled (flagged `isDemo`). */
+const SAMPLE_CONTACTS: Record<string, Contact> = {
+  '1': {
+    id: '1',
+    isDemo: true,
+    firstName: 'Jane',
+    lastName: 'Doe',
+    name: 'Jane Doe',
+    email: 'jane.doe@microsoft.com',
+    phone: '+1 (555) 123-4567',
+    company: 'Microsoft',
+    position: 'Marketing Director',
+    title: 'Marketing Director',
+    industry: 'Technology',
+    avatar: avatarCollection.women[0],
+    avatarSrc: avatarCollection.women[0],
+    status: 'prospect',
+    interestLevel: 'hot',
+    source: 'LinkedIn',
+    sources: ['LinkedIn', 'Email'],
+    tags: ['Enterprise', 'Software', 'High-Value'],
+    aiScore: 85,
+    score: 85,
+    isFavorite: true,
+    lastConnected: '2024-01-15 at 2:30 pm',
+    lastContact: new Date('2024-01-15'),
+    notes: 'Interested in enterprise solutions. Scheduled follow-up for next week.',
+    socialProfiles: {
+      linkedin: 'https://linkedin.com/in/janedoe',
+      twitter: 'https://twitter.com/janedoe',
+      website: 'https://microsoft.com',
+    },
+    customFields: {
+      'Budget Range': '$200K-$500K',
+      'Company Size': '10,000+',
+      'Decision Timeline': 'Q3 2025',
+    },
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-15'),
+  },
+  '2': {
+    id: '2',
+    isDemo: true,
+    firstName: 'Darlene',
+    lastName: 'Robertson',
+    name: 'Darlene Robertson',
+    email: 'darlene.r@ford.com',
+    phone: '+1 (555) 234-5678',
+    company: 'Ford Motor Company',
+    position: 'Financial Manager',
+    title: 'Financial Manager',
+    industry: 'Automotive',
+    avatar: avatarCollection.women[1],
+    avatarSrc: avatarCollection.women[1],
+    status: 'lead',
+    interestLevel: 'medium',
+    source: 'LinkedIn',
+    sources: ['LinkedIn', 'Facebook'],
+    tags: ['Finance', 'Automotive', 'F500'],
+    aiScore: 65,
+    score: 65,
+    isFavorite: true,
+    lastConnected: '2024-01-12 at 10:15 am',
+    lastContact: new Date('2024-01-12'),
+    createdAt: new Date('2024-01-05'),
+    updatedAt: new Date('2024-01-18'),
+  },
+  '3': {
+    id: '3',
+    isDemo: true,
+    firstName: 'Wade',
+    lastName: 'Warren',
+    name: 'Wade Warren',
+    email: 'wade.warren@zenith.com',
+    phone: '+1 (555) 345-6789',
+    company: 'Zenith Corp',
+    position: 'Operations Manager',
+    title: 'Operations Manager',
+    industry: 'Manufacturing',
+    avatar: avatarCollection.men[0],
+    avatarSrc: avatarCollection.men[0],
+    status: 'lead',
+    interestLevel: 'low',
+    source: 'Facebook',
+    sources: ['Website', 'Typeform'],
+    tags: ['Operations', 'Mid-Market'],
+    aiScore: 35,
+    score: 35,
+    createdAt: new Date('2024-01-10'),
+    updatedAt: new Date('2024-01-20'),
+  },
+  '4': {
+    id: '4',
+    isDemo: true,
+    firstName: 'Jonah',
+    lastName: 'Jude',
+    name: 'Jonah Jude',
+    email: 'jonah.j@binaryit.com',
+    phone: '+1 (555) 456-7890',
+    company: 'Binary IT Solutions',
+    position: 'Web Developer',
+    title: 'Web Developer',
+    industry: 'Technology',
+    avatar: avatarCollection.tech[0],
+    avatarSrc: avatarCollection.tech[0],
+    status: 'prospect',
+    interestLevel: 'medium',
+    source: 'LinkedIn',
+    sources: ['Referral'],
+    tags: ['Technology', 'Development', 'SMB'],
+    aiScore: 90,
+    score: 90,
+    isFavorite: true,
+    createdAt: new Date('2024-01-12'),
+    updatedAt: new Date('2024-01-22'),
+  },
+  '5': {
+    id: '5',
+    isDemo: true,
+    firstName: 'Sarah',
+    lastName: 'Chen',
+    name: 'Sarah Chen',
+    email: 'sarah.chen@techstartup.com',
+    phone: '+1 (555) 567-8901',
+    company: 'TechStartup Inc',
+    position: 'CTO',
+    title: 'CTO',
+    industry: 'Technology',
+    avatar: avatarCollection.executives[2],
+    avatarSrc: avatarCollection.executives[2],
+    status: 'prospect',
+    interestLevel: 'hot',
+    source: 'Referral',
+    sources: ['Website', 'Email'],
+    tags: ['Executive', 'Technology', 'Startup'],
+    aiScore: 75,
+    score: 75,
+    isFavorite: true,
+    createdAt: new Date('2024-01-14'),
+    updatedAt: new Date('2024-01-25'),
+  },
+};
+
+const readDemoEnabled = (): boolean => {
+  try {
+    return localStorage.getItem('smartcrm_show_demo_data') !== 'false';
+  } catch {
+    return true;
+  }
+};
 
 /**
  * POST /api/contacts/:id/enrich. Enrichment runs as a background job (web search): repeat the request
@@ -71,8 +225,22 @@ export async function fetchContactEnrichment(
 }
 
 export const useContactStore = create<ContactStore>((set, get) => ({
-  // Contacts are loaded from the server (GET /api/contacts); no sample records are seeded
-  contacts: {},
+  contacts: readDemoEnabled() ? { ...SAMPLE_CONTACTS } : {},
+  demoEnabled: readDemoEnabled(),
+  setDemoEnabled: (enabled) =>
+    set((state) => {
+      const real = Object.fromEntries(Object.entries(state.contacts).filter(([, c]) => !c.isDemo));
+      const contacts = enabled ? { ...SAMPLE_CONTACTS, ...real } : real;
+      return {
+        demoEnabled: enabled,
+        contacts,
+        fuse: new Fuse(Object.values(contacts), {
+          keys: ['name', 'email', 'company', 'position', 'title', 'industry', 'tags', 'notes'],
+          threshold: 0.3,
+          includeScore: true,
+        }),
+      };
+    }),
   isLoading: false, // Start as false so dashboard renders immediately
   error: null,
   searchTerm: '',
@@ -406,13 +574,15 @@ export const useContactStore = create<ContactStore>((set, get) => ({
     set({ selectedContacts: [] });
   },
 
-  // AI features - call real API endpoints (no fabricated fallback values)
+  // AI features - call real API endpoints (no fabricated fallback values). On failure the
+  // existing contact data is left untouched and `error` is set on the store.
   analyzeContact: async (id: string) => {
     try {
       const score = await get().scoreContact(id);
       logger.info('Contact analyzed successfully', { contactId: id, score });
     } catch (error) {
       logger.error('Failed to analyze contact', error as Error);
+      set({ error: error instanceof Error ? error.message : 'Failed to analyze contact' });
       throw error;
     }
   },
@@ -425,6 +595,7 @@ export const useContactStore = create<ContactStore>((set, get) => ({
       }
 
       set((state) => ({
+        error: null,
         contacts: {
           ...state.contacts,
           [id]: {
@@ -438,6 +609,7 @@ export const useContactStore = create<ContactStore>((set, get) => ({
       logger.info('Contact enriched successfully', { contactId: id });
     } catch (error) {
       logger.error('Failed to enrich contact', error as Error);
+      set({ error: error instanceof Error ? error.message : 'Failed to enrich contact' });
       throw error;
     }
   },
@@ -454,15 +626,16 @@ export const useContactStore = create<ContactStore>((set, get) => ({
         throw new Error(result.message || result.error || `Scoring failed (${response.status})`);
       }
       // The server returns the AI score on a 0-100 scale
-      const score = Math.round(result.score);
+      const score = Math.max(0, Math.min(100, Math.round(result.score)));
 
       set((state) => ({
+        error: null,
         contacts: {
           ...state.contacts,
           [id]: {
             ...state.contacts[id],
             aiScore: score,
-            score: score,
+            score,
             updatedAt: new Date(),
           },
         },
@@ -471,6 +644,7 @@ export const useContactStore = create<ContactStore>((set, get) => ({
       return score;
     } catch (error) {
       logger.error('Failed to score contact', error as Error);
+      set({ error: error instanceof Error ? error.message : 'Failed to score contact' });
       throw error;
     }
   },

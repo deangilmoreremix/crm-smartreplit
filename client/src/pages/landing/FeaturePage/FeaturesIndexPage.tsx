@@ -6,8 +6,7 @@ import { LANDING_VIDEOS, VIDEO_CATEGORIES } from '../../../config/landingVideos'
 
 const FeaturesIndexPage: React.FC = () => {
   const [category, setCategory] = useState<string>('All');
-  const shown =
-    category === 'All' ? null : LANDING_VIDEOS.filter((v) => v.category === category);
+  const shown = category === 'All' ? null : LANDING_VIDEOS.filter((v) => v.category === category);
 
   return (
     <div className="bg-white">

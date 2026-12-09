@@ -23,7 +23,8 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 
 // Dev bypass configuration - MUST be set via environment variable in production
-const DEV_BYPASS_PASSWORD = (import.meta as unknown as { env: Record<string, string> }).env.VITE_DEV_BYPASS_PASSWORD || '';
+const DEV_BYPASS_PASSWORD =
+  (import.meta as unknown as { env: Record<string, string> }).env.VITE_DEV_BYPASS_PASSWORD || '';
 const ALLOWED_DEV_DOMAINS = [
   'localhost',
   '127.0.0.1',
@@ -186,7 +187,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         const msg = error.message || '';
         const status = (error as any).status;
         if (status === 400 || /invalid|expired|refresh token/i.test(msg)) {
-          console.warn('[AuthContext] Bad/expired refresh token (400). Clearing session to stop repeated failures.');
+          console.warn(
+            '[AuthContext] Bad/expired refresh token (400). Clearing session to stop repeated failures.'
+          );
           localStorage.removeItem('smartcrm-auth-token');
           localStorage.removeItem('sb-supabase-auth-token');
           setUser(null);

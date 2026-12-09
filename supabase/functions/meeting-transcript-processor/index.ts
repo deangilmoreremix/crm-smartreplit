@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getUserOpenAIKey } from '../_shared/openai.ts';
 import { DEFAULT_MODEL } from '../_shared/userOpenAI.ts';
 
 const corsHeaders = {
@@ -36,32 +37,10 @@ async function getUserFromToken(token: string) {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser(token);
+  
+  const { data: { user }, error } = await supabase.auth.getUser(token);
   if (error || !user) throw new Error('Invalid token');
   return user;
-}
-
-async function getOpenAIApiKey(
-  supabase: ReturnType<typeof createClient>,
-  userId: string
-): Promise<string> {
-  const { data, error } = await supabase
-    .from('user_api_keys')
-    .select('api_key')
-    .eq('user_id', userId)
-    .eq('provider', 'openai')
-    .eq('is_active', true)
-    .order('is_default', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throw new Error(`Could not read the OpenAI API key: ${error.message}`);
-  if (!data) throw new Error('OpenAI API key not configured');
-  return data.api_key;
 }
 
 async function processTranscriptWithOpenAI(
@@ -71,7 +50,7 @@ async function processTranscriptWithOpenAI(
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      'Authorization': `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -193,12 +172,13 @@ async function handleTranscriptProcessing(
   payload: TranscriptPayload,
   userId: string
 ) {
-  const openAIApiKey = await getOpenAIApiKey(supabase, userId);
+  const userKey = await getUserOpenAIKey(supabase, userId);
+  if (!userKey.apiKey) throw new Error('OpenAI API key not configured');
 
-  const processed = await processTranscriptWithOpenAI(payload.transcript, openAIApiKey);
-
+  const processed = await processTranscriptWithOpenAI(payload.transcript, userKey.apiKey);
+  
   const activity = await createContactActivity(supabase, payload, processed, userId);
-
+  
   return {
     success: true,
     activity_id: activity.id,
@@ -246,17 +226,15 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const user = await getUserFromToken(token);
-
+    
     const result = await handleTranscriptProcessing(supabase, body, user.id);
-
+    
     return createResponse({ success: true, ...result });
+
   } catch (error) {
     console.error('Transcript processor error:', error);
-    return createResponse(
-      {
-        error: error instanceof Error ? error.message : 'Internal server error',
-      },
-      500
-    );
+    return createResponse({
+      error: error instanceof Error ? error.message : 'Internal server error',
+    }, 500);
   }
 });

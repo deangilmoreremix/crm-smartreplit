@@ -4,7 +4,7 @@ publish   = "server/public"
 functions = "netlify/functions"
 
 [build.environment]
-NODE_VERSION = "20"
+NODE_VERSION = "22"
 SECRETS_SCAN_ENABLED = "true"
 VITE_ENABLE_MFE = "true"
 
@@ -20,12 +20,13 @@ node_bundler = "esbuild"
 [functions."lead-automation-tick"]
 schedule = "@daily"
 
-# Express API (server/netlify-api.ts) — must come before the SPA fallback,
-# because Netlify applies the first matching rule
+# All /api/* requests run the Express API as one Netlify Function (server/netlify-api.ts).
+# Must come BEFORE the SPA fallback: Netlify applies the first matching rule.
 [[redirects]]
 from = "/api/*"
 to = "/.netlify/functions/api/:splat"
 status = 200
+force = true
 
 # SPA fallback for client-side routing
 [[redirects]]

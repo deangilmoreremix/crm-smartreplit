@@ -1,13 +1,11 @@
-import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ErrorBoundary from './ErrorBoundary';
 
-// Mock child component that throws an error (until `shouldThrow.value` is switched off)
-const shouldThrow = { value: true };
+// Mock child component that throws an error
 const ThrowError = () => {
-  if (shouldThrow.value) throw new Error('Test error');
-  return <div>Normal component</div>;
+  throw new Error('Test error');
 };
 
 const NormalComponent = () => <div>Normal component</div>;
@@ -20,10 +18,6 @@ describe('ErrorBoundary', () => {
 
   afterAll(() => {
     console.error = originalError;
-  });
-
-  beforeEach(() => {
-    shouldThrow.value = true;
   });
 
   it('renders children when there is no error', () => {
@@ -75,7 +69,8 @@ describe('ErrorBoundary', () => {
   it('retries when Try Again button is clicked', async () => {
     const user = userEvent.setup();
 
-    render(
+    // First render with error
+    const { rerender } = render(
       <ErrorBoundary>
         <ThrowError />
       </ErrorBoundary>
@@ -83,14 +78,59 @@ describe('ErrorBoundary', () => {
 
     expect(screen.getByText('Something went wrong')).toBeInTheDocument();
 
-    // The problem goes away, then the user retries: the boundary renders its children again
-    shouldThrow.value = false;
+    // Swap in a child that no longer throws; the boundary stays in its error state
+    // until the user retries.
+    rerender(
+      <ErrorBoundary>
+        <NormalComponent />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+
+    // Click retry - this should reset the error boundary
     await user.click(screen.getByText('Try Again'));
 
     expect(screen.getByText('Normal component')).toBeInTheDocument();
   });
 
-  it('shows the error message', () => {
+  it('shows error details in development mode', () => {
+    // Mock development environment
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('PROD', false);
+
+    render(
+      <ErrorBoundary>
+        <ThrowError />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByText('Error Details (Development Only)')).toBeInTheDocument();
+
+    // Restore original environment
+    vi.unstubAllEnvs();
+  });
+
+  it('hides error details in production mode', () => {
+    // Mock production environment
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('PROD', true);
+
+    render(
+      <ErrorBoundary>
+        <ThrowError />
+      </ErrorBoundary>
+    );
+
+    expect(screen.queryByText('Error Details (Development Only)')).not.toBeInTheDocument();
+
+    // Restore original environment
+    vi.unstubAllEnvs();
+  });
+
+  it('shows the error message in development mode', () => {
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('PROD', false);
+
     render(
       <ErrorBoundary>
         <ThrowError />
@@ -98,6 +138,7 @@ describe('ErrorBoundary', () => {
     );
 
     expect(screen.getByText('Test error')).toBeInTheDocument();
-  });
 
+    vi.unstubAllEnvs();
+  });
 });

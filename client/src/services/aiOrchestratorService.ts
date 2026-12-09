@@ -1,4 +1,3 @@
-import { enhancedGeminiService } from './enhancedGeminiService';
 import { openAIService } from './openAIService';
 import { getModelById } from './aiModels';
 
@@ -145,7 +144,6 @@ class AIOrchestratorService {
       const response = await fetch('/api/openai/status');
       const openaiAvailable = response.ok && (await response.json()).configured === true;
 
-      // For now, assume Gemini is available if OpenAI is (they use the same status endpoint)
       return openaiAvailable;
     } catch (error) {
       console.warn('Failed to check provider availability:', error);
@@ -226,17 +224,10 @@ class AIOrchestratorService {
   }
 
   /**
-   * Check if a model is from Google (Gemini/Gemma)
-   */
-  private isGoogleModel(modelId: string): boolean {
-    return modelId.startsWith('gemini') || modelId.startsWith('gemma');
-  }
-
-  /**
    * Get the appropriate service for a model
    */
   private getServiceForModel(modelId: string): any {
-    return this.isGoogleModel(modelId) ? enhancedGeminiService : openAIService;
+    return openAIService;
   }
 
   /**
@@ -292,7 +283,7 @@ class AIOrchestratorService {
       return {
         content: email,
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime,
         cost,
         tokensUsed,
@@ -305,7 +296,7 @@ class AIOrchestratorService {
           body: `Dear ${context.recipient},\n\nI hope this email finds you well.\n\n[AI generation currently unavailable - please try again later]\n\nBest regards`,
         },
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime: Date.now() - startTime,
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -343,13 +334,7 @@ class AIOrchestratorService {
 
     try {
       let result;
-      if (this.isGoogleModel(modelId)) {
-        result = await enhancedGeminiService.generateInsights(
-          pipelineData,
-          this.validateCustomerId(taskContext.customerId),
-          modelId
-        );
-      } else {
+      {
         result = await openAIService.analyzePipelineHealth(
           pipelineData,
           this.validateCustomerId(taskContext.customerId),
@@ -369,7 +354,7 @@ class AIOrchestratorService {
       return {
         content: result,
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime,
         cost,
         tokensUsed,
@@ -385,7 +370,7 @@ class AIOrchestratorService {
           forecastAccuracy: 0,
         },
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime: Date.now() - startTime,
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -448,44 +433,7 @@ class AIOrchestratorService {
     try {
       // Generate meeting agenda using the appropriate service
       let result;
-      if (this.isGoogleModel(modelId)) {
-        // Format for Gemini
-        const prompt = `
-          Create a meeting agenda for:
-          
-          Meeting Title: ${context.meetingTitle}
-          Attendees: ${context.attendees.join(', ')}
-          Purpose: ${context.purpose}
-          Duration: ${context.duration} minutes
-          Previous Notes: ${context.previousNotes || 'None'}
-          
-          Format your response as a JSON object with the following structure, WITHOUT ANY MARKDOWN CODE BLOCKS:
-          {
-            "title": "string",
-            "objective": "string",
-            "agendaItems": [
-              {
-                "topic": "string",
-                "duration": number,
-                "owner": "string",
-                "description": "string"
-              }
-            ],
-            "notes": "string"
-          }
-        `;
-
-        const geminiResponse = await enhancedGeminiService.generateContent({
-          prompt,
-          model: modelId,
-          customerId: this.validateCustomerId(taskContext.customerId),
-          featureUsed: 'meeting-agenda',
-          systemInstruction:
-            'You are an expert meeting facilitator. Create focused, efficient meeting agendas. Return only valid JSON without markdown formatting.',
-        });
-
-        result = this.parseJsonSafely(geminiResponse.content);
-      } else {
+      {
         result = await openAIService.generateMeetingAgenda(
           context,
           this.validateCustomerId(taskContext.customerId),
@@ -508,7 +456,7 @@ class AIOrchestratorService {
       return {
         content: result,
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime,
         cost,
         tokensUsed,
@@ -545,7 +493,7 @@ class AIOrchestratorService {
           notes: 'Generated agenda is a fallback due to service error.',
         },
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime: Date.now() - startTime,
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -590,34 +538,7 @@ class AIOrchestratorService {
 
     try {
       let result;
-      if (this.isGoogleModel(modelId)) {
-        // Format for Gemini
-        const prompt = `
-          Analyze this deal data and provide actionable insights:
-          
-          ${JSON.stringify(dealData, null, 2)}
-          
-          Format your response as a JSON object with the following structure, WITHOUT ANY MARKDOWN CODE BLOCKS:
-          {
-            "riskLevel": "low|medium|high",
-            "keyInsights": ["string"],
-            "recommendedActions": ["string"],
-            "winProbability": number,
-            "potentialBlockers": ["string"]
-          }
-        `;
-
-        const geminiResponse = await enhancedGeminiService.generateContent({
-          prompt,
-          model: modelId,
-          customerId: this.validateCustomerId(taskContext.customerId),
-          featureUsed: 'deal-insights',
-          systemInstruction:
-            'You are a sales analytics expert specializing in deal risk assessment. Return only plain JSON without markdown code blocks.',
-        });
-
-        result = this.parseJsonSafely(geminiResponse.content);
-      } else {
+      {
         result = await openAIService.generateDealInsights(
           dealData,
           this.validateCustomerId(taskContext.customerId),
@@ -636,7 +557,7 @@ class AIOrchestratorService {
       return {
         content: result,
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime,
         cost,
         tokensUsed,
@@ -654,7 +575,7 @@ class AIOrchestratorService {
           potentialBlockers: ['AI analysis service unavailable'],
         },
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime: Date.now() - startTime,
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -689,7 +610,7 @@ class AIOrchestratorService {
     // For contact analysis, prefer models with good pattern recognition
     const modelId = await this.getOptimalModel('contact_scoring', {
       ...taskContext,
-      modelId: taskContext.modelId || 'gemini-2.5-flash',
+      modelId: taskContext.modelId || 'gpt-6.2-sol',
     });
 
     const startTime = Date.now();
@@ -715,18 +636,7 @@ class AIOrchestratorService {
 
     try {
       let result;
-      if (this.isGoogleModel(modelId)) {
-        const geminiResponse = await enhancedGeminiService.generateContent({
-          prompt,
-          model: modelId,
-          customerId: this.validateCustomerId(taskContext.customerId),
-          featureUsed: 'contact-insights',
-          systemInstruction:
-            'You are a CRM analytics expert specialized in contact scoring and analysis. Return only plain JSON without markdown code blocks.',
-        });
-
-        result = this.parseJsonSafely(geminiResponse.content);
-      } else {
+      {
         const openAIResponse = await openAIService.generateContent({
           messages: [
             {
@@ -755,7 +665,7 @@ class AIOrchestratorService {
       return {
         content: result,
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime,
         cost,
         tokensUsed,
@@ -772,7 +682,7 @@ class AIOrchestratorService {
           scoringRecommendations: ['Manual review recommended'],
         },
         model: modelId,
-        provider: this.isGoogleModel(modelId) ? 'Google' : 'OpenAI',
+        provider: 'OpenAI',
         responseTime: Date.now() - startTime,
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',

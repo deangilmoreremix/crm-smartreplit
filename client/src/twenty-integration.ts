@@ -34,13 +34,6 @@ export type {
   ViewType,
   WorkflowTriggerType,
   WorkflowRunStatus,
-  ObjectMetadata,
-  FieldMetadata,
-  View,
-  Workflow,
-  WorkflowRun,
-  Role,
-  Permission,
 } from '../../packages/shared/schema';
 
 export type { KanbanColumnData, KanbanCardData } from '@crm/ui/components/KanbanBoard';

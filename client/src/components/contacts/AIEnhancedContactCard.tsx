@@ -8,7 +8,7 @@ import { aiEnrichmentService } from '../../services/aiEnrichmentService';
 import { cacheService } from '../../services/cache.service';
 import { httpClient } from '../../services/http-client.service';
 import { generateAI, analyzeImageAI } from '../../services/aiGenerate';
-import GeminiImageModal from '../GeminiImageModal';
+import AIImageModal from '../AIImageModal';
 import {
   Edit,
   AlertCircle,
@@ -571,7 +571,7 @@ Contact: ${JSON.stringify({
 
       {/* Avatar Generator Modal */}
       {showAvatarGenerator && (
-        <GeminiImageModal
+        <AIImageModal
           open={showAvatarGenerator}
           onClose={() => setShowAvatarGenerator(false)}
         />

@@ -194,17 +194,15 @@ export function registerInvoiceRoutes(app: Express): void {
           .returning();
         if (items) {
           await tx.delete(invoiceItems).where(eq(invoiceItems.invoiceId, inv.id));
-          await tx
-            .insert(invoiceItems)
-            .values(
-              items.map((i, position) => ({
-                invoiceId: inv.id,
-                description: i.description,
-                quantity: String(i.quantity),
-                rateCents: i.rateCents,
-                position,
-              }))
-            );
+          await tx.insert(invoiceItems).values(
+            items.map((i, position) => ({
+              invoiceId: inv.id,
+              description: i.description,
+              quantity: String(i.quantity),
+              rateCents: i.rateCents,
+              position,
+            }))
+          );
         }
         const rows = await tx.select().from(invoiceItems).where(eq(invoiceItems.invoiceId, inv.id));
         return present(inv, rows);

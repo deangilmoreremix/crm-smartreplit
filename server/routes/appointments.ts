@@ -201,13 +201,11 @@ export function registerAppointmentRoutes(app: Express): void {
 
       const ai = await getUserOpenAIClient();
       if (!ai) {
-        return res
-          .status(400)
-          .json({
-            error: 'No OpenAI API key configured',
-            message: NO_KEY_MESSAGE,
-            needsApiKey: true,
-          });
+        return res.status(400).json({
+          error: 'No OpenAI API key configured',
+          message: NO_KEY_MESSAGE,
+          needsApiKey: true,
+        });
       }
       const result = await respond(ai.client, {
         model: ai.model,

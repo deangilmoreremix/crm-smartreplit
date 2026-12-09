@@ -1,6 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Brain, BarChart3, FileText, Activity, Database, Eye, Video, Settings } from 'lucide-react';
+import {
+  ChevronRight,
+  Brain,
+  BarChart3,
+  FileText,
+  Activity,
+  Database,
+  Eye,
+  Video,
+  Settings,
+} from 'lucide-react';
 import ScrollAnimationWrapper from './ScrollAnimationWrapper';
 import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 
@@ -70,7 +80,9 @@ const NewFeaturesSection = () => {
                 personalized contact information management.
               </p>
               <div className="mt-auto pt-4 border-t border-gray-100">
-                <span className="text-purple-600 text-sm font-medium">Fully Customizable • EAV</span>
+                <span className="text-purple-600 text-sm font-medium">
+                  Fully Customizable • EAV
+                </span>
               </div>
             </div>
           </ScrollAnimationWrapper>
@@ -103,7 +115,9 @@ const NewFeaturesSection = () => {
                 integrated meeting notes right in your CRM.
               </p>
               <div className="mt-auto pt-4 border-t border-gray-100">
-                <span className="text-red-600 text-sm font-medium">HD Video • AI Transcription</span>
+                <span className="text-red-600 text-sm font-medium">
+                  HD Video • AI Transcription
+                </span>
               </div>
             </div>
           </ScrollAnimationWrapper>
@@ -115,8 +129,8 @@ const NewFeaturesSection = () => {
               </div>
               <h3 className="text-xl font-bold mb-2">AI Settings Wizard</h3>
               <p className="text-gray-600 mb-4 flex-1">
-                Step-by-step configuration for OpenAI and Gemini API keys with model selection,
-                testing, and secure encrypted storage.
+                Step-by-step configuration for OpenAI API keys with model selection, testing, and
+                secure encrypted storage.
               </p>
               <div className="mt-auto pt-4 border-t border-gray-100">
                 <span className="text-teal-600 text-sm font-medium">Secure • Step-by-step</span>

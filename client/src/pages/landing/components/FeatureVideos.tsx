@@ -11,7 +11,10 @@ import {
 } from '../../../config/landingVideos';
 import { videoContent } from '../../../config/landingVideoContent';
 
-export const VideoModal: React.FC<{ video: LandingVideo; onClose: () => void }> = ({ video, onClose }) => {
+export const VideoModal: React.FC<{ video: LandingVideo; onClose: () => void }> = ({
+  video,
+  onClose,
+}) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -71,12 +74,7 @@ export const VideoCard: React.FC<{ video: LandingVideo; onPlay: (v: LandingVideo
     data-testid={`video-card-${video.id}`}
   >
     <div className="relative aspect-video bg-gray-100">
-      <img
-        src={posterUrl(video)}
-        alt=""
-        loading="lazy"
-        className="w-full h-full object-cover"
-      />
+      <img src={posterUrl(video)} alt="" loading="lazy" className="w-full h-full object-cover" />
       <span className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/25 transition-colors">
         <span className="bg-white/95 rounded-full p-3 shadow">
           <Play size={22} className="text-blue-600" />
@@ -135,9 +133,7 @@ export const FeatureVideoSection: React.FC<{ page: LandingVideoFeaturePage }> = 
     <section className="py-16 bg-gray-50" data-testid="feature-video-section">
       <div className="container mx-auto px-4">
         <h2 className="text-3xl font-bold text-gray-900 text-center mb-2">See it in action</h2>
-        <p className="text-center text-gray-600 mb-10">
-          Short demos using sample data.
-        </p>
+        <p className="text-center text-gray-600 mb-10">Short demos using sample data.</p>
         <VideoGrid videos={videos.slice(0, PREVIEW_COUNT)} />
         {videos.length > PREVIEW_COUNT && (
           <div className="text-center mt-8">
@@ -163,7 +159,12 @@ export const DemoVideo: React.FC<{ id: string }> = ({ id }) => {
         className="flex items-center gap-4 bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-100 p-3 pr-6 text-left transition-shadow"
       >
         <span className="relative w-40 aspect-video rounded-lg overflow-hidden bg-gray-100 shrink-0">
-          <img src={posterUrl(video)} alt="" loading="lazy" className="w-full h-full object-cover" />
+          <img
+            src={posterUrl(video)}
+            alt=""
+            loading="lazy"
+            className="w-full h-full object-cover"
+          />
           <span className="absolute inset-0 flex items-center justify-center bg-black/10">
             <span className="bg-white/95 rounded-full p-2 shadow">
               <Play size={16} className="text-blue-600" />
@@ -197,7 +198,8 @@ export const AutoplayVideo: React.FC<{
   const ref = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const reduceMotion =
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     const el = ref.current;

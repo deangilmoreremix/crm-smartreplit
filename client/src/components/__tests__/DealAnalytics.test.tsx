@@ -1,71 +1,117 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import DealAnalytics from '../DealAnalytics';
-
-const DAY = 24 * 60 * 60 * 1000;
-const ago = (days: number) => new Date(Date.now() - days * DAY);
-
-let mockDeals: Record<string, any> = {};
-let mockContacts: Record<string, any> = {};
+import { render, screen, fireEvent } from '@testing-library/react';
+import type { Deal } from '../../types/deal';
+import { DEFAULT_DEAL_STAGES } from '../../data/demoData';
 
 vi.mock('../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
-vi.mock('../../store/dealStore', () => ({
-  useDealStore: () => ({ deals: mockDeals, getStageValues: () => ({}) }),
-}));
-vi.mock('../../store/contactStore', () => ({
-  useContactStore: () => ({ contacts: mockContacts }),
-}));
 vi.mock('recharts', () => {
-  const Passthrough = ({ children }: any) => <div>{children}</div>;
+  const Passthrough = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>;
+  const Nothing = () => null;
   return {
-    LineChart: Passthrough,
-    Line: Passthrough,
-    BarChart: Passthrough,
-    Bar: Passthrough,
-    XAxis: Passthrough,
-    YAxis: Passthrough,
-    CartesianGrid: Passthrough,
-    Tooltip: Passthrough,
-    Legend: Passthrough,
     ResponsiveContainer: Passthrough,
+    LineChart: Passthrough,
+    BarChart: Passthrough,
     PieChart: Passthrough,
     Pie: Passthrough,
-    Cell: Passthrough,
+    Line: Nothing,
+    Bar: Nothing,
+    XAxis: Nothing,
+    YAxis: Nothing,
+    CartesianGrid: Nothing,
+    Tooltip: Nothing,
+    Legend: Nothing,
+    Cell: Nothing,
   };
 });
 
-const deal = (id: string, value: number, stage: string, daysAgo: number) => ({
-  id,
-  value,
-  stage: { id: stage },
-  contactId: 'c1',
-  createdAt: ago(daysAgo),
-  updatedAt: ago(daysAgo),
-});
+import DealAnalytics from '../DealAnalytics';
+import { useDealStore } from '../../store/dealStore';
+import { useContactStore } from '../../store/contactStore';
 
-describe('DealAnalytics KPI badges', () => {
-  it('shows real period-over-period changes and not the old literals', () => {
-    mockDeals = {
-      a: deal('a', 2000, 'closed-won', 2),
-      b: deal('b', 1000, 'closed-won', 40),
-    };
-    mockContacts = {
-      c1: { id: 'c1', name: 'A', createdAt: ago(3), updatedAt: ago(3) },
-      c2: { id: 'c2', name: 'B', createdAt: ago(4), updatedAt: ago(4) },
-      c3: { id: 'c3', name: 'C', createdAt: ago(50), updatedAt: ago(50) },
-    };
+const stage = (id: string) => DEFAULT_DEAL_STAGES.find((s) => s.id === id)!;
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+let seq = 0;
+const deal = (stageId: string, value: number, over: Partial<Deal> = {}): Deal => ({
+  id: String(++seq),
+  title: 't',
+  value,
+  stage: stage(stageId),
+  probability: 50,
+  contactId: 'none',
+  priority: 'medium',
+  source: 'other',
+  tags: [],
+  customFields: {},
+  activities: [],
+  attachments: [],
+  createdAt: daysAgo(20),
+  updatedAt: daysAgo(2),
+  currency: 'USD',
+  ...over,
+});
+const setDeals = (deals: Deal[]) => useDealStore.setState({ deals, realDeals: deals, demoEnabled: false });
+
+describe('DealAnalytics', () => {
+  it('shows an empty state without deals', () => {
+    setDeals([]);
     render(<DealAnalytics />);
-    // revenue 2000 vs 1000 and contacts 2 vs 1 are both +100%
-    expect(screen.getAllByText(/\+100%/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByTestId('deal-analytics-empty')).toBeInTheDocument();
+  });
+
+  it('computes metrics from object stages and is deterministic (no random data)', () => {
+    useContactStore.setState({ contacts: {} });
+    setDeals([
+      deal('closed-won', 4000, { actualCloseDate: daysAgo(2) }),
+      deal('closed-won', 2000, { actualCloseDate: daysAgo(6) }),
+      deal('closed-lost', 1000),
+      deal('proposal', 3000),
+    ]);
+    const first = render(<DealAnalytics />);
+    const snapshot = first.container.textContent;
+    expect(screen.getByText('Total Revenue').parentElement).toHaveTextContent('$6.0k');
+    expect(screen.getByText('Avg Deal Size').parentElement).toHaveTextContent('$3.0k');
+    expect(screen.getByText('Conversion Rate').parentElement).toHaveTextContent('50.0%');
+    // Quick stats are computed, not the old '$95k' / '32 days' / '24%' literals
+    expect(screen.queryByText('$95k')).toBeNull();
+    expect(screen.queryByText('32 days')).toBeNull();
+    expect(screen.queryByText('24%')).toBeNull();
+    expect(screen.getByText('$4.0k')).toBeInTheDocument();
+    expect(screen.getByText('67%')).toBeInTheDocument();
+    first.unmount();
+
+    const second = render(<DealAnalytics />);
+    expect(second.container.textContent).toBe(snapshot);
+  });
+
+  it('hides change badges when there is no previous period to compare', () => {
+    setDeals([deal('closed-won', 4000, { actualCloseDate: daysAgo(2) })]);
+    render(<DealAnalytics />);
+    expect(screen.queryAllByTestId('deal-kpi-change')).toHaveLength(0);
+  });
+
+  it('week/month/quarter buttons filter the deals', () => {
+    setDeals([
+      deal('closed-won', 4000, { createdAt: daysAgo(2), updatedAt: daysAgo(1), actualCloseDate: daysAgo(1) }),
+      deal('closed-won', 6000, { createdAt: daysAgo(60), updatedAt: daysAgo(50), actualCloseDate: daysAgo(50) }),
+    ]);
+    render(<DealAnalytics />);
+    const revenue = () => screen.getByText('Total Revenue').parentElement!;
+    fireEvent.click(screen.getByRole('button', { name: 'Week' }));
+    expect(revenue()).toHaveTextContent('$4.0k');
+    fireEvent.click(screen.getByRole('button', { name: 'Quarter' }));
+    expect(revenue()).toHaveTextContent('$10.0k');
+  });
+
+  it('shows real period-over-period changes and not the old hard-coded literals', () => {
+    useContactStore.setState({ contacts: {} });
+    setDeals([
+      deal('closed-won', 2000, { createdAt: daysAgo(3), updatedAt: daysAgo(2), actualCloseDate: daysAgo(2) }),
+      deal('closed-won', 1000, { createdAt: daysAgo(45), updatedAt: daysAgo(40), actualCloseDate: daysAgo(40) }),
+    ]);
+    render(<DealAnalytics />);
+    expect(screen.getAllByText(/\+100%/).length).toBeGreaterThanOrEqual(1);
     for (const fake of ['+12.5%', '+8.2%', '+15.3%', '-2.1%']) {
       expect(screen.queryByText(fake)).not.toBeInTheDocument();
     }
-  });
-
-  it('hides badges with no prior-period data', () => {
-    mockDeals = { a: deal('a', 2000, 'closed-won', 2) };
-    mockContacts = {};
-    render(<DealAnalytics />);
-    expect(screen.queryByTitle('Last 30 days vs the previous 30 days')).not.toBeInTheDocument();
   });
 });

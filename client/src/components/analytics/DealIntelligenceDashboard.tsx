@@ -96,9 +96,14 @@ const DealIntelligenceDashboard: React.FC = () => {
       if (stageIndex !== -1) {
         metrics[stageIndex].count += 1;
         metrics[stageIndex].value += deal.value;
-        const createdAt = deal.createdAt instanceof Date ? deal.createdAt : new Date(deal.createdAt);
-        const updatedAt = deal.updatedAt instanceof Date ? deal.updatedAt : new Date(deal.updatedAt);
-        const daysDiff = Math.max(0, (updatedAt.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24));
+        const createdAt =
+          deal.createdAt instanceof Date ? deal.createdAt : new Date(deal.createdAt);
+        const updatedAt =
+          deal.updatedAt instanceof Date ? deal.updatedAt : new Date(deal.updatedAt);
+        const daysDiff = Math.max(
+          0,
+          (updatedAt.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
+        );
         metrics[stageIndex].avgTime += daysDiff || deal.daysInStage || 7;
       }
     });
@@ -143,7 +148,8 @@ const DealIntelligenceDashboard: React.FC = () => {
           {}
         );
         const probability = toPercent(result?.probability_score);
-        if (probability === null) throw new Error(`The AI returned no probability for "${deal.title}"`);
+        if (probability === null)
+          throw new Error(`The AI returned no probability for "${deal.title}"`);
         const closeDays = Number(result?.estimated_close_days);
         intelligence.push({
           dealId: deal.id,
@@ -207,7 +213,10 @@ const DealIntelligenceDashboard: React.FC = () => {
       </div>
 
       {analysisError && (
-        <div role="alert" className="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
+        <div
+          role="alert"
+          className="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300"
+        >
           {analysisError}
         </div>
       )}
@@ -396,7 +405,9 @@ const DealIntelligenceDashboard: React.FC = () => {
                         <div>
                           <p className="text-sm text-gray-600 dark:text-gray-400">Time to Close</p>
                           <p className="text-lg font-semibold">
-                            {intelligence.estimatedCloseDays === null ? '--' : `${intelligence.estimatedCloseDays} days`}
+                            {intelligence.estimatedCloseDays === null
+                              ? '--'
+                              : `${intelligence.estimatedCloseDays} days`}
                           </p>
                         </div>
                       </div>

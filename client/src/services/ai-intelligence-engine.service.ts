@@ -524,20 +524,21 @@ class AIIntelligenceEngine {
   }
 
   private analyzeCommunicationPatterns(history: any[]): any {
-    // Derived from the actual history only (previously a fixed response rate, channel and times)
+    // Derive communication patterns from the actual history; fields we cannot derive stay empty
     const channelCounts: Record<string, number> = {};
-    for (const item of history || []) {
-      const channel = item?.type || item?.channel;
+    let inbound = 0;
+    let outbound = 0;
+    for (const item of history) {
+      const channel = item?.channel || item?.type;
       if (channel) channelCounts[channel] = (channelCounts[channel] || 0) + 1;
+      if (item?.direction === 'inbound') inbound++;
+      else if (item?.direction === 'outbound') outbound++;
     }
-    const preferredChannel =
-      Object.entries(channelCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-    const outbound = (history || []).filter((h) => h?.direction === 'outbound').length;
-    const inbound = (history || []).filter((h) => h?.direction === 'inbound').length;
+    const preferredChannel = Object.entries(channelCounts).sort((x, y) => y[1] - x[1])[0]?.[0];
 
     return {
-      frequency: history?.length || 0,
-      responseRate: outbound > 0 ? Math.min(1, inbound / outbound) : null,
+      frequency: history.length,
+      responseRate: outbound > 0 ? Math.min(1, inbound / outbound) : undefined,
       preferredChannel,
       bestResponseTimes: [],
     };

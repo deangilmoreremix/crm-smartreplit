@@ -1,5 +1,8 @@
 import { unifiedEventSystem, UnifiedEvent } from '../unifiedEventSystem';
-import { vi } from 'vitest';
+import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
+
+// The event processor runs on a real setInterval created when the module is imported, so these
+// tests use real timers and wait (vi.waitFor) for the queue to drain instead of faking time.
 
 // Simple test framework for demonstration
 class TestRunner {
@@ -49,6 +52,7 @@ describe('UnifiedEventSystem', () => {
   let unsubscribe: () => void;
 
   beforeEach(() => {
+    vi.useRealTimers();
     handlerCalls = [];
     mockHandler = (event: UnifiedEvent) => {
       handlerCalls.push(event);
@@ -131,9 +135,7 @@ describe('UnifiedEventSystem', () => {
         data: {},
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 80));
-
-      expect(handler1).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(handler1).toHaveBeenCalledTimes(1));
       expect(handler2).toHaveBeenCalledTimes(0);
     });
 
@@ -161,10 +163,8 @@ describe('UnifiedEventSystem', () => {
         data: {},
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 80));
-
       // High priority should be called first
-      expect(callOrder).toEqual(['high', 'low']);
+      await vi.waitFor(() => expect(callOrder).toEqual(['high', 'low']));
     });
   });
 
@@ -185,9 +185,7 @@ describe('UnifiedEventSystem', () => {
         data: { targeted: true },
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 80));
-
-      expect(mockTargetHandler).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(mockTargetHandler).toHaveBeenCalledTimes(1));
       expect(mockTargetHandler).toHaveBeenCalledWith(
         expect.objectContaining({
           target: 'specific-target',
@@ -211,11 +209,10 @@ describe('UnifiedEventSystem', () => {
         });
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 80));
-
       const history = unifiedEventSystem.getEventHistory();
       expect(history).toHaveLength(3);
-      expect(history[0].data.index).toBe(2); // Oldest remaining (history is oldest first)
+      // History is chronological (oldest first)
+      expect(history[0].data.index).toBe(2); // Oldest remaining
       expect(history[2].data.index).toBe(4); // Most recent
     });
 
@@ -228,22 +225,40 @@ describe('UnifiedEventSystem', () => {
         priority: 10,
       });
 
-      // Emit event with short TTL
-      await unifiedEventSystem.emit({
-        type: 'TTL_TEST',
-        source: 'test',
-        data: {},
-        ttl: 1000, // 1 second
-      });
+      // Only fake Date: the processor's real interval keeps running, but sees a clock that
+      // has moved past the event's TTL by the time it dequeues the event.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        await unifiedEventSystem.emit({
+          type: 'TTL_TEST',
+          source: 'test',
+          data: {},
+          ttl: 1000, // 1 second
+        });
 
-      // Move the clock past the TTL before the processor picks the event up
-      const now = Date.now();
-      const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 5000);
-      await new Promise((resolve) => setTimeout(resolve, 80));
-      clock.mockRestore();
+        vi.setSystemTime(Date.now() + 1500);
 
-      // Handler should not be called due to expired TTL
-      expect(handler).not.toHaveBeenCalled();
+        // A follow-up event without TTL is processed after the expired one (FIFO queue)
+        const followUp = vi.fn();
+        unifiedEventSystem.registerHandler({
+          id: 'ttl-follow-up',
+          handler: followUp,
+          priority: 1,
+          filters: { type: 'TTL_FOLLOW_UP' },
+        });
+        await unifiedEventSystem.emit({
+          type: 'TTL_FOLLOW_UP',
+          source: 'test',
+          data: {},
+          priority: 'medium',
+        });
+        await vi.waitFor(() => expect(followUp).toHaveBeenCalledTimes(1));
+
+        // Handler should not be called due to expired TTL
+        expect(handler).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'TTL_TEST' }));
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
@@ -272,12 +287,10 @@ describe('UnifiedEventSystem', () => {
         data: {},
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 80));
-
+      // Success handler should still be called despite the error
+      await vi.waitFor(() => expect(successHandler).toHaveBeenCalledTimes(1));
       // Error handler should have been called and failed
       expect(errorHandler).toHaveBeenCalledTimes(1);
-      // Success handler should still be called despite the error
-      expect(successHandler).toHaveBeenCalledTimes(1);
     });
   });
 

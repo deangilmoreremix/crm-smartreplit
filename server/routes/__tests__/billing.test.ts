@@ -4,7 +4,7 @@ import request from 'supertest';
 import { billingRoutes } from '../billing';
 import { createClient } from '@supabase/supabase-js';
 
-const mockSupabaseClient = {
+const mockSupabaseClient = vi.hoisted(() => ({
   from: vi.fn(() => ({
     select: vi.fn(() => ({
       eq: vi.fn(() => ({
@@ -17,7 +17,7 @@ const mockSupabaseClient = {
       })),
     })),
   })),
-};
+}));
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: vi.fn(() => mockSupabaseClient),
@@ -43,6 +43,7 @@ describe('Billing Routes', () => {
     process.env.SUPABASE_URL = 'http://test.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
     vi.clearAllMocks();
+    mockSupabaseClient.from.mockReset(); // drop unconsumed mockReturnValueOnce from earlier tests
   });
 
   describe('GET /api/billing/plans', () => {

@@ -5,7 +5,7 @@ const { findFirst, chatCreate, responsesCreate } = vi.hoisted(() => ({
   chatCreate: vi.fn(),
   responsesCreate: vi.fn(),
 }));
-vi.mock('../../db', () => ({ db: { query: { userApiKeys: { findFirst } } } }));
+vi.mock('../openaiUserKey', () => ({ getUserOpenAIKey: findFirst }));
 vi.mock('openai', () => ({
   default: class {
     apiKey: string;

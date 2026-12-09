@@ -1,8 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Service-role client used by the workflow engine (imported by events/emitter.ts)
-export const supabase = createClient(
-  process.env.SUPABASE_URL || '',
-  process.env.SUPABASE_SERVICE_ROLE_KEY || '',
-  { auth: { autoRefreshToken: false, persistSession: false } }
-);
+// Server-side client used by the workflow engine (service role; never shipped to browsers).
+const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'http://localhost:54321';
+const key =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || 'missing-key';
+
+export const supabase = createClient(url, key, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});

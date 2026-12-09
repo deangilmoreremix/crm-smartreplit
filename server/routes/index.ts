@@ -3,6 +3,10 @@ import { registerAuthRoutes } from './auth';
 import { registerCRMRoutes } from './crm';
 import { registerAdminRoutes } from './admin';
 import { registerWorkflowRoutes } from './workflows';
+import { registerAutomationRoutes } from './automation';
+import { registerPublicApiRoutes } from './publicApi';
+import { registerDataModelRoutes } from './dataModel';
+import { registerCompaniesCrmRoutes } from './companies-crm';
 import { billingRoutes } from './billing';
 import openclawRoutes from './openclaw';
 import analyticsRoutes from './analytics';
@@ -14,6 +18,7 @@ import domainsRoutes from './domains';
 import themesRoutes from './themes';
 import provisioningRoutes from './provisioning';
 import assetsRoutes from './assets';
+import assistantsRoutes from './assistants';
 import whitelabelRoutes from './whitelabel';
 
 // Import register functions
@@ -31,6 +36,7 @@ import { registerAIProductivityRoutes } from './aiProductivity';
 import { registerAIAdvancedRoutes } from './aiAdvanced';
 import { registerAIAutomationRoutes } from './aiAutomation';
 import { registerPartnersRoutes } from './partners';
+import { registerAIJobRoutes } from './aiJobs';
 import { registerLeadAutomationRoutes } from './leadAutomation';
 import { registerFeatureManagementRoutes } from './featureManagement';
 import { registerProspectingRoutes } from './prospecting';
@@ -48,6 +54,9 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // Register workflow routes
   registerWorkflowRoutes(app);
+  registerAutomationRoutes(app);
+  registerDataModelRoutes(app);
+  registerCompaniesCrmRoutes(app);
 
   // Register admin routes
   registerAdminRoutes(app);
@@ -118,6 +127,9 @@ export async function registerRoutes(app: Express): Promise<void> {
   console.log('Registering assets routes at /api/assets');
   app.use('/api/assets', assetsRoutes);
 
+  // Assistants (Responses API: saved configs + chained threads)
+  app.use('/api/assistants', assistantsRoutes);
+
   // Register white-label settings propagation routes
   console.log('Registering white-label routes at /api/whitelabel');
   app.use('/api/whitelabel', whitelabelRoutes);
@@ -150,6 +162,9 @@ export async function registerRoutes(app: Express): Promise<void> {
   console.log('Registering Automation Tools routes');
   registerAIAutomationRoutes(app);
 
+  // Register AI jobs routes (Netlify background function backed)
+  registerAIJobRoutes(app);
+
   // Register partners routes
   console.log('Registering partners routes');
   registerPartnersRoutes(app);
@@ -157,9 +172,13 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Register lead automation routes (settings, scoring, campaigns)
   console.log('Registering lead automation routes');
   registerLeadAutomationRoutes(app);
+
   registerFeatureManagementRoutes(app);
   registerProspectingRoutes(app);
   registerVoiceProfileRoutes(app);
   registerFormRoutes(app);
   registerInvoiceRoutes(app);
+
+  // Public REST API (/api/v1, API-key auth). Keep LAST: it ends with a JSON 404 catch-all on /api/v1.
+  registerPublicApiRoutes(app);
 }

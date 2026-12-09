@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useGemini } from '../../services/geminiService';
+import { useAIAssistant } from '../../services/aiAssistantService';
 import { useOpenAIEmbeddings } from '../../services/openaiEmbeddingsService';
 import { useContactStore } from '../../store/contactStore';
 import { useDealStore } from '../../store/dealStore';
@@ -33,7 +33,7 @@ interface SmartSearchRealtimeProps {
 }
 
 const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResult }) => {
-  const gemini = useGemini();
+  const ai = useAIAssistant();
   const embeddings = useOpenAIEmbeddings();
 
   const [searchQuery, setSearchQuery] = useState('');

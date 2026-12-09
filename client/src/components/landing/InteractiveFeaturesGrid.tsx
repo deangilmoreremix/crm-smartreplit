@@ -130,10 +130,14 @@ const InteractiveFeaturesGrid: React.FC = () => {
   ];
 
   return (
-    <div className={`py-16 ${isDark ? 'bg-gradient-to-r from-slate-900 to-slate-800' : 'bg-gradient-to-r from-gray-50 to-blue-50'}`}>
+    <div
+      className={`py-16 ${isDark ? 'bg-gradient-to-r from-slate-900 to-slate-800' : 'bg-gradient-to-r from-gray-50 to-blue-50'}`}
+    >
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className={`text-3xl md:text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}>
+          <h2
+            className={`text-3xl md:text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+          >
             Interactive Feature Experience
           </h2>
           <p className={`text-xl ${isDark ? 'text-gray-300' : 'text-gray-600'} max-w-3xl mx-auto`}>
@@ -163,15 +167,23 @@ const InteractiveFeaturesGrid: React.FC = () => {
                   >
                     {feature.icon}
                   </div>
-                  <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : ''}`}>{feature.title}</h3>
-                  <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-6 flex-grow`}>{feature.description}</p>
+                  <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : ''}`}>
+                    {feature.title}
+                  </h3>
+                  <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-6 flex-grow`}>
+                    {feature.description}
+                  </p>
                   <div className="mt-auto">
                     <Link
                       to={feature.link}
                       className={`inline-flex items-center font-medium transition-all duration-300 ${
                         hoveredFeature === feature.id
-                          ? isDark ? 'text-primary' : 'text-blue-700'
-                          : isDark ? 'text-primary/80' : 'text-blue-600'
+                          ? isDark
+                            ? 'text-primary'
+                            : 'text-blue-700'
+                          : isDark
+                            ? 'text-primary/80'
+                            : 'text-blue-600'
                       }`}
                     >
                       Explore {feature.title}
@@ -181,7 +193,9 @@ const InteractiveFeaturesGrid: React.FC = () => {
                 </div>
 
                 {hoveredFeature === feature.id && (
-                  <div className={`absolute -inset-1 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 rounded-xl opacity-20 group-hover:opacity-40 blur-lg transition-opacity z-[-1] ${isDark ? 'opacity-30' : ''}`}></div>
+                  <div
+                    className={`absolute -inset-1 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 rounded-xl opacity-20 group-hover:opacity-40 blur-lg transition-opacity z-[-1] ${isDark ? 'opacity-30' : ''}`}
+                  ></div>
                 )}
               </div>
             </div>

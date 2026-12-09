@@ -66,14 +66,12 @@ beforeEach(() => {
   create.mockReset();
   credit.packages.mockReset().mockResolvedValue([pkg]);
   credit.findPurchase.mockReset().mockResolvedValue(null);
-  credit.purchase
-    .mockReset()
-    .mockResolvedValue({
-      success: true,
-      creditsPurchased: 1250,
-      newBalance: 1250,
-      transactionId: 't1',
-    });
+  credit.purchase.mockReset().mockResolvedValue({
+    success: true,
+    creditsPurchased: 1250,
+    newBalance: 1250,
+    transactionId: 't1',
+  });
 });
 
 describe('GET /api/billing/credit-packages', () => {

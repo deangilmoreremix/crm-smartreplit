@@ -8,20 +8,12 @@ import { eq, and } from 'drizzle-orm';
 import { db } from '../db';
 import { userApiKeys } from '../../shared/schema';
 import { requireAuth } from './auth';
-import { DEFAULT_MODEL } from '../services/openaiModels';
+import { createUserClient } from '../services/openaiClient';
+import { tierModel } from '../../shared/aiModels';
 import { isSafeExternalUrl } from '../services/safeUrl';
 
 // openai: the user's own key for all AI features; openclaw: key + optional base URL (metadata.base_url)
 const SUPPORTED_PROVIDERS = ['openai', 'openclaw'];
-
-// Google AI interface for testing
-interface GoogleAIResponse {
-  candidates: Array<{
-    content: {
-      parts: Array<{ text: string }>;
-    };
-  }>;
-}
 
 export function registerApiKeyRoutes(app: Express) {
   const requireApiKeyAuth = requireAuth();
@@ -424,10 +416,9 @@ function maskApiKey(key: string): string {
 // Helper: Test OpenAI API key
 async function testOpenAIKey(apiKey: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const OpenAI = (await import('openai')).default;
-    const client = new OpenAI({ apiKey });
-    // Validates the key and access to the app's default model without spending tokens
-    await client.models.retrieve(DEFAULT_MODEL);
+    const client = createUserClient(apiKey);
+    // Validates the key and access to the fast-tier model without spending tokens
+    await client.models.retrieve(tierModel('fast'));
     return { success: true };
   } catch (error: any) {
     return {

@@ -1,86 +1,88 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
-const deal = (id: string, value: number, probability: number, extra: any = {}) => ({
+const h = vi.hoisted(() => ({
+  deals: [] as any[],
+  openTool: vi.fn(),
+  generate: vi.fn(),
+}));
+
+vi.mock('../../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
+vi.mock('../../AIToolsProvider', () => ({ useAITools: () => ({ openTool: h.openTool }) }));
+vi.mock('../../../store/dealStore', () => ({ useDealStore: () => ({ deals: h.deals }) }));
+vi.mock('../../../store/contactStore', () => ({ useContactStore: () => ({ contacts: {} }) }));
+vi.mock('../../../services/openAIService', () => ({
+  openAIService: { generateContent: h.generate },
+}));
+
+import AIInsightsPanel from '../AIInsightsPanel';
+
+const stage = (id: string) => ({ id, name: id });
+const deal = (id: string, stageId: string, value: number, extra: any = {}) => ({
   id,
   title: `Deal ${id}`,
   value,
-  probability,
-  stage: 'proposal',
-  contactId: 'c1',
-  updatedAt: new Date(),
+  stage: stage(stageId),
+  probability: 50,
+  contactId: 'c',
   ...extra,
 });
-const dealsState = {
-  deals: {
-    a: deal('a', 80000, 90),
-    b: deal('b', 20000, 30, { daysInStage: 25 }),
-    c: deal('c', 5000, 40, { updatedAt: daysAgo(30) }),
-    d: deal('d', 999, 99, { stage: 'closed-won' }),
-  } as Record<string, any>,
-};
-const keysState = { apiConfig: { openai: { apiKey: '' } }, isLoading: false };
 
-vi.mock('../../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
-vi.mock('../../AIToolsProvider', () => ({ useAITools: () => ({ openTool: vi.fn() }) }));
-vi.mock('../../../store/dealStore', () => ({ useDealStore: () => dealsState }));
-vi.mock('../../../store/contactStore', () => ({
-  useContactStore: () => ({ contacts: { c1: { id: 'c1', name: 'Jane Doe', status: 'hot' } } }),
-}));
-vi.mock('../../../hooks/useAIApiKeys', () => ({ useAIApiKeys: () => keysState }));
-vi.mock('../../../services/aiGenerate', () => ({ generateAI: vi.fn() }));
-
-import AIInsightsPanel from '../AIInsightsPanel';
-import { generateAI } from '../../../services/aiGenerate';
+beforeEach(() => {
+  h.deals = [
+    deal('1', 'closed-won', 90000),
+    deal('2', 'proposal', 60000, { daysInStage: 12, probability: 80 }),
+    deal('3', 'closed-lost', 1000),
+  ];
+  h.openTool.mockReset();
+  h.generate.mockReset();
+});
 
 describe('AIInsightsPanel', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    keysState.apiConfig.openai.apiKey = '';
+  it('counts active deals via stage.id and shows no templated velocity text', () => {
+    const { container } = render(<AIInsightsPanel />);
+    expect(screen.getByText(/1 active deals worth \$60,000; 1 above \$50,000/)).toBeInTheDocument();
+    expect(screen.getByText(/1 active deals have been in their stage for more than 10 days/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/23%|85%\+/);
   });
 
-  it('computes the cards from the real deals and makes no trend claims', () => {
+  it('opens real AI tool ids from the cards', async () => {
     render(<AIInsightsPanel />);
-    expect(screen.getByText('3 open deals worth $105,000; 1 over $50,000.')).toBeInTheDocument();
-    expect(screen.getByText('2 open deals have been in their stage for more than 10 days.')).toBeInTheDocument();
-    expect(screen.getByText('1 open deals are above 70% probability.')).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent('23%');
-    expect(document.body).not.toHaveTextContent('85%+');
-    expect(document.body).not.toHaveTextContent('Pipeline Health Strong');
-    expect(generateAI).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Pipeline Overview'));
+    await userEvent.click(screen.getByText('Stalled Deals'));
+    await userEvent.click(screen.getByText('High-Probability Deals'));
+    expect(h.openTool.mock.calls.map((c) => c[0])).toEqual([
+      'sales-insights',
+      'live-deal-analysis',
+      'sales-forecast',
+    ]);
   });
 
-  it('reads configured status from useAIApiKeys', () => {
-    const { unmount } = render(<AIInsightsPanel />);
-    expect(screen.getByText(/Add your OpenAI API key in Settings/)).toBeInTheDocument();
-    unmount();
-    keysState.apiConfig.openai.apiKey = 'sk-test';
-    render(<AIInsightsPanel />);
-    expect(screen.queryByText(/Add your OpenAI API key in Settings/)).not.toBeInTheDocument();
-  });
-
-  it('replaces the cards with the AI result using a strict schema', async () => {
-    vi.mocked(generateAI).mockResolvedValue({
-      content: '',
-      sources: [],
-      model: 'm',
-      data: { insights: [{ type: 'warning', title: 'Deal B is stuck', description: 'Deal B sat 25 days.' }] },
+  it('renders the AI result of Generate Insights', async () => {
+    h.generate.mockResolvedValue({
+      content: '```json\n{"insights":[{"type":"warning","title":"Real AI title","description":"Real AI body"}]}\n```',
     });
     render(<AIInsightsPanel />);
-    await userEvent.click(screen.getByRole('button', { name: /generate insights/i }));
-    expect(await screen.findByText('Deal B sat 25 days.')).toBeInTheDocument();
-    expect(vi.mocked(generateAI).mock.calls[0][0]).toMatchObject({ schemaName: 'pipeline_insights' });
-    expect(screen.queryByText('Open Pipeline')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Generate Insights'));
+    await waitFor(() => expect(screen.getByText('Real AI title')).toBeInTheDocument());
+    expect(screen.getByText('Real AI body')).toBeInTheDocument();
+    expect(h.generate.mock.calls[0][0].messages[1].content).toContain('Deal 2');
   });
 
-  it('shows the server message on failure and keeps the computed counts', async () => {
-    vi.mocked(generateAI).mockRejectedValue(new Error('Add your OpenAI API key in Settings → API Keys.'));
+  it('shows the error and no AI cards when generation fails', async () => {
+    h.generate.mockRejectedValue(new Error('AI API error: 400 - No OpenAI API key configured'));
     render(<AIInsightsPanel />);
-    await userEvent.click(screen.getByRole('button', { name: /generate insights/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Add your OpenAI API key in Settings → API Keys.');
-    expect(screen.getByText('Open Pipeline')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Generate Insights'));
+    await waitFor(() => expect(screen.getByText(/Add your OpenAI API key/)).toBeInTheDocument());
+    expect(screen.queryByTestId('ai-generated-insights')).not.toBeInTheDocument();
+  });
+
+  it('refreshes counts when deals change', () => {
+    const { rerender } = render(<AIInsightsPanel />);
+    h.deals = [...h.deals, deal('4', 'qualification', 70000)];
+    rerender(<AIInsightsPanel />);
+    expect(screen.getByText(/2 active deals worth \$130,000; 2 above \$50,000/)).toBeInTheDocument();
   });
 });

@@ -8,6 +8,7 @@ import './index.css';
 
 installApiAuthFetch();
 
+
 // Basic browser polyfills
 if (typeof global === 'undefined') {
   (window as unknown as { global: typeof globalThis }).global = globalThis;

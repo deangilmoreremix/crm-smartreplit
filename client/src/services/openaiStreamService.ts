@@ -1,33 +1,110 @@
-import { generateAI, tierForModel } from './aiGenerate';
+/**
+ * Streaming chat via the server (POST /api/stream, SSE).
+ * The server holds the user's API key and chooses the model tier; no keys are handled in the browser.
+ * Events: `data: {"content": "..."}` per delta, `data: {"error": "..."}` on failure, then `data: [DONE]`.
+ */
 
-// Chat goes through the server (POST /api/ai/generate) with the user's own OpenAI key. It previously
-// streamed from api.openai.com in the browser with a key nothing ever set. The server response is not
-// streamed: the full reply is delivered as a single chunk/token.
+type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string };
+
+const messagesToPrompt = (messages: ChatMessage[]): string =>
+  messages
+    .map((m) => (m.role === 'system' ? m.content : `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`))
+    .join('\n\n');
+
+// Streams from /api/stream, calling onToken per delta. Returns the full text.
+const streamPrompt = async (prompt: string, onToken: (token: string) => void, model?: string): Promise<string> => {
+  const response = await fetch('/api/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, ...(model ? { model } : {}), max_output_tokens: 2000 }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.message || error.error || `API error: ${response.statusText}`);
+  }
+
+  // NOTE (Netlify): Netlify Functions buffer the response, so /api/stream usually arrives as ONE
+  // complete body instead of incremental chunks. The parsing below is chunk-size agnostic: the same
+  // SSE lines are processed whether they arrive token-by-token or all at once (onToken is then
+  // called in a burst), and a non-SSE body or a missing trailing newline still yields the full text.
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType && !contentType.includes('text/event-stream')) {
+    const text = await response.text();
+    let full = text;
+    try {
+      const json = JSON.parse(text);
+      if (json.error) throw new Error(json.error);
+      full = json.output_text ?? json.content ?? text;
+    } catch (e) {
+      if (e instanceof SyntaxError) full = text;
+      else throw e;
+    }
+    if (full) onToken(full);
+    return full;
+  }
+
+  const fullContent: string[] = [];
+  let finished = false;
+
+  // Returns true when the stream signalled completion.
+  const handleLine = (line: string): boolean => {
+    if (!line.startsWith('data: ')) return false;
+    const data = line.slice(6).trim();
+    if (data === '[DONE]') return true;
+    let parsed: any;
+    try {
+      parsed = JSON.parse(data);
+    } catch {
+      return false; // ignore malformed chunks
+    }
+    if (parsed.error) throw new Error(parsed.error);
+    if (parsed.content) {
+      fullContent.push(parsed.content);
+      onToken(parsed.content);
+    }
+    return false;
+  };
+
+  const reader = response.body?.getReader();
+  if (!reader) {
+    throw new Error('Failed to get response reader');
+  }
+
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (!finished) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() || '';
+    for (const line of lines) {
+      if (handleLine(line)) {
+        finished = true;
+        break;
+      }
+    }
+  }
+
+  // A buffered response may end without a trailing newline.
+  if (!finished && buffer.trim()) handleLine(buffer.trim());
+
+  return fullContent.join('');
+};
 
 export const useOpenAIStream = () => {
   const streamChat = async (
-    messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
+    messages: ChatMessage[],
     onChunk: (chunk: string) => void,
     onComplete: () => void,
     onError: (error: Error) => void,
-    model: string = 'gpt-6.2-sol'
+    model?: string
   ) => {
     try {
-      const system = messages
-        .filter((m) => m.role === 'system')
-        .map((m) => m.content)
-        .join('\n\n');
-      const prompt = messages
-        .filter((m) => m.role !== 'system')
-        .map((m) => `${m.role}: ${m.content}`)
-        .join('\n\n');
-      const { content } = await generateAI({
-        prompt,
-        system: system || undefined,
-        tier: tierForModel(model),
-        maxTokens: 1000,
-      });
-      if (content) onChunk(content);
+      await streamPrompt(messagesToPrompt(messages), onChunk, model);
       onComplete();
     } catch (error) {
       onError(error as Error);
@@ -38,17 +115,9 @@ export const useOpenAIStream = () => {
     userMessage: string,
     systemPrompt: string,
     onToken: (token: string) => void,
-    model: string = 'gpt-6.2-sol'
-  ): Promise<string> => {
-    const { content } = await generateAI({
-      prompt: userMessage,
-      system: systemPrompt,
-      tier: tierForModel(model),
-      maxTokens: 2000,
-    });
-    if (content) onToken(content);
-    return content;
-  };
+    model?: string
+  ): Promise<string> =>
+    streamPrompt(messagesToPrompt([{ role: 'system', content: systemPrompt }, { role: 'user', content: userMessage }]), onToken, model);
 
   return { streamChat, streamChatCompletion };
 };
@@ -79,11 +148,7 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 };
 
 // Save content to file
-export const saveToFile = (
-  content: string,
-  filename: string,
-  mimeType: string = 'text/plain'
-): void => {
+export const saveToFile = (content: string, filename: string, mimeType: string = 'text/plain'): void => {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

@@ -3,12 +3,32 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 const deals = {
-  a: { id: 'a', title: 'Alpha', value: 100000, stage: 'proposal', probability: 50 },
-  b: { id: 'b', title: 'Beta', value: 50000, stage: 'qualified', probability: 20 },
-  c: { id: 'c', title: 'Gamma', value: 999999, stage: 'closed-won', probability: 100 },
+  a: {
+    id: 'a',
+    title: 'Alpha',
+    value: 100000,
+    stage: { id: 'proposal', name: 'Proposal' },
+    probability: 50,
+  },
+  b: {
+    id: 'b',
+    title: 'Beta',
+    value: 50000,
+    stage: { id: 'qualification', name: 'Qualification' },
+    probability: 20,
+  },
+  c: {
+    id: 'c',
+    title: 'Gamma',
+    value: 999999,
+    stage: { id: 'closed-won', name: 'Closed Won' },
+    probability: 100,
+  },
 };
 
-vi.mock('../../components/PageLayout', () => ({ default: ({ children }: any) => <div>{children}</div> }));
+vi.mock('../../components/PageLayout', () => ({
+  default: ({ children }: any) => <div>{children}</div>,
+}));
 vi.mock('../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
 vi.mock('../../store/dealStore', () => ({ useDealStore: () => ({ deals }) }));
 vi.mock('../../hooks/useContactStore', () => ({ useContactStore: () => ({ contacts: {} }) }));
@@ -44,7 +64,13 @@ describe('AISalesForecast', () => {
   });
 
   it('shows the AI forecast numbers and its own confidence when available', () => {
-    forecastState.forecast = { weighted_forecast: 70000, best_case: 90000, worst_case: 40000, confidence_level: 72, risk_factors: ['Slow Beta'] };
+    forecastState.forecast = {
+      weighted_forecast: 70000,
+      best_case: 90000,
+      worst_case: 40000,
+      confidence_level: 72,
+      risk_factors: ['Slow Beta'],
+    };
     render(<AISalesForecast />);
     expect(screen.getByText('$70,000')).toBeInTheDocument();
     expect(screen.getByText('$90,000')).toBeInTheDocument();

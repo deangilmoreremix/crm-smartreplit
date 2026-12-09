@@ -1,7 +1,8 @@
 import { Router, Request, Response } from 'express';
-import { getUserOpenAIClient, NO_KEY_MESSAGE } from '../services/userOpenAI';
-import { DEFAULT_MODEL, ADVANCED_MODEL } from '../services/openaiModels';
+import { NO_KEY_MESSAGE } from '../services/userOpenAI';
 import { requireAuth } from './auth';
+import { createUserOpenAIClient } from './ai';
+import { DEFAULT_MODEL, ADVANCED_MODEL } from '../services/openaiModels';
 
 const router = Router();
 
@@ -59,12 +60,12 @@ function extractResponseText(response: any): string {
 }
 
 export async function createResponse(userId: string, input: string, model?: string): Promise<any> {
-  const userKeyData = await getUserOpenAIClient(userId);
+  const userKeyData = await createUserOpenAIClient(userId);
   if (!userKeyData) {
     throw new Error(NO_KEY_MESSAGE);
   }
 
-  const selectedModel = model || userKeyData.model;
+  const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
   const openai = userKeyData.client;
 
   try {
@@ -132,12 +133,12 @@ router.post('/api/openai/responses/stream', requireAuth(), async (req: Request, 
       return res.status(400).json({ error: 'Input string is required' });
     }
 
-    const userKeyData = await getUserOpenAIClient(userId);
+    const userKeyData = await createUserOpenAIClient(userId);
     if (!userKeyData) {
       return res.status(400).json({ error: NO_KEY_MESSAGE, needsApiKey: true });
     }
 
-    const selectedModel = model || userKeyData.model;
+    const selectedModel = model || userKeyData.model || DEFAULT_MODEL;
     const openai = userKeyData.client;
 
     res.setHeader('Content-Type', 'text/event-stream');

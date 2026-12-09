@@ -83,6 +83,7 @@ describe('RecentActivity', () => {
     renderIt();
     expect(screen.getByText('No open deals yet.')).toBeInTheDocument();
     expect(screen.getByText('No recent activity yet.')).toBeInTheDocument();
+    expect(screen.queryByTestId('sample-badge')).not.toBeInTheDocument();
     for (const fake of OLD_LITERALS) {
       expect(screen.queryByText(fake)).not.toBeInTheDocument();
     }
