@@ -79,4 +79,21 @@ describe('useWelcomeVideo', () => {
     act(() => void vi.advanceTimersByTime(3000));
     expect(opened).toEqual([]);
   });
+
+  it('skips the automatic popup when a video is opened by hand during the delay', () => {
+    const { result } = renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/') });
+    expect(result.current).toBe(true);
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(OPEN_VIDEO_EVENT, { detail: { id: 'trailer', source: 'landing_section' } })
+      );
+    });
+    act(() => void vi.advanceTimersByTime(2100));
+    // Only the manual open (our own dispatch is not recorded as the popup's 'main').
+    expect(opened).toEqual(['trailer']);
+    // Stays held until the player reports it closed, then releases other modals.
+    expect(result.current).toBe(true);
+    act(() => void window.dispatchEvent(new CustomEvent(VIDEO_CLOSED_EVENT)));
+    expect(result.current).toBe(false);
+  });
 });

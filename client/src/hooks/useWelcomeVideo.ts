@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { VIDEO_CLOSED_EVENT, openVideo } from '../lib/videoEvents';
+import { OPEN_VIDEO_EVENT, VIDEO_CLOSED_EVENT, openVideo } from '../lib/videoEvents';
 
 const KEY_PREFIX = 'smartcrm-welcome-video:v1:';
 const VISITOR_KEY = `${KEY_PREFIX}visitor`;
@@ -62,7 +62,18 @@ export const useWelcomeVideo = (loading: boolean): boolean => {
       if (userKey) safeSet(userKey, now);
       openVideo('main', 'welcome_popup');
     }, SHOW_DELAY_MS);
+    // Someone opened a video themselves during the delay: keep their choice and do not
+    // follow it with the automatic popup. The player's close event releases other modals.
+    const onManualOpen = (e: Event) => {
+      const source = (e as CustomEvent<{ source?: string }>).detail?.source;
+      if (source === 'welcome_popup') return;
+      clearTimeout(timer);
+      shown.current = true;
+      safeSet(VISITOR_KEY, new Date().toISOString());
+    };
+    window.addEventListener(OPEN_VIDEO_EVENT, onManualOpen);
     return () => {
+      window.removeEventListener(OPEN_VIDEO_EVENT, onManualOpen);
       clearTimeout(timer);
       // Cancelled before it opened (e.g. navigated away): release other modals.
       // Once opened, stay active until the player announces it closed.
