@@ -19,11 +19,18 @@ const ScrollAnimationWrapper: React.FC<ScrollAnimationWrapperProps> = ({
   once = true,
   className = '',
 }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasAnimated, setHasAnimated] = useState(false);
+  // Visitors who ask for reduced motion (or browsers without IntersectionObserver)
+  // get the content immediately instead of waiting for a reveal.
+  const skipReveal =
+    typeof window !== 'undefined' &&
+    (typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
+  const [isVisible, setIsVisible] = useState(skipReveal);
+  const [hasAnimated, setHasAnimated] = useState(skipReveal);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (skipReveal) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -54,7 +61,7 @@ const ScrollAnimationWrapper: React.FC<ScrollAnimationWrapperProps> = ({
         observer.unobserve(currentRef);
       }
     };
-  }, [once, hasAnimated, threshold]);
+  }, [once, hasAnimated, threshold, skipReveal]);
 
   // Get animation classes based on the animation type
   const getAnimationClasses = () => {

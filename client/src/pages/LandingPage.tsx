@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Brain,
@@ -52,11 +52,17 @@ import AIToolsShowcase from '../components/landing/AIToolsShowcase';
 // Import the embedded dashboard demo
 import EmbeddedDashboardDemo from '../components/landing/EmbeddedDashboardDemo';
 
+import { useLandingSmoothScroll } from '../hooks/useLandingSmoothScroll';
+
+// GSAP/ScrollTrigger live in their own lazy chunk so the hero paints without them
+const JourneyStory = lazy(() => import('../components/landing/JourneyStory'));
+
 // Import DevBypassButton
 import { DevBypassButton } from '../components/DevBypassButton';
 
 const LandingPage = () => {
   const navigate = useNavigate();
+  useLandingSmoothScroll();
 
   // Function to handle page initialization only once
   useEffect(() => {
@@ -93,6 +99,11 @@ const LandingPage = () => {
           <section className="landing-section">
             <ParallaxHero subtitle="Unlock advanced AI contact intelligence with automated enrichment, smart scoring, custom fields, comprehensive activity tracking, and powerful bulk operations to supercharge your sales pipeline." />
           </section>
+
+          {/* Customer journey storytelling (GSAP ScrollTrigger, lazy) */}
+          <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+            <JourneyStory />
+          </Suspense>
 
           {/* Client logos */}
           <section className="landing-section">

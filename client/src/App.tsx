@@ -4,6 +4,8 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
+import PageTransition from './components/PageTransition';
 import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { TenantProvider } from './contexts/TenantProvider';
@@ -253,6 +255,7 @@ function App() {
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <NotificationProvider>
@@ -294,6 +297,7 @@ function App() {
         </NotificationProvider>
       </AuthProvider>
     </QueryClientProvider>
+    </MotionConfig>
   );
 }
 
@@ -450,6 +454,7 @@ function AppContent() {
             <RemoteAppRefreshManager />
             <Suspense fallback={<LoadingSpinner message="Loading page..." size="lg" />}>
               <main id="main-content" role="main">
+                <PageTransition>
                 <Routes>
                   {/* Landing page as root - no navbar */}
                   <Route path="/" element={<LandingPage />} />
@@ -1195,6 +1200,7 @@ function AppContent() {
                   {/* Fallback */}
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
+                </PageTransition>
               </main>
             </Suspense>
 

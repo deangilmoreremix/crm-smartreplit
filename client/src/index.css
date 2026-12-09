@@ -691,6 +691,20 @@ body {
   outline-offset: 2px;
 }
 
+/* Motion tokens — keep in sync with client/src/lib/motion.ts */
+:root {
+  --motion-press: 120ms;
+  --motion-hover: 180ms;
+  --motion-dropdown: 180ms;
+  --motion-modal: 220ms;
+  --motion-drawer: 260ms;
+  --motion-page: 200ms;
+  --motion-card: 300ms;
+  --motion-story: 700ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 /* Reduced motion support - disables all animations globally */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -708,4 +722,24 @@ body {
 .video-frame {
   border: 3px solid #8b5cf6;
   box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35), 0 0 28px rgba(139, 92, 246, 0.45);
+}
+
+/* Landing page uses native window scrolling (see useLandingSmoothScroll).
+   Scoped to <html class="landing-window-scroll"> so the CRM shell is untouched. */
+html.landing-window-scroll,
+html.landing-window-scroll body,
+html.landing-window-scroll #root {
+  height: auto;
+  min-height: 100%;
+}
+html.landing-window-scroll body {
+  overflow-y: visible;
+  width: 100%;
+}
+html.landing-window-scroll #root {
+  width: 100%;
+  max-width: 100%;
+}
+html.landing-window-scroll .content-stable {
+  overflow: clip;
 }

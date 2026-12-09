@@ -33,6 +33,7 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({
   // Track scroll position
   useEffect(() => {
     const handleScroll = () => {
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       if (containerRef.current) {
         const { top } = containerRef.current.getBoundingClientRect();
         
@@ -113,13 +114,6 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({
       ref={containerRef}
       className={`relative min-h-[600px] overflow-hidden ${isDark ? 'bg-gradient-to-b from-slate-900 to-slate-800' : 'bg-gradient-to-b from-gray-50 to-indigo-50'} py-24`}
     >
-      {/* Debug information */}
-      <div 
-        style={{ position: 'absolute', top: 5, left: 5, fontSize: '10px', color: '#666', zIndex: 1000, backgroundColor: 'white', padding: '2px 5px', borderRadius: '3px' }}
-      >
-        ScrollY: {scrollY} | Items: {parallaxItems.length}
-      </div>
-      
       {/* Parallax Elements */}
       <div ref={iconsRef} className="absolute inset-0 pointer-events-none">
         {parallaxItems.map((item, index) => (
