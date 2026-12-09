@@ -3,12 +3,14 @@ import React, { useState, useEffect } from 'react';
 declare const URLSearchParams: new (url: string) => URLSearchParams;
 import { useNavigate, Link } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useWhitelabel } from '../../contexts/WhitelabelContext';
 import { supabase, auth, isSupabaseConfigured } from '../../lib/supabase';
 import { Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
 
 const ResetPassword = () => {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { config } = useWhitelabel();
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -191,6 +193,14 @@ const ResetPassword = () => {
         <div
           className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border rounded-2xl p-8 shadow-lg max-w-md w-full text-center`}
         >
+          {!config.logoUrl && (
+            <img
+              src="/smartcrm-mark-animated.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-16 w-16 mx-auto mb-4"
+            />
+          )}
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className={`${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Verifying reset link...</p>
         </div>
@@ -204,6 +214,14 @@ const ResetPassword = () => {
     >
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
+          {!config.logoUrl && (
+            <img
+              src="/smartcrm-mark-animated.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-16 w-16 mx-auto mb-4"
+            />
+          )}
           <h1 className={`text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
             Smart<span className="text-green-400">CRM</span>
           </h1>

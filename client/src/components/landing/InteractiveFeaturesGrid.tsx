@@ -16,6 +16,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
+import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 
 interface Feature {
   id: string;
@@ -25,6 +26,7 @@ interface Feature {
   iconBg: string;
   iconColor: string;
   link: string;
+  videoId?: string;
 }
 
 const InteractiveFeaturesGrid: React.FC = () => {
@@ -41,6 +43,7 @@ const InteractiveFeaturesGrid: React.FC = () => {
       iconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600',
       iconColor: 'text-white',
       link: '/features/ai-tools',
+      videoId: 'S07',
     },
     {
       id: 'contacts',
@@ -51,6 +54,7 @@ const InteractiveFeaturesGrid: React.FC = () => {
       iconBg: 'bg-gradient-to-br from-indigo-500 to-purple-600',
       iconColor: 'text-white',
       link: '/features/contacts',
+      videoId: 'C01',
     },
     {
       id: 'pipeline',
@@ -61,6 +65,7 @@ const InteractiveFeaturesGrid: React.FC = () => {
       iconBg: 'bg-gradient-to-br from-violet-500 to-purple-600',
       iconColor: 'text-white',
       link: '/features/pipeline',
+      videoId: 'P01',
     },
     {
       id: 'assistant',
@@ -71,6 +76,7 @@ const InteractiveFeaturesGrid: React.FC = () => {
       iconBg: 'bg-gradient-to-br from-fuchsia-500 to-violet-600',
       iconColor: 'text-white',
       link: '/features/ai-assistant',
+      videoId: 'G01',
     },
     {
       id: 'vision',
@@ -119,14 +125,19 @@ const InteractiveFeaturesGrid: React.FC = () => {
       iconBg: 'bg-gradient-to-br from-yellow-500 to-amber-600',
       iconColor: 'text-white',
       link: '/features/function-assistant',
+      videoId: 'P06',
     },
   ];
 
   return (
-    <div className={`py-16 ${isDark ? 'bg-gradient-to-r from-slate-900 to-slate-800' : 'bg-gradient-to-r from-gray-50 to-blue-50'}`}>
+    <div
+      className={`py-16 ${isDark ? 'bg-gradient-to-r from-slate-900 to-slate-800' : 'bg-gradient-to-r from-gray-50 to-blue-50'}`}
+    >
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className={`text-3xl md:text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}>
+          <h2
+            className={`text-3xl md:text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+          >
             Interactive Feature Experience
           </h2>
           <p className={`text-xl ${isDark ? 'text-gray-300' : 'text-gray-600'} max-w-3xl mx-auto`}>
@@ -136,9 +147,8 @@ const InteractiveFeaturesGrid: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto perspective-1000">
           {features.map((feature) => (
-            <Link
+            <div
               key={feature.id}
-              to={feature.link}
               className="relative group"
               onMouseEnter={() => setHoveredFeature(feature.id)}
               onMouseLeave={() => setHoveredFeature(null)}
@@ -149,6 +159,7 @@ const InteractiveFeaturesGrid: React.FC = () => {
                 } animation-fix hover:z-10`}
               >
                 <div className="flex flex-col h-full">
+                  {feature.videoId && <AutoplayVideo id={feature.videoId} className="mb-5" />}
                   <div
                     className={`p-4 rounded-xl ${feature.iconBg} ${feature.iconColor} w-min mb-6 transform transition-transform duration-500 ${
                       hoveredFeature === feature.id ? 'rotate-[360deg]' : ''
@@ -156,27 +167,38 @@ const InteractiveFeaturesGrid: React.FC = () => {
                   >
                     {feature.icon}
                   </div>
-                  <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : ''}`}>{feature.title}</h3>
-                  <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-6 flex-grow`}>{feature.description}</p>
+                  <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : ''}`}>
+                    {feature.title}
+                  </h3>
+                  <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-6 flex-grow`}>
+                    {feature.description}
+                  </p>
                   <div className="mt-auto">
-                    <span
+                    <Link
+                      to={feature.link}
                       className={`inline-flex items-center font-medium transition-all duration-300 ${
                         hoveredFeature === feature.id
-                          ? isDark ? 'text-primary' : 'text-blue-700'
-                          : isDark ? 'text-primary/80' : 'text-blue-600'
+                          ? isDark
+                            ? 'text-primary'
+                            : 'text-blue-700'
+                          : isDark
+                            ? 'text-primary/80'
+                            : 'text-blue-600'
                       }`}
                     >
                       Explore {feature.title}
                       <ChevronRight className="ml-1 w-5 h-5" />
-                    </span>
+                    </Link>
                   </div>
                 </div>
 
                 {hoveredFeature === feature.id && (
-                  <div className={`absolute -inset-1 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 rounded-xl opacity-20 group-hover:opacity-40 blur-lg transition-opacity z-[-1] ${isDark ? 'opacity-30' : ''}`}></div>
+                  <div
+                    className={`absolute -inset-1 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 rounded-xl opacity-20 group-hover:opacity-40 blur-lg transition-opacity z-[-1] ${isDark ? 'opacity-30' : ''}`}
+                  ></div>
                 )}
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </div>

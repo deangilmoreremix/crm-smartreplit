@@ -24,7 +24,12 @@ describe('chatToResponsesParams', () => {
           ],
         },
       ],
-      tools: [{ type: 'function', function: { name: 'lookup', description: 'd', parameters: { type: 'object' } } }],
+      tools: [
+        {
+          type: 'function',
+          function: { name: 'lookup', description: 'd', parameters: { type: 'object' } },
+        },
+      ],
       tool_choice: { type: 'function', function: { name: 'lookup' } },
     });
     expect(params.model).toBe(DEFAULT_MODEL);
@@ -33,7 +38,13 @@ describe('chatToResponsesParams', () => {
       { type: 'input_image', image_url: 'https://x/y.png', detail: 'high' },
     ]);
     expect(params.tools).toEqual([
-      { type: 'function', name: 'lookup', description: 'd', parameters: { type: 'object' }, strict: false },
+      {
+        type: 'function',
+        name: 'lookup',
+        description: 'd',
+        parameters: { type: 'object' },
+        strict: false,
+      },
     ]);
     expect(params.tool_choice).toEqual({ type: 'function', name: 'lookup' });
     expect(params.store).toBe(false);
@@ -74,7 +85,8 @@ describe('responsesStreamAsChatChunks', () => {
       yield { type: 'response.completed' };
     }
     const text: string[] = [];
-    for await (const chunk of responsesStreamAsChatChunks(events())) text.push(chunk.choices[0].delta.content ?? '');
+    for await (const chunk of responsesStreamAsChatChunks(events()))
+      text.push(chunk.choices[0].delta.content ?? '');
     expect(text.join('')).toBe('Hello');
   });
 });
@@ -104,21 +116,32 @@ describe('respond', () => {
       json: true,
       tools: [webSearchTool()],
     });
-    expect(create.mock.calls[0][0]).toMatchObject({ store: false, tools: [{ type: 'web_search' }] });
+    expect(create.mock.calls[0][0]).toMatchObject({
+      store: false,
+      tools: [{ type: 'web_search' }],
+    });
     expect(result.data).toEqual({ company: 'Acme' });
     expect(result.sources).toEqual([{ url: 'https://acme.com', title: 'Acme' }]);
   });
 
   it('stores conversation turns', async () => {
     const create = vi.fn().mockResolvedValue({ id: 'r2', status: 'completed', output: [] });
-    await respond({ responses: { create } } as any, { model: DEFAULT_MODEL, input: 'hi', conversation: 'conv_1' });
+    await respond({ responses: { create } } as any, {
+      model: DEFAULT_MODEL,
+      input: 'hi',
+      conversation: 'conv_1',
+    });
     expect(create.mock.calls[0][0]).toMatchObject({ store: true, conversation: 'conv_1' });
   });
 
   it('extractSources de-duplicates citations', () => {
     const cite = { type: 'url_citation', url: 'https://a', title: 'A' };
     expect(
-      extractSources({ output: [{ type: 'message', content: [{ type: 'output_text', annotations: [cite, cite] }] }] })
+      extractSources({
+        output: [
+          { type: 'message', content: [{ type: 'output_text', annotations: [cite, cite] }] },
+        ],
+      })
     ).toHaveLength(1);
   });
 });
@@ -134,9 +157,21 @@ describe('generateImage (GPT Image 2.6, Images API)', () => {
       complexity: 'low',
     });
     expect(post).toHaveBeenCalledWith('/images/generations', {
-      body: { model: 'gpt-image-2.6-flare', prompt: 'logo', size: '1536x1024', quality: 'high', output_format: 'webp', complexity: 'low' },
+      body: {
+        model: 'gpt-image-2.6-flare',
+        prompt: 'logo',
+        size: '1536x1024',
+        quality: 'high',
+        output_format: 'webp',
+        complexity: 'low',
+      },
     });
-    expect(out).toEqual({ b64: ['AAA'], model: 'gpt-image-2.6-flare', outputFormat: 'webp', mime: 'image/webp' });
+    expect(out).toEqual({
+      b64: ['AAA'],
+      model: 'gpt-image-2.6-flare',
+      outputFormat: 'webp',
+      mime: 'image/webp',
+    });
   });
 
   it('edits with gpt-image-2.6-sunburst on /images/edits with images and markup', async () => {
@@ -160,7 +195,12 @@ describe('generateImage (GPT Image 2.6, Images API)', () => {
     const post = vi.fn().mockResolvedValue({ data: [{ b64_json: 'C' }] });
     await generateImage({ post } as any, { prompt: 'icon', background: 'transparent' });
     expect(post.mock.calls[0][1].body.output_format).toBe('png');
-    await generateImage({ post } as any, { prompt: 'spin', output_format: 'gif', frame_count: 40, frame_duration_ms: 5 });
+    await generateImage({ post } as any, {
+      prompt: 'spin',
+      output_format: 'gif',
+      frame_count: 40,
+      frame_duration_ms: 5,
+    });
     expect(post.mock.calls[1][1].body).toMatchObject({ frame_count: 16, frame_duration_ms: 20 });
     await expect(
       generateImage({ post } as any, { prompt: 'x', inputImages: ['a'], mask: 'm', markup: 'k' })

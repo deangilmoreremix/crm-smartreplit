@@ -51,8 +51,12 @@ Format with clear sections and speaking points.`;
 
       const response = await openAIService.generateContent({
         messages: [
-          { role: 'system', content: 'You are an expert sales call script generator. Create personalized, effective call scripts that are persuasive and professional.' },
-          { role: 'user', content: prompt }
+          {
+            role: 'system',
+            content:
+              'You are an expert sales call script generator. Create personalized, effective call scripts that are persuasive and professional.',
+          },
+          { role: 'user', content: prompt },
         ],
         model: tierModel('fast'),
         featureUsed: 'call-script-generator',
@@ -65,8 +69,12 @@ Format with clear sections and speaking points.`;
       const reasoningPrompt = `Explain the strategic reasoning behind this call script for: ${formData.callPurpose}. Why were certain approaches chosen?`;
       const reasoningResponse = await openAIService.generateContent({
         messages: [
-          { role: 'system', content: 'You are an AI assistant that provides strategic reasoning for sales and marketing decisions.' },
-          { role: 'user', content: reasoningPrompt }
+          {
+            role: 'system',
+            content:
+              'You are an AI assistant that provides strategic reasoning for sales and marketing decisions.',
+          },
+          { role: 'user', content: reasoningPrompt },
         ],
         model: tierModel('fast'),
         featureUsed: 'call-script-reasoning',

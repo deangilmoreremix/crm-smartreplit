@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import React, { useState, useEffect } from 'react';
 import {
   Target,
@@ -203,6 +204,7 @@ const PipelineDemo: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
+      <DemoVideo id="S04" />
       {/* Demo Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between">

@@ -110,29 +110,71 @@ export default function BusinessAnalyzerDashboard() {
   const contactsArray = Object.values(contacts);
   const DAY = 86400000;
   const now = Date.now();
-  const wonDeals = dealsArray.filter((d) => String(d.stage) === 'closed-won');
-  const closeTime = (d: any) => new Date(d.actualCloseDate || d.closedAt || d.updatedAt || d.createdAt).getTime();
+  const wonDeals = dealsArray.filter((d) => d.stage.id === 'closed-won');
+  const closeTime = (d: any) =>
+    new Date(d.actualCloseDate || d.closedAt || d.updatedAt || d.createdAt).getTime();
   const inWindow = (time: number, fromDaysAgo: number, toDaysAgo: number) =>
     now - time < fromDaysAgo * DAY && now - time >= toDaysAgo * DAY;
   const pctChange = (current: number, previous: number) =>
     previous > 0 ? Math.round(((current - previous) / previous) * 1000) / 10 : 0;
-  const trendOf = (change: number): 'up' | 'down' | 'stable' => (change > 0 ? 'up' : change < 0 ? 'down' : 'stable');
+  const trendOf = (change: number): 'up' | 'down' | 'stable' =>
+    change > 0 ? 'up' : change < 0 ? 'down' : 'stable';
 
-  const revenue30 = wonDeals.filter((d) => inWindow(closeTime(d), 30, 0)).reduce((s, d) => s + d.value, 0);
-  const revenuePrev30 = wonDeals.filter((d) => inWindow(closeTime(d), 60, 30)).reduce((s, d) => s + d.value, 0);
-  const contacts30 = contactsArray.filter((c: any) => c.createdAt && inWindow(new Date(c.createdAt).getTime(), 30, 0)).length;
-  const contactsPrev30 = contactsArray.filter((c: any) => c.createdAt && inWindow(new Date(c.createdAt).getTime(), 60, 30)).length;
+  const revenue30 = wonDeals
+    .filter((d) => inWindow(closeTime(d), 30, 0))
+    .reduce((s, d) => s + d.value, 0);
+  const revenuePrev30 = wonDeals
+    .filter((d) => inWindow(closeTime(d), 60, 30))
+    .reduce((s, d) => s + d.value, 0);
+  const contacts30 = contactsArray.filter(
+    (c: any) => c.createdAt && inWindow(new Date(c.createdAt).getTime(), 30, 0)
+  ).length;
+  const contactsPrev30 = contactsArray.filter(
+    (c: any) => c.createdAt && inWindow(new Date(c.createdAt).getTime(), 60, 30)
+  ).length;
   const won30 = wonDeals.filter((d) => inWindow(closeTime(d), 30, 0)).length;
   const wonPrev30 = wonDeals.filter((d) => inWindow(closeTime(d), 60, 30)).length;
   const openPipeline = dealsArray
-    .filter((d) => !['closed-won', 'closed-lost'].includes(String(d.stage)))
+    .filter((d) => !['closed-won', 'closed-lost'].includes(d.stage.id))
     .reduce((s, d) => s + d.value, 0);
 
   const metrics: BusinessMetric[] = [
-    { id: 'revenue', name: 'Won Revenue (30 days)', value: revenue30, change: pctChange(revenue30, revenuePrev30), trend: trendOf(revenue30 - revenuePrev30), category: 'revenue', period: 'Last 30 days' },
-    { id: 'contacts', name: 'New Contacts (30 days)', value: contacts30, change: pctChange(contacts30, contactsPrev30), trend: trendOf(contacts30 - contactsPrev30), category: 'customers', period: 'Last 30 days' },
-    { id: 'won', name: 'Deals Won (30 days)', value: won30, change: pctChange(won30, wonPrev30), trend: trendOf(won30 - wonPrev30), category: 'operations', period: 'Last 30 days' },
-    { id: 'pipeline', name: 'Open Pipeline Value', value: openPipeline, change: 0, trend: 'stable', category: 'revenue', period: 'Current' },
+    {
+      id: 'revenue',
+      name: 'Won Revenue (30 days)',
+      value: revenue30,
+      change: pctChange(revenue30, revenuePrev30),
+      trend: trendOf(revenue30 - revenuePrev30),
+      category: 'revenue',
+      period: 'Last 30 days',
+    },
+    {
+      id: 'contacts',
+      name: 'New Contacts (30 days)',
+      value: contacts30,
+      change: pctChange(contacts30, contactsPrev30),
+      trend: trendOf(contacts30 - contactsPrev30),
+      category: 'customers',
+      period: 'Last 30 days',
+    },
+    {
+      id: 'won',
+      name: 'Deals Won (30 days)',
+      value: won30,
+      change: pctChange(won30, wonPrev30),
+      trend: trendOf(won30 - wonPrev30),
+      category: 'operations',
+      period: 'Last 30 days',
+    },
+    {
+      id: 'pipeline',
+      name: 'Open Pipeline Value',
+      value: openPipeline,
+      change: 0,
+      trend: 'stable',
+      category: 'revenue',
+      period: 'Current',
+    },
   ];
 
   const [insights, setInsights] = useState<Insight[]>([]);
@@ -183,7 +225,14 @@ export default function BusinessAnalyzerDashboard() {
                   category: { type: 'string' },
                   recommendation: { type: 'string' },
                 },
-                required: ['title', 'description', 'impact', 'confidence', 'category', 'recommendation'],
+                required: [
+                  'title',
+                  'description',
+                  'impact',
+                  'confidence',
+                  'category',
+                  'recommendation',
+                ],
                 additionalProperties: false,
               },
             },
@@ -238,12 +287,7 @@ export default function BusinessAnalyzerDashboard() {
       <BarChart3 className="h-4 w-4 mr-2" />
       Generate Report
     </Button>,
-    <Button
-      key="ai-analysis"
-      variant="outline"
-      onClick={generateInsight}
-      disabled={isAnalyzing}
-    >
+    <Button key="ai-analysis" variant="outline" onClick={generateInsight} disabled={isAnalyzing}>
       <Sparkles className="h-4 w-4 mr-2" />
       {isAnalyzing ? 'Analyzing...' : 'AI Business Insights'}
     </Button>,
@@ -443,10 +487,15 @@ export default function BusinessAnalyzerDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth Rate</span>
                     <span className="font-semibold text-green-600">
-                      {stats.monthlyGrowth === null ? 'No prior-month revenue' : `${stats.monthlyGrowth > 0 ? '+' : ''}${stats.monthlyGrowth}%`}
+                      {stats.monthlyGrowth === null
+                        ? 'No prior-month revenue'
+                        : `${stats.monthlyGrowth > 0 ? '+' : ''}${stats.monthlyGrowth}%`}
                     </span>
                   </div>
-                  <Progress value={Math.max(0, Math.min(100, stats.monthlyGrowth ?? 0))} className="h-2" />
+                  <Progress
+                    value={Math.max(0, Math.min(100, stats.monthlyGrowth ?? 0))}
+                    className="h-2"
+                  />
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Deal Conversion Rate</span>
@@ -456,7 +505,9 @@ export default function BusinessAnalyzerDashboard() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Average Won Deal Value</span>
-                    <span className="font-semibold">${stats.averageOrderValue.toLocaleString()}</span>
+                    <span className="font-semibold">
+                      ${stats.averageOrderValue.toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </CardContent>

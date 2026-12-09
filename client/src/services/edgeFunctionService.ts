@@ -9,11 +9,15 @@ interface ContactInfo {
   company?: string;
 }
 
-const generate = async (prompt: string, tier: 'default' | 'advanced' = 'default'): Promise<string> =>
-  (await generateAI({ prompt, tier })).content;
+const generate = async (
+  prompt: string,
+  tier: 'default' | 'advanced' = 'default'
+): Promise<string> => (await generateAI({ prompt, tier })).content;
 
 const withSources = (text: string, sources: UrlSource[]) =>
-  sources.length ? `${text}\n\nSources:\n${sources.map((s) => `- ${s.title || s.url}: ${s.url}`).join('\n')}` : text;
+  sources.length
+    ? `${text}\n\nSources:\n${sources.map((s) => `- ${s.title || s.url}: ${s.url}`).join('\n')}`
+    : text;
 
 /** Web research (research features only) — returns the answer with its cited sources appended. */
 const research = async (prompt: string): Promise<string> => {
@@ -54,7 +58,9 @@ export async function analyzeSentiment(text: string): Promise<{
   });
   if (!data) throw new Error('Sentiment analysis returned no result');
   const parsed = data;
-  const sentiment = ['positive', 'negative', 'neutral'].includes(parsed.sentiment) ? parsed.sentiment : 'neutral';
+  const sentiment = ['positive', 'negative', 'neutral'].includes(parsed.sentiment)
+    ? parsed.sentiment
+    : 'neutral';
   return {
     sentiment,
     confidence: Math.max(0, Math.min(1, Number(parsed.confidence) || 0)),
@@ -80,21 +86,33 @@ export async function generateMeetingSummary(meeting: any): Promise<string> {
   );
 }
 
-export async function analyzeMarketTrends(market: string, targetMarket?: string, timeframe?: string): Promise<string> {
+export async function analyzeMarketTrends(
+  market: string,
+  targetMarket?: string,
+  timeframe?: string
+): Promise<string> {
   const scope = [
     targetMarket ? `Target market: ${targetMarket}` : '',
     timeframe ? `Timeframe: ${timeframe}` : '',
-  ].filter(Boolean).join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
   return research(
     `Analyze current market trends for: ${market}${scope ? `\n${scope}` : ''}\n\nProvide insights on: Industry trends, Competitive landscape, Growth opportunities, Risk factors, Strategic recommendations.`
   );
 }
 
-export async function analyzeCompetitor(competitor: string, industry?: string, ourStrengths: string[] = []): Promise<string> {
+export async function analyzeCompetitor(
+  competitor: string,
+  industry?: string,
+  ourStrengths: string[] = []
+): Promise<string> {
   const context = [
     industry ? `Industry: ${industry}` : '',
     ourStrengths.length ? `Our strengths to compare against: ${ourStrengths.join('; ')}` : '',
-  ].filter(Boolean).join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
   return research(
     `Provide a comprehensive competitive analysis for: ${competitor}${context ? `\n${context}` : ''}\n\nInclude: Strengths, Weaknesses, Market position, Product offerings, Pricing strategy, Strategic moves.`
   );

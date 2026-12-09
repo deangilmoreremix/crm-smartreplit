@@ -11,10 +11,14 @@ describe('aiIntegrationStore.requestEnrichment (background job)', () => {
       calls++;
       return calls < 2
         ? new Response(JSON.stringify({ pending: true, responseId: 'resp_x' }), { status: 202 })
-        : new Response(JSON.stringify({ enriched: true, data: { industry: 'SaaS' } }), { status: 200 });
+        : new Response(JSON.stringify({ enriched: true, data: { industry: 'SaaS' } }), {
+            status: 200,
+          });
     }) as any;
 
-    const promise = useAIIntegrationStore.getState().requestEnrichment({ entityType: 'contact', entityId: 'c1' } as any);
+    const promise = useAIIntegrationStore
+      .getState()
+      .requestEnrichment({ entityType: 'contact', entityId: 'c1' } as any);
     await vi.advanceTimersByTimeAsync(3000);
     const id = await promise;
 

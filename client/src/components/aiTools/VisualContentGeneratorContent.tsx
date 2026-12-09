@@ -107,8 +107,11 @@ Provide a comprehensive visual content idea including:
 
       const response = await openAIService.generateContent({
         messages: [
-          { role: 'system', content: `You are an expert visual content designer specializing in ${formData.contentType}s.` },
-          { role: 'user', content: prompt }
+          {
+            role: 'system',
+            content: `You are an expert visual content designer specializing in ${formData.contentType}s.`,
+          },
+          { role: 'user', content: prompt },
         ],
         model: tierModel('fast'),
         featureUsed: 'visual-content-generator',

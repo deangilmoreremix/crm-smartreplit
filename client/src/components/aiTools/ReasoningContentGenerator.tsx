@@ -118,8 +118,11 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
 
       const reasoningResponse = await openAIService.generateContent({
         messages: [
-          { role: 'system', content: 'You are an expert AI reasoning engine for content creation.' },
-          { role: 'user', content: reasoningPrompt }
+          {
+            role: 'system',
+            content: 'You are an expert AI reasoning engine for content creation.',
+          },
+          { role: 'user', content: reasoningPrompt },
         ],
         model: tierModel('fast'),
         featureUsed: 'reasoning-content-generator',
@@ -151,7 +154,7 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
       const contentResponse = await openAIService.generateContent({
         messages: [
           { role: 'system', content: `You are an expert ${contentTitle} creator.` },
-          { role: 'user', content: contentPrompt }
+          { role: 'user', content: contentPrompt },
         ],
         model: tierModel('fast'),
         featureUsed: 'reasoning-content-generator',

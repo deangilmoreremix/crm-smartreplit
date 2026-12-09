@@ -41,7 +41,10 @@ describe('ai-orchestrator uses the app AI endpoint (no missing Supabase function
   });
 
   it('runs task completion analysis on the task thread via the Conversations API', async () => {
-    sendConversationMessage.mockResolvedValue({ content: '```json\n{"summary":"done","outcome":"won","followUps":[]}\n```', model: 'gpt-6.2-sol' });
+    sendConversationMessage.mockResolvedValue({
+      content: '```json\n{"summary":"done","outcome":"won","followUps":[]}\n```',
+      model: 'gpt-6.2-sol',
+    });
     const res = await aiOrchestrator.executeImmediate({
       type: 'task_completion_analysis',
       priority: 'medium',
@@ -49,14 +52,23 @@ describe('ai-orchestrator uses the app AI endpoint (no missing Supabase function
       context: { assistantThreadId: 'conv_123' },
       options: { useCache: false },
     });
-    expect(sendConversationMessage).toHaveBeenCalledWith('conv_123', expect.stringContaining('followUps'), expect.any(Object));
+    expect(sendConversationMessage).toHaveBeenCalledWith(
+      'conv_123',
+      expect.stringContaining('followUps'),
+      expect.any(Object)
+    );
     expect(res.result).toEqual({ summary: 'done', outcome: 'won', followUps: [] });
   });
 
   it('reports unreadable AI output as an error', async () => {
     generateAI.mockResolvedValue({ data: undefined, model: 'gpt-6.2-sol' });
     await expect(
-      aiOrchestrator.executeImmediate({ type: 'contact_scoring', priority: 'high', data: {}, options: { useCache: false } })
+      aiOrchestrator.executeImmediate({
+        type: 'contact_scoring',
+        priority: 'high',
+        data: {},
+        options: { useCache: false },
+      })
     ).rejects.toThrow(/unreadable/);
   });
 });

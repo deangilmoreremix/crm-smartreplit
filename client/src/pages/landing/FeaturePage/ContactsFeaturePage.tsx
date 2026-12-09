@@ -2,25 +2,23 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import {
-  Users,
   Search,
   Tag,
   BarChart3,
   CheckCheck,
   ChevronRight,
-  ArrowRight,
   Play,
   Smartphone,
   Mail,
   MessageSquare,
   Star,
-  Filter,
   UserPlus,
   Brain,
 } from 'lucide-react';
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
 
 const ContactsFeaturePage: React.FC = () => {
   return (
@@ -44,7 +42,7 @@ const ContactsFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -61,16 +59,7 @@ const ContactsFeaturePage: React.FC = () => {
                 No credit card required
               </div>
             </div>
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600/30 to-indigo-600/30 rounded-2xl blur-3xl opacity-20 transform rotate-3"></div>
-                <img
-                  src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-                  alt="Contact Management Interface"
-                  className="relative rounded-xl shadow-2xl border border-gray-200 w-full"
-                />
-              </div>
-            </div>
+            <AutoplayVideo id="C01" className="w-full lg:w-1/2" showBlurb />
           </div>
         </div>
       </section>
@@ -311,7 +300,7 @@ const ContactsFeaturePage: React.FC = () => {
 
               <div className="flex items-center">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors mr-4"
                 >
                   Try It Free
@@ -483,7 +472,7 @@ const ContactsFeaturePage: React.FC = () => {
               contacts more effectively than ever before.
             </p>
             <Link
-              to="/register"
+              to="/signup"
               className="px-8 py-4 bg-white text-blue-700 font-medium rounded-lg hover:shadow-lg transition duration-300 inline-block"
             >
               Start Your Free Trial
@@ -492,6 +481,8 @@ const ContactsFeaturePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <FeatureVideoSection page="contacts" />
 
       <LandingFooter />
     </div>

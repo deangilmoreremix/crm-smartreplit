@@ -29,14 +29,16 @@ const RevenueIntelligence: React.FC = () => {
   const { contacts } = useContactStore();
 
   const formatMoney = (value: number) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(value);
 
   // Calculate revenue metrics
   const dealsArray = Object.values(deals);
-  const wonDeals = dealsArray.filter((d) => String(d.stage) === 'closed-won');
-  const activeDeals = dealsArray.filter(
-    (d) => !['closed-won', 'closed-lost'].includes(String(d.stage))
-  );
+  const wonDeals = dealsArray.filter((d) => d.stage.id === 'closed-won');
+  const activeDeals = dealsArray.filter((d) => !['closed-won', 'closed-lost'].includes(d.stage.id));
 
   const totalRevenue = wonDeals.reduce((sum, deal) => sum + deal.value, 0);
   const projectedRevenue = activeDeals.reduce(
@@ -46,7 +48,8 @@ const RevenueIntelligence: React.FC = () => {
   const avgDealSize = wonDeals.length > 0 ? totalRevenue / wonDeals.length : 0;
 
   // Date a won deal closed (falls back to its last update)
-  const closeDate = (d: any) => new Date(d.actualCloseDate || d.closedAt || d.updatedAt || d.createdAt);
+  const closeDate = (d: any) =>
+    new Date(d.actualCloseDate || d.closedAt || d.updatedAt || d.createdAt);
   const DAY = 86400000;
   const now = Date.now();
   const wonBetween = (fromDaysAgo: number, toDaysAgo: number) =>
@@ -69,7 +72,9 @@ const RevenueIntelligence: React.FC = () => {
   const today = new Date();
   const quarterStart = new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1);
   const prevQuarterStart = new Date(quarterStart.getFullYear(), quarterStart.getMonth() - 3, 1);
-  const quarterRevenue = wonDeals.filter((d) => closeDate(d) >= quarterStart).reduce((s, d) => s + d.value, 0);
+  const quarterRevenue = wonDeals
+    .filter((d) => closeDate(d) >= quarterStart)
+    .reduce((s, d) => s + d.value, 0);
   const prevQuarterRevenue = wonDeals
     .filter((d) => closeDate(d) >= prevQuarterStart && closeDate(d) < quarterStart)
     .reduce((s, d) => s + d.value, 0);
@@ -82,18 +87,37 @@ const RevenueIntelligence: React.FC = () => {
   // Current metrics computed from CRM records
   const contactCount = Object.keys(contacts).length;
   const conversionRate = dealsArray.length > 0 ? (wonDeals.length / dealsArray.length) * 100 : 0;
-  const cycleDays = wonDeals.map((d) => (closeDate(d).getTime() - new Date(d.createdAt).getTime()) / DAY);
-  const avgCycleDays = cycleDays.length > 0 ? cycleDays.reduce((a, b) => a + b, 0) / cycleDays.length : null;
+  const cycleDays = wonDeals.map(
+    (d) => (closeDate(d).getTime() - new Date(d.createdAt).getTime()) / DAY
+  );
+  const avgCycleDays =
+    cycleDays.length > 0 ? cycleDays.reduce((a, b) => a + b, 0) / cycleDays.length : null;
   const currentMetrics = [
-    { metric: 'Revenue per Contact', value: contactCount > 0 ? formatMoney(totalRevenue / contactCount) : '—' },
-    { metric: 'Average Won Deal Size', value: wonDeals.length > 0 ? formatMoney(avgDealSize) : '—' },
-    { metric: 'Deal Conversion Rate', value: dealsArray.length > 0 ? `${conversionRate.toFixed(1)}%` : '—' },
-    { metric: 'Average Sales Cycle', value: avgCycleDays !== null ? `${Math.round(avgCycleDays)} days` : '—' },
+    {
+      metric: 'Revenue per Contact',
+      value: contactCount > 0 ? formatMoney(totalRevenue / contactCount) : '—',
+    },
+    {
+      metric: 'Average Won Deal Size',
+      value: wonDeals.length > 0 ? formatMoney(avgDealSize) : '—',
+    },
+    {
+      metric: 'Deal Conversion Rate',
+      value: dealsArray.length > 0 ? `${conversionRate.toFixed(1)}%` : '—',
+    },
+    {
+      metric: 'Average Sales Cycle',
+      value: avgCycleDays !== null ? `${Math.round(avgCycleDays)} days` : '—',
+    },
   ];
 
   // Forecast: probability-weighted value of open deals by expected close quarter
-  const quarterKey = (date: Date) => `Q${Math.floor(date.getMonth() / 3) + 1} ${date.getFullYear()}`;
-  const forecastBuckets = new Map<string, { forecast: number; probabilities: number[]; order: number }>();
+  const quarterKey = (date: Date) =>
+    `Q${Math.floor(date.getMonth() / 3) + 1} ${date.getFullYear()}`;
+  const forecastBuckets = new Map<
+    string,
+    { forecast: number; probabilities: number[]; order: number }
+  >();
   activeDeals.forEach((d) => {
     const expected = d.expectedCloseDate ? new Date(d.expectedCloseDate) : null;
     const key = expected ? quarterKey(expected) : 'No close date';
@@ -116,7 +140,9 @@ const RevenueIntelligence: React.FC = () => {
     }));
 
   // AI insights on demand (user's OpenAI key)
-  const [insights, setInsights] = useState<Array<{ insight: string; type: string; value: string }>>([]);
+  const [insights, setInsights] = useState<Array<{ insight: string; type: string; value: string }>>(
+    []
+  );
   const [insightsLoading, setInsightsLoading] = useState(false);
   const [insightsError, setInsightsError] = useState<string | null>(null);
   const generateInsights = async () => {
@@ -124,17 +150,19 @@ const RevenueIntelligence: React.FC = () => {
     setInsightsError(null);
     try {
       const result = await generateAI({
-        prompt: `Give 4 concise revenue insights for this CRM pipeline. Only use the numbers provided.\n${JSON.stringify({
-          totalWonRevenue: totalRevenue,
-          wonDeals: wonDeals.length,
-          openDeals: activeDeals.length,
-          weightedPipeline: Math.round(projectedRevenue),
-          averageWonDealSize: Math.round(avgDealSize),
-          conversionRatePercent: Number(conversionRate.toFixed(1)),
-          averageSalesCycleDays: avgCycleDays !== null ? Math.round(avgCycleDays) : null,
-          revenueThisQuarter: quarterRevenue,
-          revenueLastQuarter: prevQuarterRevenue,
-        })}`,
+        prompt: `Give 4 concise revenue insights for this CRM pipeline. Only use the numbers provided.\n${JSON.stringify(
+          {
+            totalWonRevenue: totalRevenue,
+            wonDeals: wonDeals.length,
+            openDeals: activeDeals.length,
+            weightedPipeline: Math.round(projectedRevenue),
+            averageWonDealSize: Math.round(avgDealSize),
+            conversionRatePercent: Number(conversionRate.toFixed(1)),
+            averageSalesCycleDays: avgCycleDays !== null ? Math.round(avgCycleDays) : null,
+            revenueThisQuarter: quarterRevenue,
+            revenueLastQuarter: prevQuarterRevenue,
+          }
+        )}`,
         schemaName: 'revenue_insights',
         schema: {
           type: 'object',
@@ -325,7 +353,9 @@ const RevenueIntelligence: React.FC = () => {
               <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
                 {formatCurrency(quarterRevenue)}
               </p>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{quarterChange}</p>
+              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                {quarterChange}
+              </p>
             </div>
 
             <div
@@ -340,9 +370,7 @@ const RevenueIntelligence: React.FC = () => {
               <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
                 {formatCurrency(prevQuarterRevenue)}
               </p>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                Won revenue
-              </p>
+              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Won revenue</p>
             </div>
 
             <div
@@ -358,7 +386,9 @@ const RevenueIntelligence: React.FC = () => {
                 {growthLabel}
               </p>
               <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                {revenueGrowth === null ? 'Needs a year of won deals to compare' : 'Year over year (won revenue)'}
+                {revenueGrowth === null
+                  ? 'Needs a year of won deals to compare'
+                  : 'Year over year (won revenue)'}
               </p>
             </div>
           </div>
@@ -433,7 +463,12 @@ const RevenueIntelligence: React.FC = () => {
                   <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                     {insightsError || 'Generate AI insights from your current revenue numbers.'}
                   </p>
-                  <ModernButton variant="outline" size="sm" onClick={generateInsights} disabled={insightsLoading}>
+                  <ModernButton
+                    variant="outline"
+                    size="sm"
+                    onClick={generateInsights}
+                    disabled={insightsLoading}
+                  >
                     <Brain className="h-4 w-4 mr-2" />
                     {insightsLoading ? 'Analyzing…' : 'Generate insights'}
                   </ModernButton>
@@ -497,10 +532,14 @@ const RevenueIntelligence: React.FC = () => {
             <div className="space-y-4">
               {currentMetrics.map((item, index) => (
                 <div key={index} className="flex items-center justify-between">
-                  <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <span
+                    className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  >
                     {item.metric}
                   </span>
-                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{item.value}</span>
+                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    {item.value}
+                  </span>
                 </div>
               ))}
             </div>
@@ -520,7 +559,9 @@ const RevenueIntelligence: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {forecastPeriods.length === 0 && (
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>No open deals to forecast.</p>
+              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                No open deals to forecast.
+              </p>
             )}
             {forecastPeriods.map((item, index) => (
               <div

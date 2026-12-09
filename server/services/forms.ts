@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { growth } from './prospecting';
 
-export const FIELD_TYPES = ['text', 'email', 'select', 'radio', 'checkbox', 'textarea', 'rating'] as const;
+export const FIELD_TYPES = [
+  'text',
+  'email',
+  'select',
+  'radio',
+  'checkbox',
+  'textarea',
+  'rating',
+] as const;
 export const FORM_STATUSES = ['draft', 'published', 'archived'] as const;
 type FieldType = (typeof FIELD_TYPES)[number];
 const CHOICE: FieldType[] = ['select', 'radio', 'checkbox'];
@@ -15,17 +23,20 @@ export type FormField = {
   placeholder?: string;
 };
 
-const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+const text = (v: unknown, max: number) =>
+  typeof v === 'string' ? v.trim().slice(0, max) : undefined;
 
 export function parseFields(input: unknown): { value: FormField[] } | { error: string } {
-  if (!Array.isArray(input) || input.length > 50) return { error: 'fields must be a list of at most 50 fields' };
+  if (!Array.isArray(input) || input.length > 50)
+    return { error: 'fields must be a list of at most 50 fields' };
   const out: FormField[] = [];
   const ids = new Set<string>();
   for (const f of input) {
     if (!f || typeof f !== 'object') return { error: 'each field must be an object' };
     const label = text((f as any).label, 200);
     if (!label) return { error: 'every field needs a label' };
-    if (!FIELD_TYPES.includes((f as any).type)) return { error: `field type must be one of ${FIELD_TYPES.join(', ')}` };
+    if (!FIELD_TYPES.includes((f as any).type))
+      return { error: `field type must be one of ${FIELD_TYPES.join(', ')}` };
     const type = (f as any).type as FieldType;
     const id = text((f as any).id, 64) || randomUUID();
     if (ids.has(id)) return { error: 'field ids must be unique' };
@@ -45,9 +56,17 @@ export function parseFields(input: unknown): { value: FormField[] } | { error: s
   return { value: out };
 }
 
-export type FormInput = { title: string; description: string; status: (typeof FORM_STATUSES)[number]; fields: FormField[] };
+export type FormInput = {
+  title: string;
+  description: string;
+  status: (typeof FORM_STATUSES)[number];
+  fields: FormField[];
+};
 
-export function parseForm(body: any, partial: boolean): { value: Partial<FormInput> } | { error: string } {
+export function parseForm(
+  body: any,
+  partial: boolean
+): { value: Partial<FormInput> } | { error: string } {
   const b = body && typeof body === 'object' ? body : {};
   const out: Partial<FormInput> = {};
   if (b.title !== undefined || !partial) {
@@ -61,7 +80,8 @@ export function parseForm(body: any, partial: boolean): { value: Partial<FormInp
     out.description = d;
   }
   if (b.status !== undefined) {
-    if (!FORM_STATUSES.includes(b.status)) return { error: `status must be one of ${FORM_STATUSES.join(', ')}` };
+    if (!FORM_STATUSES.includes(b.status))
+      return { error: `status must be one of ${FORM_STATUSES.join(', ')}` };
     out.status = b.status;
   }
   if (b.fields !== undefined) {
@@ -80,36 +100,45 @@ export function validateAnswers(
   fields: FormField[],
   answers: unknown
 ): { value: Record<string, string | string[] | number>; completed: boolean } | { error: string } {
-  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return { error: 'answers must be an object' };
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers))
+    return { error: 'answers must be an object' };
   const given = answers as Record<string, unknown>;
   const known = new Set(fields.map((f) => f.id));
-  if (Object.keys(given).some((k) => !known.has(k))) return { error: 'answers include a field this form does not have' };
+  if (Object.keys(given).some((k) => !known.has(k)))
+    return { error: 'answers include a field this form does not have' };
 
   const out: Record<string, string | string[] | number> = {};
   let answered = 0;
   for (const f of fields) {
     const raw = given[f.id];
-    const empty = raw === undefined || raw === null || raw === '' || (Array.isArray(raw) && raw.length === 0);
+    const empty =
+      raw === undefined || raw === null || raw === '' || (Array.isArray(raw) && raw.length === 0);
     if (empty) {
       if (f.required) return { error: `"${f.label}" is required` };
       continue;
     }
     if (f.type === 'rating') {
       const n = Number(raw);
-      if (!Number.isInteger(n) || n < 1 || n > 5) return { error: `"${f.label}" must be a rating from 1 to 5` };
+      if (!Number.isInteger(n) || n < 1 || n > 5)
+        return { error: `"${f.label}" must be a rating from 1 to 5` };
       out[f.id] = n;
     } else if (f.type === 'checkbox') {
-      if (!Array.isArray(raw) || !raw.every((v) => typeof v === 'string' && f.options!.includes(v))) {
+      if (
+        !Array.isArray(raw) ||
+        !raw.every((v) => typeof v === 'string' && f.options!.includes(v))
+      ) {
         return { error: `"${f.label}" has an answer that is not one of its options` };
       }
       out[f.id] = raw as string[];
     } else if (f.type === 'select' || f.type === 'radio') {
-      if (typeof raw !== 'string' || !f.options!.includes(raw)) return { error: `"${f.label}" has an answer that is not one of its options` };
+      if (typeof raw !== 'string' || !f.options!.includes(raw))
+        return { error: `"${f.label}" has an answer that is not one of its options` };
       out[f.id] = raw;
     } else {
       if (typeof raw !== 'string') return { error: `"${f.label}" must be text` };
       const v = raw.trim().slice(0, 5000);
-      if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: `"${f.label}" must be an email address` };
+      if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+        return { error: `"${f.label}" must be an email address` };
       out[f.id] = v;
     }
     answered += 1;
@@ -130,15 +159,24 @@ export function formSummary(form: { id: string; fields: unknown }, responses: Re
 
 export function formStats(forms: { status: string }[], responses: Resp[], now: Date = new Date()) {
   const t = now.getTime();
-  const within = (from: number, to: number) => responses.filter((r) => t - r.createdAt.getTime() >= from && t - r.createdAt.getTime() < to).length;
+  const within = (from: number, to: number) =>
+    responses.filter((r) => t - r.createdAt.getTime() >= from && t - r.createdAt.getTime() < to)
+      .length;
   return {
     totalForms: forms.length,
     activeForms: forms.filter((f) => f.status === 'published').length,
     totalResponses: responses.length,
-    averageCompletionRate: responses.length ? responses.filter((r) => r.completed).length / responses.length : 0,
+    averageCompletionRate: responses.length
+      ? responses.filter((r) => r.completed).length / responses.length
+      : 0,
     monthlyGrowth: growth(responses, now),
     // Nothing scores forms, so this is reported as unknown rather than invented
     aiOptimizationScore: null as number | null,
-    trends: { thisWeek: within(0, 7 * DAY), lastWeek: within(7 * DAY, 14 * DAY), thisMonth: within(0, 30 * DAY), lastMonth: within(30 * DAY, 60 * DAY) },
+    trends: {
+      thisWeek: within(0, 7 * DAY),
+      lastWeek: within(7 * DAY, 14 * DAY),
+      thisMonth: within(0, 30 * DAY),
+      lastMonth: within(30 * DAY, 60 * DAY),
+    },
   };
 }

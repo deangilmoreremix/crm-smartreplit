@@ -523,9 +523,9 @@ const AITools: React.FC = () => {
                 Complete AI Tools Suite
               </h2>
               <p className="text-gray-700 text-lg">
-                Experience our latest AI capabilities powered by OpenAI's GPT-6.2 and GPT Image 2.6 and other advanced
-                models. Get intelligent responses, detailed analysis, and comprehensive results for
-                all your CRM and sales needs.
+                Experience our latest AI capabilities powered by OpenAI's GPT-6.2 and GPT Image 2.6
+                and other advanced models. Get intelligent responses, detailed analysis, and
+                comprehensive results for all your CRM and sales needs.
                 <span className="font-medium text-indigo-600 ml-1">
                   Click any tool below to get started!
                 </span>
@@ -633,9 +633,7 @@ const AITools: React.FC = () => {
 
               <div className="p-4 border-t border-gray-200 bg-gray-50">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">
-                    Powered by OpenAI's latest models
-                  </span>
+                  <span className="text-sm text-gray-600">Powered by OpenAI's latest models</span>
                   <button
                     onClick={() => {
                       setShowDemo(false);

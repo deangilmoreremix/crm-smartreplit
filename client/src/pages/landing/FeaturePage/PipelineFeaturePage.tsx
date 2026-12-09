@@ -9,18 +9,17 @@ import {
   CheckCheck,
   ArrowRight,
   Play,
-  Star,
   PieChart,
   Zap,
   Filter,
   ArrowUpRight,
   CheckCircle,
   Briefcase,
-  ChevronDown,
 } from 'lucide-react';
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
 
 const PipelineFeaturePage: React.FC = () => {
   return (
@@ -45,7 +44,7 @@ const PipelineFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -62,16 +61,7 @@ const PipelineFeaturePage: React.FC = () => {
                 No credit card required
               </div>
             </div>
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600/30 to-indigo-600/30 rounded-2xl blur-3xl opacity-20 transform rotate-3"></div>
-                <img
-                  src="https://images.pexels.com/photos/3183153/pexels-photo-3183153.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-                  alt="Sales Pipeline Dashboard"
-                  className="relative rounded-xl shadow-2xl border border-gray-200 w-full"
-                />
-              </div>
-            </div>
+            <AutoplayVideo id="P01" className="w-full lg:w-1/2" showBlurb />
           </div>
         </div>
       </section>
@@ -203,16 +193,7 @@ const PipelineFeaturePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-indigo-600/10 rounded-xl blur-xl opacity-30"></div>
-                <img
-                  src="https://images.pexels.com/photos/8370380/pexels-photo-8370380.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-                  alt="Pipeline Management"
-                  className="relative rounded-xl shadow-xl border border-gray-200 w-full"
-                />
-              </div>
-            </div>
+            <AutoplayVideo id="P02" className="w-full lg:w-1/2" showBlurb />
           </div>
         </div>
       </section>
@@ -550,7 +531,7 @@ const PipelineFeaturePage: React.FC = () => {
               sales pipeline.
             </p>
             <Link
-              to="/register"
+              to="/signup"
               className="px-8 py-4 bg-white text-blue-700 font-medium rounded-lg hover:shadow-lg transition duration-300 inline-block"
             >
               Start Your Free Trial
@@ -559,6 +540,8 @@ const PipelineFeaturePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <FeatureVideoSection page="pipeline" />
 
       <LandingFooter />
     </div>

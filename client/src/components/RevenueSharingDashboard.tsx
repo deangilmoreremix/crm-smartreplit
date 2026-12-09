@@ -190,26 +190,28 @@ export default function RevenueSharingDashboard() {
   }
 
   // Real data only: zeros until the analytics API returns data (no sample figures)
-  const currentAnalytics: RevenueAnalytics = analytics || {
-    totalRevenue: 0,
-    totalCommissions: 0,
-    totalPartners: 0,
-    activePartners: 0,
-    totalCustomers: 0,
-    averageCommissionRate: 0,
-    monthlyGrowth: 0,
-    topPerformingTier: '',
-    metrics: {
-      revenue: { current: 0, previousMonth: 0, growth: 0 },
-      commissions: { current: 0, previousMonth: 0, growth: 0 },
-      partners: { current: 0, previousMonth: 0, growth: 0 },
-    },
-  };
+  const currentAnalytics: RevenueAnalytics = analytics?.metrics
+    ? analytics
+    : {
+        totalRevenue: 0,
+        totalCommissions: 0,
+        totalPartners: 0,
+        activePartners: 0,
+        totalCustomers: 0,
+        averageCommissionRate: 0,
+        monthlyGrowth: 0,
+        topPerformingTier: '',
+        metrics: {
+          revenue: { current: 0, previousMonth: 0, growth: 0 },
+          commissions: { current: 0, previousMonth: 0, growth: 0 },
+          partners: { current: 0, previousMonth: 0, growth: 0 },
+        },
+      };
 
   const currentPartners = partners || [];
 
   // Chart data from the analytics API (previous vs current month); empty when there is none
-  const revenueData = analytics
+  const revenueData = analytics?.metrics
     ? [
         {
           month: 'Last month',

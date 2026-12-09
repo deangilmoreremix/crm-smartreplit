@@ -468,7 +468,9 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
   // CommandMenu opens on a document-level Cmd/Ctrl+K keydown; dispatch the same event
   const openCommandMenu = useCallback(() => {
     setActiveDropdown(null);
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })
+    );
   }, []);
 
   const handleSignOut = useCallback(async () => {
@@ -650,7 +652,13 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
           >
             <div className="flex items-center justify-between px-4 lg:px-6 py-1.5">
               {/* Logo */}
-              <div className="flex items-center flex-none shrink-0">
+              <div className="flex items-center flex-none shrink-0 gap-2">
+                <img
+                  src={config.logoUrl || '/smartcrm-mark.svg'}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-7 w-7 object-contain"
+                />
                 <h1 className={`text-base font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {config.companyName || 'SmartCRM'}
                 </h1>
@@ -709,24 +717,26 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                 {tab.label}
                               </span>
                             )}
-                            {tab.badge ? renderBadge(
-                                tab.badge,
-                                tab.id === 'pipeline'
-                                  ? 'bg-green-500'
-                                  : tab.id === 'contacts'
-                                    ? 'bg-purple-500'
-                                    : tab.id === 'ai-goals'
-                                      ? 'bg-orange-500'
-                                      : tab.id === 'ai-tools'
-                                        ? 'bg-pink-500'
-                                        : tab.id === 'appointments'
-                                          ? 'bg-cyan-500'
-                                          : tab.id === 'analytics'
-                                            ? 'bg-blue-500'
-                                            : tab.id === 'admin'
-                                              ? 'bg-red-500' // Color for admin tab
-                                              : 'bg-blue-500'
-                              ) : null}
+                            {tab.badge
+                              ? renderBadge(
+                                  tab.badge,
+                                  tab.id === 'pipeline'
+                                    ? 'bg-green-500'
+                                    : tab.id === 'contacts'
+                                      ? 'bg-purple-500'
+                                      : tab.id === 'ai-goals'
+                                        ? 'bg-orange-500'
+                                        : tab.id === 'ai-tools'
+                                          ? 'bg-pink-500'
+                                          : tab.id === 'appointments'
+                                            ? 'bg-cyan-500'
+                                            : tab.id === 'analytics'
+                                              ? 'bg-blue-500'
+                                              : tab.id === 'admin'
+                                                ? 'bg-red-500' // Color for admin tab
+                                                : 'bg-blue-500'
+                                )
+                              : null}
                             {(tab.id === 'ai-tools' || tab.id === 'analytics') && (
                               <ChevronDown
                                 size={14}
@@ -825,16 +835,16 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                 : menu.id === 'settings'
                                   ? 'Settings'
                                   : menu.id === 'sales'
-                                ? 'Sales'
-                                : menu.id === 'communications'
-                                  ? 'Communication'
-                                  : menu.id === 'business-intel'
-                                    ? 'Business Intel'
-                                    : menu.id === 'wl'
-                                      ? 'WL'
-                                      : menu.id === 'intel'
+                                    ? 'Sales'
+                                    : menu.id === 'communications'
+                                      ? 'Communication'
+                                      : menu.id === 'business-intel'
                                         ? 'Business Intel'
-                                        : 'Apps'}
+                                        : menu.id === 'wl'
+                                          ? 'WL'
+                                          : menu.id === 'intel'
+                                            ? 'Business Intel'
+                                            : 'Apps'}
                             </span>
                           )}
                           {/* Only show chevron for dropdown menus when not minimized */}
@@ -965,7 +975,6 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                             </div>
                           </div>
                         )}
-
                       </div>
                     ))}
                   </div>
@@ -1164,7 +1173,9 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                 {dropdownMenus.some((m) => m.id === 'communications') && (
                   <>
-                    <p className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p
+                      className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                    >
                       Communication
                     </p>
                     {communicationTools.map((tool) => (
@@ -1183,7 +1194,9 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                 {dropdownMenus.some((m) => m.id === 'wl') && (
                   <>
-                    <p className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p
+                      className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                    >
                       WL
                     </p>
                     {wlApps.map((app) => (
@@ -1202,7 +1215,9 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                 {dropdownMenus.some((m) => m.id === 'apps') && (
                   <>
-                    <p className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p
+                      className={`px-3 text-xs font-semibold uppercase ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                    >
                       Apps
                     </p>
                     {connectedApps.map((app) =>
@@ -1530,54 +1545,48 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
       >
         <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
           {connectedApps.map((app, index) =>
-              app.isExternal ? (
-                <a
-                  key={index}
-                  href={app.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    closeDropdown();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                  data-testid={`external-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  <div className="flex items-center space-x-3">
-                    <app.icon
-                      size={16}
-                      className="block overflow-visible shrink-0 text-purple-500"
-                    />
-                    <span className="text-sm font-medium">{app.name}</span>
-                  </div>
-                  <ExternalLink size={12} className="block overflow-visible shrink-0 opacity-50" />
-                </a>
-              ) : (
-                <button
-                  key={index}
-                  onClick={() => {
-                    navigate(app.url);
-                    closeDropdown();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
-                  data-testid={`internal-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {app.name === 'OpenClaw AI Chat' ? (
-                    <OpenClawNavbarIndicator
-                      hasApiKey={hasOpenClawKey}
-                      onClick={() => handleNavigation(app.url, 'white-label')}
-                    />
-                  ) : (
-                    <app.icon
-                      size={16}
-                      className="block overflow-visible shrink-0 text-purple-500"
-                    />
-                  )}
+            app.isExternal ? (
+              <a
+                key={index}
+                href={app.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  closeDropdown();
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                data-testid={`external-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
+              >
+                <div className="flex items-center space-x-3">
+                  <app.icon size={16} className="block overflow-visible shrink-0 text-purple-500" />
                   <span className="text-sm font-medium">{app.name}</span>
-                </button>
-              )
-            )}
+                </div>
+                <ExternalLink size={12} className="block overflow-visible shrink-0 opacity-50" />
+              </a>
+            ) : (
+              <button
+                key={index}
+                onClick={() => {
+                  navigate(app.url);
+                  closeDropdown();
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                data-testid={`internal-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
+              >
+                {app.name === 'OpenClaw AI Chat' ? (
+                  <OpenClawNavbarIndicator
+                    hasApiKey={hasOpenClawKey}
+                    onClick={() => handleNavigation(app.url, 'white-label')}
+                  />
+                ) : (
+                  <app.icon size={16} className="block overflow-visible shrink-0 text-purple-500" />
+                )}
+                <span className="text-sm font-medium">{app.name}</span>
+              </button>
+            )
+          )}
         </div>
       </DropdownPortal>
 

@@ -34,7 +34,14 @@ export const AI_MODELS: Record<string, AIModel> = {
       input: 2, // $2.00 per 1M tokens (OpenAI model page)
       output: 10, // $10.00 per 1M tokens
     },
-    capabilities: ['text-generation', 'code-generation', 'reasoning', 'multimodal', 'function-calling', 'json-mode'],
+    capabilities: [
+      'text-generation',
+      'code-generation',
+      'reasoning',
+      'multimodal',
+      'function-calling',
+      'json-mode',
+    ],
     description: "OpenAI's go-to model for everyday CRM work.",
     isAvailable: true,
     recommended: true,
@@ -53,7 +60,15 @@ export const AI_MODELS: Record<string, AIModel> = {
       input: 8, // $8.00 per 1M tokens (third-party source; verify on OpenAI's pricing page)
       output: 40, // $40.00 per 1M tokens
     },
-    capabilities: ['text-generation', 'code-generation', 'reasoning', 'multimodal', 'function-calling', 'json-mode', 'complex-tasks'],
+    capabilities: [
+      'text-generation',
+      'code-generation',
+      'reasoning',
+      'multimodal',
+      'function-calling',
+      'json-mode',
+      'complex-tasks',
+    ],
     description: 'More capable OpenAI model for difficult analysis and reasoning.',
     isAvailable: true,
     recommended: true,

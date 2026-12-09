@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Brain, Users, BarChart3, Search, PieChart, ArrowRight, Check } from 'lucide-react';
 import AnimatedFeatureIcon from './AnimatedFeatureIcon';
+import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface Feature {
@@ -11,6 +12,7 @@ interface Feature {
   color: string;
   benefits: string[];
   image: string;
+  videoId?: string;
 }
 
 const FeatureShowcase: React.FC = () => {
@@ -33,6 +35,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/8370380/pexels-photo-8370380.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'P06',
     },
     {
       id: 'contact-management',
@@ -49,6 +52,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'C01',
     },
     {
       id: 'analytics',
@@ -65,6 +69,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/6476589/pexels-photo-6476589.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'S09',
     },
     {
       id: 'semantic-search',
@@ -97,6 +102,7 @@ const FeatureShowcase: React.FC = () => {
       ],
       image:
         'https://images.pexels.com/photos/7821874/pexels-photo-7821874.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'P18',
     },
   ];
 
@@ -106,8 +112,12 @@ const FeatureShowcase: React.FC = () => {
     <div className={`py-16 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Designed for Modern Sales Teams</h2>
-          <p className={`text-lg ${isDark ? 'text-gray-300' : 'text-gray-600'} mt-3 max-w-2xl mx-auto`}>
+          <h2 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            Designed for Modern Sales Teams
+          </h2>
+          <p
+            className={`text-lg ${isDark ? 'text-gray-300' : 'text-gray-600'} mt-3 max-w-2xl mx-auto`}
+          >
             Discover how our AI-powered features can transform your sales process
           </p>
         </div>
@@ -120,7 +130,9 @@ const FeatureShowcase: React.FC = () => {
               className={`px-4 py-3 rounded-lg flex items-center transition-all ${
                 activeFeature === feature.id
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
-                  : isDark ? 'bg-slate-800 hover:bg-slate-700 text-gray-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                  : isDark
+                    ? 'bg-slate-800 hover:bg-slate-700 text-gray-200'
+                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
               }`}
             >
               <div
@@ -135,13 +147,19 @@ const FeatureShowcase: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div className="p-6 order-2 lg:order-1 animation-fix">
-            <h3 className={`text-2xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>{currentFeature.title}</h3>
-            <p className={`${isDark ? 'text-gray-300' : 'text-gray-700'} mb-6`}>{currentFeature.description}</p>
+            <h3 className={`text-2xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              {currentFeature.title}
+            </h3>
+            <p className={`${isDark ? 'text-gray-300' : 'text-gray-700'} mb-6`}>
+              {currentFeature.description}
+            </p>
 
             <ul className="space-y-3 mb-8">
               {currentFeature.benefits.map((benefit, index) => (
                 <li key={index} className="flex items-start">
-                  <div className={`p-1 ${isDark ? 'bg-green-900' : 'bg-green-100'} rounded-full ${isDark ? 'text-green-400' : 'text-green-600'} mr-3 mt-0.5`}>
+                  <div
+                    className={`p-1 ${isDark ? 'bg-green-900' : 'bg-green-100'} rounded-full ${isDark ? 'text-green-400' : 'text-green-600'} mr-3 mt-0.5`}
+                  >
                     <Check size={16} />
                   </div>
                   <span className={isDark ? 'text-gray-300' : ''}>{benefit}</span>
@@ -149,7 +167,9 @@ const FeatureShowcase: React.FC = () => {
               ))}
             </ul>
 
-            <button className={`inline-flex items-center font-medium group ${isDark ? 'text-primary' : 'text-blue-600'}`}>
+            <button
+              className={`inline-flex items-center font-medium group ${isDark ? 'text-primary' : 'text-blue-600'}`}
+            >
               Learn more about {currentFeature.title}
               <ArrowRight
                 size={16}
@@ -164,13 +184,17 @@ const FeatureShowcase: React.FC = () => {
               style={{ animationDuration: '8s' }}
             ></div>
             <div className="relative h-full rounded-xl overflow-hidden shadow-xl border border-gray-100">
-              <img
-                src={currentFeature.image}
-                alt={currentFeature.title}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+              {currentFeature.videoId ? (
+                <AutoplayVideo id={currentFeature.videoId} fill />
+              ) : (
+                <img
+                  src={currentFeature.image}
+                  alt={currentFeature.title}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none"></div>
 
               <div className="absolute bottom-4 left-4 right-4 p-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg">
                 <h4 className="font-bold">{currentFeature.title}</h4>

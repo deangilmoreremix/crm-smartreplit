@@ -262,9 +262,13 @@ class TaskOptimizationHelper {
       alternativeModels: ['gpt-6.2-sol'],
     });
     const recommendations: Record<TaskType, TaskRecommendation> = {
-      contact_scoring: fast('Scoring is a high-volume task; the efficient model is used by default.'),
+      contact_scoring: fast(
+        'Scoring is a high-volume task; the efficient model is used by default.'
+      ),
       categorization: fast('Categorization and tagging are simple classification tasks.'),
-      contact_enrichment: advanced('Enrichment benefits from the stronger model and live web research.'),
+      contact_enrichment: advanced(
+        'Enrichment benefits from the stronger model and live web research.'
+      ),
       lead_qualification: advanced('Qualification needs more nuanced reasoning.'),
     } as Record<TaskType, TaskRecommendation>;
 

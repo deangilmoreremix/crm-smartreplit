@@ -10,7 +10,7 @@ const dealsState = {
       id: 'd1',
       title: 'Acme Renewal',
       value: 42000,
-      stage: 'proposal',
+      stage: { id: 'proposal', name: 'Proposal' },
       probability: 50,
       contactId: 'c1',
       priority: 'high',
@@ -21,7 +21,7 @@ const dealsState = {
       id: 'd2',
       title: 'Old Win',
       value: 1000,
-      stage: 'closed_won',
+      stage: { id: 'closed-won', name: 'Closed Won' },
       probability: 100,
       contactId: 'c1',
       createdAt: now,
@@ -33,9 +33,13 @@ const dealsState = {
 vi.mock('../../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
 vi.mock('../../../store/dealStore', () => ({ useDealStore: () => dealsState }));
 vi.mock('@/hooks/useContactStore', () => ({
-  useContactStore: () => ({ contacts: { c1: { id: 'c1', name: 'Jane Doe', company: 'Acme', status: 'hot' } } }),
+  useContactStore: () => ({
+    contacts: { c1: { id: 'c1', name: 'Jane Doe', company: 'Acme', status: 'hot' } },
+  }),
 }));
-vi.mock('../../../services/gpt5Service', () => ({ gpt5Service: { analyzeDealIntelligence: vi.fn() } }));
+vi.mock('../../../services/gpt5Service', () => ({
+  gpt5Service: { analyzeDealIntelligence: vi.fn() },
+}));
 
 import DealIntelligenceDashboard from '../DealIntelligenceDashboard';
 import { gpt5Service } from '../../../services/gpt5Service';
@@ -64,7 +68,10 @@ describe('DealIntelligenceDashboard', () => {
 
     expect(await screen.findByText('64% win probability')).toBeInTheDocument();
     expect(gpt5Service.analyzeDealIntelligence).toHaveBeenCalledTimes(1); // the closed deal is skipped
-    expect(vi.mocked(gpt5Service.analyzeDealIntelligence).mock.calls[0][0]).toMatchObject({ title: 'Acme Renewal', value: 42000 });
+    expect(vi.mocked(gpt5Service.analyzeDealIntelligence).mock.calls[0][0]).toMatchObject({
+      title: 'Acme Renewal',
+      value: 42000,
+    });
     expect(screen.getByText('Risk level:')).toBeInTheDocument();
     expect(screen.getByText('Champion engaged')).toBeInTheDocument();
     expect(screen.getByText('Send revised quote')).toBeInTheDocument();
@@ -76,7 +83,9 @@ describe('DealIntelligenceDashboard', () => {
   });
 
   it('shows the server message when the user has no OpenAI key', async () => {
-    vi.mocked(gpt5Service.analyzeDealIntelligence).mockRejectedValue(new Error('Add your OpenAI API key in Settings → API Keys.'));
+    vi.mocked(gpt5Service.analyzeDealIntelligence).mockRejectedValue(
+      new Error('Add your OpenAI API key in Settings → API Keys.')
+    );
     render(<DealIntelligenceDashboard />);
     await analyze();
 
@@ -86,7 +95,11 @@ describe('DealIntelligenceDashboard', () => {
   });
 
   it('omits confidence and close days the AI did not provide', async () => {
-    vi.mocked(gpt5Service.analyzeDealIntelligence).mockResolvedValue({ probability_score: 0.3, key_factors: [], recommendations: [] });
+    vi.mocked(gpt5Service.analyzeDealIntelligence).mockResolvedValue({
+      probability_score: 0.3,
+      key_factors: [],
+      recommendations: [],
+    });
     render(<DealIntelligenceDashboard />);
     await analyze();
 

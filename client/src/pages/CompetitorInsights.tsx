@@ -52,10 +52,10 @@ const CompetitorInsights: React.FC = () => {
     (d.customFields && (d.customFields.competitor || d.customFields.competitors)) ||
     ((d.tags || []).some((t: string) => /competit/i.test(t)) ? 'Competitor' : null);
   const competitiveDeals = dealsArray.filter(
-    (d) => dealCompetitor(d) && !['closed-won', 'closed-lost'].includes(String(d.stage))
+    (d) => dealCompetitor(d) && !['closed-won', 'closed-lost'].includes(d.stage.id)
   );
-  const wonCount = dealsArray.filter((d) => String(d.stage) === 'closed-won').length;
-  const lostDeals = dealsArray.filter((d) => String(d.stage) === 'closed-lost');
+  const wonCount = dealsArray.filter((d) => d.stage.id === 'closed-won').length;
+  const lostDeals = dealsArray.filter((d) => d.stage.id === 'closed-lost');
   const closedCount = wonCount + lostDeals.length;
   const ourWinRate = closedCount > 0 ? Math.round((wonCount / closedCount) * 100) : null;
   const highThreatDeals = competitiveDeals.filter((d) => d.probability < 40).length;
@@ -66,7 +66,11 @@ const CompetitorInsights: React.FC = () => {
       return acc;
     }, {})
   )
-    .map(([reason, count]) => ({ reason, count, percentage: Math.round((count / lostDeals.length) * 100) }))
+    .map(([reason, count]) => ({
+      reason,
+      count,
+      percentage: Math.round((count / lostDeals.length) * 100),
+    }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
   const topContacts = Object.values(contacts).slice(0, 6);
@@ -101,7 +105,14 @@ const CompetitorInsights: React.FC = () => {
                   weaknesses: { type: 'array', items: { type: 'string' } },
                   threat: { type: 'string', enum: ['High', 'Medium', 'Low'] },
                 },
-                required: ['name', 'marketPosition', 'pricing', 'strengths', 'weaknesses', 'threat'],
+                required: [
+                  'name',
+                  'marketPosition',
+                  'pricing',
+                  'strengths',
+                  'weaknesses',
+                  'threat',
+                ],
                 additionalProperties: false,
               },
             },
@@ -123,7 +134,9 @@ const CompetitorInsights: React.FC = () => {
       setStrategies(result.data?.strategies || []);
       setSources(result.sources);
     } catch (error) {
-      setResearchError(error instanceof Error ? error.message : 'Competitor research is unavailable');
+      setResearchError(
+        error instanceof Error ? error.message : 'Competitor research is unavailable'
+      );
     } finally {
       setResearching(false);
     }
@@ -242,7 +255,9 @@ const CompetitorInsights: React.FC = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{highThreatDeals}</h3>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                {highThreatDeals}
+              </h3>
               <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
                 Competitive Deals Under 40%
               </p>
@@ -259,7 +274,12 @@ const CompetitorInsights: React.FC = () => {
               <BarChart3 className="h-5 w-5 mr-2 text-blue-500" />
               Competitive Landscape Analysis
             </h2>
-            <ModernButton variant="glass" size="sm" onClick={researchCompetitors} disabled={researching}>
+            <ModernButton
+              variant="glass"
+              size="sm"
+              onClick={researchCompetitors}
+              disabled={researching}
+            >
               <Search className="h-4 w-4 mr-2" />
               {researching ? 'Researching…' : 'Research'}
             </ModernButton>
@@ -271,7 +291,9 @@ const CompetitorInsights: React.FC = () => {
             onChange={(e) => setCompetitorNames(e.target.value)}
             placeholder="Competitor names, comma separated (e.g. Salesforce, HubSpot)"
             className={`w-full mb-4 px-3 py-2 rounded-lg border text-sm ${
-              isDark ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-gray-200 text-gray-900'
+              isDark
+                ? 'bg-white/5 border-white/10 text-white'
+                : 'bg-white border-gray-200 text-gray-900'
             }`}
           />
           {researchError && <p className="text-sm text-red-500 mb-4">{researchError}</p>}
@@ -317,7 +339,9 @@ const CompetitorInsights: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-6">
                     <div className="text-right max-w-xs">
-                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{competitor.pricing}</p>
+                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                        {competitor.pricing}
+                      </p>
                       <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
                         Strengths: {competitor.strengths.join(', ') || '—'}
                       </p>
@@ -361,7 +385,8 @@ const CompetitorInsights: React.FC = () => {
           <div className="space-y-4">
             {competitiveDeals.length === 0 && (
               <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                No open deals are marked as competitive. Tag a deal "competitive" or set its competitor field.
+                No open deals are marked as competitive. Tag a deal "competitive" or set its
+                competitor field.
               </p>
             )}
             {competitiveDeals.slice(0, 5).map((deal) => (
@@ -380,8 +405,7 @@ const CompetitorInsights: React.FC = () => {
                       {deal.title}
                     </p>
                     <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                      {getContactInfo(deal.contactId).name} • vs.{' '}
-                      {dealCompetitor(deal)}
+                      {getContactInfo(deal.contactId).name} • vs. {dealCompetitor(deal)}
                     </p>
                   </div>
                 </div>
@@ -422,7 +446,9 @@ const CompetitorInsights: React.FC = () => {
 
             <div className="space-y-4">
               {lossReasons.length === 0 && (
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No lost deals yet.</p>
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  No lost deals yet.
+                </p>
               )}
               {lossReasons.map((item, index) => (
                 <div key={index} className="flex items-center justify-between">
@@ -482,7 +508,9 @@ const CompetitorInsights: React.FC = () => {
                       {item.strategy}
                     </h3>
                   </div>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{item.rationale}</p>
+                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    {item.rationale}
+                  </p>
                 </div>
               ))}
             </div>

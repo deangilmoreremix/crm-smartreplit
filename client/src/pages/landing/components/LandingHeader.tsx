@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, Play } from 'lucide-react';
 import { useWhitelabel } from '../../../contexts/WhitelabelContext';
 
 const LandingHeader = () => {
@@ -44,13 +44,11 @@ const LandingHeader = () => {
             className="flex items-center space-x-3 text-2xl font-bold text-gray-900"
             data-testid="logo-link"
           >
-            {config.logoUrl && (
-              <img
-                src={config.logoUrl}
-                alt={`${config.companyName || 'Company'} Logo`}
-                className="h-8 w-8 object-contain"
-              />
-            )}
+            <img
+              src={config.logoUrl || '/smartcrm-mark.svg'}
+              alt={`${config.companyName || 'Company'} Logo`}
+              className="h-8 w-8 object-contain"
+            />
             <span
               className="bg-clip-text text-transparent"
               style={{
@@ -84,24 +82,28 @@ const LandingHeader = () => {
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       AI Sales Tools
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/contacts"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Contact Management
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/pipeline"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Deal Pipeline
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/ai-assistant"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       AI Assistant
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/vision-analyzer"
@@ -120,6 +122,7 @@ const LandingHeader = () => {
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Function Assistant
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/speech-to-text"
@@ -128,6 +131,13 @@ const LandingHeader = () => {
                       Speech to Text
                     </Link>
                   </div>
+                  <Link
+                    to="/features"
+                    className="mt-3 pt-3 border-t border-gray-100 flex items-center text-blue-600 hover:text-blue-700 font-medium"
+                  >
+                    <Play size={14} className="mr-2" />
+                    All features &amp; demo videos
+                  </Link>
                 </div>
               )}
             </div>
@@ -164,12 +174,30 @@ const LandingHeader = () => {
             >
               Get Started
             </Link>
+            {!config.logoUrl && (
+              <img
+                src="/smartcrm-mark-animated.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-10 w-10"
+              />
+            )}
           </nav>
 
-          {/* Mobile Menu Button */}
-          <button className="lg:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* Mobile: animated mark + menu button */}
+          <div className="lg:hidden flex items-center space-x-3">
+            {!config.logoUrl && (
+              <img
+                src="/smartcrm-mark-animated.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8"
+              />
+            )}
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -178,13 +206,11 @@ const LandingHeader = () => {
         <div className="lg:hidden bg-white shadow-lg p-4 mt-3">
           {/* Mobile Logo */}
           <div className="flex items-center space-x-3 pb-4 border-b border-gray-100 mb-4">
-            {config.logoUrl && (
-              <img
-                src={config.logoUrl}
-                alt={`${config.companyName || 'Company'} Logo`}
-                className="h-6 w-6 object-contain"
-              />
-            )}
+            <img
+              src={config.logoUrl || '/smartcrm-mark.svg'}
+              alt={`${config.companyName || 'Company'} Logo`}
+              className="h-6 w-6 object-contain"
+            />
             <span
               className="text-lg font-bold bg-clip-text text-transparent"
               style={{
@@ -213,6 +239,12 @@ const LandingHeader = () => {
               className="text-gray-700 hover:text-blue-600 transition-colors py-2"
             >
               Deal Pipeline
+            </Link>
+            <Link
+              to="/features"
+              className="text-gray-700 hover:text-blue-600 transition-colors py-2"
+            >
+              All features &amp; demo videos
             </Link>
             <Link to="/signin" className="text-gray-700 hover:text-blue-600 transition-colors py-2">
               Sign In

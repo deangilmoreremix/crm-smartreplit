@@ -1,7 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Brain, BarChart3, FileText, Activity, Database, Eye, Video, Settings } from 'lucide-react';
+import {
+  ChevronRight,
+  Brain,
+  BarChart3,
+  FileText,
+  Activity,
+  Database,
+  Eye,
+  Video,
+  Settings,
+} from 'lucide-react';
 import ScrollAnimationWrapper from './ScrollAnimationWrapper';
+import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 
 const NewFeaturesSection = () => {
   return (
@@ -25,6 +36,7 @@ const NewFeaturesSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           <ScrollAnimationWrapper animation="slide-in" delay={100}>
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all duration-300 flex flex-col hover:border-green-300 transform hover:-translate-y-2 group">
+              <AutoplayVideo id="C06" className="mb-4" />
               <div className="p-3 bg-green-100 rounded-full w-min mb-4 group-hover:bg-green-200 transition-colors">
                 <Brain className="h-6 w-6 text-green-600" />
               </div>
@@ -41,6 +53,7 @@ const NewFeaturesSection = () => {
 
           <ScrollAnimationWrapper animation="slide-in" delay={200}>
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all duration-300 flex flex-col hover:border-blue-300 transform hover:-translate-y-2 group">
+              <AutoplayVideo id="C01" className="mb-4" />
               <div className="p-3 bg-blue-100 rounded-full w-min mb-4 group-hover:bg-blue-200 transition-colors">
                 <BarChart3 className="h-6 w-6 text-blue-600" />
               </div>
@@ -57,6 +70,7 @@ const NewFeaturesSection = () => {
 
           <ScrollAnimationWrapper animation="slide-in" delay={300}>
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all duration-300 flex flex-col hover:border-purple-300 transform hover:-translate-y-2 group">
+              <AutoplayVideo id="P52" className="mb-4" />
               <div className="p-3 bg-purple-100 rounded-full w-min mb-4 group-hover:bg-purple-200 transition-colors">
                 <FileText className="h-6 w-6 text-purple-600" />
               </div>
@@ -66,13 +80,16 @@ const NewFeaturesSection = () => {
                 personalized contact information management.
               </p>
               <div className="mt-auto pt-4 border-t border-gray-100">
-                <span className="text-purple-600 text-sm font-medium">Fully Customizable • EAV</span>
+                <span className="text-purple-600 text-sm font-medium">
+                  Fully Customizable • EAV
+                </span>
               </div>
             </div>
           </ScrollAnimationWrapper>
 
           <ScrollAnimationWrapper animation="slide-in" delay={400}>
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all duration-300 flex flex-col hover:border-orange-300 transform hover:-translate-y-2 group">
+              <AutoplayVideo id="C08" className="mb-4" />
               <div className="p-3 bg-orange-100 rounded-full w-min mb-4 group-hover:bg-orange-200 transition-colors">
                 <Activity className="h-6 w-6 text-orange-600" />
               </div>
@@ -98,7 +115,9 @@ const NewFeaturesSection = () => {
                 integrated meeting notes right in your CRM.
               </p>
               <div className="mt-auto pt-4 border-t border-gray-100">
-                <span className="text-red-600 text-sm font-medium">HD Video • AI Transcription</span>
+                <span className="text-red-600 text-sm font-medium">
+                  HD Video • AI Transcription
+                </span>
               </div>
             </div>
           </ScrollAnimationWrapper>
@@ -110,8 +129,8 @@ const NewFeaturesSection = () => {
               </div>
               <h3 className="text-xl font-bold mb-2">AI Settings Wizard</h3>
               <p className="text-gray-600 mb-4 flex-1">
-                Step-by-step configuration for OpenAI API keys with model selection,
-                testing, and secure encrypted storage.
+                Step-by-step configuration for OpenAI API keys with model selection, testing, and
+                secure encrypted storage.
               </p>
               <div className="mt-auto pt-4 border-t border-gray-100">
                 <span className="text-teal-600 text-sm font-medium">Secure • Step-by-step</span>

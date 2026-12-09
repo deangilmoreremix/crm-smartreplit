@@ -33,7 +33,10 @@ export default function PublicForm() {
         if (!r.ok) throw new Error(body.error || 'This form is not available');
         if (!cancelled) setForm(body);
       })
-      .catch((e) => !cancelled && setLoadError(e instanceof Error ? e.message : 'This form is not available'));
+      .catch(
+        (e) =>
+          !cancelled && setLoadError(e instanceof Error ? e.message : 'This form is not available')
+      );
     return () => {
       cancelled = true;
     };
@@ -59,10 +62,21 @@ export default function PublicForm() {
     }
   };
 
-  const set = (id: string, value: string | string[] | number) => setAnswers((a) => ({ ...a, [id]: value }));
+  const set = (id: string, value: string | string[] | number) =>
+    setAnswers((a) => ({ ...a, [id]: value }));
 
-  if (loadError) return <main className="mx-auto max-w-xl p-6"><p role="alert">{loadError}</p></main>;
-  if (!form) return <main className="mx-auto max-w-xl p-6"><p>Loading…</p></main>;
+  if (loadError)
+    return (
+      <main className="mx-auto max-w-xl p-6">
+        <p role="alert">{loadError}</p>
+      </main>
+    );
+  if (!form)
+    return (
+      <main className="mx-auto max-w-xl p-6">
+        <p>Loading…</p>
+      </main>
+    );
   if (done) {
     return (
       <main className="mx-auto max-w-xl p-6">
@@ -89,7 +103,11 @@ export default function PublicForm() {
             return (
               <div key={f.id}>
                 {label}
-                <Textarea id={id} placeholder={f.placeholder} onChange={(e) => set(f.id, e.target.value)} />
+                <Textarea
+                  id={id}
+                  placeholder={f.placeholder}
+                  onChange={(e) => set(f.id, e.target.value)}
+                />
               </div>
             );
           }
@@ -97,10 +115,17 @@ export default function PublicForm() {
             return (
               <div key={f.id}>
                 {label}
-                <select id={id} className="w-full rounded border p-2" defaultValue="" onChange={(e) => set(f.id, e.target.value)}>
+                <select
+                  id={id}
+                  className="w-full rounded border p-2"
+                  defaultValue=""
+                  onChange={(e) => set(f.id, e.target.value)}
+                >
                   <option value="">Choose…</option>
                   {f.options?.map((o) => (
-                    <option key={o} value={o}>{o}</option>
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -109,7 +134,10 @@ export default function PublicForm() {
           if (f.type === 'radio') {
             return (
               <fieldset key={f.id}>
-                <legend className="text-sm font-medium">{f.label}{f.required && <span aria-hidden="true"> *</span>}</legend>
+                <legend className="text-sm font-medium">
+                  {f.label}
+                  {f.required && <span aria-hidden="true"> *</span>}
+                </legend>
                 {f.options?.map((o) => (
                   <label key={o} className="mr-4 inline-flex items-center gap-1">
                     <input type="radio" name={id} value={o} onChange={() => set(f.id, o)} /> {o}
@@ -122,13 +150,18 @@ export default function PublicForm() {
             const chosen = (answers[f.id] as string[] | undefined) ?? [];
             return (
               <fieldset key={f.id}>
-                <legend className="text-sm font-medium">{f.label}{f.required && <span aria-hidden="true"> *</span>}</legend>
+                <legend className="text-sm font-medium">
+                  {f.label}
+                  {f.required && <span aria-hidden="true"> *</span>}
+                </legend>
                 {f.options?.map((o) => (
                   <label key={o} className="mr-4 inline-flex items-center gap-1">
                     <input
                       type="checkbox"
                       checked={chosen.includes(o)}
-                      onChange={(e) => set(f.id, e.target.checked ? [...chosen, o] : chosen.filter((c) => c !== o))}
+                      onChange={(e) =>
+                        set(f.id, e.target.checked ? [...chosen, o] : chosen.filter((c) => c !== o))
+                      }
                     />{' '}
                     {o}
                   </label>
@@ -139,7 +172,10 @@ export default function PublicForm() {
           if (f.type === 'rating') {
             return (
               <fieldset key={f.id}>
-                <legend className="text-sm font-medium">{f.label}{f.required && <span aria-hidden="true"> *</span>}</legend>
+                <legend className="text-sm font-medium">
+                  {f.label}
+                  {f.required && <span aria-hidden="true"> *</span>}
+                </legend>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <label key={n} className="mr-3 inline-flex items-center gap-1">
                     <input type="radio" name={id} value={n} onChange={() => set(f.id, n)} /> {n}
@@ -151,12 +187,23 @@ export default function PublicForm() {
           return (
             <div key={f.id}>
               {label}
-              <Input id={id} type={f.type === 'email' ? 'email' : 'text'} placeholder={f.placeholder} onChange={(e) => set(f.id, e.target.value)} />
+              <Input
+                id={id}
+                type={f.type === 'email' ? 'email' : 'text'}
+                placeholder={f.placeholder}
+                onChange={(e) => set(f.id, e.target.value)}
+              />
             </div>
           );
         })}
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <Button type="submit" disabled={sending}>Submit</Button>
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
+        <Button type="submit" disabled={sending}>
+          Submit
+        </Button>
       </form>
     </main>
   );

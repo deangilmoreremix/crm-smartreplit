@@ -10,9 +10,7 @@ import {
   Users,
   Search,
   Calendar,
-  CheckCircle,
   ChevronRight,
-  Star,
   Clock,
   Target,
   BarChart3,
@@ -20,6 +18,7 @@ import {
 
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
 import FeatureCard from '../components/FeatureCard';
 import TestimonialCard from '../components/TestimonialCard';
 
@@ -47,7 +46,7 @@ const AiToolsFeaturePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:shadow-lg transition duration-300"
                 >
                   Start Free Trial
@@ -60,34 +59,7 @@ const AiToolsFeaturePage: React.FC = () => {
                 </HashLink>
               </div>
             </div>
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="bg-white rounded-xl shadow-2xl p-6 border border-gray-200">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
-                      <Brain size={24} className="text-blue-600 mb-2" />
-                      <h4 className="font-semibold text-sm">Email Generator</h4>
-                      <p className="text-xs text-gray-600">AI-powered emails</p>
-                    </div>
-                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg">
-                      <BarChart3 size={24} className="text-purple-600 mb-2" />
-                      <h4 className="font-semibold text-sm">Sales Analytics</h4>
-                      <p className="text-xs text-gray-600">Performance insights</p>
-                    </div>
-                    <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
-                      <Target size={24} className="text-green-600 mb-2" />
-                      <h4 className="font-semibold text-sm">Lead Scoring</h4>
-                      <p className="text-xs text-gray-600">Intelligent scoring</p>
-                    </div>
-                    <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg">
-                      <Search size={24} className="text-orange-600 mb-2" />
-                      <h4 className="font-semibold text-sm">Market Research</h4>
-                      <p className="text-xs text-gray-600">Competitor analysis</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AutoplayVideo id="S07" className="w-full lg:w-1/2" showBlurb />
           </div>
         </div>
       </section>
@@ -264,7 +236,7 @@ const AiToolsFeaturePage: React.FC = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              to="/register"
+              to="/signup"
               className="px-8 py-4 bg-white text-blue-700 font-medium rounded-lg hover:shadow-lg transition duration-300"
             >
               Start Your Free Trial
@@ -279,6 +251,8 @@ const AiToolsFeaturePage: React.FC = () => {
           <p className="mt-4 opacity-80">No credit card required</p>
         </div>
       </section>
+
+      <FeatureVideoSection page="ai-tools" />
 
       <LandingFooter />
     </div>

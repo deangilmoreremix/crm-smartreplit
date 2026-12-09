@@ -53,39 +53,32 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
    * `user_entitlements` table. Deriving from metadata keeps super-admin
    * accounts working even when that table is missing or empty.
    */
-  const deriveEntitlementFromUser = useCallback(
-    (u: any): UserEntitlement | null => {
-      if (!u) return null;
+  const deriveEntitlementFromUser = useCallback((u: any): UserEntitlement | null => {
+    if (!u) return null;
 
-      const meta = u.app_metadata || {};
-      const umeta = u.user_metadata || {};
-      const role = meta.role || u.role || umeta.role || null;
-      const tier =
-        meta.product_tier || u.productTier || umeta.product_tier || null;
+    const meta = u.app_metadata || {};
+    const umeta = u.user_metadata || {};
+    const role = meta.role || u.role || umeta.role || null;
+    const tier = meta.product_tier || u.productTier || umeta.product_tier || null;
 
-      const isSuper =
-        role === 'super_admin' ||
-        tier === 'super_admin' ||
-        tier === 'dev_all_access';
+    const isSuper = role === 'super_admin' || tier === 'super_admin' || tier === 'dev_all_access';
 
-      if (isSuper) {
-        return {
-          id: 'derived-super-admin',
-          email: u.email || '',
-          package: 'super_admin',
-          openclaw_enabled: true,
-          admin_enabled: true,
-          source: 'Derived from auth metadata',
-          notes: 'Super admin privileges inherited from user metadata',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-      }
+    if (isSuper) {
+      return {
+        id: 'derived-super-admin',
+        email: u.email || '',
+        package: 'super_admin',
+        openclaw_enabled: true,
+        admin_enabled: true,
+        source: 'Derived from auth metadata',
+        notes: 'Super admin privileges inherited from user metadata',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+    }
 
-      return null;
-    },
-    []
-  );
+    return null;
+  }, []);
 
   const latestRequest = useRef(0);
 
@@ -96,7 +89,8 @@ export const EntitlementProvider: React.FC<EntitlementProviderProps> = ({ childr
     // A slower fetch for a previous user must not overwrite the current user's state
     const requestId = ++latestRequest.current;
     const isCurrent = () => latestRequest.current === requestId;
-    const applyEntitlement = (value: UserEntitlement | null) => isCurrent() && setEntitlement(value);
+    const applyEntitlement = (value: UserEntitlement | null) =>
+      isCurrent() && setEntitlement(value);
     const applyError = (value: string | null) => isCurrent() && setError(value);
     const applyLoading = (value: boolean) => isCurrent() && setIsLoading(value);
 

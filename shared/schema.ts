@@ -1,26 +1,103 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, json, varchar, uuid, pgEnum, unique, date } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  text,
+  serial,
+  integer,
+  boolean,
+  timestamp,
+  decimal,
+  jsonb,
+  json,
+  varchar,
+  uuid,
+  pgEnum,
+  unique,
+  date,
+} from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import { createInsertSchema } from 'drizzle-zod';
 
 export const userRoles = ['super_admin', 'wl_user', 'regular_user'] as const;
 export type UserRole = (typeof userRoles)[number];
 
-export const productTiers = ['super_admin', 'whitelabel', 'smartcrm_bundle', 'smartcrm', 'sales_maximizer', 'ai_boost_unlimited', 'ai_communication'] as const;
+export const productTiers = [
+  'super_admin',
+  'whitelabel',
+  'smartcrm_bundle',
+  'smartcrm',
+  'sales_maximizer',
+  'ai_boost_unlimited',
+  'ai_communication',
+] as const;
 export type ProductTier = (typeof productTiers)[number];
 
-export const fieldTypes = ['ACTOR', 'ADDRESS', 'ARRAY', 'BOOLEAN', 'CURRENCY', 'DATE', 'DATE_TIME', 'EMAILS', 'FILES', 'FULL_NAME', 'LINKS', 'MORPH_RELATION', 'MULTI_SELECT', 'NUMBER', 'NUMERIC', 'PHONES', 'POSITION', 'RATING', 'RAW_JSON', 'RELATION', 'RICH_TEXT', 'SELECT', 'TEXT', 'TS_VECTOR', 'UUID'] as const;
+export const fieldTypes = [
+  'ACTOR',
+  'ADDRESS',
+  'ARRAY',
+  'BOOLEAN',
+  'CURRENCY',
+  'DATE',
+  'DATE_TIME',
+  'EMAILS',
+  'FILES',
+  'FULL_NAME',
+  'LINKS',
+  'MORPH_RELATION',
+  'MULTI_SELECT',
+  'NUMBER',
+  'NUMERIC',
+  'PHONES',
+  'POSITION',
+  'RATING',
+  'RAW_JSON',
+  'RELATION',
+  'RICH_TEXT',
+  'SELECT',
+  'TEXT',
+  'TS_VECTOR',
+  'UUID',
+] as const;
 export type FieldType = (typeof fieldTypes)[number];
 
 export const viewTypes = ['table', 'kanban', 'calendar'] as const;
 export type ViewType = (typeof viewTypes)[number];
 
-export const workflowTriggerTypes = ['RECORD_CREATED', 'RECORD_UPDATED', 'RECORD_DELETED', 'MANUAL', 'SCHEDULED', 'WEBHOOK', 'AI_COMPLETED'] as const;
+export const workflowTriggerTypes = [
+  'RECORD_CREATED',
+  'RECORD_UPDATED',
+  'RECORD_DELETED',
+  'MANUAL',
+  'SCHEDULED',
+  'WEBHOOK',
+  'AI_COMPLETED',
+] as const;
 export type WorkflowTriggerType = (typeof workflowTriggerTypes)[number];
 
-export const workflowRunStatus = ['pending', 'running', 'completed', 'failed', 'cancelled'] as const;
+export const workflowRunStatus = [
+  'pending',
+  'running',
+  'completed',
+  'failed',
+  'cancelled',
+] as const;
 export type WorkflowRunStatus = (typeof workflowRunStatus)[number];
 
-export const actionTypes = ['SEND_EMAIL', 'UPDATE_FIELD', 'CREATE_RECORD', 'CREATE_TASK', 'CREATE_NOTE', 'WEBHOOK', 'CODE', 'WAIT', 'BRANCH', 'ITERATE', 'SEND_SMS', 'CREATE_DEAL', 'CREATE_CONTACT'] as const;
+export const actionTypes = [
+  'SEND_EMAIL',
+  'UPDATE_FIELD',
+  'CREATE_RECORD',
+  'CREATE_TASK',
+  'CREATE_NOTE',
+  'WEBHOOK',
+  'CODE',
+  'WAIT',
+  'BRANCH',
+  'ITERATE',
+  'SEND_SMS',
+  'CREATE_DEAL',
+  'CREATE_CONTACT',
+] as const;
 export type ActionType = (typeof actionTypes)[number];
 
 export const profiles = pgTable('profiles', {
@@ -79,7 +156,9 @@ export const contacts = pgTable('smartcrm_contacts', {
 });
 
 export const partners = pgTable('partners', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   email: text('email').notNull(),
   company: text('company'),
@@ -92,7 +171,9 @@ export const partners = pgTable('partners', {
 });
 
 export const partnerTiers = pgTable('partner_tiers', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   commissionRate: decimal('commission_rate', { precision: 5, scale: 2 }).default('0'),
   tierFeatures: jsonb('tier_features').default([]),
@@ -102,8 +183,12 @@ export const partnerTiers = pgTable('partner_tiers', {
 });
 
 export const partnerMetrics = pgTable('partner_metrics', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: uuid('partner_id').references(() => partners.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: uuid('partner_id')
+    .references(() => partners.id)
+    .notNull(),
   period: text('period').notNull(),
   totalSales: decimal('total_sales', { precision: 12, scale: 2 }).default('0'),
   totalCommission: decimal('total_commission', { precision: 12, scale: 2 }).default('0'),
@@ -116,8 +201,12 @@ export const partnerMetrics = pgTable('partner_metrics', {
 });
 
 export const partnerCustomers = pgTable('partner_customers', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: uuid('partner_id').references(() => partners.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: uuid('partner_id')
+    .references(() => partners.id)
+    .notNull(),
   customerEmail: text('customer_email').notNull(),
   customerName: text('customer_name'),
   subscriptionStatus: text('subscription_status').default('active'),
@@ -129,8 +218,12 @@ export const partnerCustomers = pgTable('partner_customers', {
 });
 
 export const commissions = pgTable('commissions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: uuid('partner_id').references(() => partners.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: uuid('partner_id')
+    .references(() => partners.id)
+    .notNull(),
   customerId: uuid('customer_id').references(() => partnerCustomers.id),
   amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
   status: text('status').default('pending'),
@@ -141,8 +234,12 @@ export const commissions = pgTable('commissions', {
 });
 
 export const payouts = pgTable('payouts', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: uuid('partner_id').references(() => partners.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: uuid('partner_id')
+    .references(() => partners.id)
+    .notNull(),
   amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
   status: text('status').default('pending'),
   paidAt: timestamp('paid_at'),
@@ -152,7 +249,9 @@ export const payouts = pgTable('payouts', {
 });
 
 export const featurePackages = pgTable('feature_packages', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   description: text('description'),
   features: jsonb('features').notNull(),
@@ -162,7 +261,9 @@ export const featurePackages = pgTable('feature_packages', {
 });
 
 export const tenantConfigs = pgTable('tenant_configs', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   tenantId: text('tenant_id').notNull().unique(),
   config: jsonb('config').default({}),
   createdAt: timestamp('created_at').defaultNow(),
@@ -170,8 +271,12 @@ export const tenantConfigs = pgTable('tenant_configs', {
 });
 
 export const userWLSettings = pgTable('user_wl_settings', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   partnerId: uuid('partner_id').references(() => partners.id),
   wlConfigId: uuid('wl_config_id'),
   preferences: jsonb('preferences').default({}),
@@ -180,8 +285,12 @@ export const userWLSettings = pgTable('user_wl_settings', {
 });
 
 export const partnerWLConfigs = pgTable('partner_wl_configs', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: uuid('partner_id').references(() => partners.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: uuid('partner_id')
+    .references(() => partners.id)
+    .notNull(),
   packageId: uuid('package_id'),
   customDomain: text('custom_domain'),
   branding: jsonb('branding').default({}),
@@ -192,7 +301,9 @@ export const partnerWLConfigs = pgTable('partner_wl_configs', {
 });
 
 export const whiteLabelPackages = pgTable('white_label_packages', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   description: text('description'),
   price: decimal('price', { precision: 10, scale: 2 }).notNull(),
@@ -204,8 +315,12 @@ export const whiteLabelPackages = pgTable('white_label_packages', {
 });
 
 export const entitlements = pgTable('smartcrm_entitlements', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   productTier: text('product_tier').notNull(),
   status: text('status').default('active'),
   startedAt: timestamp('started_at').defaultNow(),
@@ -216,7 +331,9 @@ export const entitlements = pgTable('smartcrm_entitlements', {
 });
 
 export const roles = pgTable('roles', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull().unique(),
   description: text('description'),
   permissions: jsonb('permissions').default([]),
@@ -226,7 +343,9 @@ export const roles = pgTable('roles', {
 });
 
 export const permissions = pgTable('permissions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull().unique(),
   resource: text('resource').notNull(),
   action: text('action').notNull(),
@@ -236,9 +355,15 @@ export const permissions = pgTable('permissions', {
 });
 
 export const userRolesTable = pgTable('smartcrm_user_roles', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
-  roleId: uuid('role_id').references(() => roles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
+  roleId: uuid('role_id')
+    .references(() => roles.id)
+    .notNull(),
   tenantId: text('tenant_id'),
   isActive: boolean('is_active').default(true),
   createdAt: timestamp('created_at').defaultNow(),
@@ -246,7 +371,9 @@ export const userRolesTable = pgTable('smartcrm_user_roles', {
 });
 
 export const appointments = pgTable('smartcrm_appointments', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   title: text('title').notNull(),
   description: text('description'),
   startTime: timestamp('start_time').notNull(),
@@ -264,7 +391,9 @@ export const appointments = pgTable('smartcrm_appointments', {
 });
 
 export const notes = pgTable('smartcrm_notes', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   title: text('title'),
   content: text('content').notNull(),
   type: text('type').default('general'),
@@ -279,7 +408,9 @@ export const notes = pgTable('smartcrm_notes', {
 });
 
 export const communications = pgTable('smartcrm_communications', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   type: text('type').notNull(),
   direction: text('direction').default('outbound'),
   subject: text('subject'),
@@ -293,7 +424,9 @@ export const communications = pgTable('smartcrm_communications', {
 });
 
 export const documents = pgTable('smartcrm_documents', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   type: text('type').notNull(),
   url: text('url'),
@@ -307,7 +440,9 @@ export const documents = pgTable('smartcrm_documents', {
 });
 
 export const aiQueries = pgTable('smartcrm_ai_queries', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   query: text('query').notNull(),
   response: text('response'),
   model: text('model'),
@@ -319,7 +454,9 @@ export const aiQueries = pgTable('smartcrm_ai_queries', {
 });
 
 export const userAiTokens = pgTable('smartcrm_user_ai_tokens', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   totalTokens: integer('total_tokens').default(0),
   usedTokens: integer('used_tokens').default(0),
   purchasedTokens: integer('purchased_tokens').default(0),
@@ -327,22 +464,30 @@ export const userAiTokens = pgTable('smartcrm_user_ai_tokens', {
   resetAt: timestamp('reset_at'),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
 });
 
 export const tokenTransactions = pgTable('smartcrm_token_transactions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   type: text('type').notNull(),
   amount: integer('amount').notNull(),
   balance: integer('balance').notNull(),
   description: text('description'),
   metadata: jsonb('metadata').default({}),
   createdAt: timestamp('created_at').defaultNow(),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
 });
 
 export const userGeneratedImages = pgTable('smartcrm_user_generated_images', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   prompt: text('prompt').notNull(),
   imageUrl: text('image_url'),
   model: text('model'),
@@ -350,13 +495,18 @@ export const userGeneratedImages = pgTable('smartcrm_user_generated_images', {
   style: text('style'),
   metadata: jsonb('metadata').default({}),
   createdAt: timestamp('created_at').defaultNow(),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
 });
 
 export const features = pgTable('smartcrm_features', {
   id: serial('id').primaryKey(),
   featureKey: text('feature_key').unique(),
-  dependsOn: text('depends_on').array().notNull().default(sql`'{}'::text[]`),
+  dependsOn: text('depends_on')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   name: text('name').notNull().unique(),
   description: text('description'),
   category: text('category'),
@@ -366,23 +516,33 @@ export const features = pgTable('smartcrm_features', {
   updatedAt: timestamp('updated_at').defaultNow(),
 });
 
-export const userFeatures = pgTable('smartcrm_user_features', {
-  id: serial('id').primaryKey(),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
-  featureId: integer('feature_id').references(() => features.id).notNull(),
-  isEnabled: boolean('is_enabled').default(false),
-  metadata: jsonb('metadata').default({}),
-  expiresAt: timestamp('expires_at', { withTimezone: true }),
-  grantedBy: uuid('granted_by'),
-  grantedAt: timestamp('granted_at', { withTimezone: true }).defaultNow(),
-  createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow(),
-}, (t) => ({
-  userFeatureUnique: unique('smartcrm_user_features_user_feature_uidx').on(t.userId, t.featureId),
-}));
+export const userFeatures = pgTable(
+  'smartcrm_user_features',
+  {
+    id: serial('id').primaryKey(),
+    userId: uuid('user_id')
+      .references(() => profiles.id)
+      .notNull(),
+    featureId: integer('feature_id')
+      .references(() => features.id)
+      .notNull(),
+    isEnabled: boolean('is_enabled').default(false),
+    metadata: jsonb('metadata').default({}),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    grantedBy: uuid('granted_by'),
+    grantedAt: timestamp('granted_at', { withTimezone: true }).defaultNow(),
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  (t) => ({
+    userFeatureUnique: unique('smartcrm_user_features_user_feature_uidx').on(t.userId, t.featureId),
+  })
+);
 
 export const packageFeatures = pgTable('smartcrm_package_features', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   package: text('package').notNull(),
   featureKey: text('feature_key').notNull(),
   enabled: boolean('enabled').notNull().default(true),
@@ -390,14 +550,18 @@ export const packageFeatures = pgTable('smartcrm_package_features', {
 });
 
 export const userEntitlements = pgTable('smartcrm_user_entitlements', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   userId: uuid('user_id'),
   email: text('email').notNull(),
   package: text('package').notNull().default('regular'),
 });
 
 export const aiFeatureDefinitions = pgTable('smartcrm_ai_feature_definitions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   featureKey: text('feature_key').unique().notNull(),
   featureName: text('feature_name').notNull(),
   description: text('description'),
@@ -411,8 +575,12 @@ export const aiFeatureDefinitions = pgTable('smartcrm_ai_feature_definitions', {
 });
 
 export const aiFeatureUsage = pgTable('smartcrm_ai_feature_usage', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   resellerId: uuid('reseller_id').references(() => profiles.id),
   featureKey: text('feature_key').notNull(),
   creditsCharged: integer('credits_charged').notNull(),
@@ -425,8 +593,12 @@ export const aiFeatureUsage = pgTable('smartcrm_ai_feature_usage', {
 export const aiResellerPricing = pgTable(
   'smartcrm_ai_reseller_pricing',
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-    resellerId: uuid('reseller_id').references(() => profiles.id).notNull(),
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    resellerId: uuid('reseller_id')
+      .references(() => profiles.id)
+      .notNull(),
     featureKey: text('feature_key').notNull(),
     retailCreditCost: integer('retail_credit_cost').notNull(),
     wholesaleCreditCost: integer('wholesale_credit_cost').notNull(),
@@ -438,7 +610,9 @@ export const aiResellerPricing = pgTable(
 );
 
 export const workflows = pgTable('smartcrm_workflows', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   description: text('description'),
   triggerType: text('trigger_type').$type<WorkflowTriggerType>().notNull(),
@@ -452,8 +626,12 @@ export const workflows = pgTable('smartcrm_workflows', {
 });
 
 export const workflowActions = pgTable('smartcrm_workflow_actions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  workflowId: uuid('workflow_id').references(() => workflows.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  workflowId: uuid('workflow_id')
+    .references(() => workflows.id)
+    .notNull(),
   sequence: integer('sequence').notNull(),
   type: text('type').$type<ActionType>().notNull(),
   config: jsonb('config').default({}),
@@ -463,8 +641,12 @@ export const workflowActions = pgTable('smartcrm_workflow_actions', {
 });
 
 export const workflowRuns = pgTable('smartcrm_workflow_runs', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  workflowId: uuid('workflow_id').references(() => workflows.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  workflowId: uuid('workflow_id')
+    .references(() => workflows.id)
+    .notNull(),
   status: text('status').$type<WorkflowRunStatus>().default('pending'),
   triggerData: jsonb('trigger_data').default({}),
   startedAt: timestamp('started_at'),
@@ -476,8 +658,12 @@ export const workflowRuns = pgTable('smartcrm_workflow_runs', {
 });
 
 export const workflowRunLogs = pgTable('smartcrm_workflow_run_logs', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  runId: uuid('run_id').references(() => workflowRuns.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  runId: uuid('run_id')
+    .references(() => workflowRuns.id)
+    .notNull(),
   actionSequence: integer('action_sequence'),
   status: text('status').default('pending'),
   inputData: jsonb('input_data').default({}),
@@ -489,8 +675,12 @@ export const workflowRunLogs = pgTable('smartcrm_workflow_run_logs', {
 });
 
 export const workflowCredits = pgTable('smartcrm_workflow_credits', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  tenantId: uuid('tenant_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id')
+    .references(() => profiles.id)
+    .notNull(),
   totalCredits: integer('total_credits').default(0),
   usedCredits: integer('used_credits').default(0),
   resetAt: timestamp('reset_at'),
@@ -500,7 +690,9 @@ export const workflowCredits = pgTable('smartcrm_workflow_credits', {
 });
 
 export const workflowTemplates = pgTable('smartcrm_workflow_templates', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   description: text('description'),
   category: text('category'),
@@ -514,7 +706,9 @@ export const workflowTemplates = pgTable('smartcrm_workflow_templates', {
 });
 
 export const objectMetadata = pgTable('smartcrm_object_metadata', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text('name').notNull(),
   label: text('label').notNull(),
   labelPlural: text('label_plural'),
@@ -529,8 +723,12 @@ export const objectMetadata = pgTable('smartcrm_object_metadata', {
 });
 
 export const fieldMetadata = pgTable('smartcrm_field_metadata', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  objectMetadataId: uuid('object_metadata_id').references(() => objectMetadata.id, { onDelete: 'cascade' }).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  objectMetadataId: uuid('object_metadata_id')
+    .references(() => objectMetadata.id, { onDelete: 'cascade' })
+    .notNull(),
   name: text('name').notNull(),
   label: text('label').notNull(),
   type: text('type').$type<FieldType>().notNull(),
@@ -550,11 +748,21 @@ export const fieldMetadata = pgTable('smartcrm_field_metadata', {
 });
 
 export const relationMetadata = pgTable('smartcrm_relation_metadata', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  sourceObjectMetadataId: uuid('source_object_metadata_id').references(() => objectMetadata.id, { onDelete: 'cascade' }).notNull(),
-  targetObjectMetadataId: uuid('target_object_metadata_id').references(() => objectMetadata.id, { onDelete: 'cascade' }).notNull(),
-  sourceFieldMetadataId: uuid('source_field_metadata_id').references(() => fieldMetadata.id, { onDelete: 'cascade' }).notNull(),
-  targetFieldMetadataId: uuid('target_field_metadata_id').references(() => fieldMetadata.id, { onDelete: 'cascade' }),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  sourceObjectMetadataId: uuid('source_object_metadata_id')
+    .references(() => objectMetadata.id, { onDelete: 'cascade' })
+    .notNull(),
+  targetObjectMetadataId: uuid('target_object_metadata_id')
+    .references(() => objectMetadata.id, { onDelete: 'cascade' })
+    .notNull(),
+  sourceFieldMetadataId: uuid('source_field_metadata_id')
+    .references(() => fieldMetadata.id, { onDelete: 'cascade' })
+    .notNull(),
+  targetFieldMetadataId: uuid('target_field_metadata_id').references(() => fieldMetadata.id, {
+    onDelete: 'cascade',
+  }),
   relationType: text('relation_type').notNull(),
   isCustom: boolean('is_custom').default(false),
   workspaceId: uuid('workspace_id').references(() => profiles.id),
@@ -563,8 +771,12 @@ export const relationMetadata = pgTable('smartcrm_relation_metadata', {
 });
 
 export const views = pgTable('smartcrm_views', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  objectMetadataId: uuid('object_metadata_id').references(() => objectMetadata.id, { onDelete: 'cascade' }),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  objectMetadataId: uuid('object_metadata_id').references(() => objectMetadata.id, {
+    onDelete: 'cascade',
+  }),
   name: text('name').notNull(),
   type: text('type').$type<ViewType>().notNull(),
   kanbanFieldMetadataId: uuid('kanban_field_metadata_id').references(() => fieldMetadata.id),
@@ -624,8 +836,12 @@ export const tasks = pgTable('smartcrm_tasks', {
 });
 
 export const billingCycles = pgTable('billing_cycles', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   tenantId: uuid('tenant_id'),
   billingPlanId: uuid('billing_plan_id'),
   startDate: timestamp('start_date').notNull(),
@@ -640,8 +856,12 @@ export const billingCycles = pgTable('billing_cycles', {
 });
 
 export const usageEvents = pgTable('usage_events', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   tenantId: uuid('tenant_id'),
   eventType: text('event_type').notNull(),
   featureName: text('feature_name').notNull(),
@@ -656,8 +876,12 @@ export const usageEvents = pgTable('usage_events', {
 });
 
 export const userUsageLimits = pgTable('user_usage_limits', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   tenantId: uuid('tenant_id'),
   featureName: text('feature_name').notNull(),
   limitValue: text('limit_value').notNull(),
@@ -670,8 +894,12 @@ export const userUsageLimits = pgTable('user_usage_limits', {
 });
 
 export const billingNotifications = pgTable('billing_notifications', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   notificationType: text('notification_type').notNull(),
   title: text('title').notNull(),
   message: text('message').notNull(),
@@ -682,7 +910,9 @@ export const billingNotifications = pgTable('billing_notifications', {
 });
 
 export const usagePlans = pgTable('usage_plans', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   planName: text('plan_name').notNull(),
   displayName: text('display_name').notNull(),
   description: text('description'),
@@ -699,8 +929,12 @@ export const usagePlans = pgTable('usage_plans', {
 });
 
 export const userApiKeys = pgTable('user_api_keys', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid('user_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  userId: uuid('user_id')
+    .references(() => profiles.id)
+    .notNull(),
   provider: text('provider').notNull(),
   apiKey: text('api_key').notNull(),
   model: text('model'),
@@ -776,7 +1010,12 @@ export const automationRules = pgTable('smartcrm_automation_rules', {
 });
 
 // Lead Automation (campaigns, enrollments, per-user settings). Steps create CRM tasks; nothing is sent automatically.
-export type CampaignStep = { day: number; channel: 'email' | 'call' | 'sms' | 'task'; title: string; message: string };
+export type CampaignStep = {
+  day: number;
+  channel: 'email' | 'call' | 'sms' | 'task';
+  title: string;
+  message: string;
+};
 export type CampaignAudience = { statuses?: string[]; sources?: string[]; tags?: string[] };
 
 export const leadAutomationSettings = pgTable('smartcrm_lead_automation_settings', {
@@ -826,7 +1065,9 @@ export const campaignEnrollments = pgTable(
 );
 
 export const userCredits = pgTable('user_credits', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   userId: text('user_id').notNull().unique(),
   totalCredits: text('total_credits').notNull().default('0'),
   usedCredits: text('used_credits').notNull().default('0'),
@@ -839,7 +1080,9 @@ export const userCredits = pgTable('user_credits', {
 });
 
 export const creditTransactions = pgTable('credit_transactions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   userId: uuid('user_id').notNull(),
   type: text('type').notNull().default('purchase'), // 'purchase', 'usage', 'refund', 'admin_grant'
   amount: text('amount').notNull().default('0'), // Positive for purchases/grants, negative for usage
@@ -854,7 +1097,9 @@ export const creditTransactions = pgTable('credit_transactions', {
 });
 
 export const resellerCredits = pgTable('reseller_credits', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   resellerId: uuid('reseller_id')
     .references(() => profiles.id)
     .notNull()
@@ -870,7 +1115,9 @@ export const resellerCredits = pgTable('reseller_credits', {
 });
 
 export const resellerCreditTransactions = pgTable('reseller_credit_transactions', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   resellerId: uuid('reseller_id')
     .references(() => profiles.id)
     .notNull(),
@@ -938,20 +1185,37 @@ export const insertDocumentSchema = createInsertSchema(documents).omit({
 });
 
 // ---- Circle Prospecting ----
-export const prospectStatuses = ['prospect', 'contacted', 'engaged', 'qualified', 'converted'] as const;
+export const prospectStatuses = [
+  'prospect',
+  'contacted',
+  'engaged',
+  'qualified',
+  'converted',
+] as const;
 
 export const prospectCircles = pgTable('smartcrm_prospect_circles', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
   name: text('name').notNull(),
-  industries: text('industries').array().notNull().default(sql`'{}'::text[]`),
+  industries: text('industries')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const prospects = pgTable('smartcrm_prospects', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
   circleId: uuid('circle_id').references(() => prospectCircles.id, { onDelete: 'set null' }),
   name: text('name').notNull(),
   company: text('company').notNull().default(''),
@@ -969,8 +1233,12 @@ export const prospects = pgTable('smartcrm_prospects', {
 
 // ---- Voice Profiles ----
 export const voiceProfiles = pgTable('smartcrm_voice_profiles', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
   name: text('name').notNull(),
   description: text('description').notNull().default(''),
   voiceType: text('voice_type').notNull().default('neutral'),
@@ -988,8 +1256,12 @@ export const voiceProfiles = pgTable('smartcrm_voice_profiles', {
 
 // ---- Forms & Surveys ----
 export const forms = pgTable('smartcrm_forms', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  profileId: uuid('profile_id')
+    .references(() => profiles.id)
+    .notNull(),
   title: text('title').notNull(),
   description: text('description').notNull().default(''),
   status: text('status').notNull().default('draft'),
@@ -999,35 +1271,54 @@ export const forms = pgTable('smartcrm_forms', {
 });
 
 export const formResponses = pgTable('smartcrm_form_responses', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  formId: uuid('form_id').references(() => forms.id, { onDelete: 'cascade' }).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  formId: uuid('form_id')
+    .references(() => forms.id, { onDelete: 'cascade' })
+    .notNull(),
   answers: jsonb('answers').notNull().default({}),
   completed: boolean('completed').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 // ---- Invoicing ----
-export const invoices = pgTable('smartcrm_invoices', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  profileId: uuid('profile_id').references(() => profiles.id).notNull(),
-  invoiceNumber: text('invoice_number').notNull(),
-  clientName: text('client_name').notNull(),
-  clientEmail: text('client_email').notNull().default(''),
-  currency: text('currency').notNull().default('usd'),
-  status: text('status').notNull().default('draft'),
-  dueDate: date('due_date').notNull(),
-  notes: text('notes').notNull().default(''),
-  sentAt: timestamp('sent_at', { withTimezone: true }),
-  paidAt: timestamp('paid_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-}, (t) => ({
-  numberUnique: unique('smartcrm_invoices_profile_id_invoice_number_key').on(t.profileId, t.invoiceNumber),
-}));
+export const invoices = pgTable(
+  'smartcrm_invoices',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    profileId: uuid('profile_id')
+      .references(() => profiles.id)
+      .notNull(),
+    invoiceNumber: text('invoice_number').notNull(),
+    clientName: text('client_name').notNull(),
+    clientEmail: text('client_email').notNull().default(''),
+    currency: text('currency').notNull().default('usd'),
+    status: text('status').notNull().default('draft'),
+    dueDate: date('due_date').notNull(),
+    notes: text('notes').notNull().default(''),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    numberUnique: unique('smartcrm_invoices_profile_id_invoice_number_key').on(
+      t.profileId,
+      t.invoiceNumber
+    ),
+  })
+);
 
 export const invoiceItems = pgTable('smartcrm_invoice_items', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  invoiceId: uuid('invoice_id').references(() => invoices.id, { onDelete: 'cascade' }).notNull(),
+  id: uuid('id')
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  invoiceId: uuid('invoice_id')
+    .references(() => invoices.id, { onDelete: 'cascade' })
+    .notNull(),
   description: text('description').notNull(),
   quantity: decimal('quantity', { precision: 12, scale: 2 }).notNull().default('1'),
   rateCents: integer('rate_cents').notNull().default(0),

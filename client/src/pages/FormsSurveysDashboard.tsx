@@ -12,7 +12,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { useTheme } from '../contexts/ThemeContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -110,12 +116,19 @@ export default function FormsSurveysDashboard() {
     queryClient.invalidateQueries({ queryKey: ['/api/forms/stats'] });
   };
   const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
-  type Draft = { id?: string; title: string; description: string; status: Form['status']; fields: FormField[] };
+  type Draft = {
+    id?: string;
+    title: string;
+    description: string;
+    status: Form['status'];
+    fields: FormField[];
+  };
   const blankDraft: Draft = { title: '', description: '', status: 'draft', fields: [] };
   const [draft, setDraft] = useState<Draft>(blankDraft);
   const [formError, setFormError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const failed = (e: unknown) => setFormError(e instanceof Error ? e.message : 'Something went wrong');
+  const failed = (e: unknown) =>
+    setFormError(e instanceof Error ? e.message : 'Something went wrong');
 
   // Start the editor on a blank form, an existing form, or a template
   const openEditor = (d: Draft) => {
@@ -148,7 +161,13 @@ export default function FormsSurveysDashboard() {
       fields: [
         { id: 'name', type: 'text', label: 'Full name', required: true },
         { id: 'email', type: 'email', label: 'Email', required: true },
-        { id: 'guests', type: 'select', label: 'Number of guests', required: false, options: ['0', '1', '2', '3+'] },
+        {
+          id: 'guests',
+          type: 'select',
+          label: 'Number of guests',
+          required: false,
+          options: ['0', '1', '2', '3+'],
+        },
       ],
     },
     lead: {
@@ -272,9 +291,7 @@ export default function FormsSurveysDashboard() {
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Responses</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">
-          {pct(stats.averageCompletionRate)}
-        </div>
+        <div className="text-2xl font-bold text-orange-600">{pct(stats.averageCompletionRate)}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Completion</div>
       </div>
     </div>
@@ -395,7 +412,13 @@ export default function FormsSurveysDashboard() {
                             aria-label={`Edit ${form.title}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              openEditor({ id: form.id, title: form.title, description: form.description, status: form.status, fields: form.fields });
+                              openEditor({
+                                id: form.id,
+                                title: form.title,
+                                description: form.description,
+                                status: form.status,
+                                fields: form.fields,
+                              });
                             }}
                           >
                             <Edit className="h-4 w-4" />
@@ -437,7 +460,11 @@ export default function FormsSurveysDashboard() {
             </div>
             <div className="px-0 pb-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-blue-50" onClick={() => openEditor(templates.feedback)}>
+                <GlassCard
+                  variant="elevated"
+                  className="p-4 cursor-pointer hover:bg-blue-50"
+                  onClick={() => openEditor(templates.feedback)}
+                >
                   <div className="text-center">
                     <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600" />
                     <h3 className="font-medium">Customer Feedback</h3>
@@ -445,7 +472,11 @@ export default function FormsSurveysDashboard() {
                   </div>
                 </GlassCard>
 
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-green-50" onClick={() => openEditor(templates.event)}>
+                <GlassCard
+                  variant="elevated"
+                  className="p-4 cursor-pointer hover:bg-green-50"
+                  onClick={() => openEditor(templates.event)}
+                >
                   <div className="text-center">
                     <Users className="h-8 w-8 mx-auto mb-2 text-green-600" />
                     <h3 className="font-medium">Event Registration</h3>
@@ -453,7 +484,11 @@ export default function FormsSurveysDashboard() {
                   </div>
                 </GlassCard>
 
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-purple-50" onClick={() => openEditor(templates.lead)}>
+                <GlassCard
+                  variant="elevated"
+                  className="p-4 cursor-pointer hover:bg-purple-50"
+                  onClick={() => openEditor(templates.lead)}
+                >
                   <div className="text-center">
                     <Target className="h-8 w-8 mx-auto mb-2 text-purple-600" />
                     <h3 className="font-medium">Lead Generation</h3>
@@ -479,19 +514,23 @@ export default function FormsSurveysDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Responses per Form</span>
                     <span className="font-semibold">
-                      {stats && stats.totalForms > 0 ? (stats.totalResponses / stats.totalForms).toFixed(1) : '—'}
+                      {stats && stats.totalForms > 0
+                        ? (stats.totalResponses / stats.totalForms).toFixed(1)
+                        : '—'}
                     </span>
                   </div>
                   <Progress
-                    value={stats && stats.totalForms > 0 ? Math.min(100, (stats.totalResponses / stats.totalForms)) : 0}
+                    value={
+                      stats && stats.totalForms > 0
+                        ? Math.min(100, stats.totalResponses / stats.totalForms)
+                        : 0
+                    }
                     className="h-2"
                   />
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">AI Optimization Score</span>
-                    <span className="font-semibold">
-                      {pct(stats?.aiOptimizationScore)}
-                    </span>
+                    <span className="font-semibold">{pct(stats?.aiOptimizationScore)}</span>
                   </div>
                   <Progress value={(stats?.aiOptimizationScore ?? 0) * 100} className="h-2" />
 
@@ -503,7 +542,10 @@ export default function FormsSurveysDashboard() {
                         : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
                     </span>
                   </div>
-                  <Progress value={Math.max(0, (stats?.monthlyGrowth ?? 0) * 100)} className="h-2" />
+                  <Progress
+                    value={Math.max(0, (stats?.monthlyGrowth ?? 0) * 100)}
+                    className="h-2"
+                  />
                 </div>
               </div>
             </GlassCard>
@@ -819,15 +861,30 @@ export default function FormsSurveysDashboard() {
                 </div>
               )}
             </div>
-            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
+            {formError && (
+              <p role="alert" className="text-sm text-red-600">
+                {formError}
+              </p>
+            )}
             <DialogFooter>
               {selectedForm.status !== 'published' && (
-                <Button onClick={() => changeStatus.mutate({ id: selectedForm.id, status: 'published' })}>Publish</Button>
+                <Button
+                  onClick={() => changeStatus.mutate({ id: selectedForm.id, status: 'published' })}
+                >
+                  Publish
+                </Button>
               )}
               {selectedForm.status === 'published' && (
-                <Button variant="outline" onClick={() => changeStatus.mutate({ id: selectedForm.id, status: 'archived' })}>Archive</Button>
+                <Button
+                  variant="outline"
+                  onClick={() => changeStatus.mutate({ id: selectedForm.id, status: 'archived' })}
+                >
+                  Archive
+                </Button>
               )}
-              <Button variant="outline" onClick={() => deleteForm.mutate(selectedForm.id)}>Delete form</Button>
+              <Button variant="outline" onClick={() => deleteForm.mutate(selectedForm.id)}>
+                Delete form
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -841,15 +898,27 @@ export default function FormsSurveysDashboard() {
           <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
             <div>
               <Label htmlFor="form-title">Title</Label>
-              <Input id="form-title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              <Input
+                id="form-title"
+                value={draft.title}
+                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+              />
             </div>
             <div>
               <Label htmlFor="form-description">Description</Label>
-              <Textarea id="form-description" rows={2} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+              <Textarea
+                id="form-description"
+                rows={2}
+                value={draft.description}
+                onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+              />
             </div>
             <div>
               <Label>Status</Label>
-              <Select value={draft.status} onValueChange={(v) => setDraft({ ...draft, status: v as Form['status'] })}>
+              <Select
+                value={draft.status}
+                onValueChange={(v) => setDraft({ ...draft, status: v as Form['status'] })}
+              >
                 <SelectTrigger aria-label="Form status">
                   <SelectValue />
                 </SelectTrigger>
@@ -869,7 +938,14 @@ export default function FormsSurveysDashboard() {
                       aria-label={`Field ${i + 1} label`}
                       placeholder="Question"
                       value={field.label}
-                      onChange={(e) => setDraft({ ...draft, fields: draft.fields.map((f, j) => (j === i ? { ...f, label: e.target.value } : f)) })}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          fields: draft.fields.map((f, j) =>
+                            j === i ? { ...f, label: e.target.value } : f
+                          ),
+                        })
+                      }
                     />
                     <Select
                       value={field.type}
@@ -877,7 +953,14 @@ export default function FormsSurveysDashboard() {
                         setDraft({
                           ...draft,
                           fields: draft.fields.map((f, j) =>
-                            j === i ? { ...newField(v as FormField['type']), id: f.id, label: f.label, required: f.required } : f
+                            j === i
+                              ? {
+                                  ...newField(v as FormField['type']),
+                                  id: f.id,
+                                  label: f.label,
+                                  required: f.required,
+                                }
+                              : f
                           ),
                         })
                       }
@@ -886,9 +969,13 @@ export default function FormsSurveysDashboard() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {['text', 'email', 'textarea', 'select', 'radio', 'checkbox', 'rating'].map((t) => (
-                          <SelectItem key={t} value={t}>{t}</SelectItem>
-                        ))}
+                        {['text', 'email', 'textarea', 'select', 'radio', 'checkbox', 'rating'].map(
+                          (t) => (
+                            <SelectItem key={t} value={t}>
+                              {t}
+                            </SelectItem>
+                          )
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -897,7 +984,19 @@ export default function FormsSurveysDashboard() {
                       aria-label={`Field ${i + 1} options`}
                       placeholder="Options, separated by commas"
                       value={field.options.join(', ')}
-                      onChange={(e) => setDraft({ ...draft, fields: draft.fields.map((f, j) => (j === i ? { ...f, options: e.target.value.split(',').map((o) => o.trimStart()) } : f)) })}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          fields: draft.fields.map((f, j) =>
+                            j === i
+                              ? {
+                                  ...f,
+                                  options: e.target.value.split(',').map((o) => o.trimStart()),
+                                }
+                              : f
+                          ),
+                        })
+                      }
                     />
                   )}
                   <div className="flex items-center justify-between text-sm">
@@ -905,25 +1004,48 @@ export default function FormsSurveysDashboard() {
                       <input
                         type="checkbox"
                         checked={field.required}
-                        onChange={(e) => setDraft({ ...draft, fields: draft.fields.map((f, j) => (j === i ? { ...f, required: e.target.checked } : f)) })}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            fields: draft.fields.map((f, j) =>
+                              j === i ? { ...f, required: e.target.checked } : f
+                            ),
+                          })
+                        }
                       />
                       Required
                     </label>
-                    <Button variant="outline" size="sm" onClick={() => setDraft({ ...draft, fields: draft.fields.filter((_, j) => j !== i) })}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setDraft({ ...draft, fields: draft.fields.filter((_, j) => j !== i) })
+                      }
+                    >
                       Remove field
                     </Button>
                   </div>
                 </div>
               ))}
-              <Button variant="outline" onClick={() => setDraft({ ...draft, fields: [...draft.fields, newField()] })}>
+              <Button
+                variant="outline"
+                onClick={() => setDraft({ ...draft, fields: [...draft.fields, newField()] })}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Add field
               </Button>
             </div>
-            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
+            {formError && (
+              <p role="alert" className="text-sm text-red-600">
+                {formError}
+              </p>
+            )}
           </div>
           <DialogFooter>
-            <Button onClick={() => saveForm.mutate()} disabled={!draft.title.trim() || saveForm.isPending}>
+            <Button
+              onClick={() => saveForm.mutate()}
+              disabled={!draft.title.trim() || saveForm.isPending}
+            >
               {draft.id ? 'Save changes' : 'Create form'}
             </Button>
           </DialogFooter>

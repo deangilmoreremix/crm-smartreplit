@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartCRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>html,body{margin:0;height:100%;background:#020817;overflow:hidden}#fit{position:absolute;left:50%;top:50%;transform-origin:0 0}
+.root{position:relative;width:1000px;height:600px;overflow:hidden;background:#020817;font-family:'Space Grotesk','Inter',system-ui,sans-serif}
+.stage{position:absolute;inset:0;animation:stage 7s linear infinite}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 205.0px 280.0px,rgba(59,130,246,.5) 0,rgba(59,130,246,.12) 260px,transparent 460px);opacity:.55;animation:glow 7s ease-in-out infinite}
+.net{position:absolute;inset:0;width:1000px;height:600px}
+.ln{stroke:#3B82F6;stroke-width:1;opacity:0;stroke-dasharray:1;stroke-dashoffset:0;animation:ln 7s ease-in-out infinite backwards}
+.nd{fill:#5EEAD4;opacity:0;transform-box:fill-box;transform-origin:center;animation:nd 7s cubic-bezier(.5,0,.2,1) infinite backwards}
+.mark{position:absolute;left:130px;top:205px;width:150px;height:150px;overflow:visible}
+.tile{transform-box:fill-box;transform-origin:center;animation:tile 7s infinite}
+.s{stroke-dasharray:100;stroke-dashoffset:0;animation:draw 7s infinite,sglow 7s linear infinite}
+.d{transform-box:fill-box;transform-origin:center}
+.d1{animation:pop1 7s infinite}
+.d2{animation:pop2 7s infinite}
+.rg{fill:none;stroke:#5EEAD4;stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
+.rg1{animation:ping1 7s ease-out infinite}
+.rg2{animation:ping2 7s ease-out infinite}
+.shock{fill:none;stroke:#93C5FD;stroke-width:.8;opacity:0;transform-box:fill-box;transform-origin:center;animation:shock 7s ease-out infinite}
+.word{position:absolute;left:310px;top:280.0px;transform:translateY(-52%);display:flex;font-weight:700;font-size:116px;line-height:1.1;letter-spacing:-0.035em;white-space:nowrap}
+.L{display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;animation:letter 7s cubic-bezier(.2,.8,.2,1) infinite backwards,shine 7s linear infinite backwards}
+.sm{background-image:linear-gradient(100deg,#FFFFFF 0,#FFFFFF 38%,#93C5FD 50%,#FFFFFF 62%,#FFFFFF 100%);background-color:#FFFFFF}
+.cr{background-image:linear-gradient(100deg,#2DD4BF 0,#2DD4BF 38%,#CCFBF1 50%,#2DD4BF 62%,#2DD4BF 100%);background-color:#2DD4BF}
+.tag{position:absolute;left:316px;top:354.0px;font-weight:500;font-size:17px;letter-spacing:.34em;text-transform:uppercase;color:#5EEAD4;animation:tag 7s cubic-bezier(.2,.8,.2,1) infinite backwards}
+@keyframes stage{0%{opacity:1}
+92%{opacity:1}
+98%{opacity:0}
+100%{opacity:0}
+}
+@keyframes glow{0%,44%{opacity:.35}
+56%{opacity:1}
+100%{opacity:.6}
+}
+@keyframes ln{0%{opacity:0;stroke-dashoffset:1}
+4%{opacity:.45;stroke-dashoffset:1}
+15%{opacity:.45;stroke-dashoffset:0}
+24%{opacity:.45}
+29%,100%{opacity:0;stroke-dashoffset:0}
+}
+@keyframes nd{0%,2%{opacity:0;transform:translate(0,0) scale(0)}
+7%{opacity:1;transform:translate(0,0) scale(1.4)}
+10%{opacity:.9;transform:translate(0,0) scale(1)}
+16%{opacity:.9;transform:translate(0,0) scale(1)}
+30%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(.5)}
+31%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}
+}
+@keyframes tile{0%,46%{opacity:0;transform:scale(.78)}
+50%{opacity:1;transform:scale(1.06)}
+55%,100%{opacity:1;transform:scale(1)}
+}
+@keyframes draw{0%,29.9%{stroke-dashoffset:100;opacity:0}
+30%{stroke-dashoffset:100;opacity:1}
+46%,100%{stroke-dashoffset:0;opacity:1}
+}
+@keyframes sglow{0%,29%{filter:drop-shadow(0 0 0 rgba(147,197,253,0)) drop-shadow(0 0 0 rgba(59,130,246,0))}
+34%,50%{filter:drop-shadow(0 0 1.6px rgba(147,197,253,1)) drop-shadow(0 0 4.5px rgba(59,130,246,1))}
+60%,100%{filter:drop-shadow(0 0 0 rgba(147,197,253,0)) drop-shadow(0 0 0 rgba(59,130,246,0))}
+}
+@keyframes pop1{0%,29.9%{transform:scale(0)}
+33%{transform:scale(1.5)}
+37%,84%{transform:scale(1)}
+87%{transform:scale(1.22)}
+91%,100%{transform:scale(1)}
+}
+@keyframes pop2{0%,45%{transform:scale(0)}
+48.5%{transform:scale(1.5)}
+52.5%,84%{transform:scale(1)}
+87%{transform:scale(1.22)}
+91%,100%{transform:scale(1)}
+}
+@keyframes ping1{0%,29.9%{opacity:0;transform:scale(1)}
+30%{opacity:.95;transform:scale(1)}
+41%,100%{opacity:0;transform:scale(4.2)}
+}
+@keyframes ping2{0%,44.9%{opacity:0;transform:scale(1)}
+45%{opacity:.95;transform:scale(1)}
+57%{opacity:0;transform:scale(4.2)}
+85%{opacity:0;transform:scale(1)}
+86%{opacity:.8;transform:scale(1)}
+95%,100%{opacity:0;transform:scale(4)}
+}
+@keyframes shock{0%,46.9%{opacity:0;transform:scale(.9)}
+47%{opacity:.9;transform:scale(.9)}
+62%,100%{opacity:0;transform:scale(2.7)}
+}
+@keyframes letter{0%,53%{opacity:0;transform:translateY(.38em);filter:blur(12px)}
+63%,100%{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@keyframes shine{0%,70%{background-position:100% 0}
+83%,100%{background-position:0 0}
+}
+@keyframes tag{0%,71%{opacity:0;transform:translateY(10px)}
+79%,100%{opacity:1;transform:translateY(0)}
+}
+@media (prefers-reduced-motion:reduce){.stage,.glow,.ln,.nd,.tile,.s,.d1,.d2,.rg,.shock,.L,.tag{animation:none}
+}
+</style></head><body>
+<div id="fit"><div class="root"><div class="stage"><div class="glow"></div><svg class="net" viewBox="0 0 1000 600" aria-hidden="true"><line class="ln" pathLength="1" x1="90" y1="90" x2="260" y2="56" style="animation-delay:0.00s"/><line class="ln" pathLength="1" x1="90" y1="90" x2="190" y2="214" style="animation-delay:0.06s"/><line class="ln" pathLength="1" x1="260" y1="56" x2="430" y2="118" style="animation-delay:0.12s"/><line class="ln" pathLength="1" x1="260" y1="56" x2="190" y2="214" style="animation-delay:0.18s"/><line class="ln" pathLength="1" x1="430" y1="118" x2="640" y2="64" style="animation-delay:0.24s"/><line class="ln" pathLength="1" x1="430" y1="118" x2="560" y2="236" style="animation-delay:0.00s"/><line class="ln" pathLength="1" x1="640" y1="64" x2="860" y2="96" style="animation-delay:0.06s"/><line class="ln" pathLength="1" x1="640" y1="64" x2="560" y2="236" style="animation-delay:0.12s"/><line class="ln" pathLength="1" x1="860" y1="96" x2="944" y2="236" style="animation-delay:0.18s"/><line class="ln" pathLength="1" x1="944" y1="236" x2="884" y2="386" style="animation-delay:0.24s"/><line class="ln" pathLength="1" x1="944" y1="236" x2="760" y2="300" style="animation-delay:0.00s"/><line class="ln" pathLength="1" x1="884" y1="386" x2="950" y2="524" style="animation-delay:0.06s"/><line class="ln" pathLength="1" x1="884" y1="386" x2="760" y2="300" style="animation-delay:0.12s"/><line class="ln" pathLength="1" x1="950" y1="524" x2="724" y2="548" style="animation-delay:0.18s"/><line class="ln" pathLength="1" x1="724" y1="548" x2="520" y2="506" style="animation-delay:0.24s"/><line class="ln" pathLength="1" x1="520" y1="506" x2="330" y2="548" style="animation-delay:0.00s"/><line class="ln" pathLength="1" x1="520" y1="506" x2="420" y2="330" style="animation-delay:0.06s"/><line class="ln" pathLength="1" x1="330" y1="548" x2="116" y2="486" style="animation-delay:0.12s"/><line class="ln" pathLength="1" x1="116" y1="486" x2="58" y2="320" style="animation-delay:0.18s"/><line class="ln" pathLength="1" x1="58" y1="320" x2="190" y2="214" style="animation-delay:0.24s"/><line class="ln" pathLength="1" x1="560" y1="236" x2="420" y2="330" style="animation-delay:0.00s"/><circle class="nd" cx="90" cy="90" r="3.2" style="--dx:140.8px;--dy:164.2px;animation-delay:0.00s"/><circle class="nd" cx="260" cy="56" r="3.2" style="--dx:-29.2px;--dy:198.2px;animation-delay:0.05s"/><circle class="nd" cx="430" cy="118" r="3.2" style="--dx:-199.2px;--dy:136.2px;animation-delay:0.10s"/><circle class="nd" cx="640" cy="64" r="3.2" style="--dx:-409.2px;--dy:190.2px;animation-delay:0.15s"/><circle class="nd" cx="860" cy="96" r="3.2" style="--dx:-629.2px;--dy:158.2px;animation-delay:0.20s"/><circle class="nd" cx="944" cy="236" r="3.2" style="--dx:-713.2px;--dy:18.2px;animation-delay:0.25s"/><circle class="nd" cx="884" cy="386" r="3.2" style="--dx:-653.2px;--dy:-131.8px;animation-delay:0.00s"/><circle class="nd" cx="950" cy="524" r="3.2" style="--dx:-719.2px;--dy:-269.8px;animation-delay:0.05s"/><circle class="nd" cx="724" cy="548" r="3.2" style="--dx:-493.2px;--dy:-293.8px;animation-delay:0.10s"/><circle class="nd" cx="520" cy="506" r="3.2" style="--dx:-289.2px;--dy:-251.8px;animation-delay:0.15s"/><circle class="nd" cx="330" cy="548" r="3.2" style="--dx:-99.2px;--dy:-293.8px;animation-delay:0.20s"/><circle class="nd" cx="116" cy="486" r="3.2" style="--dx:114.8px;--dy:-231.8px;animation-delay:0.25s"/><circle class="nd" cx="58" cy="320" r="3.2" style="--dx:172.8px;--dy:-65.8px;animation-delay:0.00s"/><circle class="nd" cx="190" cy="214" r="3.2" style="--dx:40.8px;--dy:40.2px;animation-delay:0.05s"/><circle class="nd" cx="560" cy="236" r="3.2" style="--dx:-329.2px;--dy:18.2px;animation-delay:0.10s"/><circle class="nd" cx="760" cy="300" r="3.2" style="--dx:-529.2px;--dy:-45.8px;animation-delay:0.15s"/><circle class="nd" cx="420" cy="330" r="3.2" style="--dx:-189.2px;--dy:-75.8px;animation-delay:0.20s"/></svg><svg class="mark" viewBox="0 0 64 64" role="img" aria-label="SmartCRM logo mark"><circle class="shock" cx="32" cy="32" r="30"/><rect class="tile" width="64" height="64" rx="15" fill="#3B82F6"/><path class="s" pathLength="100" d="M43 21C41 14 21 14 21 25C21 35 43 29 43 39C43 50 23 50 21 43" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle class="rg rg1" cx="43" cy="21" r="5.5"/><circle class="rg rg2" cx="21" cy="43" r="5.5"/><circle class="d d1" cx="43" cy="21" r="5.5" fill="#5EEAD4"/><circle class="d d2" cx="21" cy="43" r="5.5" fill="#5EEAD4"/></svg><div class="word" aria-label="SmartCRM"><span class="L sm" style="animation-delay:0.00s">S</span><span class="L sm" style="animation-delay:0.06s">m</span><span class="L sm" style="animation-delay:0.12s">a</span><span class="L sm" style="animation-delay:0.18s">r</span><span class="L sm" style="animation-delay:0.24s">t</span><span class="L cr" style="animation-delay:0.30s">C</span><span class="L cr" style="animation-delay:0.36s">R</span><span class="L cr" style="animation-delay:0.42s">M</span></div><div class="tag">AI-Powered Sales Platform</div></div></div></div>
+<script>function f(){var s=Math.min(innerWidth/1000,innerHeight/600),e=document.getElementById('fit');e.style.transform='scale('+s+') translate(-500px,-300px)'}f();addEventListener('resize',f)</script></body></html>

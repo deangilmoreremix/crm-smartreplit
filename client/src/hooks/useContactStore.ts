@@ -195,7 +195,9 @@ const readDemoEnabled = (): boolean => {
  * with the returned responseId every 2 s until it finishes. A 3-minute deadline aborts any request
  * still in flight.
  */
-export async function fetchContactEnrichment(id: string): Promise<{ response: Response; result: any }> {
+export async function fetchContactEnrichment(
+  id: string
+): Promise<{ response: Response; result: any }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 180_000);
   try {
@@ -278,7 +280,10 @@ export const useContactStore = create<ContactStore>((set, get) => ({
             source: contact.source || 'Website',
             sources: contact.sources || [contact.source || 'Website'],
             // The API stores the lead score as 0-1 (null until scored); the UI uses 0-100
-            aiScore: contact.score != null && contact.score !== '' ? Math.round(Number(contact.score) * 100) : undefined,
+            aiScore:
+              contact.score != null && contact.score !== ''
+                ? Math.round(Number(contact.score) * 100)
+                : undefined,
             createdAt: contact.createdAt ? new Date(contact.createdAt) : new Date(),
             updatedAt: contact.updatedAt ? new Date(contact.updatedAt) : new Date(),
           };

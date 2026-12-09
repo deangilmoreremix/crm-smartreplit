@@ -26,12 +26,8 @@ const SalesCycleAnalytics: React.FC = () => {
 
   // Calculate sales cycle metrics
   const dealsArray = Object.values(deals);
-  const closedDeals = dealsArray.filter((d) =>
-    ['closed-won', 'closed-lost'].includes(String(d.stage))
-  );
-  const activeDeals = dealsArray.filter(
-    (d) => !['closed-won', 'closed-lost'].includes(String(d.stage))
-  );
+  const closedDeals = dealsArray.filter((d) => ['closed-won', 'closed-lost'].includes(d.stage.id));
+  const activeDeals = dealsArray.filter((d) => !['closed-won', 'closed-lost'].includes(d.stage.id));
 
   // Calculate average cycle times
   const avgCycleTime =
@@ -57,22 +53,36 @@ const SalesCycleAnalytics: React.FC = () => {
 
   const DAY = 1000 * 60 * 60 * 24;
   const cycleDays = (deal: any) =>
-    Math.max(0, (new Date(deal.actualCloseDate || deal.closedAt || deal.updatedAt).getTime() - new Date(deal.createdAt).getTime()) / DAY);
+    Math.max(
+      0,
+      (new Date(deal.actualCloseDate || deal.closedAt || deal.updatedAt).getTime() -
+        new Date(deal.createdAt).getTime()) /
+        DAY
+    );
 
   // Deals created in the last 7 days
-  const newThisWeek = dealsArray.filter((d) => Date.now() - new Date(d.createdAt).getTime() <= 7 * DAY).length;
+  const newThisWeek = dealsArray.filter(
+    (d) => Date.now() - new Date(d.createdAt).getTime() <= 7 * DAY
+  ).length;
 
   // Sales velocity = open deals × average won value × win rate ÷ average cycle length ($ per day)
-  const wonDealsList = closedDeals.filter((d) => String(d.stage) === 'closed-won');
+  const wonDealsList = closedDeals.filter((d) => d.stage.id === 'closed-won');
   const winRate = closedDeals.length > 0 ? wonDealsList.length / closedDeals.length : 0;
-  const avgWonValue = wonDealsList.length > 0 ? wonDealsList.reduce((s, d) => s + d.value, 0) / wonDealsList.length : 0;
-  const salesVelocity = avgCycleTime > 0 ? (activeDeals.length * avgWonValue * winRate) / avgCycleTime : null;
+  const avgWonValue =
+    wonDealsList.length > 0
+      ? wonDealsList.reduce((s, d) => s + d.value, 0) / wonDealsList.length
+      : 0;
+  const salesVelocity =
+    avgCycleTime > 0 ? (activeDeals.length * avgWonValue * winRate) / avgCycleTime : null;
 
   // Contacts with the shortest average cycle on their closed deals
   const topContacts = Object.values(contacts)
     .map((contact) => {
       const contactClosed = closedDeals.filter((d) => String(d.contactId) === String(contact.id));
-      const avg = contactClosed.length > 0 ? contactClosed.reduce((s, d) => s + cycleDays(d), 0) / contactClosed.length : null;
+      const avg =
+        contactClosed.length > 0
+          ? contactClosed.reduce((s, d) => s + cycleDays(d), 0) / contactClosed.length
+          : null;
       return { contact, avg };
     })
     .filter((c) => c.avg !== null)
@@ -219,7 +229,9 @@ const SalesCycleAnalytics: React.FC = () => {
               </div>
               <p className="text-xs text-orange-600 flex items-center mt-1">
                 <TrendingUp className="h-3 w-3 mr-1" />
-                {salesVelocity !== null ? 'Open deals × avg won value × win rate ÷ cycle' : 'Needs closed deals to calculate'}
+                {salesVelocity !== null
+                  ? 'Open deals × avg won value × win rate ÷ cycle'
+                  : 'Needs closed deals to calculate'}
               </p>
             </CardContent>
           </Card>
@@ -235,42 +247,46 @@ const SalesCycleAnalytics: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {['Lead', 'Qualified', 'Proposal', 'Negotiation', 'Closed'].map((stage, index) => {
-                const stageDeals = dealsArray.filter((d) =>
-                  String(d.stage).toLowerCase().includes(stage.toLowerCase())
-                );
-                // Days deals have spent in this stage (daysInStage, else days since last update)
-                const stageAges = stageDeals.map((d) =>
-                  typeof d.daysInStage === 'number'
-                    ? d.daysInStage
-                    : Math.max(0, (Date.now() - new Date(d.updatedAt).getTime()) / DAY)
-                );
-                const avgStageTime =
-                  stageAges.length > 0 ? `${Math.round(stageAges.reduce((a, b) => a + b, 0) / stageAges.length)} days` : '—';
+              {['Qualification', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'].map(
+                (stage, index) => {
+                  const stageDeals = dealsArray.filter(
+                    (d) => d.stage.name.toLowerCase() === stage.toLowerCase()
+                  );
+                  // Days deals have spent in this stage (daysInStage, else days since last update)
+                  const stageAges = stageDeals.map((d) =>
+                    typeof d.daysInStage === 'number'
+                      ? d.daysInStage
+                      : Math.max(0, (Date.now() - new Date(d.updatedAt).getTime()) / DAY)
+                  );
+                  const avgStageTime =
+                    stageAges.length > 0
+                      ? `${Math.round(stageAges.reduce((a, b) => a + b, 0) / stageAges.length)} days`
+                      : '—';
 
-                return (
-                  <div
-                    key={stage}
-                    className={`p-4 rounded-lg ${
-                      isDark ? 'bg-gray-700' : 'bg-gray-50'
-                    } border ${isDark ? 'border-gray-600' : 'border-gray-200'}`}
-                  >
+                  return (
                     <div
-                      className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}
+                      key={stage}
+                      className={`p-4 rounded-lg ${
+                        isDark ? 'bg-gray-700' : 'bg-gray-50'
+                      } border ${isDark ? 'border-gray-600' : 'border-gray-200'}`}
                     >
-                      {stage}
+                      <div
+                        className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}
+                      >
+                        {stage}
+                      </div>
+                      <div
+                        className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}
+                      >
+                        {stageDeals.length} deals
+                      </div>
+                      <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                        Avg in stage: {avgStageTime}
+                      </div>
                     </div>
-                    <div
-                      className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}
-                    >
-                      {stageDeals.length} deals
-                    </div>
-                    <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                      Avg in stage: {avgStageTime}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                }
+              )}
             </div>
           </CardContent>
         </Card>
@@ -286,7 +302,9 @@ const SalesCycleAnalytics: React.FC = () => {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {topContacts.length === 0 && (
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No contacts with closed deals yet.</p>
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  No contacts with closed deals yet.
+                </p>
               )}
               {topContacts.map(({ contact, avg }) => (
                 <div
@@ -361,7 +379,7 @@ const SalesCycleAnalytics: React.FC = () => {
                       {daysActive} days active
                     </Badge>
                     <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                      {String(deal.stage)}
+                      {deal.stage.name}
                     </span>
                   </div>
                 </div>

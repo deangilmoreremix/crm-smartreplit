@@ -50,7 +50,8 @@ export interface RespondResult {
 
 /** Text of all output_text parts (the SDK's `output_text` is only set on non-streamed create()). */
 export function outputText(response: any): string {
-  if (typeof response?.output_text === 'string' && response.output_text) return response.output_text;
+  if (typeof response?.output_text === 'string' && response.output_text)
+    return response.output_text;
   const parts: string[] = [];
   for (const item of response?.output || []) {
     if (item.type === 'message') {
@@ -66,7 +67,8 @@ export function extractSources(response: any): UrlSource[] {
     if (item.type !== 'message') continue;
     for (const c of item.content || []) {
       for (const a of c.annotations || []) {
-        if (a.type === 'url_citation' && a.url && !seen.has(a.url)) seen.set(a.url, { url: a.url, title: a.title });
+        if (a.type === 'url_citation' && a.url && !seen.has(a.url))
+          seen.set(a.url, { url: a.url, title: a.title });
       }
     }
   }
@@ -121,7 +123,8 @@ export function toResult(response: any, wantJson: boolean): RespondResult {
 export async function respond(client: OpenAI, options: RespondOptions): Promise<RespondResult> {
   // json_object mode requires the word "JSON" in the input or instructions
   const instructions =
-    options.json === true && !/json/i.test(`${options.instructions || ''} ${JSON.stringify(options.input)}`)
+    options.json === true &&
+    !/json/i.test(`${options.instructions || ''} ${JSON.stringify(options.input)}`)
       ? `${options.instructions ? options.instructions + '\n' : ''}Respond with valid JSON.`
       : options.instructions;
 
@@ -138,13 +141,19 @@ export async function respond(client: OpenAI, options: RespondOptions): Promise<
     ...(options.background ? { background: true } : {}),
     ...(options.include?.length ? { include: options.include } : {}),
     // Background mode and conversations need stored responses; everything else is not retained
-    store: options.store ?? Boolean(options.background || options.conversation || options.previousResponseId),
+    store:
+      options.store ??
+      Boolean(options.background || options.conversation || options.previousResponseId),
   });
   return toResult(response, Boolean(options.json));
 }
 
 /** Built-in web search (research features only). */
-export const webSearchTool = (userLocation?: { country?: string; city?: string; region?: string }) => ({
+export const webSearchTool = (userLocation?: {
+  country?: string;
+  city?: string;
+  region?: string;
+}) => ({
   type: 'web_search',
   search_context_size: 'medium',
   ...(userLocation ? { user_location: { type: 'approximate', ...userLocation } } : {}),
@@ -174,7 +183,13 @@ export interface ImageOptions {
   model?: string;
 }
 
-const MIME: Record<string, string> = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
+const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+};
 const QUALITY = ['auto', 'low', 'medium', 'high', 'xhigh', 'max'];
 
 /**
@@ -184,13 +199,23 @@ const QUALITY = ['auto', 'low', 'medium', 'high', 'xhigh', 'max'];
 export async function generateImage(
   client: OpenAI,
   options: ImageOptions
-): Promise<{ b64: string[]; responseId?: string; model: string; outputFormat: string; mime: string }> {
+): Promise<{
+  b64: string[];
+  responseId?: string;
+  model: string;
+  outputFormat: string;
+  mime: string;
+}> {
   const editing = Boolean(options.inputImages?.length);
-  const model = options.imageModel && IMAGE_MODELS.includes(options.imageModel)
-    ? options.imageModel
-    : editing ? IMAGE_EDIT_MODEL : IMAGE_MODEL;
+  const model =
+    options.imageModel && IMAGE_MODELS.includes(options.imageModel)
+      ? options.imageModel
+      : editing
+        ? IMAGE_EDIT_MODEL
+        : IMAGE_MODEL;
   // Older UI values (DALL-E): hd/standard quality
-  const quality = options.quality === 'hd' ? 'high' : options.quality === 'standard' ? 'medium' : options.quality;
+  const quality =
+    options.quality === 'hd' ? 'high' : options.quality === 'standard' ? 'medium' : options.quality;
   let format = options.output_format;
   if (options.background === 'transparent' && (!format || format === 'jpeg')) format = 'png';
 
@@ -209,14 +234,17 @@ export async function generateImage(
     if (options.frame_duration_ms) body.frame_duration_ms = Math.max(options.frame_duration_ms, 20);
   }
   if (editing) {
-    if (options.mask && options.markup) throw new Error('Use either a mask or a markup overlay, not both');
+    if (options.mask && options.markup)
+      throw new Error('Use either a mask or a markup overlay, not both');
     body.images = options.inputImages!.slice(0, 16).map((image_url) => ({ image_url }));
     if (options.mask) body.mask = { image_url: options.mask };
     if (options.markup) body.markup = { image_url: options.markup };
   }
 
   // client.post sends the JSON body as-is (the SDK's typed images.* methods predate the 2.6 parameters).
-  const data: any = await (client as any).post(editing ? '/images/edits' : '/images/generations', { body });
+  const data: any = await (client as any).post(editing ? '/images/edits' : '/images/generations', {
+    body,
+  });
   const b64 = (data?.data || []).map((d: any) => d.b64_json).filter(Boolean);
   if (!b64.length) throw new Error('No image was generated');
   const outputFormat = data?.output_format || format || 'png';
@@ -233,7 +261,11 @@ function contentToResponses(content: any): any {
     if (part.type === 'text') return { type: 'input_text', text: part.text };
     if (part.type === 'image_url') {
       const url = typeof part.image_url === 'string' ? part.image_url : part.image_url?.url;
-      return { type: 'input_image', image_url: url, ...(part.image_url?.detail ? { detail: part.image_url.detail } : {}) };
+      return {
+        type: 'input_image',
+        image_url: url,
+        ...(part.image_url?.detail ? { detail: part.image_url.detail } : {}),
+      };
     }
     return part;
   });
@@ -253,7 +285,11 @@ export function chatToResponsesParams(params: any): any {
 
   const instructions = messages
     .filter((m: any) => m.role === 'system' || m.role === 'developer')
-    .map((m: any) => (typeof m.content === 'string' ? m.content : (m.content || []).map((p: any) => p.text).join('\n')))
+    .map((m: any) =>
+      typeof m.content === 'string'
+        ? m.content
+        : (m.content || []).map((p: any) => p.text).join('\n')
+    )
     .join('\n\n');
 
   const input = messages
@@ -268,17 +304,29 @@ export function chatToResponsesParams(params: any): any {
   if (response_format?.type === 'json_object') text = { format: { type: 'json_object' } };
   if (response_format?.type === 'json_schema') {
     const s = response_format.json_schema || {};
-    text = { format: { type: 'json_schema', name: s.name || 'output', schema: s.schema, strict: s.strict ?? true } };
+    text = {
+      format: {
+        type: 'json_schema',
+        name: s.name || 'output',
+        schema: s.schema,
+        strict: s.strict ?? true,
+      },
+    };
   }
   // json_object mode requires the word "JSON" in the context
-  const needsJsonHint = text?.format?.type === 'json_object' && !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
+  const needsJsonHint =
+    text?.format?.type === 'json_object' &&
+    !/json/i.test(`${instructions} ${JSON.stringify(input)}`);
 
   const maxTokens = max_completion_tokens ?? max_tokens;
   return {
     model: mapLegacyModel(model),
     input: input.length ? input : '',
     ...(instructions || needsJsonHint
-      ? { instructions: `${instructions}${needsJsonHint ? '\nRespond with valid JSON.' : ''}`.trim() }
+      ? {
+          instructions:
+            `${instructions}${needsJsonHint ? '\nRespond with valid JSON.' : ''}`.trim(),
+        }
       : {}),
     ...(text ? { text } : {}),
     ...(maxTokens ? { max_output_tokens: maxTokens } : {}),
@@ -298,7 +346,12 @@ export function chatToResponsesParams(params: any): any {
         }
       : {}),
     ...(tool_choice
-      ? { tool_choice: typeof tool_choice === 'object' && tool_choice.function ? { type: 'function', name: tool_choice.function.name } : tool_choice }
+      ? {
+          tool_choice:
+            typeof tool_choice === 'object' && tool_choice.function
+              ? { type: 'function', name: tool_choice.function.name }
+              : tool_choice,
+        }
       : {}),
     ...(stream ? { stream: true } : {}),
     store: false,
@@ -329,7 +382,11 @@ export function responseToChatCompletion(response: any): any {
               }
             : {}),
         },
-        finish_reason: calls.length ? 'tool_calls' : response.status === 'incomplete' ? 'length' : 'stop',
+        finish_reason: calls.length
+          ? 'tool_calls'
+          : response.status === 'incomplete'
+            ? 'length'
+            : 'stop',
       },
     ],
     usage: response.usage
@@ -343,12 +400,20 @@ export function responseToChatCompletion(response: any): any {
 }
 
 /** Adapt a Responses event stream to Chat Completions chunks ({choices:[{delta:{content}}]}). */
-export async function* responsesStreamAsChatChunks(stream: AsyncIterable<any>): AsyncGenerator<any> {
+export async function* responsesStreamAsChatChunks(
+  stream: AsyncIterable<any>
+): AsyncGenerator<any> {
   for await (const event of stream) {
     if (event.type === 'response.output_text.delta') {
-      yield { object: 'chat.completion.chunk', choices: [{ index: 0, delta: { content: event.delta } }] };
+      yield {
+        object: 'chat.completion.chunk',
+        choices: [{ index: 0, delta: { content: event.delta } }],
+      };
     } else if (event.type === 'response.completed') {
-      yield { object: 'chat.completion.chunk', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] };
+      yield {
+        object: 'chat.completion.chunk',
+        choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+      };
     } else if (event.type === 'error' || event.type === 'response.failed') {
       throw new Error(event.message || event.response?.error?.message || 'OpenAI stream failed');
     }

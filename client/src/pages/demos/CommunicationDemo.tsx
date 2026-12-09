@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { Mail, Phone, MessageSquare, Calendar, Send, User, Clock, CheckCircle } from 'lucide-react';
 
@@ -40,6 +41,7 @@ export default function CommunicationDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="Communication Hub" />
+      <DemoVideo id="S05" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Communication Hub Demo</h1>
 

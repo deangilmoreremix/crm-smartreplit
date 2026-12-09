@@ -12,11 +12,13 @@ import {
   Target,
 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
+import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 
 interface DemoSlide {
   title: string;
   description: string;
   image: string;
+  videoId?: string;
   icon: React.ReactNode;
 }
 
@@ -31,6 +33,7 @@ const ProductDemo: React.FC = () => {
         'Get a complete overview of your sales pipeline with real-time analytics and AI insights',
       image:
         'https://images.pexels.com/photos/6476582/pexels-photo-6476582.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'C05',
       icon: <BarChart3 className="h-6 w-6 text-blue-600" />,
     },
     {
@@ -39,6 +42,7 @@ const ProductDemo: React.FC = () => {
         'Prioritize your leads with AI scoring and get personalized engagement recommendations',
       image:
         'https://images.pexels.com/photos/3183183/pexels-photo-3183183.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'S03',
       icon: <Users className="h-6 w-6 text-indigo-600" />,
     },
     {
@@ -46,6 +50,7 @@ const ProductDemo: React.FC = () => {
       description: 'Get strategic insights and recommendations to close deals faster',
       image:
         'https://images.pexels.com/photos/8370380/pexels-photo-8370380.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'S29',
       icon: <Briefcase className="h-6 w-6 text-violet-600" />,
     },
     {
@@ -53,6 +58,7 @@ const ProductDemo: React.FC = () => {
       description: 'Create personalized emails with AI and automate your follow-ups',
       image:
         'https://images.pexels.com/photos/6476589/pexels-photo-6476589.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      videoId: 'C10',
       icon: <Mail className="h-6 w-6 text-rose-600" />,
     },
   ];
@@ -66,8 +72,12 @@ const ProductDemo: React.FC = () => {
   }, [slides.length]);
 
   return (
-    <div className={`rounded-xl shadow-xl overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-100'} border relative`}>
-      <div className={`absolute top-0 left-0 w-full p-4 ${isDark ? 'bg-gradient-to-r from-slate-900/90 to-slate-800/80' : 'bg-gradient-to-r from-white/90 to-white/80'} backdrop-blur z-20`}>
+    <div
+      className={`rounded-xl shadow-xl overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-100'} border relative`}
+    >
+      <div
+        className={`absolute top-0 left-0 w-full p-4 ${isDark ? 'bg-gradient-to-r from-slate-900/90 to-slate-800/80' : 'bg-gradient-to-r from-white/90 to-white/80'} backdrop-blur z-20`}
+      >
         <div className="flex space-x-1">
           {slides.map((_, index) => (
             <button
@@ -89,13 +99,23 @@ const ProductDemo: React.FC = () => {
               index === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
             }`}
           >
-            <img
-              src={slide.image}
-              alt={slide.title}
-              className="w-full h-full object-cover"
-              loading={index === 0 ? 'eager' : 'lazy'}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+            {slide.videoId ? (
+              <AutoplayVideo id={slide.videoId} fill active={index === activeSlide} />
+            ) : (
+              <img
+                src={slide.image}
+                alt={slide.title}
+                className="w-full h-full object-cover"
+                loading={index === 0 ? 'eager' : 'lazy'}
+              />
+            )}
+            <div
+              className={`absolute flex items-end pointer-events-none ${
+                slide.videoId
+                  ? 'inset-x-0 bottom-0 bg-black/70'
+                  : 'inset-0 bg-gradient-to-t from-black/60 to-transparent'
+              }`}
+            >
               <div className="p-6 text-white w-full">
                 <div className="flex items-center mb-2">
                   <div className="p-2 rounded-full bg-white/20 backdrop-blur-sm mr-3">
@@ -113,11 +133,15 @@ const ProductDemo: React.FC = () => {
         ))}
       </div>
 
-      <div className={`p-4 ${isDark ? 'bg-gradient-to-r from-slate-800 to-slate-700 border-slate-600' : 'bg-gradient-to-r from-blue-50 to-indigo-50 border-gray-100'} border-t`}>
+      <div
+        className={`p-4 ${isDark ? 'bg-gradient-to-r from-slate-800 to-slate-700 border-slate-600' : 'bg-gradient-to-r from-blue-50 to-indigo-50 border-gray-100'} border-t`}
+      >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="flex items-center">
             <CheckCircle size={16} className="text-green-600 mr-2 flex-shrink-0" />
-            <span className={`text-xs ${isDark ? 'text-gray-300' : ''}`}>No credit card required</span>
+            <span className={`text-xs ${isDark ? 'text-gray-300' : ''}`}>
+              No credit card required
+            </span>
           </div>
           <div className="flex items-center">
             <CheckCircle size={16} className="text-green-600 mr-2 flex-shrink-0" />

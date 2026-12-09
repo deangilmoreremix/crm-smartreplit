@@ -15,12 +15,21 @@ export type VoiceProfileInput = {
   status: (typeof VOICE_STATUSES)[number];
 };
 
-const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+const text = (v: unknown, max: number) =>
+  typeof v === 'string' ? v.trim().slice(0, max) : undefined;
 const TEXT_FIELDS = [
-  ['description', 1000], ['language', 40], ['accent', 40], ['age', 40], ['personality', 60], ['useCase', 60],
+  ['description', 1000],
+  ['language', 40],
+  ['accent', 40],
+  ['age', 40],
+  ['personality', 60],
+  ['useCase', 60],
 ] as const;
 
-export function parseVoiceProfile(body: any, partial: boolean): { value: Partial<VoiceProfileInput> } | { error: string } {
+export function parseVoiceProfile(
+  body: any,
+  partial: boolean
+): { value: Partial<VoiceProfileInput> } | { error: string } {
   const b = body && typeof body === 'object' ? body : {};
   const out: Partial<VoiceProfileInput> = {};
   if (b.name !== undefined || !partial) {
@@ -36,11 +45,13 @@ export function parseVoiceProfile(body: any, partial: boolean): { value: Partial
     }
   }
   if (b.voiceType !== undefined) {
-    if (!VOICE_TYPES.includes(b.voiceType)) return { error: `voiceType must be one of ${VOICE_TYPES.join(', ')}` };
+    if (!VOICE_TYPES.includes(b.voiceType))
+      return { error: `voiceType must be one of ${VOICE_TYPES.join(', ')}` };
     out.voiceType = b.voiceType;
   }
   if (b.status !== undefined) {
-    if (!VOICE_STATUSES.includes(b.status)) return { error: `status must be one of ${VOICE_STATUSES.join(', ')}` };
+    if (!VOICE_STATUSES.includes(b.status))
+      return { error: `status must be one of ${VOICE_STATUSES.join(', ')}` };
     out.status = b.status;
   }
   return { value: out };

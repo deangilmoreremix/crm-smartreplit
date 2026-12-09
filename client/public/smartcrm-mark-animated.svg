@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 76 76" role="img" aria-label="SmartCRM"><style>
+.tile{transform-box:fill-box;transform-origin:center;animation:tile .7s cubic-bezier(.2,.9,.25,1.2) both}
+.s{stroke-dasharray:100;animation:draw 1.2s .35s cubic-bezier(.65,0,.35,1) both,glow 2.2s .35s ease-out both}
+.d{transform-box:fill-box;transform-origin:center}
+.d1{animation:pop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+.d2{animation:pop .6s 1.45s cubic-bezier(.3,1.6,.5,1) both}
+.rg{fill:none;stroke:#5EEAD4;stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
+.r1{animation:ping 1s .35s ease-out both}.r2{animation:ping 1s 1.45s ease-out both}
+@keyframes tile{from{transform:scale(.6);opacity:0}
+}
+@keyframes draw{from{stroke-dashoffset:100}
+to{stroke-dashoffset:0}
+}
+@keyframes glow{0%{filter:drop-shadow(0 0 1.6px #93c5fd) drop-shadow(0 0 4px #3b82f6)}
+100%{filter:none}
+}
+@keyframes pop{from{transform:scale(0)}
+}
+@keyframes ping{0%{opacity:.95;transform:scale(1)}
+100%{opacity:0;transform:scale(4.2)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}
+}
+</style><rect class="tile" width="64" height="64" rx="15" fill="#3B82F6"/><path class="s" pathLength="100" d="M43 21C41 14 21 14 21 25C21 35 43 29 43 39C43 50 23 50 21 43" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle class="rg r1" cx="43" cy="21" r="5.5"/><circle class="rg r2" cx="21" cy="43" r="5.5"/><circle class="d d1" cx="43" cy="21" r="5.5" fill="#5EEAD4"/><circle class="d d2" cx="21" cy="43" r="5.5" fill="#5EEAD4"/></svg>

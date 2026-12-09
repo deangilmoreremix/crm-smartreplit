@@ -55,32 +55,25 @@ export const aiSalesTools = {
   salesAssistant: (question: string, context?: any) =>
     apiCall('/sales-assistant', { question, context }),
 
-  leadScore: (contactData: any) =>
-    apiCall('/lead-score', { contactData }),
+  leadScore: (contactData: any) => apiCall('/lead-score', { contactData }),
 
   dealIntelligence: (dealData: any, contactHistory?: any[], marketContext?: any) =>
     apiCall('/deal-intelligence', { dealData, contactHistory, marketContext }),
 
-  pipelineIntelligence: (deals: any[]) =>
-    apiCall('/pipeline-intelligence', { deals }),
+  pipelineIntelligence: (deals: any[]) => apiCall('/pipeline-intelligence', { deals }),
 
-  dealRiskMonitor: (deals: any[]) =>
-    apiCall('/deal-risk-monitor', { deals }),
+  dealRiskMonitor: (deals: any[]) => apiCall('/deal-risk-monitor', { deals }),
 
   conversionOptimization: (deals: any[], contacts: any[]) =>
     apiCall('/conversion-optimization', { deals, contacts }),
 
-  winRateIntelligence: (deals: any[]) =>
-    apiCall('/win-rate-intelligence', { deals }),
+  winRateIntelligence: (deals: any[]) => apiCall('/win-rate-intelligence', { deals }),
 
-  salesForecast: (deals: any[], period?: string) =>
-    apiCall('/sales-forecast', { deals, period }),
+  salesForecast: (deals: any[], period?: string) => apiCall('/sales-forecast', { deals, period }),
 
-  liveDealAnalysis: (deals: any[]) =>
-    apiCall('/live-deal-analysis', { deals }),
+  liveDealAnalysis: (deals: any[]) => apiCall('/live-deal-analysis', { deals }),
 
-  pipelineHealth: (deals: any[]) =>
-    apiCall('/pipeline-health', { deals }),
+  pipelineHealth: (deals: any[]) => apiCall('/pipeline-health', { deals }),
 };
 
 // ============================================================
@@ -195,8 +188,7 @@ export const aiContent = {
   transformTestimonial: (rawTestimonial: string, format?: string) =>
     apiCall('/content/testimonial', { rawTestimonial, format }),
 
-  analyzeBusiness: (businessData: any) =>
-    apiCall('/business/analyze', { businessData }),
+  analyzeBusiness: (businessData: any) => apiCall('/business/analyze', { businessData }),
 
   saveContent: (title: string, content: string, type?: string, tags?: string[]) =>
     apiCall('/content/save', { title, content, type, tags }),
@@ -207,17 +199,14 @@ export const aiContent = {
 // ============================================================
 
 export const aiProductivity = {
-  summarizeMeeting: (transcript: string) =>
-    apiCall('/meeting/summarize', { transcript }),
+  summarizeMeeting: (transcript: string) => apiCall('/meeting/summarize', { transcript }),
 
-  speechToText: (audioContext: string) =>
-    apiCall('/speech/to-text', { audioContext }),
+  speechToText: (audioContext: string) => apiCall('/speech/to-text', { audioContext }),
 
   createTask: (description: string, context?: any) =>
     apiCall('/task/create', { description, context }),
 
-  generateMeetingNotes: (meetingData: any) =>
-    apiCall('/meeting/notes', { meetingData }),
+  generateMeetingNotes: (meetingData: any) => apiCall('/meeting/notes', { meetingData }),
 
   suggestFollowUpTasks: (completedTask: string, context?: any) =>
     apiCall('/task/follow-up-suggestions', { completedTask, context }),
@@ -234,14 +223,12 @@ export const aiAdvanced = {
   analyzeImage: (imageUrl: string, prompt?: string) =>
     apiCall('/vision/analyze', { imageUrl, prompt }),
 
-  semanticSearch: (query: string, items?: any[]) =>
-    apiCall('/search/semantic', { query, items }),
+  semanticSearch: (query: string, items?: any[]) => apiCall('/search/semantic', { query, items }),
 
   functionAssistant: (request: string, context?: any) =>
     apiCall('/function/assistant', { request, context }),
 
-  generateReasoning: (task: string, data?: any) =>
-    apiCall('/reasoning/generate', { task, data }),
+  generateReasoning: (task: string, data?: any) => apiCall('/reasoning/generate', { task, data }),
 
   // Live web research with citations (OpenAI Responses API web search)
   researchTopic: async (topic: string, depth?: string) => {
@@ -260,8 +247,7 @@ export const aiAdvanced = {
 // ============================================================
 
 export const aiAutomation = {
-  generateWorkflow: (workflowData: any) =>
-    apiCall('/automation/workflow', { workflowData }),
+  generateWorkflow: (workflowData: any) => apiCall('/automation/workflow', { workflowData }),
 
   followUpAutomation: (contactData: any, lastInteraction: string, purpose: string) =>
     apiCall('/automation/follow-up', { contactData, lastInteraction, purpose }),
@@ -281,8 +267,7 @@ export const aiAutomation = {
   autoSaveSuggestions: (data: any, type: string) =>
     apiCall('/automation/auto-save', { data, type }),
 
-  generateAutomationRules: (context?: any) =>
-    apiCall('/automation/rules', { context }),
+  generateAutomationRules: (context?: any) => apiCall('/automation/rules', { context }),
 };
 
 export default {

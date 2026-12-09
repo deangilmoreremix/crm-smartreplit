@@ -2,7 +2,8 @@
 export const STATUSES = ['prospect', 'contacted', 'engaged', 'qualified', 'converted'] as const;
 export type ProspectStatus = (typeof STATUSES)[number];
 
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+const str = (v: unknown, max: number) =>
+  typeof v === 'string' ? v.trim().slice(0, max) : undefined;
 const SOCIAL = ['linkedin', 'twitter', 'website'] as const;
 
 export type ProspectInput = {
@@ -20,7 +21,10 @@ export type ProspectInput = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function parseProspect(body: any, partial: boolean): { value: Partial<ProspectInput> } | { error: string } {
+export function parseProspect(
+  body: any,
+  partial: boolean
+): { value: Partial<ProspectInput> } | { error: string } {
   const b = body && typeof body === 'object' ? body : {};
   const out: Partial<ProspectInput> = {};
 
@@ -29,7 +33,12 @@ export function parseProspect(body: any, partial: boolean): { value: Partial<Pro
     if (!name) return { error: 'name is required' };
     out.name = name;
   }
-  for (const [key, max] of [['company', 120], ['title', 120], ['location', 120], ['industry', 80]] as const) {
+  for (const [key, max] of [
+    ['company', 120],
+    ['title', 120],
+    ['location', 120],
+    ['industry', 80],
+  ] as const) {
     if (b[key] !== undefined) {
       const v = str(b[key], max);
       if (v === undefined) return { error: `${key} must be text` };
@@ -44,15 +53,21 @@ export function parseProspect(body: any, partial: boolean): { value: Partial<Pro
   }
   if (b.engagement !== undefined) {
     const n = Number(b.engagement);
-    if (!Number.isFinite(n) || n < 0 || n > 1) return { error: 'engagement must be between 0 and 1' };
+    if (!Number.isFinite(n) || n < 0 || n > 1)
+      return { error: 'engagement must be between 0 and 1' };
     out.engagement = n.toFixed(3);
   }
   if (b.status !== undefined) {
-    if (!STATUSES.includes(b.status)) return { error: `status must be one of ${STATUSES.join(', ')}` };
+    if (!STATUSES.includes(b.status))
+      return { error: `status must be one of ${STATUSES.join(', ')}` };
     out.status = b.status;
   }
   if (b.socialProfiles !== undefined) {
-    if (!b.socialProfiles || typeof b.socialProfiles !== 'object' || Array.isArray(b.socialProfiles)) {
+    if (
+      !b.socialProfiles ||
+      typeof b.socialProfiles !== 'object' ||
+      Array.isArray(b.socialProfiles)
+    ) {
       return { error: 'socialProfiles must be an object' };
     }
     const social: Record<string, string> = {};
@@ -71,7 +86,10 @@ export function parseProspect(body: any, partial: boolean): { value: Partial<Pro
   return { value: out };
 }
 
-export function parseCircle(body: any, partial: boolean): { value: { name?: string; industries?: string[] } } | { error: string } {
+export function parseCircle(
+  body: any,
+  partial: boolean
+): { value: { name?: string; industries?: string[] } } | { error: string } {
   const b = body && typeof body === 'object' ? body : {};
   const out: { name?: string; industries?: string[] } = {};
   if (b.name !== undefined || !partial) {
@@ -80,23 +98,38 @@ export function parseCircle(body: any, partial: boolean): { value: { name?: stri
     out.name = name;
   }
   if (b.industries !== undefined) {
-    if (!Array.isArray(b.industries) || b.industries.length > 30 || !b.industries.every((i: unknown) => typeof i === 'string')) {
+    if (
+      !Array.isArray(b.industries) ||
+      b.industries.length > 30 ||
+      !b.industries.every((i: unknown) => typeof i === 'string')
+    ) {
       return { error: 'industries must be a list of text' };
     }
-    out.industries = Array.from(new Set(b.industries.map((i: string) => i.trim().slice(0, 80)).filter(Boolean)));
+    out.industries = Array.from(
+      new Set(b.industries.map((i: string) => i.trim().slice(0, 80)).filter(Boolean))
+    );
   }
   return { value: out };
 }
 
-type Row = { status: string; connections: number; engagement: string | number; createdAt: Date; circleId?: string | null };
+type Row = {
+  status: string;
+  connections: number;
+  engagement: string | number;
+  createdAt: Date;
+  circleId?: string | null;
+};
 const DAY = 24 * 60 * 60 * 1000;
-const avg = (rows: Row[]) => (rows.length ? rows.reduce((s, r) => s + Number(r.engagement), 0) / rows.length : 0);
+const avg = (rows: Row[]) =>
+  rows.length ? rows.reduce((s, r) => s + Number(r.engagement), 0) / rows.length : 0;
 
 /** New prospects in the last 30 days compared with the 30 days before; null when there is no earlier period to compare with. */
 export function growth(rows: Pick<Row, 'createdAt'>[], now: Date = new Date()): number | null {
   const t = now.getTime();
   const recent = rows.filter((r) => t - r.createdAt.getTime() < 30 * DAY).length;
-  const before = rows.filter((r) => t - r.createdAt.getTime() >= 30 * DAY && t - r.createdAt.getTime() < 60 * DAY).length;
+  const before = rows.filter(
+    (r) => t - r.createdAt.getTime() >= 30 * DAY && t - r.createdAt.getTime() < 60 * DAY
+  ).length;
   return before === 0 ? null : (recent - before) / before;
 }
 

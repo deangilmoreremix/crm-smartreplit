@@ -24,7 +24,7 @@ describe('periodTrend', () => {
   it('computes deal changes only when both periods have deals', () => {
     const d = (value: number, stage: string, days: number) => ({
       value,
-      stage,
+      stage: { id: stage },
       createdAt: ago(days),
       updatedAt: ago(days),
     });

@@ -108,7 +108,9 @@ export async function waitForResponse(
  * gpt-4, gpt-4.1, o3, "pro") is the advanced tier; Sol and everything else uses the default tier.
  */
 export const tierForModel = (model?: string): 'default' | 'advanced' =>
-  model && /astra|advanced|pro|6\.1-sol|^gpt-4o$|^gpt-4$|^gpt-4\.1$|^o3$/i.test(model) ? 'advanced' : 'default';
+  model && /astra|advanced|pro|6\.1-sol|^gpt-4o$|^gpt-4$|^gpt-4\.1$|^o3$/i.test(model)
+    ? 'advanced'
+    : 'default';
 
 export async function generateAI(options: GenerateOptions): Promise<GenerateResult> {
   const result = toResult(await postJSON('/api/ai/generate', options));
@@ -160,7 +162,9 @@ export async function generateImageAI(options: {
 /** Image analysis through the Responses API (image input). */
 export async function analyzeImageAI(imageUrl: string, prompt?: string): Promise<string> {
   const { content } = await generateAI({
-    prompt: prompt || "Analyze this image in detail. Describe what you see, extract any text, and give insights.",
+    prompt:
+      prompt ||
+      'Analyze this image in detail. Describe what you see, extract any text, and give insights.',
     images: [imageUrl],
   });
   return content;
@@ -189,7 +193,10 @@ export async function sendConversationMessage(
   options: { system?: string; tier?: 'default' | 'advanced' } = {}
 ): Promise<GenerateResult> {
   return toResult(
-    await postJSON(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`, { message, ...options })
+    await postJSON(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      message,
+      ...options,
+    })
   );
 }
 
@@ -199,8 +206,12 @@ export interface ConversationMessage {
   text: string;
 }
 
-export async function listConversationMessages(conversationId: string): Promise<ConversationMessage[]> {
-  const data = await getJSON(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`);
+export async function listConversationMessages(
+  conversationId: string
+): Promise<ConversationMessage[]> {
+  const data = await getJSON(
+    `/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`
+  );
   return Array.isArray(data.messages) ? data.messages : [];
 }
 
@@ -210,9 +221,15 @@ export async function listConversationMessages(conversationId: string): Promise<
 export const MAX_TRANSCRIBE_BYTES = 6 * 1024 * 1024;
 
 /** Transcribe an audio file or recording. The raw audio is sent as the request body. */
-export async function transcribeAudio(audio: Blob, filename = 'recording.webm', prompt?: string): Promise<string> {
+export async function transcribeAudio(
+  audio: Blob,
+  filename = 'recording.webm',
+  prompt?: string
+): Promise<string> {
   if (audio.size > MAX_TRANSCRIBE_BYTES) {
-    throw new Error('Audio file is too large (max 6 MB). Trim the recording or upload a compressed file.');
+    throw new Error(
+      'Audio file is too large (max 6 MB). Trim the recording or upload a compressed file.'
+    );
   }
   const params = new URLSearchParams({ filename, ...(prompt ? { prompt } : {}) });
   const response = await fetch(`/api/ai/transcribe?${params}`, {

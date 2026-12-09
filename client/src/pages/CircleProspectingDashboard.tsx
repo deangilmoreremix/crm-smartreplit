@@ -13,7 +13,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { useTheme } from '../contexts/ThemeContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -132,18 +138,33 @@ export default function CircleProspectingDashboard() {
   const [editingCircle, setEditingCircle] = useState<CircleNetwork | null>(null);
   const [circleFilter, setCircleFilter] = useState<string | null>(null);
   const [circleForm, setCircleForm] = useState({ name: '', industries: '' });
-  const [prospectForm, setProspectForm] = useState({ name: '', company: '', title: '', location: '', industry: '', linkedin: '' });
+  const [prospectForm, setProspectForm] = useState({
+    name: '',
+    company: '',
+    title: '',
+    location: '',
+    industry: '',
+    linkedin: '',
+  });
 
   const send = (url: string, method: string, body?: unknown) =>
     apiRequest(url, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-  const failed = (e: unknown) => setFormError(e instanceof Error ? e.message : 'Something went wrong');
+  const failed = (e: unknown) =>
+    setFormError(e instanceof Error ? e.message : 'Something went wrong');
 
   const createCircle = useMutation({
     mutationFn: () =>
-      send(editingCircle ? `/api/circles/${editingCircle.id}` : '/api/circles', editingCircle ? 'PATCH' : 'POST', {
-        name: circleForm.name,
-        industries: circleForm.industries.split(',').map((i) => i.trim()).filter(Boolean),
-      }),
+      send(
+        editingCircle ? `/api/circles/${editingCircle.id}` : '/api/circles',
+        editingCircle ? 'PATCH' : 'POST',
+        {
+          name: circleForm.name,
+          industries: circleForm.industries
+            .split(',')
+            .map((i) => i.trim())
+            .filter(Boolean),
+        }
+      ),
     onSuccess: () => {
       setShowCircleModal(false);
       setEditingCircle(null);
@@ -156,18 +177,29 @@ export default function CircleProspectingDashboard() {
   const createProspect = useMutation({
     mutationFn: () => {
       const { linkedin, ...rest } = prospectForm;
-      return send('/api/prospects', 'POST', { ...rest, ...(linkedin ? { socialProfiles: { linkedin } } : {}) });
+      return send('/api/prospects', 'POST', {
+        ...rest,
+        ...(linkedin ? { socialProfiles: { linkedin } } : {}),
+      });
     },
     onSuccess: () => {
       setShowProspectModal(false);
-      setProspectForm({ name: '', company: '', title: '', location: '', industry: '', linkedin: '' });
+      setProspectForm({
+        name: '',
+        company: '',
+        title: '',
+        location: '',
+        industry: '',
+        linkedin: '',
+      });
       setFormError(null);
       refresh();
     },
     onError: failed,
   });
   const setStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: Prospect['status'] }) => send(`/api/prospects/${id}`, 'PATCH', { status }),
+    mutationFn: ({ id, status }: { id: string; status: Prospect['status'] }) =>
+      send(`/api/prospects/${id}`, 'PATCH', { status }),
     onSuccess: (updated: Prospect) => {
       setSelectedProspect(updated);
       refresh();
@@ -454,7 +486,9 @@ export default function CircleProspectingDashboard() {
                           <div>
                             <span className="text-gray-600 dark:text-gray-400">Growth:</span>
                             <span className="font-medium ml-1 text-green-600">
-                              {circle.growth === null ? '—' : `${circle.growth >= 0 ? '+' : ''}${Math.round(circle.growth * 100)}%`}
+                              {circle.growth === null
+                                ? '—'
+                                : `${circle.growth >= 0 ? '+' : ''}${Math.round(circle.growth * 100)}%`}
                             </span>
                           </div>
                           <div>
@@ -488,7 +522,10 @@ export default function CircleProspectingDashboard() {
                           aria-label={`Edit ${circle.name}`}
                           onClick={() => {
                             setEditingCircle(circle);
-                            setCircleForm({ name: circle.name, industries: circle.industries.join(', ') });
+                            setCircleForm({
+                              name: circle.name,
+                              industries: circle.industries.join(', '),
+                            });
                             setShowCircleModal(true);
                           }}
                         >
@@ -525,10 +562,15 @@ export default function CircleProspectingDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Prospect Growth</span>
                     <span className="font-semibold text-green-600">
-                      {stats?.monthlyGrowth == null ? '—' : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
+                      {stats?.monthlyGrowth == null
+                        ? '—'
+                        : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
                     </span>
                   </div>
-                  <Progress value={Math.max(0, (stats?.monthlyGrowth ?? 0) * 100)} className="h-2" />
+                  <Progress
+                    value={Math.max(0, (stats?.monthlyGrowth ?? 0) * 100)}
+                    className="h-2"
+                  />
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">AI Prediction Accuracy</span>
@@ -540,7 +582,9 @@ export default function CircleProspectingDashboard() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Network Engagement Rate</span>
-                    <span className="font-semibold">{Math.round((stats?.engagementRate ?? 0) * 100)}%</span>
+                    <span className="font-semibold">
+                      {Math.round((stats?.engagementRate ?? 0) * 100)}%
+                    </span>
                   </div>
                   <Progress value={(stats?.engagementRate ?? 0) * 100} className="h-2" />
                 </div>
@@ -788,14 +832,21 @@ export default function CircleProspectingDashboard() {
                   </Label>
                   <Select
                     value={selectedProspect.status}
-                    onValueChange={(status) => setStatus.mutate({ id: selectedProspect.id, status: status as Prospect['status'] })}
+                    onValueChange={(status) =>
+                      setStatus.mutate({
+                        id: selectedProspect.id,
+                        status: status as Prospect['status'],
+                      })
+                    }
                   >
                     <SelectTrigger className="w-40" aria-label="Prospect status">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {['prospect', 'contacted', 'engaged', 'qualified', 'converted'].map((st) => (
-                        <SelectItem key={st} value={st}>{st}</SelectItem>
+                        <SelectItem key={st} value={st}>
+                          {st}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -878,7 +929,11 @@ export default function CircleProspectingDashboard() {
                 </div>
               )}
             </div>
-            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
+            {formError && (
+              <p role="alert" className="text-sm text-red-600">
+                {formError}
+              </p>
+            )}
             <DialogFooter>
               <Button
                 variant="outline"
@@ -893,7 +948,14 @@ export default function CircleProspectingDashboard() {
         </Dialog>
       )}
 
-      <Dialog open={showCircleModal} onOpenChange={(o) => { setShowCircleModal(o); setFormError(null); if (!o) setEditingCircle(null); }}>
+      <Dialog
+        open={showCircleModal}
+        onOpenChange={(o) => {
+          setShowCircleModal(o);
+          setFormError(null);
+          if (!o) setEditingCircle(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{editingCircle ? 'Edit Circle' : 'Create Circle'}</DialogTitle>
@@ -901,41 +963,79 @@ export default function CircleProspectingDashboard() {
           <div className="space-y-3">
             <div>
               <Label htmlFor="circle-name">Name</Label>
-              <Input id="circle-name" value={circleForm.name} onChange={(e) => setCircleForm({ ...circleForm, name: e.target.value })} />
+              <Input
+                id="circle-name"
+                value={circleForm.name}
+                onChange={(e) => setCircleForm({ ...circleForm, name: e.target.value })}
+              />
             </div>
             <div>
               <Label htmlFor="circle-industries">Industries (comma separated)</Label>
-              <Input id="circle-industries" value={circleForm.industries} onChange={(e) => setCircleForm({ ...circleForm, industries: e.target.value })} />
+              <Input
+                id="circle-industries"
+                value={circleForm.industries}
+                onChange={(e) => setCircleForm({ ...circleForm, industries: e.target.value })}
+              />
             </div>
-            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
+            {formError && (
+              <p role="alert" className="text-sm text-red-600">
+                {formError}
+              </p>
+            )}
           </div>
           <DialogFooter>
-            <Button onClick={() => createCircle.mutate()} disabled={!circleForm.name.trim() || createCircle.isPending}>
+            <Button
+              onClick={() => createCircle.mutate()}
+              disabled={!circleForm.name.trim() || createCircle.isPending}
+            >
               {editingCircle ? 'Save' : 'Create'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showProspectModal} onOpenChange={(o) => { setShowProspectModal(o); setFormError(null); }}>
+      <Dialog
+        open={showProspectModal}
+        onOpenChange={(o) => {
+          setShowProspectModal(o);
+          setFormError(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Prospect</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
-            {([
-              ['name', 'Name'], ['company', 'Company'], ['title', 'Title'],
-              ['location', 'Location'], ['industry', 'Industry'], ['linkedin', 'LinkedIn URL'],
-            ] as const).map(([key, label]) => (
+            {(
+              [
+                ['name', 'Name'],
+                ['company', 'Company'],
+                ['title', 'Title'],
+                ['location', 'Location'],
+                ['industry', 'Industry'],
+                ['linkedin', 'LinkedIn URL'],
+              ] as const
+            ).map(([key, label]) => (
               <div key={key}>
                 <Label htmlFor={`prospect-${key}`}>{label}</Label>
-                <Input id={`prospect-${key}`} value={prospectForm[key]} onChange={(e) => setProspectForm({ ...prospectForm, [key]: e.target.value })} />
+                <Input
+                  id={`prospect-${key}`}
+                  value={prospectForm[key]}
+                  onChange={(e) => setProspectForm({ ...prospectForm, [key]: e.target.value })}
+                />
               </div>
             ))}
           </div>
-          {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
+          {formError && (
+            <p role="alert" className="text-sm text-red-600">
+              {formError}
+            </p>
+          )}
           <DialogFooter>
-            <Button onClick={() => createProspect.mutate()} disabled={!prospectForm.name.trim() || createProspect.isPending}>
+            <Button
+              onClick={() => createProspect.mutate()}
+              disabled={!prospectForm.name.trim() || createProspect.isPending}
+            >
               Add
             </Button>
           </DialogFooter>

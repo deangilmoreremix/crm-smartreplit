@@ -16,7 +16,8 @@ const ORCHESTRATOR_SYSTEM =
 const RESULT_FIELDS: Record<string, string> = {
   contact_scoring:
     'score (0-100), breakdown {fitScore, engagementScore, conversionProbability, urgencyScore}, reasoning (string[]), recommendations (string[]), nextBestActions (string[])',
-  contact_enrichment: 'the enriched contact fields you can support from the input, plus confidence (0-100)',
+  contact_enrichment:
+    'the enriched contact fields you can support from the input, plus confidence (0-100)',
   insights_generation:
     'insights: [{type: opportunity|risk|recommendation|prediction|pattern, title, description, confidence (0-100), impact: low|medium|high, category, actionable (boolean), suggestedActions (string[])}]',
   relationship_mapping: 'relationships (array), networkInsights (string[]), influenceMap (object)',
@@ -28,7 +29,8 @@ const RESULT_FIELDS: Record<string, string> = {
     'scores {sentiment, clarity, engagement, professionalism}, toneAnalysis {primary, secondary}, suggestions (array), predictions {responseRate, engagement}, alternatives {subject, body}',
   communication_analysis:
     'the fields this analysis needs, using these names where they apply: optimalChannels, timing, messaging, contentRecommendations, stages, objectionHandling, closingStrategies, fallbackPlans',
-  automation_suggestions: 'suggestions: [{title, description, trigger, actions (string[]), impact: low|medium|high}]',
+  automation_suggestions:
+    'suggestions: [{title, description, trigger, actions (string[]), impact: low|medium|high}]',
   task_completion_analysis: 'summary, outcome, followUps: [{title, description, dueInDays}]',
 };
 
@@ -404,9 +406,13 @@ class AIOrchestrator {
       if (!data) throw new Error('AI returned an unreadable response');
       return { result: data, model, confidence: 0 };
     }
-    const { content, model } = await sendConversationMessage(threadId, buildOrchestratorPrompt(request), {
-      system: ORCHESTRATOR_SYSTEM,
-    });
+    const { content, model } = await sendConversationMessage(
+      threadId,
+      buildOrchestratorPrompt(request),
+      {
+        system: ORCHESTRATOR_SYSTEM,
+      }
+    );
     const data = parseJSONText(content);
     if (!data) throw new Error('AI returned an unreadable response');
     return { result: data, model, confidence: 0, threadId };

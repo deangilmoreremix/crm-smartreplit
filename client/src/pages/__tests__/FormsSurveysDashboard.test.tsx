@@ -5,38 +5,71 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
 vi.mock('../../contexts/ThemeContext', () => ({ useTheme: () => ({ isDark: false }) }));
-vi.mock('../../services/gpt5CommunicationService', () => ({ gpt5Communication: { optimizeContent: vi.fn() } }));
+vi.mock('../../services/gpt5CommunicationService', () => ({
+  gpt5Communication: { optimizeContent: vi.fn() },
+}));
 vi.mock('../../components/CommunicationDashboard', () => ({
-  default: ({ children, actionButtons, headerStats }: any) => <div>{actionButtons}{headerStats}{children}</div>,
+  default: ({ children, actionButtons, headerStats }: any) => (
+    <div>
+      {actionButtons}
+      {headerStats}
+      {children}
+    </div>
+  ),
 }));
 
 import FormsSurveysDashboard from '../FormsSurveysDashboard';
 
 const form = {
-  id: 'f1', title: 'Customer Pulse', description: 'Quarterly', status: 'draft', responses: 4, completionRate: 0.5,
-  createdDate: '2026-12-01T00:00:00Z', lastModified: '2026-12-01T00:00:00Z',
+  id: 'f1',
+  title: 'Customer Pulse',
+  description: 'Quarterly',
+  status: 'draft',
+  responses: 4,
+  completionRate: 0.5,
+  createdDate: '2026-12-01T00:00:00Z',
+  lastModified: '2026-12-01T00:00:00Z',
   fields: [{ id: 'n', type: 'text', label: 'Name', required: true }],
 };
 const stats = {
-  totalForms: 1, activeForms: 0, totalResponses: 4, averageCompletionRate: 0.5, monthlyGrowth: null, aiOptimizationScore: null,
+  totalForms: 1,
+  activeForms: 0,
+  totalResponses: 4,
+  averageCompletionRate: 0.5,
+  monthlyGrowth: null,
+  aiOptimizationScore: null,
   trends: { thisWeek: 3, lastWeek: 1, thisMonth: 4, lastMonth: 0 },
 };
 let calls: { url: string; method: string; body?: string }[];
 
 beforeEach(() => {
   calls = [];
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    calls.push({ url, method: init?.method ?? 'GET', body: init?.body as string | undefined });
-    const ok = (d: unknown) => ({ ok: true, json: async () => d });
-    if (url === '/api/forms' && !init?.method) return ok([form]);
-    if (url === '/api/forms/stats') return ok(stats);
-    return ok({ ...form, status: 'published' });
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, method: init?.method ?? 'GET', body: init?.body as string | undefined });
+      const ok = (d: unknown) => ({ ok: true, json: async () => d });
+      if (url === '/api/forms' && !init?.method) return ok([form]);
+      if (url === '/api/forms/stats') return ok(stats);
+      return ok({ ...form, status: 'published' });
+    })
+  );
 });
 
 const renderPage = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, queryFn: ({ queryKey }) => fetch(queryKey[0] as string).then((r) => r.json()) } } })}>
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: {
+              retry: false,
+              queryFn: ({ queryKey }) => fetch(queryKey[0] as string).then((r) => r.json()),
+            },
+          },
+        })
+      }
+    >
       <FormsSurveysDashboard />
     </QueryClientProvider>
   );
@@ -83,15 +116,23 @@ describe('FormsSurveysDashboard', () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(await screen.findByRole('button', { name: 'Duplicate Customer Pulse' }));
-    await waitFor(() => expect(calls.some((c) => c.url === '/api/forms/f1/duplicate' && c.method === 'POST')).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((c) => c.url === '/api/forms/f1/duplicate' && c.method === 'POST')).toBe(
+        true
+      )
+    );
     await user.click(screen.getByRole('button', { name: 'View Customer Pulse' }));
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
     await waitFor(() => {
       const patch = calls.find((c) => c.url === '/api/forms/f1' && c.method === 'PATCH');
       expect(JSON.parse(patch!.body!)).toEqual({ status: 'published' });
     });
-    expect(await screen.findByLabelText('Share link')).toHaveValue(`${window.location.origin}/f/f1`);
+    expect(await screen.findByLabelText('Share link')).toHaveValue(
+      `${window.location.origin}/f/f1`
+    );
     await user.click(screen.getByRole('button', { name: 'Delete form' }));
-    await waitFor(() => expect(calls.some((c) => c.url === '/api/forms/f1' && c.method === 'DELETE')).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((c) => c.url === '/api/forms/f1' && c.method === 'DELETE')).toBe(true)
+    );
   });
 });

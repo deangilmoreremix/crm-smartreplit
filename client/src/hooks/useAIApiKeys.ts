@@ -161,7 +161,10 @@ export const useAIApiKeys = (): UseAIApiKeysReturn => {
 
       // The stored key is tested server-side; a new key must be saved first
       if (!isMasked(apiKey)) {
-        return { success: true, message: 'Key format looks valid. It will be verified when you save.' };
+        return {
+          success: true,
+          message: 'Key format looks valid. It will be verified when you save.',
+        };
       }
       const response = await fetch('/api/openai/status');
       const data = await response.json().catch(() => ({}));
