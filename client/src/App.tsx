@@ -190,6 +190,7 @@ import FunctionAssistantFeaturePage from './pages/landing/FeaturePage/FunctionAs
 import ImageGeneratorFeaturePage from './pages/landing/FeaturePage/ImageGeneratorFeaturePage';
 import PipelineFeaturePage from './pages/landing/FeaturePage/PipelineFeaturePage';
 import SemanticSearchFeaturePage from './pages/landing/FeaturePage/SemanticSearchFeaturePage';
+import VideoFeaturePage from './pages/landing/FeaturePage/VideoFeaturePage';
 import VisionAnalyzerFeaturePage from './pages/landing/FeaturePage/VisionAnalyzerFeaturePage';
 
 // Additional whitelabel imports
@@ -1094,6 +1095,51 @@ function AppContent() {
                   {/* Feature showcase routes */}
                   <Route path="/features/ai-tools" element={<AiToolsFeaturePage />} />
                   <Route path="/features/contacts" element={<ContactsFeaturePage />} />
+                  <Route
+                    path="/features/communication"
+                    element={
+                      <VideoFeaturePage
+                        videoId="communication"
+                        title="Every Conversation in One Place"
+                        intro="Email, calls, messages and video meetings live in one hub, so nothing about a customer gets lost."
+                        points={[
+                          'Send and track email without leaving the CRM',
+                          'Log calls and messages against the right contact automatically',
+                          'Run video meetings and keep the history with the deal',
+                        ]}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/features/analytics"
+                    element={
+                      <VideoFeaturePage
+                        videoId="analytics"
+                        title="Analytics and Goals"
+                        intro="See revenue, contacts and conversion in one dashboard and track progress against your goals."
+                        points={[
+                          'Live dashboards for revenue, pipeline and activity',
+                          'Set goals and see how close the team is',
+                          'Spot what is working and where deals stall',
+                        ]}
+                      />
+                    }
+                  />
+                  <Route
+                    path="/features/white-label"
+                    element={
+                      <VideoFeaturePage
+                        videoId="white-label"
+                        title="White Label SmartCRM"
+                        intro="Brand SmartCRM as your own platform and resell it to your clients as an agency."
+                        points={[
+                          'Your logo, colors and domain across the whole app',
+                          'Manage client accounts from one agency view',
+                          'Build a recurring revenue stream on top of SmartCRM',
+                        ]}
+                      />
+                    }
+                  />
                   <Route path="/features/pipeline" element={<PipelineFeaturePage />} />
                   <Route path="/features/ai-assistant" element={<AiAssistantFeaturePage />} />
                   <Route path="/features/vision-analyzer" element={<VisionAnalyzerFeaturePage />} />

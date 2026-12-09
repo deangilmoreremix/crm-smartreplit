@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { VIDEOS } from '../../config/videos';
-import { trackVideo } from '../../lib/videoEvents';
+import { openVideo, trackVideo } from '../../lib/videoEvents';
 
 const LandingVideoSection: React.FC = () => {
   const video = VIDEOS.main;
@@ -44,6 +44,13 @@ const LandingVideoSection: React.FC = () => {
             )}
           </video>
         )}
+        <button
+          type="button"
+          onClick={() => openVideo('trailer', 'landing_section')}
+          className="mt-4 text-sm font-medium text-violet-300 underline-offset-4 hover:text-violet-200 hover:underline"
+        >
+          Short on time? Watch the 70-second trailer
+        </button>
       </div>
     </section>
   );

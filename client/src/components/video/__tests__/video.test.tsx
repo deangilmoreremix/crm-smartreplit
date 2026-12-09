@@ -97,3 +97,12 @@ describe('FeatureVideo', () => {
     expect(screen.getByRole('button', { name: /play video/i })).toBeTruthy();
   });
 });
+
+describe('VideoFeaturePage and tour entry points', () => {
+  it('registers the three clip ids the new feature pages use', async () => {
+    const { getVideo } = await import('../../../config/videos');
+    ['communication', 'analytics', 'white-label'].forEach((id) =>
+      expect(getVideo(id)).toBeDefined()
+    );
+  });
+});

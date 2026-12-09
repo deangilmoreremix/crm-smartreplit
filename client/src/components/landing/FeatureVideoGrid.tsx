@@ -44,17 +44,20 @@ const CARDS: Card[] = [
     id: 'communication',
     title: 'Communications',
     description: 'Unified communication hub for email, calls, messages, and video in one place.',
+    page: '/features/communication',
   },
   {
     id: 'analytics',
     title: 'Analytics and Goals',
     description:
       'See revenue, contacts, and conversion in one dashboard and track progress against goals.',
+    page: '/features/analytics',
   },
   {
     id: 'white-label',
     title: 'White Label',
     description: 'Brand SmartCRM as your own platform and resell it as an agency.',
+    page: '/features/white-label',
   },
 ];
 
