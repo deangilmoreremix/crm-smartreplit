@@ -57,9 +57,6 @@ import { useLandingSmoothScroll } from '../hooks/useLandingSmoothScroll';
 // GSAP/ScrollTrigger live in their own lazy chunk so the hero paints without them
 const JourneyStory = lazy(() => import('../components/landing/JourneyStory'));
 
-// Import DevBypassButton
-import { DevBypassButton } from '../components/DevBypassButton';
-
 const LandingPage = () => {
   const navigate = useNavigate();
   useLandingSmoothScroll();
@@ -86,8 +83,6 @@ const LandingPage = () => {
 
   return (
     <>
-      {/* Dev Bypass Button for testing */}
-      <DevBypassButton />
       <div className="bg-white content-stable">
         <LandingHeader />
 
