@@ -149,3 +149,20 @@ describe('landing section analytics', () => {
     expect(opens).toHaveLength(1);
   });
 });
+
+describe('registered video files', () => {
+  it('has a video, poster and captions file on disk for every entry', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { VIDEOS } = await import('../../../config/videos');
+    const dir = path.resolve(process.cwd(), 'client/public/videos') + path.sep;
+    const entries = Object.values(VIDEOS);
+    expect(entries.length).toBeGreaterThanOrEqual(9);
+    entries.forEach((v) => {
+      [v.src, v.poster, v.captions].forEach((url) => {
+        const name = String(url).split('/').pop() as string;
+        expect(fs.existsSync(dir + name), `${name} is missing`).toBe(true);
+      });
+    });
+  });
+});

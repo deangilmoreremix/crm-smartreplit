@@ -6,6 +6,7 @@ import { VIDEO_CLOSED_EVENT, openVideo } from '../lib/videoEvents';
 const KEY_PREFIX = 'smartcrm-welcome-video:v1:';
 const VISITOR_KEY = `${KEY_PREFIX}visitor`;
 const SHOW_DELAY_MS = 2000;
+const MIN_POPUP_WIDTH = 640;
 const POPUP_PATHS = ['/', '/dashboard'];
 
 const safeGet = (k: string): string | null => {
@@ -38,7 +39,7 @@ export const useWelcomeVideo = (loading: boolean): boolean => {
     !loading &&
     POPUP_PATHS.includes(pathname) &&
     window.self === window.top &&
-    window.innerWidth >= 640;
+    window.innerWidth >= MIN_POPUP_WIDTH;
   const userKey = user ? `${KEY_PREFIX}${user.id}` : null;
   const alreadySeen =
     safeGet(VISITOR_KEY) !== null || (userKey ? safeGet(userKey) !== null : false);
