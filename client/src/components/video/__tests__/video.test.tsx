@@ -41,6 +41,39 @@ describe('VideoPlayerModal', () => {
   });
 });
 
+describe('keyboard focus', () => {
+  it('keeps Tab inside the dialog and restores focus to the opener on close', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    render(<VideoPlayerModal />);
+    act(() => openVideo('main', 'test'));
+    const dialog = screen.getByRole('dialog');
+    const close = screen.getByRole('button', { name: /close video/i });
+    expect(document.activeElement).toBe(close);
+
+    // Shift+Tab from the first control wraps to the last one inside the dialog.
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(close);
+
+    // Tab from the last control wraps back to the first.
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(close);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it('lets the overlay scroll and caps the player height', () => {
+    render(<VideoPlayerModal />);
+    act(() => openVideo('main', 'test'));
+    expect(screen.getByRole('dialog').className).toMatch(/overflow-y-auto/);
+    expect(document.querySelector('video')?.className).toMatch(/max-h-\[calc\(100dvh/);
+  });
+});
+
 describe('failure handling', () => {
   it('shows a message when the video fails to load', () => {
     render(<VideoPlayerModal />);
