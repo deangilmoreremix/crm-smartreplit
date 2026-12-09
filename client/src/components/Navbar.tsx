@@ -567,7 +567,13 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
           >
             <div className="flex items-center justify-between px-4 lg:px-6 py-1.5">
               {/* Logo */}
-              <div className="flex items-center flex-none shrink-0">
+              <div className="flex items-center flex-none shrink-0 gap-2">
+                <img
+                  src={config.logoUrl || '/smartcrm-mark.svg'}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-7 w-7 object-contain"
+                />
                 <h1 className={`text-base font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {config.companyName || 'SmartCRM'}
                 </h1>
