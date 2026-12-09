@@ -17,7 +17,6 @@ import {
   Briefcase,
 } from 'lucide-react';
 
-import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
@@ -64,13 +63,6 @@ const PipelineFeaturePage: React.FC = () => {
             </div>
             <AutoplayVideo id="P01" className="w-full lg:w-1/2" showBlurb />
           </div>
-        </div>
-      </section>
-
-      {/* Feature video */}
-      <section className="bg-white pb-12">
-        <div className="container mx-auto max-w-4xl px-4">
-          <FeatureVideo id="pipeline" />
         </div>
       </section>
 
