@@ -185,23 +185,23 @@ const CreditPurchasePage = lazy(() => import('./pages/CreditPurchasePage'));
 const UserApiSettings = lazy(() => import('./pages/Settings'));
 
 // Feature pages
-import AiAssistantFeaturePage from './pages/landing/FeaturePage/AiAssistantFeaturePage';
-import AiToolsFeaturePage from './pages/landing/FeaturePage/AiToolsFeaturePage';
-import ContactsFeaturePage from './pages/landing/FeaturePage/ContactsFeaturePage';
+const AiAssistantFeaturePage = lazy(() => import('./pages/landing/FeaturePage/AiAssistantFeaturePage'));
+const AiToolsFeaturePage = lazy(() => import('./pages/landing/FeaturePage/AiToolsFeaturePage'));
+const ContactsFeaturePage = lazy(() => import('./pages/landing/FeaturePage/ContactsFeaturePage'));
 import FeaturesIndexPage from './pages/landing/FeaturePage/FeaturesIndexPage';
-import FunctionAssistantFeaturePage from './pages/landing/FeaturePage/FunctionAssistantFeaturePage';
-import ImageGeneratorFeaturePage from './pages/landing/FeaturePage/ImageGeneratorFeaturePage';
-import PipelineFeaturePage from './pages/landing/FeaturePage/PipelineFeaturePage';
-import SemanticSearchFeaturePage from './pages/landing/FeaturePage/SemanticSearchFeaturePage';
-import VideoFeaturePage from './pages/landing/FeaturePage/VideoFeaturePage';
-import VisionAnalyzerFeaturePage from './pages/landing/FeaturePage/VisionAnalyzerFeaturePage';
+const FunctionAssistantFeaturePage = lazy(() => import('./pages/landing/FeaturePage/FunctionAssistantFeaturePage'));
+const ImageGeneratorFeaturePage = lazy(() => import('./pages/landing/FeaturePage/ImageGeneratorFeaturePage'));
+const PipelineFeaturePage = lazy(() => import('./pages/landing/FeaturePage/PipelineFeaturePage'));
+const SemanticSearchFeaturePage = lazy(() => import('./pages/landing/FeaturePage/SemanticSearchFeaturePage'));
+const VideoFeaturePage = lazy(() => import('./pages/landing/FeaturePage/VideoFeaturePage'));
+const VisionAnalyzerFeaturePage = lazy(() => import('./pages/landing/FeaturePage/VisionAnalyzerFeaturePage'));
 
 // Additional whitelabel imports
 import LinkRedirect from './components/shared/LinkRedirect';
 const WhiteLabelCustomization = lazy(() => import('./pages/WhiteLabelCustomization'));
 
 // Landing page import
-import LandingPage from './pages/LandingPage';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 
 // Dashboard embed import
 import DashboardEmbed from './pages/DashboardEmbed';

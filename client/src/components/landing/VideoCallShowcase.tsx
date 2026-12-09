@@ -97,20 +97,20 @@ const VideoCallShowcase: React.FC = () => {
                 {/* Call controls */}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
                   <div className="flex items-center justify-center space-x-4">
-                    <button className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
-                      <Mic className="w-5 h-5 text-white" />
+                    <button type="button" aria-label="Mute microphone" className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
+                      <Mic className="w-5 h-5 text-white" aria-hidden="true" />
                     </button>
-                    <button className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
-                      <Video className="w-5 h-5 text-white" />
+                    <button type="button" aria-label="Turn camera off" className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
+                      <Video className="w-5 h-5 text-white" aria-hidden="true" />
                     </button>
-                    <button className="p-3 bg-red-500 hover:bg-red-600 rounded-full transition-colors">
-                      <PhoneOff className="w-5 h-5 text-white" />
+                    <button type="button" aria-label="End call" className="p-3 bg-red-500 hover:bg-red-600 rounded-full transition-colors">
+                      <PhoneOff className="w-5 h-5 text-white" aria-hidden="true" />
                     </button>
-                    <button className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
-                      <Monitor className="w-5 h-5 text-white" />
+                    <button type="button" aria-label="Share screen" className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
+                      <Monitor className="w-5 h-5 text-white" aria-hidden="true" />
                     </button>
-                    <button className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
-                      <Circle className="w-5 h-5 text-white" />
+                    <button type="button" aria-label="Record call" className="p-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-colors">
+                      <Circle className="w-5 h-5 text-white" aria-hidden="true" />
                     </button>
                   </div>
                   <div className="text-center mt-3">

@@ -5,8 +5,11 @@
 ## Honest summary
 The brief covers a full redesign of every module. This pass delivered the **audit, the motion foundation, and a first public-landing enhancement**. The authenticated CRM modules (dashboard, contacts, pipeline, etc.), the unified component library, Three.js visuals, dotLottie illustrations, carousels, and the responsive/accessibility sweep at all required widths were **not done**. Do not treat the project as meeting the final acceptance criteria.
 
+## Landing page status (second pass)
+Done: window-scroll fix, Lenis, GSAP journey section, hero trailer CTA, parallax performance fix, debug overlay removal, lazy `LandingPage` and `/features/*` pages, 6 axe rule failures cleared. **Deliberately not done / needs your input:** (a) hero dashboard preview — the only existing captures are demo-mode frames with sample figures and a stray "0 Active" widget, which would read as real metrics; needs a clean approved screenshot; (b) headline/copy rewrite — marketing copy is yours to approve; (c) module-picker demo — `ProductDemo`, `EmbeddedDashboardDemo` and `InteractiveFeaturesGrid` already cover it and the brief forbids duplicates; (d) pricing/testimonials/logos/stats left untouched (see open decisions); (e) Three.js/Lottie not built.
+
 ## 1. Original issues identified
-See `SMARTCRM_DESIGN_AUDIT.md` (13 findings).
+See `SMARTCRM_DESIGN_AUDIT.md` (15 findings).
 ## 2. Previously installed
 framer-motion 11.18.2, embla-carousel-react 8.6.0, Radix/shadcn UI, cmdk, vaul, recharts, @hello-pangea/dnd, tailwind 4.
 ## 3. Newly installed
@@ -14,7 +17,7 @@ gsap 3.15.1, @gsap/react 2.1.2, lenis 1.3.30.
 ## 4. Excluded
 `motion` (duplicate of framer-motion), three/R3F/drei (no scene built), dotLottie (no vetted assets), swiper (overlaps Embla). Reasons in `SMARTCRM_PACKAGE_IMPLEMENTATION.md`.
 ## 5–7. Pages/components enhanced and created
-- Enhanced: `LandingPage` (route `/`), `ParallaxHero` (debug overlay removed; parallax skipped under reduced motion), `ScrollAnimationWrapper` (reduced-motion safe), `App.tsx` (`MotionConfig`, route fade), `index.css` (motion tokens; route-scoped landing scroll rules).
+- Enhanced: `App.tsx` lazy `LandingPage` + feature pages, hero trailer CTA, a11y labels in `ProductDemo`, `VideoCallShowcase`, `LandingFooter`, `EmbeddedDashboardDemo`, `FeatureDemo`, `FeaturesIndexPage`, `client/index.html` viewport; `LandingPage` (route `/`), `ParallaxHero` (debug overlay removed; parallax skipped under reduced motion), `ScrollAnimationWrapper` (reduced-motion safe), `App.tsx` (`MotionConfig`, route fade), `index.css` (motion tokens; route-scoped landing scroll rules).
 - New: `lib/motion.ts`, `components/PageTransition.tsx`, `components/landing/JourneyStory.tsx`, `hooks/useLandingSmoothScroll.ts`.
 ## 8. Animation features
 Route-level fade (all routes), Lenis smooth scrolling + GSAP ScrollTrigger customer-journey section (landing), reduced-motion support throughout the new code.
@@ -29,6 +32,7 @@ No route, auth, entitlement, API or data code was edited. 0 console errors and n
 | tsc | 4 config errors | same 4 |
 | vitest | 7 failing files, suite does not finish in 300 s | identical 7 failing files, same timeout |
 | lint | not run | not run |
+| axe-core (landing, 3 routes) | 5/3/2 rule failures | 0 |
 | Playwright e2e/visual regression/axe | not run (screenshots only) | |
 ## 13. Accessibility
 New section uses semantic `section`/`ol`/headings, visible focus on links, no content hidden by animation, reduced-motion honoured. No automated a11y audit was run.

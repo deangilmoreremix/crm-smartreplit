@@ -27,15 +27,17 @@ Severity: **H** user-visible defect, **M** consistency/perf, **L** polish.
 | 1 | H | `<body>` is the scroll container (`body{height:100vh;overflow-y:auto}`), so `window.scrollY` is always 0. Consequences on the landing page: `LandingHeader` never switches to its solid style (transparent nav over content, poor contrast), `ParallaxHero` never parallaxes, and `window`-based scroll libraries cannot work. | **Fixed for the landing route** (`html.landing-window-scroll`). Not changed for the CRM shell. |
 | 2 | H | `ParallaxHero` ships a debug overlay in production ("ScrollY: 0 \| Items: 7"). | **Fixed** (removed). |
 | 3 | H | `ScrollAnimationWrapper` hides content at `opacity:0` until an IntersectionObserver fires; no reduced-motion handling in JS. | **Fixed** (visible immediately for reduced-motion / no-IO). |
-| 4 | M | `ParallaxHero` calls `setState` on every scroll event (re-render per scroll). | Partly: now skips under reduced motion; per-scroll state remains. |
+| 4 | M | `ParallaxHero` calls `setState` on every scroll event (re-render per scroll). | **Fixed**: rAF-throttled CSS-variable write; skipped under reduced motion. |
 | 5 | M | Landing page contains "Impact" stat counters, client logos (TechCorp, Innovate Inc, …) and `TestimonialCard`s. If these are placeholder content they conflict with the no-fabricated-data rule. | **Not changed** — removing content needs owner authorization. Needs confirmation. |
 | 6 | M | Duplicate route paths in `App.tsx`: `/voice-profiles` ×3, `/text-messages` ×2, `/phone-system` ×2 (first match wins; later ones are dead). | Not changed; reported. |
 | 7 | M | Welcome-video modal auto-opens 2 s after first visit to `/` and covers the hero on desktop. | By design (recent feature); not changed. |
 | 8 | M | Floating "0 Active" remote-apps widget overlaps page content on mobile and tablet. | Not changed. |
-| 9 | M | Main bundle is 2.75 MB (705 kB gzip) because many pages are eagerly imported (`Dashboard`, `SystemOverview`, `AutomationConfig`, `LandingPage` and every landing component). | Not changed; biggest perf opportunity. |
+| 9 | M | Main bundle is 2.75 MB (705 kB gzip) because many pages are eagerly imported (`Dashboard`, `SystemOverview`, `AutomationConfig`, `LandingPage`, public feature pages, the intelligence pages, admin pages). | **Partly fixed**: `LandingPage` + 9 `/features/*` pages now lazy (main 2.75 → 2.51 MB). The authenticated eager imports remain (Dashboard, SystemOverview, AutomationConfig, ~9 intelligence pages, Admin*, UserManagement, FeatureManagement, UpgradePage, DemoDashboard). |
 | 10 | M | Two DnD libraries and two router libs present. | Not changed. |
 | 11 | L | `Navbar.tsx` is 1,530 lines; `Navbar.tsx.bak` is committed. | Not changed. |
 | 12 | L | `GlassCard` is the only shared card; it lacks keyboard semantics when `onClick` is set (a `div`). | Not changed. |
+| 14 | H | axe-core WCAG A/AA failures on the landing page: 9 unnamed icon buttons (slide dots, mock call controls), 5 unnamed footer social links, an unlabeled `<select>`, a scrollable region without keyboard access, viewport meta with `maximum-scale=1, user-scalable=no` (blocks zoom, app-wide), low-contrast count labels on `/features`. | **Fixed** (labels, tabindex/role, contrast, viewport meta). |
+| 15 | M | Footer social links point to generic `https://twitter.com`, `linkedin.com`, `facebook.com`, `instagram.com`, `youtube.com` home pages, not SmartCRM accounts. | **Not changed** — needs the real profile URLs. |
 | 13 | L | `.content-stable` sets `overflow-y:auto` on landing sections (nested scroll contexts; breaks `position:sticky` descendants). | Neutralised on the landing route (`overflow:clip`). |
 
 Global good: reduced-motion CSS rule, a skip link and focus-visible outline already exist in `index.css`/`App.tsx`.

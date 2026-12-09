@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import { Brain, Users, BarChart3, Zap, Search, Image, Mail, ArrowRight } from 'lucide-react';
+import { Brain, Users, BarChart3, Zap, Search, Image, Mail, ArrowRight, Play } from 'lucide-react';
+import { openVideo } from '../../lib/videoEvents';
 import { WhitelabelButton } from '../../types/whitelabel';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -17,7 +18,6 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({
   ctaButtons = []
 }) => {
   const { isDark } = useTheme();
-  const [scrollY, setScrollY] = useState(0);
   const [hasRendered, setHasRendered] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,28 +30,32 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({
     setTimeout(() => setIsVisible(true), 100);
   }, []);
 
-  // Track scroll position
+  // Parallax: write one CSS variable per animation frame instead of re-rendering React on every scroll event.
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      if (containerRef.current) {
-        const { top } = containerRef.current.getBoundingClientRect();
-        
-        // Only update if the element is in view
-        if (top < window.innerHeight && top > -containerRef.current.clientHeight) {
-          setScrollY(window.scrollY);
-        }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const container = containerRef.current;
+      const icons = iconsRef.current;
+      if (!container || !icons) return;
+      const { top } = container.getBoundingClientRect();
+      // Only move while the hero is on screen
+      if (top < window.innerHeight && top > -container.clientHeight) {
+        icons.style.setProperty('--parallax-y', String(window.scrollY));
       }
     };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    
-    // Force an initial call to properly position elements
-    handleScroll();
-    
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [hasRendered]);
-  
   const parallaxItems = [
     { 
       icon: <Brain size={40} className={isDark ? "text-primary" : "text-indigo-600"} />, 
@@ -123,8 +127,7 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({
             style={{
               top: `${item.startY}%`,
               left: `${item.startX}%`,
-              transform: `translateY(${scrollY * item.speed}px) translateZ(0)`,
-              transition: 'transform 0.1s linear',
+              transform: `translate3d(0, calc(var(--parallax-y, 0) * ${item.speed}px), 0)`,
               willChange: 'transform'
             }}
           >
@@ -185,6 +188,14 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({
                 `}>
                   Explore Features
                 </HashLink>
+
+                <button
+                  type="button"
+                  onClick={() => openVideo('trailer', 'hero')}
+                  className={`px-8 py-4 rounded-xl font-medium flex items-center gap-2 border transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${isDark ? 'bg-transparent text-white border-slate-500' : 'bg-transparent text-gray-800 border-gray-300'}`}
+                >
+                  <Play size={18} aria-hidden="true" /> Watch the 70-second trailer
+                </button>
               </>
             )}
           </div>

@@ -14,8 +14,11 @@ Routes captured (33 screenshots each for before/after): `/`, `/features`, `/feat
 | Landing: debug overlay | removed |
 | Journey section: desktop, mobile | renders; active states and rail respond to scroll |
 | Journey section with `prefers-reduced-motion: reduce` | all 7 steps visible, no Lenis, no GSAP state |
+| Hero: "Watch the 70-second trailer" button | opens the existing video dialog; Escape closes it (Chromium) |
+| Hero parallax | verified moving (translateY 90 px at scrollY 300, speed 0.3), 0 console errors |
+| axe-core 4.x, WCAG 2.0/2.1/2.2 A+AA tags, `/`, `/features`, `/features/contacts` | before: `/` 5 rule failures (button-name ×9, link-name ×5, select-name, scrollable-region-focusable, meta-viewport), `/features` 3 (color-contrast ×5, link-name ×5, meta-viewport), `/features/contacts` 2 (link-name ×5, meta-viewport) → **after: 0 violations on all three**. Automated only; it does not cover keyboard-flow or screen-reader review, and axe skips rules it can't evaluate ("incomplete" not reviewed). |
 | Visual regression diffing (pixel compare) | **not performed** — screenshots are for manual review |
-| Keyboard navigation, screen reader, contrast tooling (axe/Lighthouse) | **not run**. Manually chosen colours (blue-700 on white/slate-50, gray-700 body) are intended to pass AA but were not measured. |
+| Manual keyboard / screen-reader pass, Lighthouse | **not run** |
 | Light/dark theme switching | not tested |
 | Authenticated flows (login, contacts, pipeline, settings…) | **not tested** — no credentials |
 

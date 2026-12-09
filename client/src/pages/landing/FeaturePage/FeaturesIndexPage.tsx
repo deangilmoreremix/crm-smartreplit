@@ -48,7 +48,7 @@ const FeaturesIndexPage: React.FC = () => {
             return (
               <div key={c} id={c.toLowerCase().replace(/[^a-z]+/g, '-')}>
                 <h2 className="text-2xl font-bold text-gray-900 mb-5">
-                  {c} <span className="text-gray-400 text-lg font-normal">({list.length})</span>
+                  {c} <span className="text-gray-600 text-lg font-normal">({list.length})</span>
                 </h2>
                 <VideoGrid videos={list} />
               </div>

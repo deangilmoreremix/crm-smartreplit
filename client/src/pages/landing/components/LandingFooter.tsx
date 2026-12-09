@@ -229,43 +229,48 @@ const LandingFooter = () => {
           <div className="flex space-x-4 mt-4 md:mt-0">
             <a
               href="https://twitter.com"
+              aria-label="X (Twitter) (opens in a new tab)"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-blue-400 transition-colors"
             >
-              <Twitter size={20} />
+              <Twitter size={20} aria-hidden="true" />
             </a>
             <a
               href="https://linkedin.com"
+              aria-label="LinkedIn (opens in a new tab)"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-blue-400 transition-colors"
             >
-              <Linkedin size={20} />
+              <Linkedin size={20} aria-hidden="true" />
             </a>
             <a
               href="https://facebook.com"
+              aria-label="Facebook (opens in a new tab)"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-blue-400 transition-colors"
             >
-              <Facebook size={20} />
+              <Facebook size={20} aria-hidden="true" />
             </a>
             <a
               href="https://instagram.com"
+              aria-label="Instagram (opens in a new tab)"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-blue-400 transition-colors"
             >
-              <Instagram size={20} />
+              <Instagram size={20} aria-hidden="true" />
             </a>
             <a
               href="https://youtube.com"
+              aria-label="YouTube (opens in a new tab)"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-blue-400 transition-colors"
             >
-              <Youtube size={20} />
+              <Youtube size={20} aria-hidden="true" />
             </a>
           </div>
         </div>

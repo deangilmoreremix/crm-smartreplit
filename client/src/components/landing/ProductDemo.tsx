@@ -78,6 +78,9 @@ const ProductDemo: React.FC = () => {
           {slides.map((_, index) => (
             <button
               key={index}
+              type="button"
+              aria-label={`Show slide ${index + 1}: ${slides[index].title}`}
+              aria-current={index === activeSlide}
               className={`h-2 rounded-full flex-1 transition-colors ${
                 index === activeSlide ? 'bg-blue-600' : isDark ? 'bg-slate-600' : 'bg-gray-300'
               }`}

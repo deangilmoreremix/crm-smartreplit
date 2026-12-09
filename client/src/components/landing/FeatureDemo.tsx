@@ -43,7 +43,7 @@ const FeatureDemo: React.FC = () => {
 
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Email Body</label>
-              <div className="p-2 bg-white border rounded-md text-sm h-32 overflow-auto">
+              <div tabIndex={0} role="region" aria-label="Email body preview" className="p-2 bg-white border rounded-md text-sm h-32 overflow-auto">
                 <p className="mb-2">Hi John,</p>
                 <p className="mb-2">
                   I hope this email finds you well. I wanted to follow up on our conversation last

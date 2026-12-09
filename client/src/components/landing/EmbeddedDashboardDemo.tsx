@@ -149,6 +149,7 @@ const EmbeddedDashboardDemo: React.FC = () => {
             <span>{isPlaying ? 'Stop Demo' : 'Auto Demo'}</span>
           </button>
           <select
+            aria-label="Timeframe"
             value={selectedTimeframe}
             onChange={(e) => setSelectedTimeframe(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
