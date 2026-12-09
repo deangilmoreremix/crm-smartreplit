@@ -34,7 +34,7 @@ const LiveDealAnalysis: React.FC = () => {
 
   const dealsArray = Object.values(deals);
   const activeDeals = dealsArray.filter(
-    (d) => !['closed-won', 'closed-lost'].includes(String(d.stage))
+    (d) => !['closed-won', 'closed-lost'].includes(d.stage.id)
   );
 
   // Auto-analyze on mount

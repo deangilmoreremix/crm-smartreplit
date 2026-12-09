@@ -3,23 +3,19 @@ import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import {
   Brain,
-  MessageSquare,
   Search,
   Calendar,
   Mail,
   FileText,
-  Users,
   TrendingUp,
-  CheckCircle,
   ChevronRight,
-  Star,
   Clock,
   Zap,
 } from 'lucide-react';
 
-import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { AutoplayVideo, FeatureVideoSection } from '../components/FeatureVideos';
 import FeatureCard from '../components/FeatureCard';
 import TestimonialCard from '../components/TestimonialCard';
 
@@ -58,49 +54,8 @@ const AiAssistantFeaturePage: React.FC = () => {
                 </HashLink>
               </div>
             </div>
-            <div className="w-full lg:w-1/2">
-              <div className="relative">
-                <div className="bg-white rounded-xl shadow-2xl p-6 border border-gray-200">
-                  <div className="flex items-center mb-4">
-                    <div className="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
-                    <div className="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-start space-x-3">
-                      <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                        <Brain size={16} className="text-indigo-600" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm text-gray-600">
-                          You: "Schedule a follow-up with TechCorp next Tuesday"
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                        <CheckCircle size={16} className="text-green-600" />
-                      </div>
-                      <div className="flex-1 bg-gray-50 rounded-lg p-3">
-                        <p className="text-sm text-gray-800">
-                          I've scheduled a follow-up meeting with TechCorp for next Tuesday at 2 PM.
-                          I've also prepared talking points based on your previous conversations and
-                          added a reminder to your calendar.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AutoplayVideo id="G01" className="w-full lg:w-1/2" showBlurb />
           </div>
-        </div>
-      </section>
-
-      {/* Feature video */}
-      <section className="bg-white pb-12">
-        <div className="container mx-auto max-w-4xl px-4">
-          <FeatureVideo id="ai-assistant" />
         </div>
       </section>
 
@@ -280,6 +235,8 @@ const AiAssistantFeaturePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <FeatureVideoSection page="ai-assistant" />
 
       <LandingFooter />
     </div>

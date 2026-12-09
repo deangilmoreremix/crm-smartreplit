@@ -43,7 +43,7 @@ const InteractionHistory: React.FC = () => {
         month: 'short',
         day: 'numeric',
       }),
-      ...stageStyle(String(deal.stage)),
+      ...stageStyle(deal.stage.id),
       participantIds: [deal.contactId],
     }));
 

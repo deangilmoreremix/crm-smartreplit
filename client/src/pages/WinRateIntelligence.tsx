@@ -21,11 +21,11 @@ const WinRateIntelligence: React.FC = () => {
 
   const dealsArray = Object.values(deals);
   const totalDeals = dealsArray.length;
-  const wonDeals = dealsArray.filter(d => String(d.stage) === 'closed-won').length;
-  const lostDeals = dealsArray.filter(d => String(d.stage) === 'closed-lost').length;
+  const wonDeals = dealsArray.filter(d => d.stage.id === 'closed-won').length;
+  const lostDeals = dealsArray.filter(d => d.stage.id === 'closed-lost').length;
   const closedDeals = wonDeals + lostDeals;
   const computedWinRate = closedDeals > 0 ? (wonDeals / closedDeals) * 100 : 0;
-  const wonValue = dealsArray.filter(d => String(d.stage) === 'closed-won').reduce((s, d) => s + d.value, 0);
+  const wonValue = dealsArray.filter(d => d.stage.id === 'closed-won').reduce((s, d) => s + d.value, 0);
   const avgWonDealSize = wonDeals > 0 ? wonValue / wonDeals : 0;
 
   useEffect(() => {
@@ -41,7 +41,7 @@ const WinRateIntelligence: React.FC = () => {
 
   // Won deals that closed within 30 days of being created
   const fastWins = dealsArray.filter((d) => {
-    if (String(d.stage) !== 'closed-won') return false;
+    if (d.stage.id !== 'closed-won') return false;
     const closed = d.actualCloseDate || d.closedAt;
     if (!closed) return false;
     return (new Date(closed).getTime() - new Date(d.createdAt).getTime()) / 86400000 <= 30;
@@ -51,8 +51,8 @@ const WinRateIntelligence: React.FC = () => {
   const topContacts = Object.values(contacts)
     .map((contact) => {
       const contactDeals = dealsArray.filter((d) => String(d.contactId) === String(contact.id));
-      const won = contactDeals.filter((d) => String(d.stage) === 'closed-won').length;
-      const closed = won + contactDeals.filter((d) => String(d.stage) === 'closed-lost').length;
+      const won = contactDeals.filter((d) => d.stage.id === 'closed-won').length;
+      const closed = won + contactDeals.filter((d) => d.stage.id === 'closed-lost').length;
       return { contact, winRate: closed > 0 ? Math.round((won / closed) * 100) : null, closed };
     })
     .filter((c) => c.winRate !== null)

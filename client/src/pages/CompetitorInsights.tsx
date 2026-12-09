@@ -52,10 +52,10 @@ const CompetitorInsights: React.FC = () => {
     (d.customFields && (d.customFields.competitor || d.customFields.competitors)) ||
     ((d.tags || []).some((t: string) => /competit/i.test(t)) ? 'Competitor' : null);
   const competitiveDeals = dealsArray.filter(
-    (d) => dealCompetitor(d) && !['closed-won', 'closed-lost'].includes(String(d.stage))
+    (d) => dealCompetitor(d) && !['closed-won', 'closed-lost'].includes(d.stage.id)
   );
-  const wonCount = dealsArray.filter((d) => String(d.stage) === 'closed-won').length;
-  const lostDeals = dealsArray.filter((d) => String(d.stage) === 'closed-lost');
+  const wonCount = dealsArray.filter((d) => d.stage.id === 'closed-won').length;
+  const lostDeals = dealsArray.filter((d) => d.stage.id === 'closed-lost');
   const closedCount = wonCount + lostDeals.length;
   const ourWinRate = closedCount > 0 ? Math.round((wonCount / closedCount) * 100) : null;
   const highThreatDeals = competitiveDeals.filter((d) => d.probability < 40).length;

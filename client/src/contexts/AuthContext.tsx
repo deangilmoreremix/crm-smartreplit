@@ -20,6 +20,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import { User, Session, AuthError, AuthChangeEvent } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useAuthStore } from '../store/authStore';
 
 // Dev bypass configuration - MUST be set via environment variable in production
 const DEV_BYPASS_PASSWORD = (import.meta as unknown as { env: Record<string, string> }).env.VITE_DEV_BYPASS_PASSWORD || '';
@@ -527,6 +528,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return { error: error as AuthError };
     }
   };
+
+  // Mirror auth state into the zustand store read by the admin pages
+  useEffect(() => {
+    useAuthStore.setState({ user, session, loading });
+  }, [user, session, loading]);
 
   const value: AuthContextType = {
     user,

@@ -151,7 +151,7 @@ export default function LeadAutomationDashboard() {
   const newThis30 = contactsArray.filter((c) => createdWithin(c, 30, 0)).length;
   const newPrev30 = contactsArray.filter((c) => createdWithin(c, 60, 30)).length;
   const dealsArray = Object.values(deals);
-  const wonDealCount = dealsArray.filter((d) => String(d.stage) === 'closed-won').length;
+  const wonDealCount = dealsArray.filter((d) => d.stage.id === 'closed-won').length;
   const scoredLeads = leads.filter((l) => l.score > 0);
   const stats: AutomationStats = {
     totalLeads: leads.length,

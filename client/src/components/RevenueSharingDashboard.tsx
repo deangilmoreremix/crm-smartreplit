@@ -190,7 +190,7 @@ export default function RevenueSharingDashboard() {
   }
 
   // Real data only: zeros until the analytics API returns data (no sample figures)
-  const currentAnalytics: RevenueAnalytics = analytics || {
+  const currentAnalytics: RevenueAnalytics = analytics?.metrics ? analytics : {
     totalRevenue: 0,
     totalCommissions: 0,
     totalPartners: 0,
@@ -209,7 +209,7 @@ export default function RevenueSharingDashboard() {
   const currentPartners = partners || [];
 
   // Chart data from the analytics API (previous vs current month); empty when there is none
-  const revenueData = analytics
+  const revenueData = analytics?.metrics
     ? [
         {
           month: 'Last month',

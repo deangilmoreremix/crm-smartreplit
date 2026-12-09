@@ -19,7 +19,7 @@ const AISalesForecast: React.FC = () => {
   const { loading, error, forecast, getForecast } = useSalesForecast();
 
   const dealsArray = Object.values(deals);
-  const activeDeals = dealsArray.filter(d => !['closed-won', 'closed-lost'].includes(String(d.stage)));
+  const activeDeals = dealsArray.filter(d => !['closed-won', 'closed-lost'].includes(d.stage.id));
   const totalPipelineValue = activeDeals.reduce((s, d) => s + d.value, 0);
   const weightedForecast = activeDeals.reduce((s, d) => s + d.value * (d.probability / 100), 0);
 
@@ -242,7 +242,7 @@ const AISalesForecast: React.FC = () => {
                   <Avatar size="sm" fallback={getInitials(deal.title || 'UN')} />
                   <div>
                     <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>{deal.title}</p>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Deal #{deal.id} • {String(deal.stage)}</p>
+                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Deal #{deal.id} • {deal.stage.id}</p>
                   </div>
                 </div>
                 <div className="text-right">

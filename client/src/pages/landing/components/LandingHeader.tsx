@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, Play } from 'lucide-react';
 import { useWhitelabel } from '../../../contexts/WhitelabelContext';
 
 const LandingHeader = () => {
@@ -84,24 +84,28 @@ const LandingHeader = () => {
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       AI Sales Tools
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/contacts"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Contact Management
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/pipeline"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Deal Pipeline
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/ai-assistant"
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       AI Assistant
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/vision-analyzer"
@@ -120,6 +124,7 @@ const LandingHeader = () => {
                       className="p-2 hover:bg-gray-50 rounded-md text-gray-700 hover:text-blue-600 transition-colors flex items-center"
                     >
                       Function Assistant
+                      <Play size={12} className="ml-2 text-blue-500" aria-label="Has demo videos" />
                     </Link>
                     <Link
                       to="/features/speech-to-text"
@@ -128,6 +133,13 @@ const LandingHeader = () => {
                       Speech to Text
                     </Link>
                   </div>
+                  <Link
+                    to="/features"
+                    className="mt-3 pt-3 border-t border-gray-100 flex items-center text-blue-600 hover:text-blue-700 font-medium"
+                  >
+                    <Play size={14} className="mr-2" />
+                    All features &amp; demo videos
+                  </Link>
                 </div>
               )}
             </div>
@@ -213,6 +225,12 @@ const LandingHeader = () => {
               className="text-gray-700 hover:text-blue-600 transition-colors py-2"
             >
               Deal Pipeline
+            </Link>
+            <Link
+              to="/features"
+              className="text-gray-700 hover:text-blue-600 transition-colors py-2"
+            >
+              All features &amp; demo videos
             </Link>
             <Link to="/signin" className="text-gray-700 hover:text-blue-600 transition-colors py-2">
               Sign In

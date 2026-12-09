@@ -84,16 +84,15 @@ const DealIntelligenceDashboard: React.FC = () => {
     const dealsArray = Object.values(deals);
 
     const metrics: DealStageMetrics[] = [
-      { stage: 'lead', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
-      { stage: 'qualified', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
+      { stage: 'qualification', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
       { stage: 'proposal', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
       { stage: 'negotiation', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
-      { stage: 'closed_won', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
-      { stage: 'closed_lost', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
+      { stage: 'closed-won', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
+      { stage: 'closed-lost', count: 0, value: 0, avgTime: 0, conversionRate: 0 },
     ];
 
     dealsArray.forEach((deal) => {
-      const stageIndex = metrics.findIndex((m) => m.stage === deal.stage);
+      const stageIndex = metrics.findIndex((m) => m.stage === deal.stage.id);
       if (stageIndex !== -1) {
         metrics[stageIndex].count += 1;
         metrics[stageIndex].value += deal.value;
@@ -124,7 +123,7 @@ const DealIntelligenceDashboard: React.FC = () => {
     const intelligence: DealIntelligence[] = [];
     try {
       const openDeals = Object.values(deals)
-        .filter((deal) => !/^closed/.test(String(deal.stage)))
+        .filter((deal) => !/^closed/.test(deal.stage.id))
         .slice(0, MAX_ANALYZED_DEALS);
       if (openDeals.length === 0) throw new Error('There are no open deals to analyze.');
 
@@ -134,7 +133,7 @@ const DealIntelligenceDashboard: React.FC = () => {
           {
             title: deal.title,
             value: deal.value,
-            stage: deal.stage,
+            stage: deal.stage.id,
             probability: deal.probability,
             daysInStage: deal.daysInStage,
             priority: deal.priority,
@@ -166,13 +165,13 @@ const DealIntelligenceDashboard: React.FC = () => {
 
   // Prepare chart data
   const pipelineChartData = stageMetrics.map((metric) => ({
-    stage: metric.stage.replace('_', ' ').toUpperCase(),
+    stage: metric.stage.replace('-', ' ').toUpperCase(),
     count: metric.count,
     value: metric.value / 1000, // Convert to thousands
   }));
 
   const conversionChartData = stageMetrics.map((metric) => ({
-    stage: metric.stage.replace('_', ' ').toUpperCase(),
+    stage: metric.stage.replace('-', ' ').toUpperCase(),
     rate: metric.conversionRate,
   }));
 
@@ -263,7 +262,7 @@ const DealIntelligenceDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {stageMetrics.find((m) => m.stage === 'closed_won')?.conversionRate.toFixed(1)}%
+                  {stageMetrics.find((m) => m.stage === 'closed-won')?.conversionRate.toFixed(1)}%
                 </div>
                 <p className="text-xs text-muted-foreground">Lead to close rate</p>
               </CardContent>

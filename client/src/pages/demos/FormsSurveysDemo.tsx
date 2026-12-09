@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { FileCheck, Users, BarChart3, TrendingUp } from 'lucide-react';
 
@@ -18,6 +19,7 @@ export default function FormsSurveysDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="Forms & Surveys" />
+      <DemoVideo id="S14" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Forms & Surveys Demo</h1>
 

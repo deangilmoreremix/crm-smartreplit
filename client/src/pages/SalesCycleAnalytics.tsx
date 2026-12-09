@@ -27,10 +27,10 @@ const SalesCycleAnalytics: React.FC = () => {
   // Calculate sales cycle metrics
   const dealsArray = Object.values(deals);
   const closedDeals = dealsArray.filter((d) =>
-    ['closed-won', 'closed-lost'].includes(String(d.stage))
+    ['closed-won', 'closed-lost'].includes(d.stage.id)
   );
   const activeDeals = dealsArray.filter(
-    (d) => !['closed-won', 'closed-lost'].includes(String(d.stage))
+    (d) => !['closed-won', 'closed-lost'].includes(d.stage.id)
   );
 
   // Calculate average cycle times
@@ -63,7 +63,7 @@ const SalesCycleAnalytics: React.FC = () => {
   const newThisWeek = dealsArray.filter((d) => Date.now() - new Date(d.createdAt).getTime() <= 7 * DAY).length;
 
   // Sales velocity = open deals × average won value × win rate ÷ average cycle length ($ per day)
-  const wonDealsList = closedDeals.filter((d) => String(d.stage) === 'closed-won');
+  const wonDealsList = closedDeals.filter((d) => d.stage.id === 'closed-won');
   const winRate = closedDeals.length > 0 ? wonDealsList.length / closedDeals.length : 0;
   const avgWonValue = wonDealsList.length > 0 ? wonDealsList.reduce((s, d) => s + d.value, 0) / wonDealsList.length : 0;
   const salesVelocity = avgCycleTime > 0 ? (activeDeals.length * avgWonValue * winRate) / avgCycleTime : null;
@@ -235,9 +235,9 @@ const SalesCycleAnalytics: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {['Lead', 'Qualified', 'Proposal', 'Negotiation', 'Closed'].map((stage, index) => {
+              {['Qualification', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'].map((stage, index) => {
                 const stageDeals = dealsArray.filter((d) =>
-                  String(d.stage).toLowerCase().includes(stage.toLowerCase())
+                  d.stage.name.toLowerCase() === stage.toLowerCase()
                 );
                 // Days deals have spent in this stage (daysInStage, else days since last update)
                 const stageAges = stageDeals.map((d) =>
@@ -361,7 +361,7 @@ const SalesCycleAnalytics: React.FC = () => {
                       {daysActive} days active
                     </Badge>
                     <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                      {String(deal.stage)}
+                      {deal.stage.name}
                     </span>
                   </div>
                 </div>

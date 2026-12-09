@@ -51,7 +51,7 @@ export interface DealLike {
   actualCloseDate?: DateLike;
 }
 
-export const isWon = (d: DealLike) => String(d.stage) === 'closed-won';
+export const isWon = (d: DealLike) => (d.stage as { id?: string } | null)?.id === 'closed-won';
 
 /** Date a won deal was closed: real close date when present, else last update. */
 export const wonDate = (d: DealLike): DateLike => d.actualCloseDate ?? d.closedAt ?? d.updatedAt;

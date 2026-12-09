@@ -1,3 +1,4 @@
+import { DemoVideo } from '@/pages/landing/components/FeatureVideos';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { Video, Play, Send, Eye, TrendingUp } from 'lucide-react';
 
@@ -23,6 +24,7 @@ export default function VideoEmailDemo() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DemoBanner feature="Video Email" />
+      <DemoVideo id="S08" />
       <div className="p-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Video Email Demo</h1>
 

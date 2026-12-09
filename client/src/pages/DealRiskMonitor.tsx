@@ -18,7 +18,7 @@ const DealRiskMonitor: React.FC = () => {
   const { contacts } = useContactStore();
   const { loading, riskAnalysis, analyze } = useDealRiskMonitor();
 
-  const dealsArray = Object.values(deals);
+  const dealsArray = Object.values(deals).filter((d) => !['closed-won', 'closed-lost'].includes(d.stage.id));
 
   useEffect(() => {
     if (dealsArray.length > 0) analyze(dealsArray);

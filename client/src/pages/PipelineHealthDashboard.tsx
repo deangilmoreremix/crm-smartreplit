@@ -19,7 +19,7 @@ const PipelineHealthDashboard: React.FC = () => {
   const { loading, health, analyze } = usePipelineHealth();
 
   const dealsArray = Object.values(deals);
-  const activeDeals = dealsArray.filter((d) => !['closed-won', 'closed-lost'].includes(String(d.stage)));
+  const activeDeals = dealsArray.filter((d) => !['closed-won', 'closed-lost'].includes(d.stage.id));
   const totalValue = activeDeals.reduce((sum, deal) => sum + deal.value, 0);
   const avgDealAge = activeDeals.length > 0
     ? activeDeals.reduce((sum, deal) => sum + Math.floor((Date.now() - new Date(deal.createdAt).getTime()) / (1000 * 60 * 60 * 24)), 0) / activeDeals.length

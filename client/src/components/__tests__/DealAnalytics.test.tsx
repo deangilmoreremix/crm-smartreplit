@@ -37,7 +37,7 @@ vi.mock('recharts', () => {
 const deal = (id: string, value: number, stage: string, daysAgo: number) => ({
   id,
   value,
-  stage,
+  stage: { id: stage },
   contactId: 'c1',
   createdAt: ago(daysAgo),
   updatedAt: ago(daysAgo),
