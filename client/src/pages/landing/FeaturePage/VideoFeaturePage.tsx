@@ -34,7 +34,7 @@ const VideoFeaturePage: React.FC<VideoFeaturePageProps> = ({ videoId, title, int
         </ul>
         <div className="mt-10 text-center">
           <Link
-            to="/register"
+            to="/signup"
             className="inline-block rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 font-medium text-white transition duration-300 hover:shadow-lg"
           >
             Start Free Trial

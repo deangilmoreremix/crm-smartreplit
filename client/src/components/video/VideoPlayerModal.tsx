@@ -21,6 +21,7 @@ const VideoPlayerModal: React.FC = () => {
     const onOpen = (e: Event) => {
       const { id, source: src } = (e as CustomEvent<OpenDetail>).detail;
       if (!getVideo(id)) return;
+      document.querySelectorAll('video').forEach((v) => v.pause());
       fired.current = new Set();
       setFailed(false);
       setSource(src);

@@ -122,3 +122,15 @@ describe('landing video layers', () => {
     expect(container.querySelector('.grid')?.className).toMatch(/relative z-10/);
   });
 });
+
+describe('opening the player while another video plays', () => {
+  it('pauses other videos on the page', () => {
+    const other = document.createElement('video');
+    const pause = vi.spyOn(other, 'pause').mockImplementation(() => {});
+    document.body.appendChild(other);
+    render(<VideoPlayerModal />);
+    act(() => openVideo('trailer', 'test'));
+    expect(pause).toHaveBeenCalled();
+    other.remove();
+  });
+});
