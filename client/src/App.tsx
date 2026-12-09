@@ -1109,6 +1109,7 @@ function AppContent() {
                           'Log calls and messages against the right contact automatically',
                           'Run video meetings and keep the history with the deal',
                         ]}
+                        extraVideoIds={["S05", "S25", "S11", "S08"]}
                       />
                     }
                   />
@@ -1124,6 +1125,7 @@ function AppContent() {
                           'Set goals and see how close the team is',
                           'Spot what is working and where deals stall',
                         ]}
+                        extraVideoIds={["S09", "S37", "S38", "S42"]}
                       />
                     }
                   />
@@ -1139,6 +1141,7 @@ function AppContent() {
                           'Manage client accounts from one agency view',
                           'Build a recurring revenue stream on top of SmartCRM',
                         ]}
+                        extraVideoIds={["S48", "S50"]}
                       />
                     }
                   />

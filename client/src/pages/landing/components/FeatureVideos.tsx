@@ -107,6 +107,25 @@ export const VideoGrid: React.FC<{ videos: LandingVideo[] }> = ({ videos }) => {
   );
 };
 
+/** A titled row of demo videos picked by id (for sections without a feature page of their own). */
+export const VideoStrip: React.FC<{ ids: string[]; title?: string; className?: string }> = ({
+  ids,
+  title = 'See it in action',
+  className = 'py-12 bg-gray-50',
+}) => {
+  const videos = ids.map((id) => videoById(id)).filter((v): v is LandingVideo => Boolean(v));
+  if (videos.length === 0) return null;
+  return (
+    <section className={className} data-testid="video-strip">
+      <div className="container mx-auto px-4 max-w-6xl">
+        <h2 className="text-2xl font-bold text-gray-900 text-center mb-2">{title}</h2>
+        <p className="text-center text-gray-600 mb-8">Short demos using sample data.</p>
+        <VideoGrid videos={videos} />
+      </div>
+    </section>
+  );
+};
+
 const PREVIEW_COUNT = 6;
 
 export const FeatureVideoSection: React.FC<{ page: LandingVideoFeaturePage }> = ({ page }) => {

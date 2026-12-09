@@ -54,6 +54,7 @@ import EmbeddedDashboardDemo from '../components/landing/EmbeddedDashboardDemo';
 
 // Import DevBypassButton
 import { DevBypassButton } from '../components/DevBypassButton';
+import { AutoplayVideo } from './landing/components/FeatureVideos';
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -179,6 +180,11 @@ const LandingPage = () => {
                 <div className="max-w-6xl mx-auto">
                   <EmbeddedDashboardDemo />
                 </div>
+
+                <div className="max-w-6xl mx-auto mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <AutoplayVideo id="S09" />
+                  <AutoplayVideo id="S37" />
+                </div>
               </ScrollAnimationWrapper>
             </div>
 
@@ -266,6 +272,7 @@ const LandingPage = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
                 <ScrollAnimationWrapper animation="slide-in" delay={100}>
+                  <AutoplayVideo id="G01" className="mb-3" />
                   <Link
                     to="/features/ai-assistant"
                     className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all duration-300 flex flex-col hover:border-indigo-300 transform hover:-translate-y-1 animation-fix"
@@ -323,6 +330,7 @@ const LandingPage = () => {
                 </ScrollAnimationWrapper>
 
                 <ScrollAnimationWrapper animation="slide-in" delay={400}>
+                  <AutoplayVideo id="P06" className="mb-3" />
                   <Link
                     to="/features/function-assistant"
                     className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all duration-300 flex flex-col hover:border-amber-300 transform hover:-translate-y-1 animation-fix"
