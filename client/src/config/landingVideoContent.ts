@@ -334,6 +334,14 @@ export const videoContent: Record<string, LandingVideoContent> = {
       "Task progress fills, cards complete"
     ]
   },
+  "G05": {
+    "blurb": "Type a command into the Enhanced AI Console and the demo agent replies in the chat. The replies are the app's built-in canned demo text, shown in demo mode, not live AI. Voice and history are not shown.",
+    "bullets": [
+      "Type a command and press Enter",
+      "An Enhanced Demo Agent replies in the chat",
+      "Canned demo reply, not live AI"
+    ]
+  },
   "G06": {
     "blurb": "A demo CRM panel with four tabs: browse sample contacts and deals, see the calendar meetings and an empty activities tab. Hard-coded demo records.",
     "bullets": [
@@ -1100,6 +1108,14 @@ export const videoContent: Record<string, LandingVideoContent> = {
       "Health score with its own factors",
       "Positive and negative factors listed",
       "Deal Profile panel opens from a board card"
+    ]
+  },
+  "P64": {
+    "blurb": "The gear on a deal card opens a Customize AI Buttons checklist of nine actions. Ticking one swaps that card's quick action - for example Deal Risk replaces Insights - while the next card keeps its own. The choice applies to that card only and is not saved. Sample data.",
+    "bullets": [
+      "Gear opens a checklist of nine AI actions",
+      "Deal Risk replaces Insights on that card",
+      "Per card only; the choice is not saved"
     ]
   },
   "P65": {
