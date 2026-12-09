@@ -88,7 +88,7 @@ const AiAssistantFeaturePage: React.FC = () => {
             />
 
             <FeatureCard
-              icon={<Calendar className="h-8 w-8 text-green-600" />}
+              icon={<Calendar className="h-8 w-8 text-green-700" />}
               title="Smart Scheduling"
               description="Automatically schedule meetings, set reminders, and manage your calendar based on your conversation requests."
               link="/signup"
@@ -143,7 +143,7 @@ const AiAssistantFeaturePage: React.FC = () => {
             </div>
 
             <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-green-100 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6">
                 <TrendingUp className="h-8 w-8" />
               </div>
               <h3 className="text-2xl font-bold mb-3">40% More Deals Closed</h3>

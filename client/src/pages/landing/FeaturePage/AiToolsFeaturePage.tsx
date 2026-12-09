@@ -85,7 +85,7 @@ const AiToolsFeaturePage: React.FC = () => {
             />
 
             <FeatureCard
-              icon={<FileText className="h-8 w-8 text-green-600" />}
+              icon={<FileText className="h-8 w-8 text-green-700" />}
               title="Proposal Generator"
               description="Create winning proposals and presentations tailored to each prospect's specific needs and pain points."
             />
@@ -115,7 +115,7 @@ const AiToolsFeaturePage: React.FC = () => {
             />
 
             <FeatureCard
-              icon={<Calendar className="h-8 w-8 text-cyan-600" />}
+              icon={<Calendar className="h-8 w-8 text-cyan-700" />}
               title="Meeting Optimizer"
               description="Prepare for meetings with AI-generated agendas, talking points, and follow-up actions."
             />
@@ -127,7 +127,7 @@ const AiToolsFeaturePage: React.FC = () => {
             />
 
             <FeatureCard
-              icon={<BarChart3 className="h-8 w-8 text-yellow-600" />}
+              icon={<BarChart3 className="h-8 w-8 text-yellow-700" />}
               title="Performance Analytics"
               description="Get insights into what's working, what's not, and how to improve your sales performance."
             />
@@ -160,7 +160,7 @@ const AiToolsFeaturePage: React.FC = () => {
             </div>
 
             <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-green-100 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6">
                 <TrendingUp className="h-8 w-8" />
               </div>
               <h3 className="text-2xl font-bold mb-3">35% Higher Close Rate</h3>
@@ -243,7 +243,7 @@ const AiToolsFeaturePage: React.FC = () => {
             </Link>
             <Link
               to="/features"
-              className="px-8 py-4 bg-blue-500 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-lg transition-colors"
+              className="px-8 py-4 bg-blue-900 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-lg transition-colors"
             >
               Explore All Features
             </Link>

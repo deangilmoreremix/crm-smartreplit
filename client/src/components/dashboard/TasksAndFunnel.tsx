@@ -198,18 +198,15 @@ const TasksAndFunnel: React.FC = () => {
           </h3>
           <div className="flex space-x-2">
             <button
-              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-            >
+              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Add contact">
               <UserPlus className="w-5 h-5" />
             </button>
             <button
-              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-            >
+              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <button
-              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-            >
+              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -256,8 +253,7 @@ const TasksAndFunnel: React.FC = () => {
                   {task.tasks} tasks
                 </span>
                 <button
-                  className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200 hover:bg-white/10' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'} rounded transition-colors`}
-                >
+                  className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200 hover:bg-white/10' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'} rounded transition-colors`} aria-label="Add">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
@@ -273,8 +269,7 @@ const TasksAndFunnel: React.FC = () => {
                 {monthName} {selectedDay}
               </h5>
               <button
-                className={`p-1 ${isDark ? 'text-blue-400 hover:bg-blue-500/20' : 'text-blue-600 hover:bg-blue-100'} rounded`}
-              >
+                className={`p-1 ${isDark ? 'text-blue-400 hover:bg-blue-500/20' : 'text-blue-600 hover:bg-blue-100'} rounded`} aria-label="Add">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -304,13 +299,11 @@ const TasksAndFunnel: React.FC = () => {
           </h3>
           <div className="flex space-x-2">
             <button
-              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-            >
+              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <button
-              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-            >
+              className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -362,8 +355,7 @@ const TasksAndFunnel: React.FC = () => {
               Team Assignments
             </h4>
             <button
-              className={`p-1 rounded ${isDark ? 'hover:bg-blue-500/20 text-blue-300' : 'hover:bg-blue-100 text-blue-700'}`}
-            >
+              className={`p-1 rounded ${isDark ? 'hover:bg-blue-500/20 text-blue-300' : 'hover:bg-blue-100 text-blue-700'}`} aria-label="Add contact">
               <UserPlus className="w-4 h-4" />
             </button>
           </div>

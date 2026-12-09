@@ -251,14 +251,14 @@ const AutomationsSection = () => {
               activeTab === tab.id
                 ? isDark
                   ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
+                  : 'bg-blue-600 text-white'
                 : isDark
                   ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
             data-testid={`automation-tab-${tab.id}`}
           >
-            {tab.label} <span className="ml-1 opacity-70">({tab.count})</span>
+            {tab.label} <span className="ml-1 opacity-90">({tab.count})</span>
           </button>
         ))}
       </div>

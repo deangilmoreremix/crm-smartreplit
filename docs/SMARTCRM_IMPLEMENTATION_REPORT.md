@@ -11,14 +11,17 @@ Done: window-scroll fix, Lenis, GSAP journey section, hero trailer CTA, parallax
 ## Landing header and video placement (third pass)
 Header rebuilt (`LandingHeader.tsx`): solid white blurred bar, app-icon logo mark (`/icon.svg`, or the white-label `logoUrl`) plus solid-colour wordmark, pill hover links, "Voice Profiles" removed (the `/voice-profiles` route itself is untouched), keyboard/Escape-closable Features menu, accessible mobile menu now also including Pricing and FAQ. The demo video section was moved directly below the hero. Screenshots: `docs/screenshots/after/header-*` and `video-below-hero-*`.
 
+## Sub-pages and 3D (fourth pass)
+Audited 32 public routes (landing, 9 feature pages, features index, demos, auth) at desktop and mobile: 0 console errors, no horizontal overflow. axe-core: desktop clean on 31 of 32; `/demo-dashboard` still has 2 contrast nodes (one is a hardcoded inline-styled `#667eea` white-text button whose source I did not find). Fixes: text/background contrast on feature and demo pages, labels on icon-only buttons and selects (~50 across dashboard, contacts, communications and demo components), password show/hide labels, underlined in-text auth links, tablist/region keyboard access. `/features` now has a lazy 3D contact-network hero with a static fallback. Header and Lenis smooth-scroll now apply to every page that uses `LandingHeader`. **Not done:** authenticated modules (no credentials), true before-shots for sub-pages (only the 11 routes in `screenshots/before` have originals; `screenshots/sub-after` has post-fix captures only), INP, real-GPU 3D performance.
+
 ## 1. Original issues identified
 See `SMARTCRM_DESIGN_AUDIT.md` (15 findings).
 ## 2. Previously installed
 framer-motion 11.18.2, embla-carousel-react 8.6.0, Radix/shadcn UI, cmdk, vaul, recharts, @hello-pangea/dnd, tailwind 4.
 ## 3. Newly installed
-gsap 3.15.1, @gsap/react 2.1.2, lenis 1.3.30.
+gsap 3.15.1, @gsap/react 2.1.2, lenis 1.3.30, three 0.187.0, @react-three/fiber 8.18.0, @react-three/drei 9.122.0 (+ dev `@types/three`).
 ## 4. Excluded
-`motion` (duplicate of framer-motion), three/R3F/drei (no scene built), dotLottie (no vetted assets), swiper (overlaps Embla). Reasons in `SMARTCRM_PACKAGE_IMPLEMENTATION.md`.
+`motion` (duplicate of framer-motion), dotLottie (no vetted assets), swiper (overlaps Embla). Reasons in `SMARTCRM_PACKAGE_IMPLEMENTATION.md`.
 ## 5–7. Pages/components enhanced and created
 - Enhanced: `App.tsx` lazy `LandingPage` + feature pages, hero trailer CTA, a11y labels in `ProductDemo`, `VideoCallShowcase`, `LandingFooter`, `EmbeddedDashboardDemo`, `FeatureDemo`, `FeaturesIndexPage`, `client/index.html` viewport; `LandingPage` (route `/`), `ParallaxHero` (debug overlay removed; parallax skipped under reduced motion), `ScrollAnimationWrapper` (reduced-motion safe), `App.tsx` (`MotionConfig`, route fade), `index.css` (motion tokens; route-scoped landing scroll rules).
 - New: `lib/motion.ts`, `components/PageTransition.tsx`, `components/landing/JourneyStory.tsx`, `hooks/useLandingSmoothScroll.ts`.

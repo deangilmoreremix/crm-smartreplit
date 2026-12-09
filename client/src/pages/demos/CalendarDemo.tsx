@@ -47,7 +47,7 @@ export default function CalendarDemo() {
             <p className="text-gray-600">Scheduled Time</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <Users className="w-8 h-8 text-green-600 mb-2" />
+            <Users className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">24</p>
             <p className="text-gray-600">Participants</p>
           </div>
@@ -65,7 +65,7 @@ export default function CalendarDemo() {
                   {apt.type === 'video' ? (
                     <Video className="w-5 h-5 text-blue-600" />
                   ) : (
-                    <MapPin className="w-5 h-5 text-green-600" />
+                    <MapPin className="w-5 h-5 text-green-700" />
                   )}
                   <div>
                     <p className="font-semibold">{apt.title}</p>

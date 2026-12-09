@@ -90,7 +90,7 @@ const ContactsFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-green-100 rounded-full w-min mb-4">
-                <Tag className="h-6 w-6 text-green-600" />
+                <Tag className="h-6 w-6 text-green-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Smart Contact Segmentation</h3>
               <p className="text-gray-600">
@@ -112,7 +112,7 @@ const ContactsFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Search className="h-6 w-6 text-amber-600" />
+                <Search className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Advanced Search & Filtering</h3>
               <p className="text-gray-600">
@@ -339,7 +339,7 @@ const ContactsFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-green-100 rounded-full w-min mb-4">
-                <Smartphone className="h-6 w-6 text-green-600" />
+                <Smartphone className="h-6 w-6 text-green-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">SMS & Text Messaging</h3>
               <p className="text-gray-600">

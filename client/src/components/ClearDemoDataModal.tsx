@@ -56,8 +56,7 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
             className={`p-1 rounded-lg ${
               isDark ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-600'
             }`}
-            data-testid="button-close-modal"
-          >
+            data-testid="button-close-modal" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>

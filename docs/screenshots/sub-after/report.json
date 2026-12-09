@@ -1,0 +1,719 @@
+{
+ "d/features": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/ai-tools": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/contacts": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/communication": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/analytics": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/white-label": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/pipeline": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {
+   "color-contrast": 2
+  },
+  "errs": 0,
+  "e": []
+ },
+ "d/features/ai-assistant": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/features/vision-analyzer": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {
+   "color-contrast": 1
+  },
+  "errs": 0,
+  "e": []
+ },
+ "d/features/image-generator": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {
+   "color-contrast": 7
+  },
+  "errs": 0,
+  "e": []
+ },
+ "d/features/function-assistant": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {
+   "color-contrast": 4
+  },
+  "errs": 0,
+  "e": []
+ },
+ "d/features/speech-to-text": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/signin": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/signup": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/upgrade": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/auth/login": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/auth/forgot-password": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/voice-profiles": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo-dashboard": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 4,
+  "header": false,
+  "purple": true,
+  "axe": {
+   "button-name": 6,
+   "color-contrast": 14
+  },
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/contacts": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/pipeline": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {
+   "color-contrast": 3
+  },
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/communication": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/calendar": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/ai-goals": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/ai-tools": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/phone-system": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/video-email": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/invoicing": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/content-library": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/forms-surveys": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/appointments": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "d/demo/analytics": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/ai-tools": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/contacts": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/communication": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/analytics": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/white-label": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/pipeline": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/ai-assistant": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/vision-analyzer": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/image-generator": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/function-assistant": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/features/speech-to-text": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": true,
+  "purple": false,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/signin": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/signup": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/upgrade": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/auth/login": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/auth/forgot-password": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/voice-profiles": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo-dashboard": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 4,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/contacts": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/pipeline": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/communication": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/calendar": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/ai-goals": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/ai-tools": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/phone-system": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/video-email": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/invoicing": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/content-library": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/forms-surveys": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/appointments": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ },
+ "m/demo/analytics": {
+  "final": "",
+  "ox": 0,
+  "bodyScroll": "auto",
+  "h1": 1,
+  "header": false,
+  "purple": true,
+  "axe": {},
+  "errs": 0,
+  "e": []
+ }
+}

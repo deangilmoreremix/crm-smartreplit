@@ -56,7 +56,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </Link>
                 <HashLink
                   to="#use-cases"
-                  className="px-8 py-4 bg-white text-cyan-600 font-medium rounded-lg border border-cyan-200 hover:border-cyan-300 hover:shadow-md transition duration-300 flex items-center"
+                  className="px-8 py-4 bg-white text-cyan-700 font-medium rounded-lg border border-cyan-200 hover:border-cyan-300 hover:shadow-md transition duration-300 flex items-center"
                 >
                   Explore Use Cases <ChevronRight size={18} className="ml-1" />
                 </HashLink>
@@ -72,7 +72,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 <div className="relative bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
                   <div className="border-b border-gray-200 p-4 flex items-center justify-between">
                     <div className="flex items-center">
-                      <Eye size={20} className="text-cyan-600 mr-2" />
+                      <Eye size={20} className="text-cyan-700 mr-2" />
                       <h3 className="font-semibold">Vision Analyzer</h3>
                     </div>
                     <div className="flex space-x-2">
@@ -89,7 +89,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                         <p className="text-gray-500 text-center mb-2">
                           Drop an image or document here, or click to browse
                         </p>
-                        <p className="text-xs text-gray-400 text-center">
+                        <p className="text-xs text-gray-600 text-center">
                           Supports PNG, JPG, PDF, and more
                         </p>
                       </div>
@@ -99,7 +99,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Analysis Type
                       </label>
-                      <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500">
+                      <select aria-label="Analysis type" className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500">
                         <option>General Analysis</option>
                         <option>Competitor Material Analysis</option>
                         <option>Document Extraction</option>
@@ -139,7 +139,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-cyan-100 rounded-full w-min mb-4">
-                <Zap className="h-6 w-6 text-cyan-600" />
+                <Zap className="h-6 w-6 text-cyan-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Instant Analysis</h3>
               <p className="text-gray-600">
@@ -435,7 +435,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
             <div className="w-full md:w-1/2">
               <div className="space-y-5">
                 <div className="flex items-start">
-                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-600 mr-3 mt-0.5">
+                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-700 mr-3 mt-0.5">
                     <Code size={16} />
                   </div>
                   <div>
@@ -448,7 +448,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="flex items-start">
-                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-600 mr-3 mt-0.5">
+                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-700 mr-3 mt-0.5">
                     <FileText size={16} />
                   </div>
                   <div>
@@ -461,7 +461,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="flex items-start">
-                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-600 mr-3 mt-0.5">
+                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-700 mr-3 mt-0.5">
                     <PieChart size={16} />
                   </div>
                   <div>
@@ -474,7 +474,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="flex items-start">
-                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-600 mr-3 mt-0.5">
+                  <div className="p-2 bg-cyan-100 rounded-full text-cyan-700 mr-3 mt-0.5">
                     <Search size={16} />
                   </div>
                   <div>
@@ -521,15 +521,15 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Key Requirements:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>99.9% uptime SLA requirement</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>SOC 2 Type II compliance mandatory</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>API integration with SAP required</span>
                       </li>
                     </ul>
@@ -539,11 +539,11 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Timeline & Deadlines:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>RFP submission due: August 15, 2025</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Implementation deadline: Q4 2025</span>
                       </li>
                     </ul>
@@ -553,19 +553,19 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Decision Criteria:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Technical capability (40%)</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Price (30%)</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Support & implementation (20%)</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>References (10%)</span>
                       </li>
                     </ul>
@@ -573,7 +573,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex justify-end">
-                  <button className="text-cyan-600 hover:text-cyan-800 text-sm font-medium flex items-center">
+                  <button className="text-cyan-700 hover:text-cyan-800 text-sm font-medium flex items-center">
                     <PlusCircle size={16} className="mr-1" />
                     Add to Deal Notes
                   </button>
@@ -599,15 +599,15 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Key Features Highlighted:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>AI analytics and reporting</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Enterprise integration capabilities</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Advanced security compliance</span>
                       </li>
                     </ul>
@@ -617,11 +617,11 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Pricing Structure:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Three-tiered pricing model (Basic, Pro, Enterprise)</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Pro tier priced at $79/user/month</span>
                       </li>
                     </ul>
@@ -639,7 +639,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                         <span>No mention of 24/7 support (your advantage)</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-green-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-green-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Emphasizes industry awards (their advantage)</span>
                       </li>
                     </ul>
@@ -647,7 +647,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex justify-end">
-                  <button className="text-cyan-600 hover:text-cyan-800 text-sm font-medium flex items-center">
+                  <button className="text-cyan-700 hover:text-cyan-800 text-sm font-medium flex items-center">
                     <PlusCircle size={16} className="mr-1" />
                     Save to Competitor Intelligence
                   </button>
@@ -673,15 +673,15 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Key Trends:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Market growing at 18% CAGR through 2025</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Enterprise segment showing highest growth (32%)</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Market saturation in SMB space (only 5% growth)</span>
                       </li>
                     </ul>
@@ -691,11 +691,11 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Opportunity Areas:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Healthcare vertical shows 27% growth potential</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>International markets underpenetrated</span>
                       </li>
                     </ul>
@@ -711,7 +711,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex justify-end">
-                  <button className="text-cyan-600 hover:text-cyan-800 text-sm font-medium flex items-center">
+                  <button className="text-cyan-700 hover:text-cyan-800 text-sm font-medium flex items-center">
                     <PlusCircle size={16} className="mr-1" />
                     Save to Market Research
                   </button>
@@ -737,15 +737,15 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Client Pain Points:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Data silos between departments</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Manual reporting taking 20+ hours/week</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Legacy system integration challenges</span>
                       </li>
                     </ul>
@@ -755,11 +755,11 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Project Timeline:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Planning phase: Q3 2025</span>
                       </li>
                       <li className="flex items-start">
-                        <Check size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <Check size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Implementation target: Q4 2025</span>
                       </li>
                     </ul>
@@ -769,11 +769,11 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-700">Decision Makers:</p>
                     <ul className="mt-1 space-y-1 text-sm">
                       <li className="flex items-start">
-                        <User size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <User size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Sarah (CTO) - Technical approval</span>
                       </li>
                       <li className="flex items-start">
-                        <User size={14} className="text-cyan-600 mr-1 mt-0.5 flex-shrink-0" />
+                        <User size={14} className="text-cyan-700 mr-1 mt-0.5 flex-shrink-0" />
                         <span>Michael (CFO) - Budget approval</span>
                       </li>
                     </ul>
@@ -781,7 +781,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex justify-end">
-                  <button className="text-cyan-600 hover:text-cyan-800 text-sm font-medium flex items-center">
+                  <button className="text-cyan-700 hover:text-cyan-800 text-sm font-medium flex items-center">
                     <PlusCircle size={16} className="mr-1" />
                     Create Meeting Summary
                   </button>
@@ -894,7 +894,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow">
               <div className="flex items-center mb-4">
-                <div className="w-10 h-10 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-600 mr-3">
+                <div className="w-10 h-10 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-700 mr-3">
                   <User size={20} />
                 </div>
                 <h3 className="font-bold text-lg">Contact Records</h3>
@@ -960,7 +960,7 @@ const VisionAnalyzerFeaturePage: React.FC = () => {
             </Link>
             <Link
               to="/features"
-              className="px-8 py-4 bg-cyan-500 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-lg transition-colors"
+              className="px-8 py-4 bg-black/35 hover:bg-black/45 text-white font-medium rounded-lg transition-colors"
             >
               Explore All Features
             </Link>

@@ -93,7 +93,7 @@ const PipelineFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-green-100 rounded-full w-min mb-4">
-                <TrendingUp className="h-6 w-6 text-green-600" />
+                <TrendingUp className="h-6 w-6 text-green-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Accurate Sales Forecasting</h3>
               <p className="text-gray-600">
@@ -239,7 +239,7 @@ const PipelineFeaturePage: React.FC = () => {
                         <p className="text-xl font-bold text-blue-900">$412,000</p>
                       </div>
                       <div className="bg-green-50 rounded-lg p-3 border border-green-100">
-                        <p className="text-xs text-green-700 mb-1">Closed</p>
+                        <p className="text-xs text-green-800 mb-1">Closed</p>
                         <p className="text-xl font-bold text-green-900">$192,500</p>
                       </div>
                     </div>
@@ -381,14 +381,14 @@ const PipelineFeaturePage: React.FC = () => {
                 <div className="bg-indigo-50 rounded-lg p-3 text-center">
                   <p className="text-sm text-indigo-700 mb-1">Win Rate</p>
                   <p className="text-2xl font-bold text-indigo-900">36%</p>
-                  <p className="text-xs text-green-600 flex items-center justify-center">
+                  <p className="text-xs text-green-800 flex items-center justify-center">
                     <ArrowUpRight size={12} className="mr-0.5" /> 5% vs. last month
                   </p>
                 </div>
                 <div className="bg-indigo-50 rounded-lg p-3 text-center">
                   <p className="text-sm text-indigo-700 mb-1">Avg. Deal Size</p>
                   <p className="text-2xl font-bold text-indigo-900">$42K</p>
-                  <p className="text-xs text-green-600 flex items-center justify-center">
+                  <p className="text-xs text-green-800 flex items-center justify-center">
                     <ArrowUpRight size={12} className="mr-0.5" /> 12% vs. last month
                   </p>
                 </div>
@@ -404,7 +404,7 @@ const PipelineFeaturePage: React.FC = () => {
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
               <div className="flex items-center mb-4">
                 <div className="p-2 bg-amber-100 rounded-full">
-                  <Briefcase className="h-5 w-5 text-amber-600" />
+                  <Briefcase className="h-5 w-5 text-amber-700" />
                 </div>
                 <h3 className="text-xl font-bold ml-2">Deal Health Monitoring</h3>
               </div>
@@ -437,7 +437,7 @@ const PipelineFeaturePage: React.FC = () => {
               </div>
               <Link
                 to="/features/pipeline/deal-health"
-                className="text-amber-600 hover:text-amber-800 font-medium flex items-center"
+                className="text-amber-700 hover:text-amber-800 font-medium flex items-center"
               >
                 Learn More <ArrowRight className="h-4 w-4 ml-1" />
               </Link>
@@ -480,7 +480,7 @@ const PipelineFeaturePage: React.FC = () => {
               </h2>
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <div className="p-2 rounded-full bg-green-100 text-green-600 mr-4">
+                  <div className="p-2 rounded-full bg-green-100 text-green-700 mr-4">
                     <ArrowUpRight size={20} />
                   </div>
                   <div>

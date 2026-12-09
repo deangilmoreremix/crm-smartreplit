@@ -40,7 +40,7 @@ export default function VideoEmailDemo() {
             <p className="text-gray-600">Total Views</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <TrendingUp className="w-8 h-8 text-green-600 mb-2" />
+            <TrendingUp className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">68%</p>
             <p className="text-gray-600">View Rate</p>
           </div>

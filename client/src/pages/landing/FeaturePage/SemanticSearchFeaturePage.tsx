@@ -98,7 +98,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex items-center">
                           <Filter size={14} className="mr-1" />
                           <span>Filter:</span>
-                          <select className="ml-1 border-0 bg-transparent text-blue-600 font-medium focus:ring-0">
+                          <select aria-label="Search in" className="ml-1 border-0 bg-transparent text-blue-600 font-medium focus:ring-0">
                             <option value="all">All</option>
                             <option value="contacts">Contacts</option>
                             <option value="deals">Deals</option>
@@ -111,11 +111,11 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex justify-between">
                           <div>
                             <h3 className="font-medium text-blue-600">John Doe</h3>
-                            <p className="text-xs text-gray-500">CTO at Acme Inc</p>
+                            <p className="text-xs text-gray-600">CTO at Acme Inc</p>
                           </div>
                           <div className="text-right">
                             <div className="text-xs font-medium">Match: 92%</div>
-                            <div className="text-xs text-gray-500">contact</div>
+                            <div className="text-xs text-gray-600">contact</div>
                           </div>
                         </div>
 
@@ -131,7 +131,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex justify-between">
                           <div>
                             <h3 className="font-medium text-purple-600">Enterprise License</h3>
-                            <p className="text-xs text-gray-500">Acme Inc - $75,000</p>
+                            <p className="text-xs text-gray-600">Acme Inc - $75,000</p>
                           </div>
                           <div className="text-right">
                             <div className="text-xs font-medium">Match: 85%</div>
@@ -153,11 +153,11 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex justify-between">
                           <div>
                             <h3 className="font-medium text-blue-600">Robert Johnson</h3>
-                            <p className="text-xs text-gray-500">CEO at Initech</p>
+                            <p className="text-xs text-gray-600">CEO at Initech</p>
                           </div>
                           <div className="text-right">
                             <div className="text-xs font-medium">Match: 78%</div>
-                            <div className="text-xs text-gray-500">contact</div>
+                            <div className="text-xs text-gray-600">contact</div>
                           </div>
                         </div>
 
@@ -209,7 +209,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-cyan-100 rounded-full w-min mb-4">
-                <Database className="h-6 w-6 text-cyan-600" />
+                <Database className="h-6 w-6 text-cyan-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Cross-CRM Search</h3>
               <p className="text-gray-600">
@@ -316,6 +316,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
                       </div>
                       <input
                         type="text"
+                        aria-label="Search query"
                         className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm"
                         defaultValue="leads who expressed interest in AI features"
                       />
@@ -326,7 +327,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex justify-between">
                           <div>
                             <h3 className="font-medium text-blue-600">Michael Brown</h3>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-gray-600">
                               Head of Innovation at Stark Industries
                             </p>
                           </div>
@@ -347,7 +348,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex justify-between">
                           <div>
                             <h3 className="font-medium text-blue-600">Jane Smith</h3>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-gray-600">
                               Marketing Director at Globex Corp
                             </p>
                           </div>
@@ -368,7 +369,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
                         <div className="flex justify-between">
                           <div>
                             <h3 className="font-medium text-purple-600">Enterprise AI Package</h3>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-gray-600">
                               Deal with Wayne Enterprises - $95,000
                             </p>
                           </div>
@@ -542,19 +543,19 @@ const SemanticSearchFeaturePage: React.FC = () => {
               <div className="p-5">
                 <ul className="space-y-3">
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-cyan-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-cyan-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Identify deals at risk across the entire team's pipeline</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-cyan-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-cyan-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Find patterns in successful and unsuccessful deals</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-cyan-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-cyan-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Search for team performance insights and coaching opportunities</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-cyan-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-cyan-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Discover which sales approaches work best for specific industries</span>
                   </li>
                 </ul>
@@ -770,7 +771,7 @@ const SemanticSearchFeaturePage: React.FC = () => {
             </Link>
             <Link
               to="/features"
-              className="px-8 py-4 bg-blue-500 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-lg transition-colors"
+              className="px-8 py-4 bg-blue-900 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-lg transition-colors"
             >
               Explore All Features
             </Link>

@@ -500,6 +500,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => setIsMinimized(true)}
+                    aria-label="Minimize call preview"
                     className="w-8 h-8 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center transition-colors"
                   >
                     <Minimize2 size={14} className="text-white" />
@@ -512,6 +513,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                         e.stopPropagation();
                         setShowDropdownMenu(!showDropdownMenu);
                       }}
+                      aria-label="More options"
                       className="w-8 h-8 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center transition-colors"
                     >
                       <MoreVertical size={14} className="text-white" />

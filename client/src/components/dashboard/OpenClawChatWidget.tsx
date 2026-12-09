@@ -189,7 +189,7 @@ export const OpenClawChatWidget: React.FC<OpenClawChatWidgetProps> = ({ classNam
             disabled={isLoading}
             className="flex-1"
           />
-          <Button onClick={handleSendMessage} disabled={!input.trim() || isLoading} size="sm">
+          <Button onClick={handleSendMessage} disabled={!input.trim() || isLoading} size="sm" aria-label="Send message">
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (

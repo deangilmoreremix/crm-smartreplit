@@ -47,7 +47,7 @@ export default function PhoneSystemDemo() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           <div className="bg-white p-6 rounded-lg shadow">
-            <PhoneOutgoing className="w-8 h-8 text-green-600 mb-2" />
+            <PhoneOutgoing className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">234</p>
             <p className="text-gray-600">Outgoing Calls</p>
           </div>
@@ -77,7 +77,7 @@ export default function PhoneSystemDemo() {
                 className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
               >
                 <div className="flex items-center space-x-4">
-                  {call.type === 'outgoing' && <PhoneOutgoing className="w-5 h-5 text-green-600" />}
+                  {call.type === 'outgoing' && <PhoneOutgoing className="w-5 h-5 text-green-700" />}
                   {call.type === 'incoming' && <PhoneIncoming className="w-5 h-5 text-blue-600" />}
                   {call.type === 'missed' && <PhoneMissed className="w-5 h-5 text-red-600" />}
                   <div>

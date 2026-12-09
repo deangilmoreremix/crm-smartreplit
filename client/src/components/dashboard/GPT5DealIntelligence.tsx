@@ -167,9 +167,9 @@ const GPT5DealIntelligence: React.FC = () => {
   };
 
   const getProbabilityColor = (probability: number) => {
-    if (probability >= 80) return isDark ? 'text-green-400' : 'text-green-600';
+    if (probability >= 80) return isDark ? 'text-green-400' : 'text-green-700';
     if (probability >= 60) return isDark ? 'text-blue-400' : 'text-blue-600';
-    if (probability >= 40) return isDark ? 'text-yellow-400' : 'text-yellow-600';
+    if (probability >= 40) return isDark ? 'text-yellow-400' : 'text-yellow-700';
     return isDark ? 'text-red-400' : 'text-red-600';
   };
 
@@ -310,7 +310,7 @@ const GPT5DealIntelligence: React.FC = () => {
                   <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                     Optimization Potential
                   </div>
-                  <div className={`font-bold ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+                  <div className={`font-bold ${isDark ? 'text-green-400' : 'text-green-700'}`}>
                     +${intelligence.valueOptimization.toLocaleString()}
                   </div>
                 </div>
@@ -350,7 +350,7 @@ const GPT5DealIntelligence: React.FC = () => {
                       {intelligence.recommendations.map((rec, index) => (
                         <li
                           key={index}
-                          className={`text-xs ${isDark ? 'text-green-300' : 'text-green-600'} flex items-center gap-2`}
+                          className={`text-xs ${isDark ? 'text-green-300' : 'text-green-700'} flex items-center gap-2`}
                         >
                           <div
                             className={`w-1 h-1 rounded-full ${isDark ? 'bg-green-400' : 'bg-green-500'}`}

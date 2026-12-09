@@ -318,7 +318,7 @@ const TextMessages: React.FC = () => {
       title="Text Messages"
       description="Send and receive text messages with your contacts"
       actions={
-        <button className="p-2 rounded-md bg-blue-600 text-white hover:bg-blue-700">
+        <button className="p-2 rounded-md bg-blue-600 text-white hover:bg-blue-700" aria-label="Add">
           <Plus size={16} />
         </button>
       }
@@ -409,10 +409,10 @@ const TextMessages: React.FC = () => {
                   >
                     <MessageSquare size={16} />
                   </button>
-                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200">
+                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200" aria-label="Call">
                     <Phone size={16} />
                   </button>
-                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200">
+                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200" aria-label="Settings">
                     <Settings size={16} />
                   </button>
                 </div>

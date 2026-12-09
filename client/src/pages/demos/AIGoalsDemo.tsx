@@ -48,7 +48,7 @@ export default function AIGoalsDemo() {
             <p className="text-gray-600">Total Goals</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <CheckCircle className="w-8 h-8 text-green-600 mb-2" />
+            <CheckCircle className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">23</p>
             <p className="text-gray-600">Completed</p>
           </div>

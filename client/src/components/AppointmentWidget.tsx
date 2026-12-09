@@ -134,7 +134,7 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
                     >
                       {appointment.type}
                     </span>
-                    <button className="text-gray-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100">
+                    <button className="text-gray-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100" aria-label="More options">
                       <MoreHorizontal size={14} />
                     </button>
                   </div>
@@ -146,10 +146,10 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
       ) : (
         <div className="text-center py-10">
           <Calendar size={32} className="mx-auto text-gray-600 mb-3" />
-          <p className="text-gray-400 mb-3">No upcoming appointments</p>
+          <p className="text-gray-600 mb-3">No upcoming appointments</p>
           <button
             onClick={() => navigate('/appointments/new')}
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm transition-colors"
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm transition-colors"
           >
             Schedule Appointment
           </button>

@@ -200,6 +200,8 @@ const SignUpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
                   className={`absolute inset-y-0 right-0 pr-3 flex items-center ${
                     isDark
                       ? 'text-gray-400 hover:text-gray-300'
@@ -237,6 +239,8 @@ const SignUpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  aria-pressed={showConfirmPassword}
                   className={`absolute inset-y-0 right-0 pr-3 flex items-center ${
                     isDark
                       ? 'text-gray-400 hover:text-gray-300'
@@ -265,7 +269,7 @@ const SignUpPage: React.FC = () => {
           <div className="mt-6 text-center">
             <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
               Already have an account?{' '}
-              <Link to="/signin" className="text-blue-600 hover:text-blue-500">
+              <Link to="/signin" className="text-blue-600 hover:text-blue-500 underline">
                 Sign In
               </Link>
             </p>

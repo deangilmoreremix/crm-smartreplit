@@ -191,15 +191,13 @@ const VideoCallOverlay = () => {
           <div className="flex justify-center space-x-8 p-6 bg-black/10">
             <button
               onClick={rejectCall}
-              className="w-16 h-16 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center transition-colors"
-            >
+              className="w-16 h-16 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center transition-colors" aria-label="End call">
               <PhoneOff size={24} className="text-white" />
             </button>
 
             <button
               onClick={acceptCall}
-              className="w-16 h-16 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center transition-colors"
-            >
+              className="w-16 h-16 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center transition-colors" aria-label="Call">
               <Phone size={24} className="text-white" />
             </button>
           </div>

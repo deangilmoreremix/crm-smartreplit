@@ -79,11 +79,11 @@ const AIGoalsCard: React.FC = () => {
                   goal.progress >= 80
                     ? isDark
                       ? 'text-green-400'
-                      : 'text-green-600'
+                      : 'text-green-700'
                     : goal.progress >= 40
                       ? isDark
                         ? 'text-yellow-400'
-                        : 'text-yellow-600'
+                        : 'text-yellow-700'
                       : isDark
                         ? 'text-red-400'
                         : 'text-red-600'

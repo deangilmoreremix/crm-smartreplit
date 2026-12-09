@@ -52,14 +52,11 @@ import AIToolsShowcase from '../components/landing/AIToolsShowcase';
 // Import the embedded dashboard demo
 import EmbeddedDashboardDemo from '../components/landing/EmbeddedDashboardDemo';
 
-import { useLandingSmoothScroll } from '../hooks/useLandingSmoothScroll';
-
 // GSAP/ScrollTrigger live in their own lazy chunk so the hero paints without them
 const JourneyStory = lazy(() => import('../components/landing/JourneyStory'));
 
 const LandingPage = () => {
   const navigate = useNavigate();
-  useLandingSmoothScroll();
 
   // Function to handle page initialization only once
   useEffect(() => {

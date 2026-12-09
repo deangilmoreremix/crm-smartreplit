@@ -200,7 +200,7 @@ const SignInPage: React.FC = () => {
           <div className="mt-6 text-center">
             <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
               Don't have an account?{' '}
-              <Link to="/signup" className="text-blue-600 hover:text-blue-500">
+              <Link to="/signup" className="text-blue-600 hover:text-blue-500 underline">
                 Sign Up
               </Link>
             </p>

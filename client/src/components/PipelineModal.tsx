@@ -108,8 +108,7 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
 
             <button
               onClick={onClose}
-              className={`p-2 rounded-lg ${isDark ? 'hover:bg-gray-800 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}
-            >
+              className={`p-2 rounded-lg ${isDark ? 'hover:bg-gray-800 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`} aria-label="Close">
               <X className="h-5 w-5" />
             </button>
           </div>

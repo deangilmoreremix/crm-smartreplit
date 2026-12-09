@@ -32,7 +32,7 @@ export default function ContentLibraryDemo() {
             <p className="text-gray-600">Total Files</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <Download className="w-8 h-8 text-green-600 mb-2" />
+            <Download className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">1.2k</p>
             <p className="text-gray-600">Downloads</p>
           </div>
@@ -64,7 +64,7 @@ export default function ContentLibraryDemo() {
                 <div className="flex items-center space-x-3 mb-3">
                   {item.type === 'document' && <FileText className="w-8 h-8 text-blue-600" />}
                   {item.type === 'video' && <Video className="w-8 h-8 text-purple-600" />}
-                  {item.type === 'image' && <Image className="w-8 h-8 text-green-600" />}
+                  {item.type === 'image' && <Image className="w-8 h-8 text-green-700" />}
                   <div>
                     <p className="font-semibold text-sm">{item.name}</p>
                     <p className="text-xs text-gray-600">{item.size}</p>

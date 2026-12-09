@@ -1,16 +1,20 @@
 import { useEffect } from 'react';
 
 /**
- * Public landing page only. Switches the page to native window scrolling (the CRM
+ * Public marketing pages only (landing + /features/*), via the shared LandingHeader. Switches the page to native window scrolling (the CRM
  * shell scrolls <body>, which breaks window.scrollY consumers such as the header and
  * ScrollTrigger) and, unless the visitor prefers reduced motion, layers Lenis smooth
  * scrolling on top, synchronised with GSAP ScrollTrigger.
  *
  * Never used inside the authenticated app: native scrolling is preserved there.
  */
+// Reference count so overlapping mounts (route change) never strip the class early.
+let activeUsers = 0;
+
 export function useLandingSmoothScroll() {
   useEffect(() => {
     const root = document.documentElement;
+    activeUsers += 1;
     root.classList.add('landing-window-scroll');
 
     let disposed = false;
@@ -46,7 +50,11 @@ export function useLandingSmoothScroll() {
     return () => {
       disposed = true;
       teardown?.();
-      root.classList.remove('landing-window-scroll');
+      activeUsers -= 1;
+      if (activeUsers <= 0) {
+        activeUsers = 0;
+        root.classList.remove('landing-window-scroll');
+      }
     };
   }, []);
 }

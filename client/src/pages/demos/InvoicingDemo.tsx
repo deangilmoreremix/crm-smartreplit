@@ -48,12 +48,12 @@ export default function InvoicingDemo() {
             <p className="text-gray-600">Total Invoiced</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <CheckCircle className="w-8 h-8 text-green-600 mb-2" />
+            <CheckCircle className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">${totalPaid.toLocaleString()}</p>
             <p className="text-gray-600">Paid</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <Clock className="w-8 h-8 text-yellow-600 mb-2" />
+            <Clock className="w-8 h-8 text-yellow-700 mb-2" />
             <p className="text-2xl font-bold">${totalPending.toLocaleString()}</p>
             <p className="text-gray-600">Pending</p>
           </div>

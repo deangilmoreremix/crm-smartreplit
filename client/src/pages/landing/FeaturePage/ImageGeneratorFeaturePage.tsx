@@ -54,7 +54,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
                 </Link>
                 <HashLink
                   to="#examples"
-                  className="px-8 py-4 bg-white text-emerald-600 font-medium rounded-lg border border-emerald-200 hover:border-emerald-300 hover:shadow-md transition duration-300 flex items-center"
+                  className="px-8 py-4 bg-white text-emerald-700 font-medium rounded-lg border border-emerald-200 hover:border-emerald-300 hover:shadow-md transition duration-300 flex items-center"
                 >
                   View Examples <ChevronRight size={18} className="ml-1" />
                 </HashLink>
@@ -99,7 +99,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-emerald-100 rounded-full w-min mb-4">
-                <Camera className="h-6 w-6 text-emerald-600" />
+                <Camera className="h-6 w-6 text-emerald-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Instant Creation</h3>
               <p className="text-gray-600">
@@ -121,7 +121,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
               <div className="p-3 bg-cyan-100 rounded-full w-min mb-4">
-                <Layout className="h-6 w-6 text-cyan-600" />
+                <Layout className="h-6 w-6 text-cyan-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Multiple Formats</h3>
               <p className="text-gray-600">
@@ -152,7 +152,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
                 className="w-full h-64 object-cover"
               />
               <div className="p-4">
-                <span className="text-xs font-medium text-emerald-600 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-medium text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
                   Product Showcase
                 </span>
                 <h3 className="mt-2 font-bold">Professional Product Visualization</h3>
@@ -170,7 +170,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
                 className="w-full h-64 object-cover"
               />
               <div className="p-4">
-                <span className="text-xs font-medium text-blue-600 bg-blue-100 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-medium text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full">
                   Data Visualization
                 </span>
                 <h3 className="mt-2 font-bold">Engaging Infographics</h3>
@@ -201,7 +201,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
           <div className="text-center mt-10">
             <Link
               to="/ai-tools/image-generator"
-              className="inline-flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-700 transition-colors"
             >
               Generate Your Own Images <ArrowRight size={18} className="ml-2" />
             </Link>
@@ -221,7 +221,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
                 1
               </div>
               <h3 className="text-xl font-bold mb-2">Describe Your Image</h3>
@@ -232,7 +232,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
             </div>
 
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
                 2
               </div>
               <h3 className="text-xl font-bold mb-2">Select Options</h3>
@@ -243,7 +243,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
             </div>
 
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
                 3
               </div>
               <h3 className="text-xl font-bold mb-2">Generate & Download</h3>
@@ -263,14 +263,14 @@ const ImageGeneratorFeaturePage: React.FC = () => {
                 <p className="text-gray-600 mb-4">
                   See how easy it is to create stunning images for your sales and marketing needs.
                 </p>
-                <button className="inline-flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">
+                <button className="inline-flex items-center px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-700 transition-colors">
                   <Play size={18} className="mr-2" />
                   Watch Demo
                 </button>
               </div>
               <div className="w-full md:w-1/2 md:pl-8">
                 <div className="bg-white rounded-lg shadow-md overflow-hidden">
-                  <div className="bg-emerald-600 text-white p-3 flex items-center justify-between">
+                  <div className="bg-emerald-700 text-white p-3 flex items-center justify-between">
                     <div className="flex items-center">
                       <Camera size={18} className="mr-2" />
                       <span className="font-medium">Image Generator</span>
@@ -308,7 +308,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-5xl mx-auto">
             <div className="bg-white p-6 rounded-xl shadow-md flex items-start">
               <div className="p-3 bg-emerald-100 rounded-full mr-4">
-                <PencilRuler className="h-6 w-6 text-emerald-600" />
+                <PencilRuler className="h-6 w-6 text-emerald-700" />
               </div>
               <div>
                 <h3 className="font-bold text-lg mb-2">Customization Options</h3>
@@ -334,7 +334,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
 
             <div className="bg-white p-6 rounded-xl shadow-md flex items-start">
               <div className="p-3 bg-emerald-100 rounded-full mr-4">
-                <FileText className="h-6 w-6 text-emerald-600" />
+                <FileText className="h-6 w-6 text-emerald-700" />
               </div>
               <div>
                 <h3 className="font-bold text-lg mb-2">Content Types</h3>
@@ -360,7 +360,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
 
             <div className="bg-white p-6 rounded-xl shadow-md flex items-start">
               <div className="p-3 bg-emerald-100 rounded-full mr-4">
-                <Download className="h-6 w-6 text-emerald-600" />
+                <Download className="h-6 w-6 text-emerald-700" />
               </div>
               <div>
                 <h3 className="font-bold text-lg mb-2">Export Options</h3>
@@ -386,7 +386,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
 
             <div className="bg-white p-6 rounded-xl shadow-md flex items-start">
               <div className="p-3 bg-emerald-100 rounded-full mr-4">
-                <Share2 className="h-6 w-6 text-emerald-600" />
+                <Share2 className="h-6 w-6 text-emerald-700" />
               </div>
               <div>
                 <h3 className="font-bold text-lg mb-2">Collaboration Tools</h3>
@@ -475,7 +475,7 @@ const ImageGeneratorFeaturePage: React.FC = () => {
               </Link>
               <Link
                 to="/ai-tools"
-                className="px-8 py-4 bg-emerald-500 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-lg transition-colors"
+                className="px-8 py-4 bg-black/35 hover:bg-black/45 text-white font-medium rounded-lg transition-colors"
               >
                 Explore All AI Tools
               </Link>

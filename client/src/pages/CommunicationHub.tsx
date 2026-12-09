@@ -449,7 +449,7 @@ const CommunicationHub: React.FC = () => {
                         <option value="whatsapp">WhatsApp</option>
                         <option value="email">Email</option>
                       </select>
-                      <button className="p-2 text-gray-400 hover:text-gray-600">
+                      <button className="p-2 text-gray-400 hover:text-gray-600" aria-label="More options">
                         <MoreVertical size={16} />
                       </button>
                     </div>
@@ -520,16 +520,14 @@ const CommunicationHub: React.FC = () => {
                     <div className="flex flex-col space-y-2">
                       <button
                         className="p-2 text-gray-400 hover:text-gray-600"
-                        data-testid="button-attach"
-                      >
+                        data-testid="button-attach" aria-label="Attach file">
                         <Paperclip size={16} />
                       </button>
                       <button
                         onClick={handleSendMessage}
                         disabled={!newMessage.trim() || isSending}
                         className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                        data-testid="button-send-message"
-                      >
+                        data-testid="button-send-message" aria-label="Send">
                         <Send size={16} />
                       </button>
                     </div>

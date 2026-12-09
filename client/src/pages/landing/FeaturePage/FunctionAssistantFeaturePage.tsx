@@ -54,7 +54,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 </Link>
                 <HashLink
                   to="#features"
-                  className="px-8 py-4 bg-white text-amber-600 font-medium rounded-lg border border-amber-200 hover:border-amber-300 hover:shadow-md transition duration-300 flex items-center"
+                  className="px-8 py-4 bg-white text-amber-700 font-medium rounded-lg border border-amber-200 hover:border-amber-300 hover:shadow-md transition duration-300 flex items-center"
                 >
                   Explore Features <ChevronRight size={18} className="ml-1" />
                 </HashLink>
@@ -85,7 +85,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-300">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Search className="h-6 w-6 text-amber-600" />
+                <Search className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Smart Searching</h3>
               <p className="text-gray-600 mb-4">
@@ -102,7 +102,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-300">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Calendar className="h-6 w-6 text-amber-600" />
+                <Calendar className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Task Creation</h3>
               <p className="text-gray-600 mb-4">
@@ -118,7 +118,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-300">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Database className="h-6 w-6 text-amber-600" />
+                <Database className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Data Updates</h3>
               <p className="text-gray-600 mb-4">
@@ -135,7 +135,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-300">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Briefcase className="h-6 w-6 text-amber-600" />
+                <Briefcase className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Deal Analysis</h3>
               <p className="text-gray-600 mb-4">
@@ -160,7 +160,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 </p>
                 <button
                   onClick={() => setShowDemo(true)}
-                  className="inline-flex items-center px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+                  className="inline-flex items-center px-6 py-3 bg-amber-700 text-white rounded-lg hover:bg-amber-700 transition-colors"
                 >
                   <Play size={18} className="mr-2" />
                   Watch Demo Video
@@ -188,7 +188,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="bg-amber-600 text-white p-4">
+              <div className="bg-amber-700 text-white p-4">
                 <h3 className="font-bold text-lg flex items-center">
                   <Users size={20} className="mr-2" />
                   Sales Representative
@@ -198,19 +198,19 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 <div className="mb-4 font-medium">Common Tasks:</div>
                 <ul className="space-y-3">
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Quickly find contact information during client calls</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Create follow-up tasks after meetings without switching screens</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Update deal status and probability while on the go</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Schedule follow-up emails to be sent at optimal times</span>
                   </li>
                 </ul>
@@ -218,7 +218,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
             </div>
 
             <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="bg-amber-600 text-white p-4">
+              <div className="bg-amber-700 text-white p-4">
                 <h3 className="font-bold text-lg flex items-center">
                   <Briefcase size={20} className="mr-2" />
                   Sales Manager
@@ -228,19 +228,19 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 <div className="mb-4 font-medium">Common Tasks:</div>
                 <ul className="space-y-3">
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Generate pipeline reports and sales forecasts instantly</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Identify deals needing attention across the entire team</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Reassign tasks and deals between team members</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCheck size={18} className="text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCheck size={18} className="text-amber-700 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Schedule team meetings with availability checking</span>
                   </li>
                 </ul>
@@ -273,7 +273,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Shield className="h-6 w-6 text-amber-600" />
+                <Shield className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Permission Controls</h3>
               <p className="text-gray-600">
@@ -284,7 +284,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <Code className="h-6 w-6 text-amber-600" />
+                <Code className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Function Validation</h3>
               <p className="text-gray-600">
@@ -295,7 +295,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
               <div className="p-3 bg-amber-100 rounded-full w-min mb-4">
-                <HelpCircle className="h-6 w-6 text-amber-600" />
+                <HelpCircle className="h-6 w-6 text-amber-700" />
               </div>
               <h3 className="text-xl font-bold mb-3">Human Confirmation</h3>
               <p className="text-gray-600">
@@ -412,7 +412,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
             <div className="relative">
               <div className="absolute top-0 left-1/2 h-full w-0.5 bg-amber-100 -ml-[1px] z-0 md:hidden"></div>
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-amber-600 text-white flex items-center justify-center text-2xl font-bold mb-4">
+                <div className="w-14 h-14 rounded-full bg-amber-700 text-white flex items-center justify-center text-2xl font-bold mb-4">
                   1
                 </div>
                 <h3 className="font-bold text-lg mb-2 text-center">Enable Functions</h3>
@@ -425,7 +425,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
             <div className="relative">
               <div className="absolute top-0 left-1/2 h-full w-0.5 bg-amber-100 -ml-[1px] z-0 md:hidden"></div>
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-amber-600 text-white flex items-center justify-center text-2xl font-bold mb-4">
+                <div className="w-14 h-14 rounded-full bg-amber-700 text-white flex items-center justify-center text-2xl font-bold mb-4">
                   2
                 </div>
                 <h3 className="font-bold text-lg mb-2 text-center">Customize Settings</h3>
@@ -437,7 +437,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
 
             <div className="relative">
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-amber-600 text-white flex items-center justify-center text-2xl font-bold mb-4">
+                <div className="w-14 h-14 rounded-full bg-amber-700 text-white flex items-center justify-center text-2xl font-bold mb-4">
                   3
                 </div>
                 <h3 className="font-bold text-lg mb-2 text-center">Start Using</h3>
@@ -459,13 +459,13 @@ const FunctionAssistantFeaturePage: React.FC = () => {
                 <div className="flex flex-wrap gap-4">
                   <Link
                     to="/signup"
-                    className="px-6 py-3 bg-white text-amber-600 font-medium rounded-md hover:bg-gray-100 transition-colors"
+                    className="px-6 py-3 bg-white text-amber-700 font-medium rounded-md hover:bg-gray-100 transition-colors"
                   >
                     Start Free Trial
                   </Link>
                   <Link
                     to="/demo"
-                    className="px-6 py-3 bg-amber-500 bg-opacity-30 hover:bg-opacity-40 text-white font-medium rounded-md transition-colors"
+                    className="px-6 py-3 bg-black/35 hover:bg-black/45 text-white font-medium rounded-md transition-colors"
                   >
                     See Live Demo
                   </Link>
@@ -536,7 +536,7 @@ const FunctionAssistantFeaturePage: React.FC = () => {
           <div className="text-center mt-8">
             <Link
               to="/faq"
-              className="inline-flex items-center text-amber-600 hover:text-amber-800 font-medium"
+              className="inline-flex items-center text-amber-700 hover:text-amber-800 font-medium"
             >
               View all FAQs <ChevronRight className="ml-1 h-5 w-5" />
             </Link>

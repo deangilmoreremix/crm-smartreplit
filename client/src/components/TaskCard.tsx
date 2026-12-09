@@ -50,11 +50,11 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
   const getIconColor = (type: string) => {
     switch (type) {
       case 'meeting':
-        return isDark ? 'text-green-400' : 'text-green-600';
+        return isDark ? 'text-green-400' : 'text-green-800';
       case 'call':
-        return isDark ? 'text-blue-400' : 'text-blue-600';
+        return isDark ? 'text-blue-400' : 'text-blue-700';
       case 'proposal':
-        return isDark ? 'text-purple-400' : 'text-purple-600';
+        return isDark ? 'text-purple-400' : 'text-purple-700';
       default:
         return isDark ? 'text-gray-400' : 'text-gray-600';
     }
@@ -161,7 +161,10 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
           </div>
         </div>
         <button
-          className={`${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-400 hover:text-gray-600'} transition-colors opacity-0 group-hover:opacity-100 relative`}
+          aria-label="Task options"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          className={`${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-400 hover:text-gray-600'} transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 relative`}
           onClick={(e) => {
             e.stopPropagation();
             setMenuOpen(!menuOpen);
@@ -258,16 +261,14 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
           </div>
           <div className="flex space-x-2">
             <button
-              className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100'} rounded-lg transition-colors`}
-            >
+              className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100'} rounded-lg transition-colors`} aria-label="Email">
               <Mail
                 className={`h-4 w-4 ${isDark ? 'text-gray-400 hover:text-green-400' : 'text-gray-500 hover:text-green-600'}`}
               />
             </button>
             {task.type === 'meeting' && (
               <button
-                className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100'} rounded-lg transition-colors`}
-              >
+                className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100'} rounded-lg transition-colors`} aria-label="Schedule">
                 <Calendar
                   className={`h-4 w-4 ${isDark ? 'text-gray-400 hover:text-green-400' : 'text-gray-500 hover:text-green-600'}`}
                 />

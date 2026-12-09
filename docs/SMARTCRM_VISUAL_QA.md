@@ -23,3 +23,8 @@ Routes captured (33 screenshots each for before/after): `/`, `/features`, `/feat
 | Authenticated flows (login, contacts, pipeline, settings…) | **not tested** — no credentials |
 
 Observed but unchanged: welcome-video modal covers the desktop hero on first visit; the floating "0 Active" widget overlaps content on small screens.
+
+## Sub-page pass
+- 32 public routes x desktop + mobile, scripted Chromium: 0 console errors, no horizontal overflow. Captures in `docs/screenshots/sub-after/` (post-fix only; no original-`main` before-set for these routes).
+- axe-core (desktop): clean on 31 of 32 routes; `/demo-dashboard` has 2 remaining contrast nodes. This is an automated scan, not a manual keyboard/screen-reader review.
+- `/features` 3D hero: `docs/screenshots/after/features-3d-desktop.jpg`. Text stays readable over the network visual; the 3D layer is `aria-hidden` and non-interactive.

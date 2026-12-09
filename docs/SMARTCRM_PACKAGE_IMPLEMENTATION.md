@@ -8,8 +8,22 @@
 | framer-motion | 11.18.2 | Existing — **retained** | MIT | `PageTransition`, `MotionConfig`, 9 aiTools files | all routes (fade) | App motion | Main chunk grew only +1.7 kB raw (+0.24 kB gz) overall, consistent with framer-motion already being in it (not separately verified) | Evergreen | Instant render under reduced motion | Chromium: no errors |
 | embla-carousel-react | 8.6.0 | Existing, unchanged | MIT | `FeatureVideos` | feature pages | Carousel | none | | | not retested |
 | motion | — | **Not added** | | | | Duplicate of framer-motion (same library, renamed) | | | | |
-| three, @react-three/fiber, drei | — | **Not added** | | | | No 3D scene was built in this pass; adding unused deps would only add risk/weight | | | | |
+| three | 0.187.0 | **New** | MIT | `ContactNetwork3D` | `/features` | 3D contact-network hero visual (42 nodes, nearest-neighbour links) | Lazy chunk 887 kB (235 kB gz), loaded only after the hero is visible on a capable desktop. Not in the main chunk. | WebGL browsers | Static SVG network (`ContactNetworkHero`) | Chromium (SwiftShader): canvas renders, 0 errors |
+| @react-three/fiber | 8.18.0 | **New** | MIT | `ContactNetwork3D` | `/features` | React renderer for three. v8 chosen because v9 requires React 19 and the app is on React 18.3 | in the same lazy chunk | WebGL browsers | same | same |
+| @react-three/drei | 9.122.0 | **New** | MIT | `ContactNetwork3D` (`Float`, `PerformanceMonitor`) | `/features` | Float motion; drops pixel ratio if frame rate falls | in the same lazy chunk | WebGL browsers | same | same |
 | @lottiefiles/dotlottie-react | — | **Not added** | | | | Needs vetted `.lottie` assets tied to real app states; none exist in repo and I did not fabricate any | | | | |
 | swiper | — | **Not added** | | | | Overlaps with existing Embla | | | | |
 
 No paid APIs, no new infrastructure. `package-lock.json` is stale vs `package.json` (pre-existing; the repo installs with pnpm); only `pnpm-lock.yaml` was updated.
+
+## 3D gating (verified in Chromium)
+The 3D scene renders only when all of these hold: no `prefers-reduced-motion`, no `saveData`, `hardwareConcurrency >= 4`, `deviceMemory >= 4` (when reported), viewport >= 768 px, WebGL available, and the hero has scrolled into view. Otherwise the static SVG shows and the 3D chunk is never downloaded. Tested: desktop = 1 canvas + chunk loaded; reduced motion, 2-core device and mobile = SVG only, chunk not requested; 0 console errors in all four. Rendering is paused (`frameloop="never"`) when off-screen. Real-GPU performance on low-end hardware was not measured.
+
+## Official resources reviewed
+- GSAP https://gsap.com/ and ScrollTrigger https://gsap.com/docs/v3/Plugins/ScrollTrigger/ — **used** (landing journey)
+- Motion https://motion.dev/ — **not added**: `framer-motion` 11.18.2 is the same library and already installed and used
+- Lenis https://lenis.dev/ — **used** (landing + public pages)
+- Three.js https://threejs.org/, React Three Fiber https://github.com/pmndrs/react-three-fiber, Drei https://github.com/pmndrs/drei — **used** (one lazy hero on `/features`)
+- LottieFiles https://lottiefiles.com/ (dotLottie) — **not added**: the repo has no animation files and none were fabricated. Can be added once you supply `.lottie` files for real empty/success states.
+- Swiper https://swiperjs.com/ — **not added**: overlaps Embla, which is already installed and used
+- Embla https://www.embla-carousel.com/ — **existing**, used by `FeatureVideos`

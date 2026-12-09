@@ -3,6 +3,7 @@ import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 import { VideoGrid } from '../components/FeatureVideos';
 import { LANDING_VIDEOS, VIDEO_CATEGORIES } from '../../../config/landingVideos';
+import ContactNetworkHero from '../../../components/landing/ContactNetworkHero';
 
 const FeaturesIndexPage: React.FC = () => {
   const [category, setCategory] = useState<string>('All');
@@ -12,8 +13,10 @@ const FeaturesIndexPage: React.FC = () => {
   return (
     <div className="bg-white">
       <LandingHeader />
-      <section className="pt-32 pb-10 bg-gradient-to-b from-white to-blue-50">
-        <div className="container mx-auto px-4 text-center">
+      <section className="relative overflow-hidden pt-32 pb-10 bg-gradient-to-b from-white to-blue-50">
+        {/* Decorative, lazy-loaded; static SVG on low-power devices / reduced motion */}
+        <ContactNetworkHero className="absolute inset-y-0 right-0 hidden w-1/2 opacity-70 md:block" />
+        <div className="container relative mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
             Every feature,{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">

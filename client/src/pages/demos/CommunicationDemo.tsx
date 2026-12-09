@@ -52,7 +52,7 @@ export default function CommunicationDemo() {
             <p className="text-gray-600">Emails Sent</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <Phone className="w-8 h-8 text-green-600 mb-2" />
+            <Phone className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">45</p>
             <p className="text-gray-600">Calls Made</p>
           </div>
@@ -78,7 +78,7 @@ export default function CommunicationDemo() {
               >
                 <div className="flex items-center space-x-4">
                   {comm.type === 'email' && <Mail className="w-5 h-5 text-blue-600" />}
-                  {comm.type === 'call' && <Phone className="w-5 h-5 text-green-600" />}
+                  {comm.type === 'call' && <Phone className="w-5 h-5 text-green-700" />}
                   {comm.type === 'sms' && <MessageSquare className="w-5 h-5 text-purple-600" />}
                   <div>
                     <p className="font-semibold">{comm.contact}</p>

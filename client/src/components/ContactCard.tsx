@@ -72,7 +72,7 @@ const ContactCard: React.FC<ContactCardProps> = ({ contact, onContactClick }) =>
           </button>
           <button
             aria-label="Contact options"
-            className={`${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-400 hover:text-gray-600'} transition-colors opacity-0 group-hover:opacity-100 relative`}
+            className={`${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-400 hover:text-gray-600'} transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 relative`}
             onClick={(e) => {
               e.stopPropagation();
               setMenuOpen(!menuOpen);

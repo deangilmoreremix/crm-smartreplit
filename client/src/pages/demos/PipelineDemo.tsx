@@ -131,8 +131,8 @@ const PipelineDemo: React.FC = () => {
   };
 
   const getProbabilityColor = (probability: number) => {
-    if (probability >= 80) return 'text-green-600 bg-green-100';
-    if (probability >= 60) return 'text-yellow-600 bg-yellow-100';
+    if (probability >= 80) return 'text-green-700 bg-green-100';
+    if (probability >= 60) return 'text-yellow-700 bg-yellow-100';
     if (probability >= 40) return 'text-orange-600 bg-orange-100';
     return 'text-red-600 bg-red-100';
   };
@@ -151,18 +151,18 @@ const PipelineDemo: React.FC = () => {
           </div>
           <div>
             <h4 className="font-semibold text-gray-900 text-sm mb-1">{deal.name}</h4>
-            <div className="flex items-center space-x-2 text-xs text-gray-500">
+            <div className="flex items-center space-x-2 text-xs text-gray-600">
               <Building className="w-3 h-3" />
               <span>{deal.company}</span>
             </div>
-            <div className="flex items-center space-x-2 text-xs text-gray-500">
+            <div className="flex items-center space-x-2 text-xs text-gray-600">
               <User className="w-3 h-3" />
               <span>{deal.contact}</span>
             </div>
           </div>
         </div>
         <div className="text-right">
-          <div className="font-semibold text-green-600 text-sm">${deal.value.toLocaleString()}</div>
+          <div className="font-semibold text-green-700 text-sm">${deal.value.toLocaleString()}</div>
           <div
             className={`px-2 py-1 rounded-full text-xs font-medium ${getProbabilityColor(deal.probability)}`}
           >
@@ -190,7 +190,7 @@ const PipelineDemo: React.FC = () => {
           <Mail className="w-3 h-3 mr-1" />
           Email
         </button>
-        <button className="flex-1 bg-green-600 text-white py-2 px-3 rounded text-xs hover:bg-green-700 transition-colors flex items-center justify-center">
+        <button className="flex-1 bg-green-700 text-white py-2 px-3 rounded text-xs hover:bg-green-700 transition-colors flex items-center justify-center">
           <Phone className="w-3 h-3 mr-1" />
           Call
         </button>
@@ -234,7 +234,7 @@ const PipelineDemo: React.FC = () => {
                 ${totalPipelineValue.toLocaleString()}
               </p>
             </div>
-            <DollarSign className="w-8 h-8 text-green-600" />
+            <DollarSign className="w-8 h-8 text-green-700" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-6 shadow-md">
@@ -273,10 +273,10 @@ const PipelineDemo: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-semibold text-gray-900">Pipeline Stages</h3>
           <div className="flex space-x-2">
-            <button className="text-gray-500 hover:text-gray-700">
+            <button type="button" aria-label="Filter deals" className="text-gray-500 hover:text-gray-700">
               <Filter className="w-5 h-5" />
             </button>
-            <button className="text-gray-500 hover:text-gray-700">
+            <button type="button" aria-label="More options" className="text-gray-500 hover:text-gray-700">
               <MoreHorizontal className="w-5 h-5" />
             </button>
           </div>
@@ -300,10 +300,10 @@ const PipelineDemo: React.FC = () => {
                 </div>
 
                 <div className="mb-4">
-                  <div className="text-lg font-bold text-green-600">
+                  <div className="text-lg font-bold text-green-700">
                     ${stageValue.toLocaleString()}
                   </div>
-                  <div className="text-xs text-gray-500">{stageDeals.length} deals</div>
+                  <div className="text-xs text-gray-600">{stageDeals.length} deals</div>
                 </div>
 
                 <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -313,7 +313,7 @@ const PipelineDemo: React.FC = () => {
                 </div>
 
                 {stageDeals.length === 0 && (
-                  <div className="text-center py-8 text-gray-400">
+                  <div className="text-center py-8 text-gray-600">
                     <Target className="w-8 h-8 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No deals in this stage</p>
                   </div>
@@ -335,7 +335,7 @@ const PipelineDemo: React.FC = () => {
             <div>
               <p className="font-medium text-gray-900">Deal moved to Negotiation</p>
               <p className="text-sm text-gray-600">Acme Corp Enterprise Deal - $15,000</p>
-              <p className="text-xs text-gray-500">2 hours ago</p>
+              <p className="text-xs text-gray-600">2 hours ago</p>
             </div>
           </div>
           <div className="flex items-center space-x-4 p-3 bg-blue-50 rounded-lg">
@@ -345,7 +345,7 @@ const PipelineDemo: React.FC = () => {
             <div>
               <p className="font-medium text-gray-900">New deal created</p>
               <p className="text-sm text-gray-600">Future Corp Discovery - $18,500</p>
-              <p className="text-xs text-gray-500">1 day ago</p>
+              <p className="text-xs text-gray-600">1 day ago</p>
             </div>
           </div>
           <div className="flex items-center space-x-4 p-3 bg-yellow-50 rounded-lg">
@@ -355,7 +355,7 @@ const PipelineDemo: React.FC = () => {
             <div>
               <p className="font-medium text-gray-900">Follow-up scheduled</p>
               <p className="text-sm text-gray-600">TechStart Basic Package - Demo meeting</p>
-              <p className="text-xs text-gray-500">2 days ago</p>
+              <p className="text-xs text-gray-600">2 days ago</p>
             </div>
           </div>
         </div>

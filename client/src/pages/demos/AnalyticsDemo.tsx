@@ -13,8 +13,8 @@ export default function AnalyticsDemo() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white p-6 rounded-lg shadow">
             <div className="flex items-center justify-between mb-4">
-              <DollarSign className="w-8 h-8 text-green-600" />
-              <span className="text-green-600 text-sm font-semibold">+23.5%</span>
+              <DollarSign className="w-8 h-8 text-green-700" />
+              <span className="text-green-700 text-sm font-semibold">+23.5%</span>
             </div>
             <p className="text-gray-600 text-sm">Revenue Growth</p>
             <p className="text-3xl font-bold mt-2">$127,500</p>

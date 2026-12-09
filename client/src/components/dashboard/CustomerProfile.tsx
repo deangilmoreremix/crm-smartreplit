@@ -32,13 +32,11 @@ const CustomerProfile: React.FC = () => {
         </h3>
         <div className="flex space-x-2">
           <button
-            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-          >
+            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
             <MoreHorizontal className="w-5 h-5" />
           </button>
           <button
-            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`}
-          >
+            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Edit">
             <Edit className="w-5 h-5" />
           </button>
         </div>
@@ -65,33 +63,27 @@ const CustomerProfile: React.FC = () => {
 
       <div className="flex justify-center space-x-3 mb-8">
         <button
-          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
-        >
+          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`} aria-label="Edit">
           <Edit className="w-4 h-4" />
         </button>
         <button
-          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
-        >
+          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`} aria-label="Email">
           <Mail className="w-4 h-4" />
         </button>
         <button
-          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
-        >
+          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`} aria-label="Call">
           <Phone className="w-4 h-4" />
         </button>
         <button
-          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
-        >
+          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`} aria-label="Add">
           <Plus className="w-4 h-4" />
         </button>
         <button
-          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
-        >
+          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`} aria-label="Notes">
           <FileText className="w-4 h-4" />
         </button>
         <button
-          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
-        >
+          className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`} aria-label="Schedule">
           <Calendar className="w-4 h-4" />
         </button>
       </div>
@@ -104,13 +96,11 @@ const CustomerProfile: React.FC = () => {
             </h5>
             <div className="flex space-x-2">
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded transition-colors`} aria-label="Edit">
                 <Edit className="w-4 h-4" />
               </button>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded transition-colors`} aria-label="More options">
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             </div>
@@ -132,8 +122,7 @@ const CustomerProfile: React.FC = () => {
                 </div>
               </div>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`} aria-label="Edit">
                 <Edit className="w-4 h-4" />
               </button>
             </div>
@@ -155,8 +144,7 @@ const CustomerProfile: React.FC = () => {
                 </div>
               </div>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`} aria-label="Edit">
                 <Edit className="w-4 h-4" />
               </button>
             </div>
@@ -178,8 +166,7 @@ const CustomerProfile: React.FC = () => {
                 </div>
               </div>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`} aria-label="Add">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -201,8 +188,7 @@ const CustomerProfile: React.FC = () => {
                 </div>
               </div>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`} aria-label="Add">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -235,8 +221,7 @@ const CustomerProfile: React.FC = () => {
                 </div>
               </div>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`} aria-label="Add">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -258,8 +243,7 @@ const CustomerProfile: React.FC = () => {
                 </div>
               </div>
               <button
-                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`}
-              >
+                className={`p-1 ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'} transition-colors`} aria-label="Edit">
                 <Edit className="w-4 h-4" />
               </button>
             </div>

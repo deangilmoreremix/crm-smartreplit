@@ -502,10 +502,10 @@ Contact: ${JSON.stringify({
                 AI Insights
               </h4>
               <div className="flex space-x-1">
-                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600">
+                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600" aria-label="Helpful suggestion">
                   <ThumbsUp className="w-3 h-3" />
                 </button>
-                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600">
+                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600" aria-label="Not helpful">
                   <ThumbsDown className="w-3 h-3" />
                 </button>
               </div>

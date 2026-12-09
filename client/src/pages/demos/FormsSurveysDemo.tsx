@@ -30,7 +30,7 @@ export default function FormsSurveysDemo() {
             <p className="text-gray-600">Active Forms</p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow">
-            <Users className="w-8 h-8 text-green-600 mb-2" />
+            <Users className="w-8 h-8 text-green-700 mb-2" />
             <p className="text-2xl font-bold">1.2k</p>
             <p className="text-gray-600">Total Responses</p>
           </div>

@@ -260,8 +260,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
             )}
             <button
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors" aria-label="Close">
               <X className="h-5 w-5 text-gray-500" />
             </button>
           </div>
@@ -610,8 +609,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                       />
                       <button
                         onClick={addTag}
-                        className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                      >
+                        className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" aria-label="Add">
                         <Plus size={16} />
                       </button>
                     </div>
@@ -665,8 +663,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         />
                         <button
                           onClick={addCustomField}
-                          className="px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
-                        >
+                          className="px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700" aria-label="Add">
                           <Plus size={16} />
                         </button>
                       </div>
