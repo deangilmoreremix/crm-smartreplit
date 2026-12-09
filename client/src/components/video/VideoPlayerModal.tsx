@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { getVideo } from '../../config/videos';
+import { getVideo, videoCrossOrigin } from '../../config/videos';
 import { OPEN_VIDEO_EVENT, VIDEO_CLOSED_EVENT, trackVideo } from '../../lib/videoEvents';
 
 type OpenDetail = { id: string; source: string };
@@ -132,6 +132,7 @@ const VideoPlayerModal: React.FC = () => {
             <video
               ref={videoRef}
               key={video.id}
+              crossOrigin={videoCrossOrigin(video.src)}
               className="aspect-video max-h-[calc(100dvh-7rem)] w-full rounded-b-xl bg-black"
               src={video.src}
               poster={video.poster}

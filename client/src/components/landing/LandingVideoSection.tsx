@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { VIDEOS } from '../../config/videos';
+import { VIDEOS, videoCrossOrigin } from '../../config/videos';
 import { openVideo, trackVideo } from '../../lib/videoEvents';
 
 const LandingVideoSection: React.FC = () => {
@@ -31,6 +31,7 @@ const LandingVideoSection: React.FC = () => {
           <video
             className="video-frame mt-5 aspect-video w-full rounded-xl bg-black"
             src={video.src}
+            crossOrigin={videoCrossOrigin(video.src)}
             poster={video.poster}
             controls
             playsInline

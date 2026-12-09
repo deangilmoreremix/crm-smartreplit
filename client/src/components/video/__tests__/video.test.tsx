@@ -166,3 +166,13 @@ describe('registered video files', () => {
     });
   });
 });
+
+describe('cross-origin captions', () => {
+  it('requests CORS only for external video URLs', async () => {
+    const { videoCrossOrigin } = await import('../../../config/videos');
+    expect(videoCrossOrigin('/videos/main.mp4')).toBeUndefined();
+    expect(videoCrossOrigin('https://x.supabase.co/storage/v1/object/public/b/main.mp4')).toBe(
+      'anonymous'
+    );
+  });
+});

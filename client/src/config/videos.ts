@@ -62,3 +62,8 @@ FEATURE_CLIPS.forEach(([id, title, dur]) => {
 });
 
 export const getVideo = (id: string): VideoEntry | undefined => VIDEOS[id];
+
+// Captions loaded from another origin (Supabase Storage/CDN) are blocked unless the
+// player requests the media with CORS, so only external URLs opt in.
+export const videoCrossOrigin = (src: string): 'anonymous' | undefined =>
+  /^https?:\/\//.test(src) ? 'anonymous' : undefined;
