@@ -15,19 +15,19 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C02": {
-    "blurb": "Every contact card in the list carries five action chips for email, call, SDR, book and view, right on the card. Shown on sample contacts.",
+    "blurb": "Each contact card in the list carries five action chips: Email, Call, SDR, Book and View. Chips are highlighted for illustration. Shown on sample contacts.",
     "bullets": [
-      "Every contact, one click away",
-      "Email, call, SDR, book or view",
-      "Five actions on every card"
+      "Five action chips on each card",
+      "Email, Call, SDR, Book and View",
+      "Actions sit right on the card"
     ]
   },
   "C03": {
-    "blurb": "Switch the contact list to a table, tick several rows, and open a bulk-action panel to act on all of them. Sample data, sped-up interaction.",
+    "blurb": "Switch the contact list to a table, tick several rows, and a Bulk Actions menu opens. The menu is only shown; no action is applied. Sample data.",
     "bullets": [
-      "Your whole list, one table",
-      "Pick rows, act on all",
-      "Bulk panel opens for ticked rows"
+      "Your contacts in one table view",
+      "Tick rows to select several",
+      "Bulk Actions menu lists options, none applied"
     ]
   },
   "C04": {
@@ -39,11 +39,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C05": {
-    "blurb": "A dashboard view turns your contact list into summary cards and charts. The video lights up each section, then rolls to an average score. Sample data.",
+    "blurb": "A dashboard view turns the contact list into summary cards and charts. The video lights up each section, then shows an average AI score. Sample data.",
     "bullets": [
-      "Contact analytics, built into SmartCRM",
-      "Dashboard cards and charts light up",
-      "Average AI score across sample contacts"
+      "Summary cards: contacts, score, hot leads",
+      "Charts and a top-contacts list",
+      "Average AI score across 13 sample contacts"
     ]
   },
   "C06": {
@@ -55,19 +55,19 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C07": {
-    "blurb": "The contact detail view puts the profile on the left and a tabbed workspace on the right. Sample contact.",
+    "blurb": "The contact detail view puts the profile on the left and a tabbed workspace on the right. Sample contact with masked company and email.",
     "bullets": [
       "Profile on the left, workspace on the right",
-      "A tab for every task",
-      "Tabs include Overview, Communication, Sales Intelligence"
+      "Tabs: Overview, Journey, Analytics and more",
+      "Includes Communication and Sales Intelligence tabs"
     ]
   },
   "C08": {
-    "blurb": "A contact's Journey tab lists touchpoints as a timeline, newest first. Sample data: the events shown are illustrative.",
+    "blurb": "A contact's Journey tab lays out touchpoints as a timeline, newest first. The events shown are invented sample data.",
     "bullets": [
-      "Every touchpoint, one timeline",
+      "Touchpoints laid out on one timeline",
       "Newest events on top",
-      "Sample data: illustrative timeline"
+      "Sample data: invented example events"
     ]
   },
   "C09": {
@@ -87,11 +87,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C11": {
-    "blurb": "The AI Agents tab in a contact lets you scroll a persona list and choose a persona and mode. No agent is run in the video.",
+    "blurb": "The AI Agents tab in a contact lets you scroll a persona list and choose a persona and mode. Sample data; no agent is run and selections are sped up.",
     "bullets": [
       "Scroll through the persona list",
-      "Pick a persona, set the mode",
-      "Choose an AI persona for each contact"
+      "Pick a persona, then open the mode menu",
+      "Nothing is run: sample data"
     ]
   },
   "C12": {
@@ -159,19 +159,19 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C20": {
-    "blurb": "A timeline view groups contact events by day, newest first, and scrolls back through them. Events are built from sample contact fields.",
+    "blurb": "A timeline view groups contact events by day, newest first, and scrolls back through them. Events are built from sample contact fields; scrolling is animated.",
     "bullets": [
-      "Contact events, newest first",
-      "Dated events grouped by day",
-      "Scroll back to earlier contacts"
+      "Contact events listed newest first",
+      "Events grouped under day headings",
+      "Scroll back to when contacts were added"
     ]
   },
   "C21": {
     "blurb": "Type in the search box and the contact grid narrows; pick an interest level and the grid follows. Transitions are animated for illustration on sample data.",
     "bullets": [
-      "Type to search, the grid narrows",
-      "Filter by interest, the grid follows",
-      "Search and filter your contacts"
+      "Type in the search box, grid narrows",
+      "Pick an interest level, grid follows",
+      "Result count updates with each change"
     ]
   },
   "C22": {
@@ -207,11 +207,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C25": {
-    "blurb": "The Communication tab brings every channel into one place, with tiles per channel and a timeline you can filter. Content is hard-coded sample data.",
+    "blurb": "The Communication tab shows a tile for each channel, a timeline of messages and calls, and a channel filter. All content is hard-coded sample data.",
     "bullets": [
-      "A tile per channel",
-      "Every channel, one tab",
-      "Filter the timeline"
+      "A tile per channel with counts",
+      "Timeline of sample emails, calls and SMS",
+      "Filter the timeline by channel"
     ]
   },
   "C30": {
@@ -287,11 +287,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "C43": {
-    "blurb": "The contact's Email Tools tab brings compose, analyzer, social, schedule and analytics together. Forms are empty and analytics use sample fixture data; nothing is sent.",
+    "blurb": "The contact's Email Tools tab has compose, analyzer, social, schedule and analytics sections. Forms are shown empty and analytics use sample fixture data; nothing is generated or sent.",
     "bullets": [
-      "Compose, analyzer and social tools in one tab",
-      "Schedule sends and see email analytics",
-      "Sample data: app fixture emails"
+      "Compose, Analyzer and Social forms, left empty",
+      "Schedule tab shown as an empty form",
+      "Analytics charts use sample fixture data"
     ]
   },
   "C44": {
@@ -543,11 +543,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "L22": {
-    "blurb": "A contact record opens with nine tabs across the top, such as Overview, Journey, Calendar and Tasks, which the video clicks through. Sample data.",
+    "blurb": "A contact record opens with nine tabs across the top. The video visits Overview, Journey, Calendar and Tasks; the other five tabs are only hovered. Sample data.",
     "bullets": [
       "One contact, nine tabs across the top",
-      "Journey tab shows notes, files and a timeline",
-      "Overview, Calendar and Tasks tabs"
+      "Journey tab shows notes and files",
+      "Overview, Calendar and Tasks tabs opened"
     ]
   },
   "L23": {
@@ -623,7 +623,7 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "L34": {
-    "blurb": "Describe a task in the AI Task Assistant and it offers suggestions with subtasks and reasoning; Apply fills the form. Suggestions are canned sample output, not live AI.",
+    "blurb": "Describe a task in the AI Task Assistant and it offers suggestions with subtasks and reasoning. Apply is only hovered, not clicked. Suggestions are canned sample output, not live AI.",
     "bullets": [
       "AI Help opens the AI Task Assistant",
       "Prompt typed, thinking dots, then a suggestion",
@@ -719,10 +719,10 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P09": {
-    "blurb": "Ask a question about one deal in the Assistant tab and get a reply with proposed edits and a next step, which change nothing until Apply. Reply is invented sample output.",
+    "blurb": "Ask a question about one deal in the Assistant tab and get a reply with a proposed edit and a next step. Apply is never clicked. The reply is invented sample output.",
     "bullets": [
       "Open a deal, then the Assistant tab",
-      "Reply with proposed edit and next step",
+      "Reply shows a proposed edit and next step",
       "Sample data: invented reply, not live AI"
     ]
   },
@@ -759,7 +759,7 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P15": {
-    "blurb": "Build a sales workflow on a visual canvas: add steps from a palette, connect true and false branches, and set each step up in a side panel.",
+    "blurb": "Build a sales workflow on a visual canvas: add steps from a palette, connect true and false branches, and set up a step in a side panel. Invented example workflow; nothing is saved or run.",
     "bullets": [
       "Open Workflows and press New Workflow",
       "Pick steps from the list",
@@ -767,31 +767,31 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P16": {
-    "blurb": "The Analytics page gives a one-page view of pipeline performance, with KPI cards and charts of deals by stage, shown with built-in sample deals.",
+    "blurb": "The Analytics page shows pipeline performance on one page: KPI tiles, a stage breakdown table and bar charts of value and deals by stage. Demo values; KPI numbers are blurred.",
     "bullets": [
-      "Pipeline performance, in one page",
-      "Pipeline by stage, as charts",
-      "Sample data, demo values"
+      "KPI tiles across the top",
+      "Stage breakdown table",
+      "Value and deals by stage, as bar charts"
     ]
   },
   "P17": {
-    "blurb": "Analytics charts redraw as the date range changes, showing the stage funnel, win rate and average time in stage, with hover tooltips on the bars.",
+    "blurb": "On Analytics, switch the date range to 7, 30 or 90 days and view the stage funnel, win rate and average time in stage, with hover tooltips. Demo deals; time in stage is an estimate.",
     "bullets": [
       "Stage funnel and win rate",
-      "Last 7 and 30 days views",
+      "Last 7, 30 and 90 days views",
       "Time in stage with hover tooltips"
     ]
   },
   "P18": {
-    "blurb": "The revenue forecast chart plots open pipeline against a probability-weighted line by close month, with hover tooltips and a range change.",
+    "blurb": "The revenue forecast chart plots open pipeline against a probability-weighted line by close month, with hover tooltips and a range change. Demo deals, sample data.",
     "bullets": [
       "Forecast by close month",
       "Hover tooltips on month points",
-      "Weighted line stays near the bottom"
+      "Weighted line stays below the pipeline bars"
     ]
   },
   "P19": {
-    "blurb": "A summary bar sits above the pipeline board and expands to a stage strip with a legend. Filter the board by stage and the bar follows.",
+    "blurb": "A summary bar sits above the pipeline board and expands to a stage strip with a legend. Filter the board by stage and the bar follows. Demo values, sample data.",
     "bullets": [
       "Collapsed bar expands to a stage strip",
       "The bar matches the columns",
@@ -799,7 +799,7 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P20": {
-    "blurb": "Open a pipeline column's menu to rename, recolour, set limits and reorder stages, then review them in the Manage Pipeline Stages dialog.",
+    "blurb": "Open a pipeline column's menu to rename, recolour, set limits and reorder stages, then review them in the Manage Pipeline Stages dialog. Sample demo deals; nothing is saved.",
     "bullets": [
       "Column menu: Rename, WIP limit, Colour",
       "Move left or right, Hide, Delete options",
@@ -807,7 +807,7 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P21": {
-    "blurb": "Filter the pipeline board with quick filter chips, then combine AND/OR groups in an advanced builder. The deal count updates as filters apply.",
+    "blurb": "Filter the pipeline board with quick filter chips, then combine AND/OR groups in an advanced builder. The deal count updates as filters apply. Sample demo deals; nothing is saved.",
     "bullets": [
       "Chips: Priority is High, Value > 80000",
       "Advanced builder with two groups",
@@ -831,15 +831,15 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P24": {
-    "blurb": "Tick a few deal cards and a floating bar appears with bulk actions such as move, set priority, tag and export. No action is applied in the video.",
+    "blurb": "Tick a few deal cards and a floating bar appears with bulk actions such as stage, priority, owner, tags and export. No action is applied in the video. Sample demo deals.",
     "bullets": [
-      "Floating bar: 1, 2, 3 selected",
+      "Floating bar shows how many are selected",
       "Tags popover and owner actions",
       "Export menu: CSV, XLSX, JSON"
     ]
   },
   "P25": {
-    "blurb": "Add a deal without leaving the board, with an inline quick-create row or a New deal dialog opened from the Ctrl+K command palette. No deal is created.",
+    "blurb": "Add a deal without leaving the board, with an inline quick-create row or a New deal dialog opened from the Ctrl+K command palette. Sample demo deals; no deal is created.",
     "bullets": [
       "Add Deal opens an inline row",
       "Ctrl+K palette: type new deal",
@@ -847,7 +847,7 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P26": {
-    "blurb": "Import deals from a spreadsheet in steps: upload a file, match columns automatically, and preview ready, duplicate and error rows before importing.",
+    "blurb": "Import deals from a spreadsheet in steps: upload a file, match columns automatically, and preview ready, duplicate and error rows. An invented sample file is used; nothing is imported.",
     "bullets": [
       "Upload step lists CSV, XLSX and more",
       "Map columns step auto-matches headers",
@@ -911,9 +911,9 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P38": {
-    "blurb": "The Video agent tab takes a deal offer and returns a script and a three-scene storyboard. The result shown is canned sample output, and no video is rendered.",
+    "blurb": "The Video agent tab takes a deal offer and returns a script and a short scene storyboard, shown for two goals. Results are canned sample output, and no video is rendered.",
     "bullets": [
-      "Press Generate Video",
+      "Pick a goal, press Generate Video",
       "Result: a script and a storyboard",
       "Sample data: canned AI output"
     ]
@@ -1055,11 +1055,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "P58": {
-    "blurb": "The workflow builder offers auto layout, a variable picker and version history with a restore confirmation. Workflow and versions shown are invented samples.",
+    "blurb": "The workflow builder has an Auto layout button, an Insert variable picker and a version history panel with a restore confirmation. Workflow and versions shown are invented samples; nothing is saved.",
     "bullets": [
       "Auto layout tidies the canvas",
-      "True and False paths",
-      "Version history, up here"
+      "Insert variable picker in a task",
+      "Version history with restore confirmation"
     ]
   },
   "P59": {
@@ -1175,11 +1175,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "S09": {
-    "blurb": "The reports page shows quarterly sales bars and deals listed by stage with a count for each. Sample data from the built-in demo.",
+    "blurb": "The reports page shows quarterly sales bars for 2024 and a deals-by-stage list with a count for each stage. Sample data from the built-in demo.",
     "bullets": [
       "Quarterly sales bars, Q1 to Q4 2024",
       "Deals listed by stage",
-      "A count shown for each stage"
+      "A deal count beside each stage"
     ]
   },
   "S10": {
@@ -1233,8 +1233,8 @@ export const videoContent: Record<string, LandingVideoContent> = {
   "S21": {
     "blurb": "The voice profiles page opens an Add Profile form where you name a voice and set pitch, speed and volume sliders, then Create Profile adds a card. Sample data; the profile is not saved.",
     "bullets": [
-      "Add Profile form: name, voice, three sliders",
-      "Pitch, speed and volume settings",
+      "Add Profile opens a form",
+      "Name, voice and three sliders",
       "Create Profile adds a card, not saved"
     ]
   },
@@ -1343,11 +1343,11 @@ export const videoContent: Record<string, LandingVideoContent> = {
     ]
   },
   "S36": {
-    "blurb": "The pipeline health page shows a health score and counts of healthy, at risk and critical deals, with each deal rated. Sample data from invented open deals.",
+    "blurb": "The pipeline health page counts healthy, at risk and critical deals by win probability, rates each deal, and shows average deal probability per contact. Sample data from invented open deals.",
     "bullets": [
-      "Healthy, at risk, critical counts",
-      "Each deal is Healthy, At Risk or Critical",
-      "Each contact shows avg deal probability"
+      "Counts and value by health group",
+      "Each deal rated Healthy, At Risk or Critical",
+      "Average deal probability per contact"
     ]
   },
   "S37": {
