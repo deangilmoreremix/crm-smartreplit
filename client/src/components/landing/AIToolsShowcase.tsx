@@ -8,6 +8,7 @@ import {
 import ScrollAnimationWrapper from './ScrollAnimationWrapper';
 import AnimatedFeatureIcon from './AnimatedFeatureIcon';
 import { useTheme } from '../../contexts/ThemeContext';
+import { AutoplayVideo } from '../../pages/landing/components/FeatureVideos';
 
 interface AITool {
   id: string;
@@ -119,6 +120,13 @@ const AIToolsShowcase: React.FC = () => {
             ))}
           </div>
         </ScrollAnimationWrapper>
+
+        {/* Demo videos */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-10">
+          <AutoplayVideo id="S07" />
+          <AutoplayVideo id="L11" />
+          <AutoplayVideo id="L13" />
+        </div>
 
         {/* Tools grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-6xl mx-auto">

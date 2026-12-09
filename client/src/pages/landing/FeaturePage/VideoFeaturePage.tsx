@@ -4,15 +4,23 @@ import { Link } from 'react-router-dom';
 import FeatureVideo from '../../../components/video/FeatureVideo';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { VideoStrip } from '../components/FeatureVideos';
 
 type VideoFeaturePageProps = {
   videoId: string;
   title: string;
   intro: string;
   points: string[];
+  extraVideoIds?: string[];
 };
 
-const VideoFeaturePage: React.FC<VideoFeaturePageProps> = ({ videoId, title, intro, points }) => (
+const VideoFeaturePage: React.FC<VideoFeaturePageProps> = ({
+  videoId,
+  title,
+  intro,
+  points,
+  extraVideoIds,
+}) => (
   <div className="bg-white">
     <LandingHeader />
     <section className="bg-gradient-to-b from-white to-blue-50 pt-32 pb-12">
@@ -42,6 +50,7 @@ const VideoFeaturePage: React.FC<VideoFeaturePageProps> = ({ videoId, title, int
         </div>
       </div>
     </section>
+    {extraVideoIds && <VideoStrip ids={extraVideoIds} />}
     <LandingFooter />
   </div>
 );
