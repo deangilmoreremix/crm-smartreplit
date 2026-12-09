@@ -191,6 +191,12 @@ const ResetPassword = () => {
         <div
           className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border rounded-2xl p-8 shadow-lg max-w-md w-full text-center`}
         >
+          <img
+            src="/smartcrm-mark-animated.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-16 w-16 mx-auto mb-4"
+          />
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className={`${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Verifying reset link...</p>
         </div>
