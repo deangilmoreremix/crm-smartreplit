@@ -3,6 +3,7 @@ import React, { type ReactNode, useEffect, useState } from 'react';
 declare const URLSearchParams: new (url: string) => URLSearchParams;
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useWhitelabel } from '../../contexts/WhitelabelContext';
 import { supabase } from '../../lib/supabase';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 
@@ -14,6 +15,7 @@ const AuthConfirm: React.FC<AuthConfirmProps> = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { config } = useWhitelabel();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('Processing your request...');
 
@@ -155,12 +157,14 @@ const AuthConfirm: React.FC<AuthConfirmProps> = () => {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <img
-            src="/smartcrm-mark-animated.svg"
-            alt=""
-            aria-hidden="true"
-            className="h-16 w-16 mx-auto mb-4"
-          />
+          {!config.logoUrl && (
+            <img
+              src="/smartcrm-mark-animated.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-16 w-16 mx-auto mb-4"
+            />
+          )}
           <h1 className={`text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
             Smart<span className="text-green-400">CRM</span>
           </h1>
