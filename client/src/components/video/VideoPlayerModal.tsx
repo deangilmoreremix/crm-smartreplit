@@ -46,25 +46,15 @@ const VideoPlayerModal: React.FC = () => {
         close();
         return;
       }
-      if (e.key !== 'Tab' || !dialogRef.current) return;
-      const items = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, video[controls], [tabindex]:not([tabindex="-1"])'
-        )
-      ).filter((el) => !el.hasAttribute('disabled'));
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (!dialogRef.current.contains(active)) {
+      // Focus that has escaped the dialog is pulled back in. Wrapping at the ends is done
+      // by the boundary elements in the markup, so the native video controls stay reachable.
+      if (
+        e.key === 'Tab' &&
+        dialogRef.current &&
+        !dialogRef.current.contains(document.activeElement)
+      ) {
         e.preventDefault();
-        first.focus();
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
+        closeRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -106,6 +96,12 @@ const VideoPlayerModal: React.FC = () => {
           className="video-frame relative w-full max-w-5xl rounded-xl bg-gray-900"
           onClick={(e) => e.stopPropagation()}
         >
+          <div
+            tabIndex={0}
+            aria-hidden="true"
+            data-testid="focus-start"
+            onFocus={() => (videoRef.current ?? closeRef.current)?.focus()}
+          />
           <div className="flex items-center justify-between px-4 py-3 text-white">
             <div>
               <h2 className="text-lg font-semibold">{video.title}</h2>
@@ -150,6 +146,12 @@ const VideoPlayerModal: React.FC = () => {
               )}
             </video>
           )}
+          <div
+            tabIndex={0}
+            aria-hidden="true"
+            data-testid="focus-end"
+            onFocus={() => closeRef.current?.focus()}
+          />
         </div>
       </div>
     </div>

@@ -52,12 +52,20 @@ describe('keyboard focus', () => {
     const close = screen.getByRole('button', { name: /close video/i });
     expect(document.activeElement).toBe(close);
 
-    // Shift+Tab from the first control wraps to the last one inside the dialog.
-    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
-    expect(dialog.contains(document.activeElement)).toBe(true);
-    expect(document.activeElement).not.toBe(close);
+    // Tabbing past the video reaches the end boundary, which hands focus back to Close.
+    fireEvent.focus(screen.getByTestId('focus-end'));
+    expect(document.activeElement).toBe(close);
 
-    // Tab from the last control wraps back to the first.
+    // Shift+Tabbing back past Close reaches the start boundary, which lands on the video.
+    const video = dialog.querySelector('video') as HTMLVideoElement;
+    fireEvent.focus(screen.getByTestId('focus-start'));
+    expect(document.activeElement).toBe(video);
+
+    // Tab on the video itself is not cancelled, so its native controls stay reachable.
+    expect(fireEvent.keyDown(video, { key: 'Tab' })).toBe(true);
+
+    // Focus that has left the dialog is pulled back in.
+    opener.focus();
     fireEvent.keyDown(window, { key: 'Tab' });
     expect(document.activeElement).toBe(close);
 
