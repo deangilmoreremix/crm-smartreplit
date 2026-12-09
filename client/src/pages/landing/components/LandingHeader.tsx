@@ -44,13 +44,11 @@ const LandingHeader = () => {
             className="flex items-center space-x-3 text-2xl font-bold text-gray-900"
             data-testid="logo-link"
           >
-            {config.logoUrl && (
-              <img
-                src={config.logoUrl}
-                alt={`${config.companyName || 'Company'} Logo`}
-                className="h-8 w-8 object-contain"
-              />
-            )}
+            <img
+              src={config.logoUrl || '/smartcrm-mark.svg'}
+              alt={`${config.companyName || 'Company'} Logo`}
+              className="h-8 w-8 object-contain"
+            />
             <span
               className="bg-clip-text text-transparent"
               style={{
@@ -190,13 +188,11 @@ const LandingHeader = () => {
         <div className="lg:hidden bg-white shadow-lg p-4 mt-3">
           {/* Mobile Logo */}
           <div className="flex items-center space-x-3 pb-4 border-b border-gray-100 mb-4">
-            {config.logoUrl && (
-              <img
-                src={config.logoUrl}
-                alt={`${config.companyName || 'Company'} Logo`}
-                className="h-6 w-6 object-contain"
-              />
-            )}
+            <img
+              src={config.logoUrl || '/smartcrm-mark.svg'}
+              alt={`${config.companyName || 'Company'} Logo`}
+              className="h-6 w-6 object-contain"
+            />
             <span
               className="text-lg font-bold bg-clip-text text-transparent"
               style={{
