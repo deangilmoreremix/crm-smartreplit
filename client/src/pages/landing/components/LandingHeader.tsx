@@ -174,12 +174,21 @@ const LandingHeader = () => {
             >
               Get Started
             </Link>
+            <img
+              src="/smartcrm-mark-animated.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10"
+            />
           </nav>
 
-          {/* Mobile Menu Button */}
-          <button className="lg:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* Mobile: animated mark + menu button */}
+          <div className="lg:hidden flex items-center space-x-3">
+            <img src="/smartcrm-mark-animated.svg" alt="" aria-hidden="true" className="h-8 w-8" />
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </div>
 
