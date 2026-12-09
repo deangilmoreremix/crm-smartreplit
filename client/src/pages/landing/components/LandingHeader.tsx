@@ -46,7 +46,7 @@ const LandingHeader = () => {
           >
             <img
               src={config.logoUrl || '/smartcrm-mark.svg'}
-              alt={`${config.companyName || 'Company'} Logo`}
+              alt={config.logoUrl ? `${config.companyName || 'Company'} Logo` : ''}
               className="h-8 w-8 object-contain"
             />
             <span
@@ -208,7 +208,7 @@ const LandingHeader = () => {
           <div className="flex items-center space-x-3 pb-4 border-b border-gray-100 mb-4">
             <img
               src={config.logoUrl || '/smartcrm-mark.svg'}
-              alt={`${config.companyName || 'Company'} Logo`}
+              alt={config.logoUrl ? `${config.companyName || 'Company'} Logo` : ''}
               className="h-6 w-6 object-contain"
             />
             <span

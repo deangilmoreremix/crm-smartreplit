@@ -27,7 +27,7 @@ const LandingFooter = () => {
             <Link to="/" className="flex items-center space-x-3 text-2xl font-bold mb-6">
               <img
                 src={config.logoUrl || '/smartcrm-mark.svg'}
-                alt={`${config.companyName || 'Company'} Logo`}
+                alt={config.logoUrl ? `${config.companyName || 'Company'} Logo` : ''}
                 className="h-8 w-8 object-contain"
               />
               <span
