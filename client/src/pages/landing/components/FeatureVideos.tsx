@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import useEmblaCarousel from 'embla-carousel-react';
 import {
   LandingVideo,
   LandingVideoFeaturePage,
@@ -107,6 +108,79 @@ export const VideoGrid: React.FC<{ videos: LandingVideo[] }> = ({ videos }) => {
   );
 };
 
+/**
+ * Swipeable, keyboard-operable carousel of demo videos (Embla). Supplementary content only:
+ * every video is also listed on /features, and each card is a real focusable button.
+ */
+export const VideoCarousel: React.FC<{ videos: LandingVideo[] }> = ({ videos }) => {
+  const [active, setActive] = useState<LandingVideo | null>(null);
+  const [viewportRef, embla] = useEmblaCarousel({ align: 'start', containScroll: 'trimSnaps' });
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  useEffect(() => {
+    if (!embla) return;
+    const update = () => {
+      setCanPrev(embla.canScrollPrev());
+      setCanNext(embla.canScrollNext());
+    };
+    update();
+    embla.on('select', update).on('reInit', update);
+    return () => {
+      embla.off('select', update).off('reInit', update);
+    };
+  }, [embla]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') embla?.scrollPrev();
+    if (e.key === 'ArrowRight') embla?.scrollNext();
+  };
+
+  const arrow =
+    'absolute top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-white shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-gray-50 disabled:opacity-0 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-blue-600';
+
+  return (
+    <>
+      <div
+        className="relative"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Demo videos"
+        onKeyDown={onKeyDown}
+      >
+        <div className="overflow-hidden" ref={viewportRef}>
+          <div className="flex -ml-5">
+            {videos.map((v) => (
+              <div key={v.id} className="min-w-0 shrink-0 grow-0 basis-[85%] sm:basis-1/2 lg:basis-1/3 pl-5">
+                <VideoCard video={v} onPlay={setActive} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <button
+          type="button"
+          className={`${arrow} left-1 md:left-2`}
+          onClick={() => embla?.scrollPrev()}
+          disabled={!canPrev}
+          aria-label="Previous demos"
+        >
+          <ChevronLeft size={20} />
+        </button>
+        <button
+          type="button"
+          className={`${arrow} right-1 md:right-2`}
+          onClick={() => embla?.scrollNext()}
+          disabled={!canNext}
+          aria-label="Next demos"
+        >
+          <ChevronRight size={20} />
+        </button>
+      </div>
+      {active && <VideoModal video={active} onClose={() => setActive(null)} />}
+    </>
+  );
+};
+
 const PREVIEW_COUNT = 6;
 
 export const FeatureVideoSection: React.FC<{ page: LandingVideoFeaturePage }> = ({ page }) => {
@@ -119,7 +193,7 @@ export const FeatureVideoSection: React.FC<{ page: LandingVideoFeaturePage }> = 
         <p className="text-center text-gray-600 mb-10">
           Short demos using sample data.
         </p>
-        <VideoGrid videos={videos.slice(0, PREVIEW_COUNT)} />
+        <VideoCarousel videos={videos.slice(0, PREVIEW_COUNT)} />
         {videos.length > PREVIEW_COUNT && (
           <div className="text-center mt-8">
             <Link to="/features" className="text-blue-600 hover:text-blue-700 font-medium">

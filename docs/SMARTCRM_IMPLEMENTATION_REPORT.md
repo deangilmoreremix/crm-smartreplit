@@ -14,6 +14,9 @@ Header rebuilt (`LandingHeader.tsx`): solid white blurred bar, app-icon logo mar
 ## Sub-pages and 3D (fourth pass)
 Audited 32 public routes (landing, 9 feature pages, features index, demos, auth) at desktop and mobile: 0 console errors, no horizontal overflow. axe-core: desktop clean on 31 of 32; `/demo-dashboard` still has 2 contrast nodes (one is a hardcoded inline-styled `#667eea` white-text button whose source I did not find). Fixes: text/background contrast on feature and demo pages, labels on icon-only buttons and selects (~50 across dashboard, contacts, communications and demo components), password show/hide labels, underlined in-text auth links, tablist/region keyboard access. `/features` now has a lazy 3D contact-network hero with a static fallback. Header and Lenis smooth-scroll now apply to every page that uses `LandingHeader`. **Not done:** authenticated modules (no credentials), true before-shots for sub-pages (only the 11 routes in `screenshots/before` have originals; `screenshots/sub-after` has post-fix captures only), INP, real-GPU 3D performance.
 
+## Package coverage correction (fifth pass)
+An earlier table said Embla was used by `FeatureVideos`; it was installed but imported nowhere. It now powers a real demo-video carousel on 5 feature pages. GSAP section reveals now cover all `/features*` pages (previously only `/` had GSAP). Verified in Chromium on all 10 `/features*` routes, normal and reduced motion: 0 console errors, no horizontal overflow, no section left hidden after scrolling. See the coverage table in `SMARTCRM_PACKAGE_IMPLEMENTATION.md`.
+
 ## 1. Original issues identified
 See `SMARTCRM_DESIGN_AUDIT.md` (15 findings).
 ## 2. Previously installed

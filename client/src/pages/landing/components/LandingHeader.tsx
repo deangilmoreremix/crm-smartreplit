@@ -4,6 +4,7 @@ import { HashLink } from 'react-router-hash-link';
 import { Menu, X, ChevronDown, Play } from 'lucide-react';
 import { useWhitelabel } from '../../../contexts/WhitelabelContext';
 import { useLandingSmoothScroll } from '../../../hooks/useLandingSmoothScroll';
+import { useSectionReveal } from '../../../hooks/useSectionReveal';
 
 const FEATURE_LINKS: { to: string; label: string; demo?: boolean }[] = [
   { to: '/features/ai-tools', label: 'AI Sales Tools', demo: true },
@@ -31,6 +32,7 @@ const LandingHeader = () => {
   const { config } = useWhitelabel();
   // Every page with this header gets native window scrolling (+ Lenis unless reduced motion)
   useLandingSmoothScroll();
+  useSectionReveal();
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 8);
