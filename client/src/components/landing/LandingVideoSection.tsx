@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { VIDEOS } from '../../config/videos';
 import { trackVideo } from '../../lib/videoEvents';
 
 const LandingVideoSection: React.FC = () => {
   const video = VIDEOS.main;
+  const [failed, setFailed] = useState(false);
 
   return (
     <section className="bg-gray-900 py-10 px-4" aria-labelledby="landing-video-heading">
@@ -15,22 +16,34 @@ const LandingVideoSection: React.FC = () => {
           See the whole platform in about {video.durationLabel.split(':')[0]} minutes, built for
           sales teams and agencies.
         </p>
-        <video
-          className="video-frame mt-5 aspect-video w-full rounded-xl bg-black"
-          src={video.src}
-          poster={video.poster}
-          controls
-          playsInline
-          preload="none"
-          onPlay={() => trackVideo('video_open', { video_id: video.id, source: 'landing_section' })}
-          onEnded={() =>
-            trackVideo('video_complete', { video_id: video.id, source: 'landing_section' })
-          }
-        >
-          {video.captions && (
-            <track kind="captions" src={video.captions} srcLang="en" label="English" />
-          )}
-        </video>
+        {failed ? (
+          <div
+            className="video-frame mt-5 flex aspect-video w-full items-center justify-center rounded-xl bg-black px-6 text-center text-white"
+            role="alert"
+          >
+            This video couldn&apos;t be loaded. Please refresh the page to try again.
+          </div>
+        ) : (
+          <video
+            className="video-frame mt-5 aspect-video w-full rounded-xl bg-black"
+            src={video.src}
+            poster={video.poster}
+            controls
+            playsInline
+            preload="none"
+            onError={() => setFailed(true)}
+            onPlay={() =>
+              trackVideo('video_open', { video_id: video.id, source: 'landing_section' })
+            }
+            onEnded={() =>
+              trackVideo('video_complete', { video_id: video.id, source: 'landing_section' })
+            }
+          >
+            {video.captions && (
+              <track kind="captions" src={video.captions} srcLang="en" label="English" />
+            )}
+          </video>
+        )}
       </div>
     </section>
   );

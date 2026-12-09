@@ -7,6 +7,6 @@ export const openVideo = (id: string, source: string): void => {
 
 export const trackVideo = (event: string, params: Record<string, unknown>): void => {
   const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
-  w.dataLayer = w.dataLayer || [];
+  if (!Array.isArray(w.dataLayer)) w.dataLayer = [];
   w.dataLayer.push({ event, ...params });
 };

@@ -10,6 +10,7 @@ const MILESTONES = [25, 50, 75];
 const VideoPlayerModal: React.FC = () => {
   const [videoId, setVideoId] = useState<string | null>(null);
   const [source, setSource] = useState('unknown');
+  const [failed, setFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const fired = useRef<Set<number>>(new Set());
@@ -20,6 +21,7 @@ const VideoPlayerModal: React.FC = () => {
       const { id, source: src } = (e as CustomEvent<OpenDetail>).detail;
       if (!getVideo(id)) return;
       fired.current = new Set();
+      setFailed(false);
       setSource(src);
       setVideoId(id);
       trackVideo('video_open', { video_id: id, source: src });
@@ -90,23 +92,33 @@ const VideoPlayerModal: React.FC = () => {
             <X size={20} />
           </button>
         </div>
-        <video
-          ref={videoRef}
-          key={video.id}
-          className="aspect-video w-full rounded-b-xl bg-black"
-          src={video.src}
-          poster={video.poster}
-          controls
-          autoPlay
-          playsInline
-          preload="metadata"
-          onTimeUpdate={onTimeUpdate}
-          onEnded={() => trackVideo('video_complete', { video_id: video.id, source })}
-        >
-          {video.captions && (
-            <track kind="captions" src={video.captions} srcLang="en" label="English" default />
-          )}
-        </video>
+        {failed ? (
+          <div
+            className="flex aspect-video w-full items-center justify-center rounded-b-xl bg-black px-6 text-center text-white"
+            role="alert"
+          >
+            This video couldn&apos;t be loaded. Please check your connection and try again.
+          </div>
+        ) : (
+          <video
+            ref={videoRef}
+            key={video.id}
+            className="aspect-video w-full rounded-b-xl bg-black"
+            src={video.src}
+            poster={video.poster}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            onError={() => setFailed(true)}
+            onTimeUpdate={onTimeUpdate}
+            onEnded={() => trackVideo('video_complete', { video_id: video.id, source })}
+          >
+            {video.captions && (
+              <track kind="captions" src={video.captions} srcLang="en" label="English" default />
+            )}
+          </video>
+        )}
       </div>
     </div>
   );

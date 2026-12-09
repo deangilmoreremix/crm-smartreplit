@@ -4,7 +4,7 @@ import { render, screen, act, fireEvent } from '@testing-library/react';
 import VideoPlayerModal from '../VideoPlayerModal';
 import FeatureVideo from '../FeatureVideo';
 import { getVideo } from '../../../config/videos';
-import { openVideo, VIDEO_CLOSED_EVENT } from '../../../lib/videoEvents';
+import { openVideo, trackVideo, VIDEO_CLOSED_EVENT } from '../../../lib/videoEvents';
 
 describe('video registry', () => {
   it('has the full cuts and feature clips', () => {
@@ -38,6 +38,21 @@ describe('VideoPlayerModal', () => {
     render(<VideoPlayerModal />);
     act(() => openVideo('missing', 'test'));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('failure handling', () => {
+  it('shows a message when the video fails to load', () => {
+    render(<VideoPlayerModal />);
+    act(() => openVideo('main', 'test'));
+    fireEvent.error(document.querySelector('video') as HTMLVideoElement);
+    expect(screen.getByRole('alert').textContent).toMatch(/couldn.t be loaded/i);
+  });
+
+  it('does not throw when dataLayer is not an array', () => {
+    (window as any).dataLayer = {};
+    expect(() => trackVideo('video_open', { video_id: 'main' })).not.toThrow();
+    expect(Array.isArray((window as any).dataLayer)).toBe(true);
   });
 });
 
