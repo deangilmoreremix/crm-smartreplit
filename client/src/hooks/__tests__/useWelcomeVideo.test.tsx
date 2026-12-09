@@ -4,7 +4,7 @@ import { renderHook, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { OPEN_VIDEO_EVENT } from '../../lib/videoEvents';
 
-const auth = { user: { id: 'u1' } as any, isAuthenticated: true };
+const auth: { user: any; isAuthenticated: boolean } = { user: { id: 'u1' }, isAuthenticated: true };
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => auth }));
 
 import { useWelcomeVideo } from '../useWelcomeVideo';
@@ -22,6 +22,7 @@ describe('useWelcomeVideo', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
+    auth.user = { id: 'u1' };
     opened.length = 0;
     Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
     window.addEventListener(OPEN_VIDEO_EVENT, onOpen);
@@ -41,7 +42,18 @@ describe('useWelcomeVideo', () => {
     expect(opened).toEqual(['main']);
   });
 
-  it('does nothing off the dashboard, while loading, or on small screens', () => {
+  it('opens once for an anonymous visitor on the home page, and not again after sign-in', () => {
+    auth.user = null;
+    renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/') });
+    act(() => void vi.advanceTimersByTime(2100));
+    expect(opened).toEqual(['main']);
+    auth.user = { id: 'u1' };
+    renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/dashboard') });
+    act(() => void vi.advanceTimersByTime(2100));
+    expect(opened).toEqual(['main']);
+  });
+
+  it('does nothing on other pages, while loading, or on small screens', () => {
     renderHook(() => useWelcomeVideo(false), { wrapper: wrap('/contacts') });
     renderHook(() => useWelcomeVideo(true), { wrapper: wrap('/dashboard') });
     Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });

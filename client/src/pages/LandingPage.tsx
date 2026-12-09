@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Brain,
-  MessageSquare,
   TrendingUp,
   BarChart3,
   ChevronRight,
@@ -10,10 +9,8 @@ import {
   Clock,
   BarChart,
   Users,
-  Briefcase,
   Eye,
   Image,
-  Search,
   Zap,
   Video,
   Calendar,
@@ -33,7 +30,6 @@ import {
 import LandingHeader from './landing/components/LandingHeader';
 import LandingFooter from './landing/components/LandingFooter';
 import PricingCard from './landing/components/PricingCard';
-import FeatureCard from './landing/components/FeatureCard';
 import TestimonialCard from './landing/components/TestimonialCard';
 import AnimatedFeatureIcon from '../components/landing/AnimatedFeatureIcon';
 import ProductDemo from '../components/landing/ProductDemo';
@@ -47,6 +43,7 @@ import InteractiveFeaturesGrid from '../components/landing/InteractiveFeaturesGr
 import ParticleBackground from '../components/landing/ParticleBackground';
 import NewFeaturesSection from '../components/landing/NewFeaturesSection';
 import LandingVideoSection from '../components/landing/LandingVideoSection';
+import FeatureVideoGrid from '../components/landing/FeatureVideoGrid';
 
 // New showcase components for comprehensive feature coverage
 import VideoCallShowcase from '../components/landing/VideoCallShowcase';
@@ -240,97 +237,7 @@ const LandingPage = () => {
                 </div>
               </ScrollAnimationWrapper>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <ScrollAnimationWrapper animation="fade-up" delay={100}>
-                  <FeatureCard
-                    icon={<Brain className="h-8 w-8 text-blue-600" />}
-                    title="AI Sales Tools"
-                    description="Access 20+ AI tools to automate tasks, get insights, and personalize your sales approach."
-                    link="/landing/features/ai-tools"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={200}>
-                  <FeatureCard
-                    icon={<Users className="h-8 w-8 text-indigo-600" />}
-                    title="Contact Management"
-                    description="Organize and track all your contacts, leads, and accounts in one unified database."
-                    link="/landing/features/contacts"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={300}>
-                  <FeatureCard
-                    icon={<Briefcase className="h-8 w-8 text-violet-600" />}
-                    title="Deal Pipeline"
-                    description="Visualize and optimize your sales pipeline with drag-and-drop simplicity and AI insights."
-                    link="/landing/features/pipeline"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={150}>
-                  <FeatureCard
-                    icon={<Brain className="h-8 w-8 text-fuchsia-600" />}
-                    title="AI Assistant"
-                    description="Work with a context-aware AI assistant that remembers conversations and takes actions for you."
-                    link="/landing/features/ai-assistant"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={250}>
-                  <FeatureCard
-                    icon={<Eye className="h-8 w-8 text-cyan-600" />}
-                    title="Vision Analyzer"
-                    description="Extract insights from images, documents, competitor materials, and visual content."
-                    link="/landing/features/vision-analyzer"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={350}>
-                  <FeatureCard
-                    icon={<Image className="h-8 w-8 text-emerald-600" />}
-                    title="Image Generator"
-                    description="Create professional images for presentations, proposals, and marketing materials instantly."
-                    link="/landing/features/image-generator"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={150}>
-                  <FeatureCard
-                    icon={<MessageSquare className="h-8 w-8 text-indigo-600" />}
-                    title="Communications"
-                    description="Unified communication hub for email, calls, messages, and meetings all in one place."
-                    link="/landing/features/communications"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={250}>
-                  <FeatureCard
-                    icon={<Search className="h-8 w-8 text-blue-600" />}
-                    title="Semantic Search"
-                    description="Find anything in your CRM with natural language queries and contextual understanding."
-                    link="/landing/features/semantic-search"
-                  />
-                </ScrollAnimationWrapper>
-
-                <ScrollAnimationWrapper animation="fade-up" delay={350}>
-                  <FeatureCard
-                    icon={<Zap className="h-8 w-8 text-yellow-600" />}
-                    title="Function Assistant"
-                    description="Let AI perform real actions in your CRM through natural conversation."
-                    link="/landing/features/function-assistant"
-                  />
-                </ScrollAnimationWrapper>
-              </div>
-
-              <div className="text-center mt-12">
-                <Link
-                  to="/features/ai-tools"
-                  className="inline-flex items-center px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-lg transition-colors"
-                >
-                  Explore AI Tools <ChevronRight className="ml-2 h-5 w-5" />
-                </Link>
-              </div>
+              <FeatureVideoGrid />
             </div>
           </section>
 

@@ -16,7 +16,7 @@ const LandingVideoSection: React.FC = () => {
           sales teams and agencies.
         </p>
         <video
-          className="mt-5 aspect-video w-full rounded-xl bg-black shadow-2xl"
+          className="video-frame mt-5 aspect-video w-full rounded-xl bg-black"
           src={video.src}
           poster={video.poster}
           controls

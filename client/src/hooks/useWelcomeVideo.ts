@@ -4,7 +4,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { VIDEO_CLOSED_EVENT, openVideo } from '../lib/videoEvents';
 
 const KEY_PREFIX = 'smartcrm-welcome-video:v1:';
+const VISITOR_KEY = `${KEY_PREFIX}visitor`;
 const SHOW_DELAY_MS = 2000;
+const POPUP_PATHS = ['/', '/dashboard'];
 
 const safeGet = (k: string): string | null => {
   try {
@@ -22,28 +24,32 @@ const safeSet = (k: string, v: string): void => {
 };
 
 /**
- * Opens the full walkthrough once per user on their first dashboard visit.
+ * Opens the full walkthrough once per browser when someone lands on the home page,
+ * and once per signed-in user on their dashboard. Anyone who already saw it as a
+ * visitor is not shown it again after signing in.
  * Returns true while the popup is pending or open so other modals can wait.
  */
 export const useWelcomeVideo = (loading: boolean): boolean => {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const { pathname } = useLocation();
   const [active, setActive] = useState(false);
 
   const eligible =
-    isAuthenticated &&
     !loading &&
-    pathname === '/dashboard' &&
+    POPUP_PATHS.includes(pathname) &&
     window.self === window.top &&
     window.innerWidth >= 640;
-  const key = user ? `${KEY_PREFIX}${user.id}` : null;
-  const alreadySeen = key ? safeGet(key) !== null : true;
+  const userKey = user ? `${KEY_PREFIX}${user.id}` : null;
+  const alreadySeen =
+    safeGet(VISITOR_KEY) !== null || (userKey ? safeGet(userKey) !== null : false);
 
   useEffect(() => {
-    if (!eligible || !key || alreadySeen) return;
+    if (!eligible || alreadySeen) return;
     setActive(true);
     const timer = setTimeout(() => {
-      safeSet(key, new Date().toISOString());
+      const now = new Date().toISOString();
+      safeSet(VISITOR_KEY, now);
+      if (userKey) safeSet(userKey, now);
       openVideo('main', 'welcome_popup');
     }, SHOW_DELAY_MS);
     const onClosed = () => setActive(false);
@@ -52,7 +58,7 @@ export const useWelcomeVideo = (loading: boolean): boolean => {
       clearTimeout(timer);
       window.removeEventListener(VIDEO_CLOSED_EVENT, onClosed);
     };
-  }, [eligible, key, alreadySeen]);
+  }, [eligible, alreadySeen, userKey]);
 
   return active;
 };

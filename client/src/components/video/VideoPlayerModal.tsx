@@ -72,7 +72,7 @@ const VideoPlayerModal: React.FC = () => {
       onClick={close}
     >
       <div
-        className="relative w-full max-w-5xl rounded-xl bg-gray-900 shadow-2xl"
+        className="video-frame relative w-full max-w-5xl rounded-xl bg-gray-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-3 text-white">
