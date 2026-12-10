@@ -35,7 +35,9 @@ The 3D scene renders only when all of these hold: no `prefers-reduced-motion`, n
 | `/features` index | Section reveals | Yes | 3D network hero (capable desktops) | — | route fade |
 | `/features/contacts, pipeline, ai-tools, ai-assistant, function-assistant` | Section reveals | Yes | — | Demo-video carousel | route fade |
 | `/features/image-generator, semantic-search, vision-analyzer, video` | Section reveals | Yes | — | — (no demo-video section on these pages) | route fade |
-| `/demo-*`, sign-in/up, pricing, other public pages | — | — | — | — | route fade |
+| `/demo/*` (13 pages), `/demo-dashboard`, `/upgrade` (pricing/paywall) | Block reveals via `RevealPage` (below-the-fold blocks only; most demo pages are under ~1,000 px tall so few blocks qualify) | — | — | — | route fade |
+| `/` pricing section | Already reveals via the existing `ScrollAnimationWrapper`; GSAP deliberately not stacked on top | Yes | — | — | route fade |
+| sign-in/up, other public pages | — | — | — | — | route fade |
 | Authenticated CRM | — | — (native scroll preserved by design) | — | — | route fade |
 
-Deliberately not applied everywhere: Lenis and 3D are excluded from the demo and authenticated pages (they are app-like, scroll internal regions, and the brief forbids overriding native scrolling there). `motion` (duplicate of framer-motion), Swiper (overlaps Embla) and dotLottie (no animation files supplied) are not used on any page.
+Deliberately not applied everywhere: Lenis and 3D are excluded from the demo and authenticated pages (they are app-like, scroll internal regions, and the brief forbids overriding native scrolling there). The reveal on demo/upgrade pages uses `<body>` as its scroller (the CRM shell scrolls body, not window) and never hides content already in the first viewport. `motion` (duplicate of framer-motion), Swiper (overlaps Embla) and dotLottie (no animation files supplied) are not used on any page.

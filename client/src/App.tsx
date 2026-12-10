@@ -30,6 +30,7 @@ import { RoleProvider } from './components/RoleBasedAccess';
 import { FeatureKey } from './types/entitlements';
 import { NavbarPositionProvider, useNavbarPosition } from './contexts/NavbarPositionContext';
 import { DemoDataProvider } from './contexts/DemoDataContext';
+import RevealPage from './components/RevealPage';
 import { useSharedModuleState } from './utils/moduleFederationOrchestrator';
 import { FederationProvider, useWhitelabelFederation, useFederation } from './shared/federation';
 import Navbar from './components/Navbar';
@@ -489,7 +490,7 @@ function AppContent() {
                   />
 
                   {/* Upgrade/Paywall Page */}
-                  <Route path="/upgrade" element={<UpgradePage />} />
+                  <Route path="/upgrade" element={<RevealPage><UpgradePage /></RevealPage>} />
 
                   {/* Credit Purchase Page */}
                   <Route
@@ -503,7 +504,7 @@ function AppContent() {
                   />
 
                   {/* Demo Dashboard - Public access for sales page embedding */}
-                  <Route path="/demo-dashboard" element={<DemoDashboard />} />
+                  <Route path="/demo-dashboard" element={<RevealPage><DemoDashboard /></RevealPage>} />
 
                   {/* Demo Recorder - Record and generate GIFs/videos */}
                   <Route
@@ -517,19 +518,19 @@ function AppContent() {
                   />
 
                   {/* Public Demo Pages - No authentication required */}
-                  <Route path="/demo/contacts" element={<ContactsDemo />} />
-                  <Route path="/demo/pipeline" element={<PipelineDemo />} />
-                  <Route path="/demo/communication" element={<CommunicationDemo />} />
-                  <Route path="/demo/calendar" element={<CalendarDemo />} />
-                  <Route path="/demo/ai-goals" element={<AIGoalsDemo />} />
-                  <Route path="/demo/ai-tools" element={<AIToolsDemo />} />
-                  <Route path="/demo/phone-system" element={<PhoneSystemDemo />} />
-                  <Route path="/demo/video-email" element={<VideoEmailDemo />} />
-                  <Route path="/demo/invoicing" element={<InvoicingDemo />} />
-                  <Route path="/demo/content-library" element={<ContentLibraryDemo />} />
-                  <Route path="/demo/forms-surveys" element={<FormsSurveysDemo />} />
-                  <Route path="/demo/appointments" element={<AppointmentsDemo />} />
-                  <Route path="/demo/analytics" element={<AnalyticsDemo />} />
+                  <Route path="/demo/contacts" element={<RevealPage><ContactsDemo /></RevealPage>} />
+                  <Route path="/demo/pipeline" element={<RevealPage><PipelineDemo /></RevealPage>} />
+                  <Route path="/demo/communication" element={<RevealPage><CommunicationDemo /></RevealPage>} />
+                  <Route path="/demo/calendar" element={<RevealPage><CalendarDemo /></RevealPage>} />
+                  <Route path="/demo/ai-goals" element={<RevealPage><AIGoalsDemo /></RevealPage>} />
+                  <Route path="/demo/ai-tools" element={<RevealPage><AIToolsDemo /></RevealPage>} />
+                  <Route path="/demo/phone-system" element={<RevealPage><PhoneSystemDemo /></RevealPage>} />
+                  <Route path="/demo/video-email" element={<RevealPage><VideoEmailDemo /></RevealPage>} />
+                  <Route path="/demo/invoicing" element={<RevealPage><InvoicingDemo /></RevealPage>} />
+                  <Route path="/demo/content-library" element={<RevealPage><ContentLibraryDemo /></RevealPage>} />
+                  <Route path="/demo/forms-surveys" element={<RevealPage><FormsSurveysDemo /></RevealPage>} />
+                  <Route path="/demo/appointments" element={<RevealPage><AppointmentsDemo /></RevealPage>} />
+                  <Route path="/demo/analytics" element={<RevealPage><AnalyticsDemo /></RevealPage>} />
 
                   {/* Core pages */}
                   <Route
