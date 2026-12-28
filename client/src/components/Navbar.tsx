@@ -614,7 +614,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                 {tab.label}
                               </span>
                             )}
-                            {tab.badge &&
+                            {!!tab.badge &&
                               renderBadge(
                                 tab.badge,
                                 tab.id === 'pipeline'
@@ -1220,7 +1220,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   >
                     <tab.icon size={20} className="block overflow-visible shrink-0" />
                     <span className="font-medium">{tab.label}</span>
-                    {tab.badge && renderBadge(tab.badge, 'bg-blue-500')}
+                    {!!tab.badge && renderBadge(tab.badge, 'bg-blue-500')}
                   </button>
                 ))}
 

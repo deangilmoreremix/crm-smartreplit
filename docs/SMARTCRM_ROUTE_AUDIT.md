@@ -123,3 +123,28 @@ Known issues: duplicate paths `/voice-profiles` (×3), `/text-messages` (×2), `
 | `/content-ai` | Authenticated (ProtectedRoute) | FeatureKey.CONTENT_AI |  |
 | `/openclaw` | Authenticated (ProtectedRoute) | FeatureKey.OPENCLAW |  |
 | `*` | Public | — | redirect |
+
+## Authenticated routes (audited via local dev login)
+
+**Method and limits.** 58 logged-in routes were loaded at 1440 px and 390 px using the app's own localhost-only dev login (`smartcrm-dev-mode`, role `super_admin`) on a local build with inert Supabase values. To get past the entitlement check, Supabase and `/api` calls were answered with empty responses by the test harness only, so every page shows its **empty state**: no real or invented data, no backend behaviour, nothing here proves data-driven states work. Embedded remote apps (contacts, pipeline, analytics, agency, bolt/netlify apps) were not reachable from the sandbox, so only their frames were audited. Screenshots: `docs/screenshots/app-before/` (`d-` desktop, `m-` mobile). Desktop-only axe-core scan; no manual keyboard or screen-reader review. This is the before-state; no redesign has been applied yet.
+
+| Check | Desktop | Mobile |
+|---|---|---|
+| Routes loaded | 58 | 58 |
+| Redirects | `/calendar` and `/appointments-dashboard` -> `/appointments`; `/admin`, `/bulk-import` -> `/dashboard` (not investigated: may be entitlement gating); `/feature-management` -> `/admin/feature-management` | similar |
+| Horizontal overflow | none | **15 routes**: `/tasks /communication /text-messages /phone-system /video-email /forms /content-library /ai-integration /lead-automation /circle-prospecting /business-analysis /partner-dashboard /bulk-import /feature-management /system-overview` |
+| Pages with no `<h1>` | 0 | 0 |
+| axe violations | 26 of 58 routes clean | not run |
+
+**axe (desktop), by rule:** `color-contrast` 28 routes / 115 nodes; `button-name` 5 routes / 12 nodes (`/tasks`, `/calendar`, `/appointments`, ...); `aria-progressbar-name` 4 routes; `scrollable-region-focusable` 3 routes; `select-name` 3 routes.
+
+**Real defects found (not environment noise):**
+1. Nav showed a stray `0` after "Admin Panel" (`badge: 0` rendered through `tab.badge && ...`). **Fixed** in `Navbar.tsx` (two sites) and verified.
+2. Nav badges on Dashboard/Contacts/Pipeline/Analytics/AI Goals/Calendar are literal constants (1, 10, 5, 30, 58, 15), not counts of real data. They look like metrics, which conflicts with the no-fabricated-data rule. **Not changed**: needs a product decision (remove, or drive from real counts).
+3. `/invoicing`: `TypeError: Cannot read properties of undefined (reading 'toLocaleString')` in `InvoicingDashboard` when data is empty/undefined.
+4. `/settings/api-keys`: `TypeError: Cannot convert undefined or null to object` (`Object.keys` on missing data) in empty state.
+5. First-run "AI API Key Setup" modal (`AIApiKeySettings.tsx`) renders as a narrow strip with overflowing content (`w-[50%] ... top-[25%]` on `DialogContent`). Auto-opens once per new user.
+6. Floating video-call preview widget overlaps dashboard content with colliding text; the "Active" connection pill overlaps it.
+7. 15 routes overflow horizontally on mobile (list above).
+
+**Environment/embedding notes (not app bugs as measured here):** `contacts.smartcrm.vip` refuses framing from this origin (`frame-ancestors 'none'`); `ai-analytics` needs a host token (`HOST_JWT_SECRET`) for its CRM connection; `/funnelcraft-ai` hits a sandboxed-iframe `localStorage` denial. Whether these happen on production hosts is unverified. They bear on the earlier "separate login" question: the contacts iframe is blocked by the remote's own CSP from this origin.
