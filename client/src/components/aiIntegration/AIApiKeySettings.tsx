@@ -189,7 +189,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-[50%] max-h-[75vh] top-[25%] translate-y-0">
+      <DialogContent className="w-[min(42rem,calc(100vw-2rem))] max-w-none left-1/2 -translate-x-1/2 max-h-[85vh] overflow-y-auto bg-white text-gray-900">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">AI API Key Setup</DialogTitle>
           <DialogDescription>

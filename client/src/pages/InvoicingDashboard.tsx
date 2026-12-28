@@ -262,7 +262,7 @@ export default function InvoicingDashboard() {
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
         <div className="text-2xl font-bold text-blue-600">
-          ${stats.totalRevenue.toLocaleString()}
+          ${(stats.totalRevenue ?? 0).toLocaleString()}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Revenue</div>
       </div>

@@ -50,7 +50,8 @@ const DialogContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
           <div
             ref={ref}
             className={cn(
-              'relative grid w-full gap-4 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg',
+              // Tailwind v4 does not load tailwind.config.ts, so `bg-background` generates no CSS; use the theme variable directly
+              'relative grid w-full gap-4 border bg-[hsl(var(--background))] p-6 shadow-lg duration-200 sm:rounded-lg',
               className
             )}
             {...props}

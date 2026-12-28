@@ -21,7 +21,7 @@ An earlier table said Embla was used by `FeatureVideos`; it was installed but im
 `useScrollReveal` (shared hook) + `RevealPage` wrapper (`display: contents`, layout unchanged) now cover the 13 `/demo/*` pages, `/demo-dashboard` and `/upgrade`. Honest scope notes: there is no standalone `/pricing` route; the landing pricing section already reveals through the existing scroll wrapper, so GSAP was not stacked on it. Most demo pages are under ~1,000 px tall, so only contacts (1 block), pipeline (2) and upgrade (1) have anything below the fold. Verified in Chromium (17 routes x normal and reduced motion, wheel scrolling): below-fold blocks revealed, nothing left hidden, no horizontal overflow, no errors attributable to the change. `/demo-dashboard` sometimes logs Supabase fetch errors from its embedded white-label remote app in this sandbox; they also occur with reveals disabled, so they are not caused by this change.
 
 ## Authenticated app audit started (seventh pass)
-Using the localhost dev login, 58 logged-in routes were audited at desktop and mobile (empty-state only; see `SMARTCRM_ROUTE_AUDIT.md`). One bug fixed (stray `0` in nav). No redesign applied yet; findings are listed there for prioritisation.
+Using the localhost dev login, 58 logged-in routes were audited at desktop and mobile (empty-state only; see `SMARTCRM_ROUTE_AUDIT.md`). Fixed: stray `0` in nav; first-run AI key modal layout; transparent shared Dialog card (Tailwind v4 config root cause, see route audit); `/invoicing` hardened. Retracted: the `/settings/api-keys` "crash" was a test-harness artifact. No redesign applied yet.
 
 ## 1. Original issues identified
 See `SMARTCRM_DESIGN_AUDIT.md` (15 findings).

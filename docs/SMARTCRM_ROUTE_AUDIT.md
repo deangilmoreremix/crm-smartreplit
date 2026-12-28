@@ -141,9 +141,11 @@ Known issues: duplicate paths `/voice-profiles` (×3), `/text-messages` (×2), `
 **Real defects found (not environment noise):**
 1. Nav showed a stray `0` after "Admin Panel" (`badge: 0` rendered through `tab.badge && ...`). **Fixed** in `Navbar.tsx` (two sites) and verified.
 2. Nav badges on Dashboard/Contacts/Pipeline/Analytics/AI Goals/Calendar are literal constants (1, 10, 5, 30, 58, 15), not counts of real data. They look like metrics, which conflicts with the no-fabricated-data rule. **Not changed**: needs a product decision (remove, or drive from real counts).
-3. `/invoicing`: `TypeError: Cannot read properties of undefined (reading 'toLocaleString')` in `InvoicingDashboard` when data is empty/undefined.
-4. `/settings/api-keys`: `TypeError: Cannot convert undefined or null to object` (`Object.keys` on missing data) in empty state.
-5. First-run "AI API Key Setup" modal (`AIApiKeySettings.tsx`) renders as a narrow strip with overflowing content (`w-[50%] ... top-[25%]` on `DialogContent`). Auto-opens once per new user.
+3. `/invoicing`: `TypeError ... reading 'toLocaleString'` when the stats object lacks `totalRevenue`. **Hardened** with `?? 0` (matching the two guarded uses in the same file). Caveat: in this audit the trigger was my test harness returning `[]` instead of the real stats shape, so this is defensive hardening, not a confirmed production crash.
+4. ~~`/settings/api-keys` crash~~ **Retracted.** The page does `setKeys(data.keys || [])`; the harness returned `[]`, so `data.keys` was `Array.prototype.keys` and React called it as an updater. With the real response shape (`{ keys: [...] }`) the page renders normally (verified). No code change.
+5. First-run "AI API Key Setup" modal rendered as a narrow strip. **Fixed** in two parts, verified at 1440 px and 390 px (672 px and 358 px wide, centred, no overflow):
+   - Its `w-[50%]` was 50% of the shared Dialog's 512 px wrapper (~256 px). It now uses `w-[min(42rem,calc(100vw-2rem))]`, centred, scrollable, and explicitly light (`bg-white text-gray-900`) because its content uses hard-coded light-palette colours.
+   - **Root cause found:** `index.css` loads Tailwind v4 with only `@import 'tailwindcss'`, and v4 ignores `tailwind.config.ts`, so shadcn colour utilities (`bg-background`, `bg-popover`, `bg-primary`, `text-muted-foreground`, `border-input`, ...) generate no CSS. This made every shared Dialog card transparent. The shared `DialogContent` now uses `bg-[hsl(var(--background))]` (theme-aware). **Not fixed globally:** about 15 other component files use the missing utilities; linking the config (`@config`) would restyle the whole app and needs its own review. Sibling components (popover, select, card, button variants) may be affected the same way.
 6. Floating video-call preview widget overlaps dashboard content with colliding text; the "Active" connection pill overlaps it.
 7. 15 routes overflow horizontally on mobile (list above).
 
