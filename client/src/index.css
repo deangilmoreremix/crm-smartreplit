@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+/* Tailwind v4 ignores tailwind.config.ts unless linked: this generates the shadcn colour tokens
+   (bg-background, bg-primary, bg-card, ...) and loads tailwindcss-animate / typography. */
+@config '../../tailwind.config.ts';
+/* Keep `dark:` utilities following the OS preference, exactly as before linking the config
+   (the config's darkMode: "class" would switch 57 files to the app's .dark toggle; reviewed
+   separately in docs/SMARTCRM_TAILWIND_CONFIG_REVIEW.md). */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 /* Theme Color Variables */
 :root {

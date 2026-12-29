@@ -1,6 +1,6 @@
 # Tailwind config review: should `tailwind.config.ts` be linked?
 
-**Status: review only. No config change has been applied.** (`client/src/index.css` is unchanged; every experiment below used a temporary build outside the repo.)
+**Status: variant B (tokens-only) has been APPLIED** in `client/src/index.css` (3 lines: `@config` plus the OS-driven `dark` custom variant). The measurements below came from temporary builds outside the repo; the applied build was then re-measured and matches variant B (the only extra differences, on `/appointments` and `/analytics`, are the calendar date text, because the sandbox clock rolled over a day between runs). Class-driven `dark:` (variant A) is NOT applied and is still a separate decision.
 
 ## Problem
 `index.css` loads Tailwind v4 with only `@import 'tailwindcss'`. Tailwind v4 ignores `tailwind.config.ts` unless linked with `@config`, so everything defined there is dead: the shadcn colour tokens (`bg-background`, `bg-card`, `bg-primary`, `bg-popover`, `bg-muted`, `text-muted-foreground`, `border-input`, ...), the `tailwindcss-animate` and `@tailwindcss/typography` plugins, and `darkMode: "class"`. Compiled CSS contains zero rules for those token classes, yet ~15 component files use them. Visible result today: shadcn primary buttons render outline-only, cards and dialogs are transparent, tab bars have no pill.
@@ -33,3 +33,6 @@ App dark theme itself (toggle on) with `dark:` classes active: 152 files also st
 ## Recommendation
 1. **Apply B** (`@config` + keep `dark:` OS-driven) as its own commit. It fixes the missing tokens with the dark behaviour held constant, so the visible change is limited to token-using components. Needs your OK on the `/white-label` background change.
 2. **Decide dark mode separately** (A's class-driven `dark:`): requires a manual review of the app's dark theme on the 57 files before switching.
+
+## Verification after applying
+`tsc` 4 errors (same baseline). `vite build` passes; compiled CSS now has `.bg-background` and `.bg-primary` rules, keeps the `prefers-color-scheme: dark` rules, 33.4 KB gzip. Pixel diffs vs the original build match variant B on all 16 routes. `dialog-select` and `InvoicingDashboard` tests pass (8/8). Not tested: the app's dark toggle, data-filled states, the other 42 routes.
