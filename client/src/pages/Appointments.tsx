@@ -531,6 +531,7 @@ const Appointments: React.FC = () => {
                   variant="ghost"
                   size="sm"
                   className="p-1 rounded-full"
+                  aria-label="Previous day"
                 >
                   <ChevronLeft size={18} />
                 </ModernButton>
@@ -544,6 +545,7 @@ const Appointments: React.FC = () => {
                   variant="ghost"
                   size="sm"
                   className="p-1 rounded-full"
+                  aria-label="Next day"
                 >
                   <ChevronRight size={18} />
                 </ModernButton>
@@ -551,6 +553,7 @@ const Appointments: React.FC = () => {
               <div className="flex items-center">
                 <div className="relative mr-2">
                   <select
+                    aria-label="Filter by appointment type"
                     className="border border-gray-300 rounded-md pl-3 pr-8 py-1 text-sm"
                     onChange={(e) => {
                       const types = [...appointmentTypes];

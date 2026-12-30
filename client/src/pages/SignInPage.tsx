@@ -61,7 +61,7 @@ const SignInPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
       <button
         onClick={toggleDevMode}
         style={{

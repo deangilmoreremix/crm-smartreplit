@@ -551,7 +551,7 @@ const AITools: React.FC = () => {
                   >
                     {feature.icon}
                     {feature.new && (
-                      <span className="absolute top-0 right-0 -mt-2 -mr-2 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                      <span className="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full">
                         NEW
                       </span>
                     )}

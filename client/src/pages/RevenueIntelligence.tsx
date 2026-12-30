@@ -221,7 +221,7 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg">
                 <DollarSign className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-green-400">
+              <div className={`flex items-center ${isDark ? 'text-green-400' : 'text-green-700'}`}>
                 <ArrowUpRight className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">{growthLabel} YoY</span>
               </div>
@@ -241,7 +241,7 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg">
                 <TrendingUp className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-blue-400">
+              <div className={`flex items-center ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
                 <Brain className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Weighted</span>
               </div>
@@ -261,7 +261,7 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg">
                 <Target className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-purple-400">
+              <div className={`flex items-center ${isDark ? 'text-purple-400' : 'text-purple-700'}`}>
                 <ArrowUpRight className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">{wonDeals.length} won</span>
               </div>
@@ -281,7 +281,7 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 shadow-lg">
                 <Zap className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-orange-400">
+              <div className={`flex items-center ${isDark ? 'text-orange-400' : 'text-orange-700'}`}>
                 <Trophy className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Last 30 days</span>
               </div>

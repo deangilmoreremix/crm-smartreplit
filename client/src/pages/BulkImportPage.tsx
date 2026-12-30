@@ -252,7 +252,7 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
                 <AlertCircle className={`h-4 w-4 mt-0.5 mr-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
                 <div className="min-w-0">
                   <strong className={isDark ? 'text-blue-300' : 'text-blue-800'}>CSV Format Example:</strong>
-                  <pre className={`mt-2 text-xs p-2 rounded border overflow-x-auto ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-white'}`}>{sampleCsv}</pre>
+                  <pre tabIndex={0} role="region" aria-label="CSV format example" className={`mt-2 text-xs p-2 rounded border overflow-x-auto ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-white'}`}>{sampleCsv}</pre>
                 </div>
               </div>
             </div>

@@ -207,6 +207,7 @@ const ColumnHeader: React.FC<ColumnHeaderProps> = ({ column, taskCount, onAddTas
         size="sm"
         variant="ghost"
         onClick={onAddTask}
+        aria-label={`Add task to ${column.title}`}
         className="h-6 w-6 p-0 hover:bg-white/50"
       >
         <Plus className="h-4 w-4" />
@@ -390,7 +391,7 @@ export const TaskKanbanBoard: React.FC = () => {
                         {provided.placeholder}
 
                         {columnTasks.length === 0 && (
-                          <div className="flex flex-col items-center justify-center h-32 text-gray-400">
+                          <div className="flex flex-col items-center justify-center h-32 text-gray-600">
                             <CheckCircle2 className="h-8 w-8 mb-2" />
                             <p className="text-sm">No tasks</p>
                           </div>

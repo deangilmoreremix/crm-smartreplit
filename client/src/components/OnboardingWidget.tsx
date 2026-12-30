@@ -67,7 +67,7 @@ export const OnboardingWidget: React.FC = () => {
             <span>Setup Progress</span>
             <span>{progress.percentage}%</span>
           </div>
-          <Progress value={progress.percentage} className="h-2" />
+          <Progress value={progress.percentage} className="h-2" aria-label="Setup progress" />
         </div>
       </CardHeader>
 
@@ -105,7 +105,7 @@ export const OnboardingWidget: React.FC = () => {
         {steps.length > 1 && (
           <div className="space-y-2">
             <h4 className="text-sm font-medium text-blue-900">Upcoming Steps:</h4>
-            <div className="space-y-2 max-h-32 overflow-y-auto">
+            <div className="space-y-2 max-h-32 overflow-y-auto" tabIndex={0} role="region" aria-label="Upcoming setup steps">
               {steps.slice(1, 4).map((step) => (
                 <div
                   key={step.id}

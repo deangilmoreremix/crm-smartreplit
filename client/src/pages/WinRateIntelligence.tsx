@@ -78,7 +78,7 @@ const WinRateIntelligence: React.FC = () => {
           <GlassCard className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="p-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg"><Percent className="h-6 w-6 text-white" /></div>
-              <div className="flex items-center text-green-400"><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">{closedDeals} closed</span></div>
+              <div className={`flex items-center ${isDark ? 'text-green-400' : 'text-green-700'}`}><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">{closedDeals} closed</span></div>
             </div>
             <div className="space-y-2">
               <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{overallWinRate.toFixed(1)}%</h3>
@@ -89,7 +89,7 @@ const WinRateIntelligence: React.FC = () => {
           <GlassCard className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg"><Award className="h-6 w-6 text-white" /></div>
-              <div className="flex items-center text-blue-400"><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">+{wonDeals}</span></div>
+              <div className={`flex items-center ${isDark ? 'text-blue-400' : 'text-blue-700'}`}><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">+{wonDeals}</span></div>
             </div>
             <div className="space-y-2">
               <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{wonDeals}</h3>
@@ -100,7 +100,7 @@ const WinRateIntelligence: React.FC = () => {
           <GlassCard className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg"><DollarSign className="h-6 w-6 text-white" /></div>
-              <div className="flex items-center text-purple-400"><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">{wonDeals} won</span></div>
+              <div className={`flex items-center ${isDark ? 'text-purple-400' : 'text-purple-700'}`}><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">{wonDeals} won</span></div>
             </div>
             <div className="space-y-2">
               <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(avgWonDealSize)}</h3>
@@ -111,7 +111,7 @@ const WinRateIntelligence: React.FC = () => {
           <GlassCard className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="p-3 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 shadow-lg"><Target className="h-6 w-6 text-white" /></div>
-              <div className="flex items-center text-orange-400"><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">Lost</span></div>
+              <div className={`flex items-center ${isDark ? 'text-orange-400' : 'text-orange-700'}`}><ArrowUpRight className="h-4 w-4 mr-1" /><span className="text-sm font-medium">Lost</span></div>
             </div>
             <div className="space-y-2">
               <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{lostDeals}</h3>

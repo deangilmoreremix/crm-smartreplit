@@ -6,6 +6,19 @@
    (the config's darkMode: "class" would switch 57 files to the app's .dark toggle; reviewed
    separately in docs/SMARTCRM_TAILWIND_CONFIG_REVIEW.md). */
 @custom-variant dark (@media (prefers-color-scheme: dark));
+/* WCAG AA: Tailwind v4's default green/yellow/orange/teal/cyan/emerald/amber/red-600 are below
+   4.5:1 as text on white/tints or as white-text backgrounds. Use the -700 values (4.9:1 to 6.4:1
+   on white). */
+@theme {
+  --color-green-600: #008236;
+  --color-yellow-600: #a65f00;
+  --color-orange-600: #ca3500;
+  --color-teal-600: #00786f;
+  --color-cyan-600: #007595;
+  --color-emerald-600: #007a55;
+  --color-amber-600: #bb4d00;
+  --color-red-600: #c10007;
+}
 
 /* Theme Color Variables */
 :root {
@@ -21,7 +34,7 @@
   --secondary: 210 40% 96%;
   --secondary-foreground: 222.2 84% 4.9%;
   --muted: 210 40% 96%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted-foreground: 215.4 16.3% 42%;
   --accent: 210 40% 96%;
   --accent-foreground: 222.2 84% 4.9%;
   --destructive: 0 84.2% 60.2%;

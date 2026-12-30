@@ -139,7 +139,7 @@ const LiveDealAnalysis: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-red-500 to-pink-500 shadow-lg">
                 <Circle className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-red-400">
+              <div className={`flex items-center ${isDark ? 'text-red-400' : 'text-red-700'}`}>
                 <Activity className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Live</span>
               </div>
@@ -157,7 +157,7 @@ const LiveDealAnalysis: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg">
                 <CheckCircle className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-green-400">
+              <div className={`flex items-center ${isDark ? 'text-green-400' : 'text-green-700'}`}>
                 <ArrowUpRight className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Hot</span>
               </div>
@@ -175,7 +175,7 @@ const LiveDealAnalysis: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-yellow-500 to-orange-500 shadow-lg">
                 <Eye className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-yellow-400">
+              <div className={`flex items-center ${isDark ? 'text-yellow-400' : 'text-yellow-700'}`}>
                 <Clock className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Watch</span>
               </div>
@@ -193,7 +193,7 @@ const LiveDealAnalysis: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg">
                 <AlertTriangle className="h-6 w-6 text-white" />
               </div>
-              <div className="flex items-center text-blue-400">
+              <div className={`flex items-center ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
                 <Zap className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Action</span>
               </div>

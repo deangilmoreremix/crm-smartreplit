@@ -190,3 +190,29 @@ Known issues: duplicate paths `/voice-profiles` (×3), `/text-messages` (×2), `
 
 **Result:** `main` no longer scrolls horizontally at 320, 375, 390 or 768 px. Remaining horizontal scrollers on the page are intentional (the tab strips) plus the embedded white-label container (`RemoteWhiteLabelLoader`, 381 px content in 374 px, embedded app content, left alone).
 **Desktop unchanged:** the four changed elements are pixel-identical before/after at 1440, 1024 and 768 px; they differ only at 390/320 px, as intended. `tsc` 4 baseline errors. Of 8 test files covering the touched components, 7 pass; `DealIntelligenceDashboard.test.tsx` (2 tests, "Found multiple elements with the text: N% win probability") fails identically on the untouched tree, so it is pre-existing. Screenshot: `docs/screenshots/app-after/m-dashboard-rows.jpg`.
+
+## Accessibility pass (axe-core, WCAG 2.0/2.1/2.2 A and AA rules)
+
+**Method:** axe-core 4.x with the `wcag2a, wcag2aa, wcag21aa, wcag22aa` rule sets, run against the same 58 authenticated routes (local dev login, empty-state data) plus 18 public routes, at 1440, 768, 390 and 375 px, OS light scheme. Automated checks only.
+
+**Result:** 58/58 authenticated routes and 18/18 public routes report **zero axe violations** at 1440, 390 (both sets), 768 and 375 px (authenticated set). Starting point of this pass: 2/58 clean, 502 contrast nodes on 56 routes, plus `button-name`, `aria-progressbar-name`, `select-name`, `scrollable-region-focusable`.
+
+**Why the start was worse than the earlier audit (115 nodes / 28 routes):** the scan was re-run on the current build, which includes the Tailwind config link. That link made the shadcn token classes real, which (a) newly styled inactive tab text with `--muted-foreground` at 4.34:1 on its muted background, and (b) exposed the hard-coded navigation badges' colours. About 350 of the 502 nodes were the seven navbar badge colours (white on `-500` backgrounds, 2.9 to 3.8:1) repeated on every route.
+
+| Fix | Where | Effect |
+|---|---|---|
+| Nav badge backgrounds darkened to AA (`green-700`, `purple-600`, `orange-700`, `pink-600`, `cyan-700`, `blue-600`, `red-600`), notification bell badge `red-600`, AI Tools badge, Tasks step circle | `Navbar.tsx`, `NotificationCenter.tsx`, `AITools.tsx`, `TasksAndFunnel.tsx` | white text 4.5 to 7.9:1 |
+| Palette: `green/yellow/orange/teal/cyan/emerald/amber/red-600` redefined to their `-700` values via `@theme` | `index.css` | one change covers ~275 text uses and ~40 background uses of those shades app-wide (**side effect: those shades are slightly darker everywhere**, including the landing page) |
+| `--muted-foreground` light value 46.9% to 42% lightness | `index.css` | inactive tab text 4.34 to 5.2:1 |
+| Accent text `text-*-400` on white cards made theme-aware (`-700` in light) | `WinRateIntelligence`, `RevenueIntelligence`, `LiveDealAnalysis` | 1.8 to 2.8:1 to 4.9 to 7:1 |
+| White-label fallback bar inline colours | `RemoteWhiteLabelLoader.tsx` | button 3.7 to 4.9:1, link 3.5 to 5.2:1 (theme-aware) |
+| "No tasks" placeholder `gray-400` to `gray-600` | `TaskKanbanBoard.tsx` | 2.1 to 2.4:1 to AA |
+| Accessible names: Kanban column add buttons, calendar previous/next day and type filter select, Content Library view toggles (with `aria-pressed`) and row actions, page theme toggle (phones hide its text), setup/tier progress bars (shared `Progress` also gets a default label), scrollable regions made keyboard-focusable (onboarding steps list, CSV example) | `TaskKanbanBoard`, `Appointments`, `ModernButton` (now forwards `aria-label`), `ContentLibraryDashboard`, `PageLayout`, `OnboardingWidget`, `PartnerDashboard`, `ui/progress.tsx`, `BulkImportPage` | zero `button-name`, `select-name`, `aria-progressbar-name`, `scrollable-region-focusable` |
+
+**Regression found and reverted during this pass:** the Tailwind config link turned the sign-in, sign-up, forgot-password, confirm and `/auth/login` pages from the purple gradient into a white page with a stray purple strip across the top (their wrapper used `bg-background`, which generated no CSS before). They were not part of the earlier 16-route comparison. `bg-background` was removed from those five wrappers, which restores the original rendering (now 0.6% or less pixel difference from the original build, from token-styled buttons). `/white-label` and the package builder keep the new white background as approved.
+
+**Not fixed / not verified:**
+- **OS dark mode:** with the OS in dark mode, 42/58 routes (1440 px) are clean and 16 routes still show 43 contrast nodes (56 at 1440 px in the first run). Cause: OS-driven `dark:` styles applied to pages the app renders in its light theme (for example `dark:text-white` headings on a light background). The real fix is making `dark:` follow the app's theme toggle, the class-driven option deferred in `SMARTCRM_TAILWIND_CONFIG_REVIEW.md`; it needs a page-by-page review.
+- **Gradient backgrounds:** axe cannot compute contrast over the purple gradient (auth pages and the page chrome); those results are "incomplete", not passed. The auth logo ("Smart" in dark text and bright green "CRM") over the gradient was not measured by hand.
+- Automated axe catches only part of WCAG. **Not tested:** keyboard-only walkthroughs, screen-reader output, focus order and focus visibility, zoom/reflow at 200-400%, reduced-motion on authenticated pages, data-filled states, embedded remote apps.
+- Tests: the touched components' test files pass except `AISalesForecast.test.tsx` (2 tests) and `DealIntelligenceDashboard.test.tsx` (2 tests), both failing identically on the untouched tree.

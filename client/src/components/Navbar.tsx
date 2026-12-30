@@ -541,7 +541,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
     return canAccess(menu.requiresAccess);
   });
 
-  const renderBadge = useCallback((count: number | null, color: string = 'bg-red-500') => {
+  const renderBadge = useCallback((count: number | null, color: string = 'bg-red-600') => {
     if (!count || count === 0) return null;
     return (
       <div
@@ -618,20 +618,20 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                               renderBadge(
                                 tab.badge,
                                 tab.id === 'pipeline'
-                                  ? 'bg-green-500'
+                                  ? 'bg-green-700'
                                   : tab.id === 'contacts'
-                                    ? 'bg-purple-500'
+                                    ? 'bg-purple-600'
                                     : tab.id === 'ai-goals'
-                                      ? 'bg-orange-500'
+                                      ? 'bg-orange-700'
                                       : tab.id === 'ai-tools'
-                                        ? 'bg-pink-500'
+                                        ? 'bg-pink-600'
                                         : tab.id === 'appointments'
-                                          ? 'bg-cyan-500'
+                                          ? 'bg-cyan-700'
                                           : tab.id === 'analytics'
-                                            ? 'bg-blue-500'
+                                            ? 'bg-blue-600'
                                             : tab.id === 'admin'
-                                              ? 'bg-red-500' // Color for admin tab
-                                              : 'bg-blue-500'
+                                              ? 'bg-red-600' // Color for admin tab
+                                              : 'bg-blue-600'
                               )}
                             {(tab.id === 'ai-tools' || tab.id === 'analytics') && (
                               <ChevronDown

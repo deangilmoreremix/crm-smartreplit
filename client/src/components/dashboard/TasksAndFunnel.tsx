@@ -87,7 +87,7 @@ const CalendarDay: React.FC<{
         className={`
         ${
           isToday
-            ? 'bg-blue-500 text-white'
+            ? 'bg-blue-600 text-white'
             : hasAssignees
               ? isDark
                 ? 'bg-gray-700'

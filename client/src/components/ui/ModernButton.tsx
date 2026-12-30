@@ -9,6 +9,7 @@ interface ModernButtonProps {
   disabled?: boolean;
   onClick?: () => void;
   className?: string;
+  'aria-label'?: string;
 }
 
 export const ModernButton: React.FC<ModernButtonProps> = ({
@@ -19,6 +20,7 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
   disabled = false,
   onClick,
   className = '',
+  'aria-label': ariaLabel,
 }) => {
   const getVariantClass = () => {
     switch (variant) {
@@ -49,6 +51,7 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
   return (
     <button
       onClick={onClick}
+      aria-label={ariaLabel}
       disabled={disabled || loading}
       className={`
         ${getVariantClass()}

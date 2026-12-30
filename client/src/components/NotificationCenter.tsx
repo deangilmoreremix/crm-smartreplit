@@ -97,7 +97,7 @@ const NotificationCenter: React.FC = () => {
           <span
             className={cn(
               'absolute -top-1 -right-1 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shadow-lg',
-              'bg-red-500 animate-pulse'
+              'bg-red-600 animate-pulse'
             )}
           >
             {unreadCount > 99 ? '99+' : unreadCount}

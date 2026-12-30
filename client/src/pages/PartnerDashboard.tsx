@@ -232,6 +232,7 @@ export default function PartnerDashboard() {
                       : 'Max Tier'}
               </div>
               <Progress
+                aria-label="Progress to next tier"
                 value={
                   partnerStats?.tier === 'bronze'
                     ? 60

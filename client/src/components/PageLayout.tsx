@@ -60,6 +60,7 @@ export default function PageLayout({
                 }}
                 className="flex items-center gap-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm text-gray-900 dark:text-white"
                 data-testid="button-page-theme-toggle"
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               >
                 {isDark ? (
                   <>
