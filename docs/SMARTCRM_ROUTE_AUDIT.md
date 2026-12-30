@@ -173,6 +173,20 @@ Known issues: duplicate paths `/voice-profiles` (×3), `/text-messages` (×2), `
 
 **Open findings from this pass (not fixed):**
 - **7 px layout-viewport widening in the shell.** In Chromium *mobile emulation* (`isMobile`), `innerWidth` is 397 instead of 390 on 9 of 12 sampled routes (e.g. `/pipeline`, `/ai-tools`, `/analytics`, `/white-label`; not `/dashboard`, `/contacts`, `/settings`). No element exceeds 390 px, hiding fixed/absolute elements or any single top-level element does not change it, and plain viewport emulation shows no overflow. Not caused by these fixes (present on routes I did not touch). Unknown whether it reproduces on real devices.
-- **`/dashboard` main column scrolls horizontally inside itself** (`main` is `overflow-y-auto`, which computes `overflow-x: auto`; its content is 600 px wide at 390 px). The document itself does not overflow, so the earlier route-level audit did not flag it.
+- ~~`/dashboard` main column scrolls horizontally inside itself~~ **Fixed, see below.**
 - **`/bulk-import` redirect race:** `/bulk-import` -> `/admin/bulk-import` renders, but about 1 load in 16 lands on `/dashboard` instead (admin gating timing for the dev user), and loading `/admin/bulk-import` directly did not render in 6 tries. Pre-existing; auth logic untouched.
 - Layout squeeze at 390 px, not overflow: `/ai-integration` heading column beside its badges, `/tasks` board header text.
+
+## Dashboard internal horizontal scroll (fixed)
+
+`/dashboard` did not overflow the document, but its `<main>` (`overflow-y-auto`, so `overflow-x` computes to `auto`) was 600 px wide inside 390 px, so the whole column panned sideways. Measured by listing elements that extend past `main`'s right edge, ignoring ones clipped by their own scroll container.
+
+| Cause | Fix |
+|---|---|
+| "AI Smart Features Hub" tab buttons (4 no-wrap tabs) in a plain flex row (`AISmartFeaturesHub`) | Row scrolls (`overflow-x-auto`), buttons `shrink-0 whitespace-nowrap` |
+| Sales Analytics controls (chart-type tabs + Week/Month/Quarter) as one non-wrapping row (`ChartsSection`) | Controls wrap (`flex-wrap gap-x-4 gap-y-2`, same 16 px spacing as before), may shrink (`min-w-0 max-w-full`); chart-type tab group scrolls instead of clipping |
+| Deal Analytics header with Week/Month/Quarter selector (`DealAnalytics`) | Header wraps (`flex-wrap gap-y-2`) |
+| OpenClaw status banner and Customer & Lead Management header at 320 px | Rows wrap (`flex-wrap gap-y-3`) |
+
+**Result:** `main` no longer scrolls horizontally at 320, 375, 390 or 768 px. Remaining horizontal scrollers on the page are intentional (the tab strips) plus the embedded white-label container (`RemoteWhiteLabelLoader`, 381 px content in 374 px, embedded app content, left alone).
+**Desktop unchanged:** the four changed elements are pixel-identical before/after at 1440, 1024 and 768 px; they differ only at 390/320 px, as intended. `tsc` 4 baseline errors. Of 8 test files covering the touched components, 7 pass; `DealIntelligenceDashboard.test.tsx` (2 tests, "Found multiple elements with the text: N% win probability") fails identically on the untouched tree, so it is pre-existing. Screenshot: `docs/screenshots/app-after/m-dashboard-rows.jpg`.

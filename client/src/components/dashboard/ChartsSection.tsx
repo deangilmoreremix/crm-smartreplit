@@ -162,9 +162,9 @@ const ChartsSection: React.FC = () => {
           Sales Analytics
         </h2>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-4 gap-y-2">
           {/* Chart Type Tabs */}
-          <div className="flex rounded-lg overflow-hidden">
+          <div className="flex max-w-full rounded-lg overflow-x-auto">
             <button
               onClick={() => setActiveTab('performance')}
               className={`flex items-center px-3 py-1.5 text-sm ${

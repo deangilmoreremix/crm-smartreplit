@@ -23,7 +23,7 @@ const CustomerLeadManagement: React.FC = () => {
 
   return (
     <div className="mb-10">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-y-3 mb-6">
         <div className="flex items-center">
           <div className="p-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl mr-3">
             <Users className="h-6 w-6 text-white" />
