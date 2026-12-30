@@ -503,12 +503,12 @@ export default function AdvancedFeaturesDashboard() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col gap-4 md:gap-0 md:flex-row md:items-center md:justify-between mb-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Advanced Features</h1>
             <p className="text-gray-600">Power user tools and enterprise capabilities</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap md:flex-nowrap items-center gap-2">
             <Badge variant="outline" className="flex items-center gap-1">
               <BarChart3 className="w-3 h-3" />
               {performanceMetrics.searchQueries.toLocaleString()} searches

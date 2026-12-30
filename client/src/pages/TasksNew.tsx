@@ -203,7 +203,7 @@ export const Tasks: React.FC = () => {
 
         {/* Tab Navigation */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-transparent border-b border-gray-200 rounded-none w-full justify-start h-auto p-0">
+          <TabsList className="bg-transparent border-b border-gray-200 rounded-none w-full max-w-full justify-start overflow-x-auto h-auto p-0">
             <TabsTrigger
               value="board"
               className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-500 data-[state=active]:bg-transparent px-6 py-3"

@@ -425,12 +425,12 @@ export default function AIIntegration() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col gap-4 md:gap-0 md:flex-row md:items-center md:justify-between mb-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">AI Integration & Automation</h1>
             <p className="text-gray-600">Manage AI integrations, automation rules, and workflows</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap md:flex-nowrap items-center gap-2">
             <Button variant="outline">
               <Settings className="w-4 h-4 mr-2" />
               Settings

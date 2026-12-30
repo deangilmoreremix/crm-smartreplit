@@ -259,7 +259,7 @@ export default function PartnerDashboard() {
 
       {/* Main Content */}
       <Tabs value="overview" className="space-y-6">
-        <TabsList data-testid="dashboard-tabs">
+        <TabsList data-testid="dashboard-tabs" className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="commissions">Commissions</TabsTrigger>
           <TabsTrigger value="customers">Customers</TabsTrigger>

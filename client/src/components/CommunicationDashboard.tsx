@@ -23,13 +23,13 @@ export const CommunicationDashboard: React.FC<CommunicationDashboardProps> = ({
       {/* Standardized Header */}
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-start py-6">
+          <div className="flex flex-col gap-4 md:gap-0 md:flex-row md:justify-between md:items-start py-6">
             <div className="flex-1">
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{appName}</h1>
               <p className="text-gray-600 dark:text-gray-400 mt-2 max-w-2xl">{appDescription}</p>
               {headerStats && <div className="mt-4">{headerStats}</div>}
             </div>
-            {actionButtons.length > 0 && <div className="flex gap-3 ml-6">{actionButtons}</div>}
+            {actionButtons.length > 0 && <div className="flex flex-wrap md:flex-nowrap gap-3 md:ml-6">{actionButtons}</div>}
           </div>
         </div>
       </div>

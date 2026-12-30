@@ -227,10 +227,10 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
                 >
                   {isCompleted ? <CheckCircle className="w-5 h-5" /> : index + 1}
                 </div>
-                <span className={`ml-2 text-sm ${isActive ? 'text-blue-600' : 'text-gray-600'}`}>
+                <span className={`ml-2 text-sm ${isActive ? 'text-blue-600' : 'text-gray-600 max-sm:sr-only'}`}>
                   {stepName}
                 </span>
-                {index < 3 && <div className="w-12 h-0.5 bg-gray-300 mx-4" />}
+                {index < 3 && <div className="w-6 sm:w-12 h-0.5 bg-gray-300 mx-2 sm:mx-4" />}
               </div>
             );
           })}
@@ -250,9 +250,9 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
             <div className={`p-4 rounded-lg ${isDark ? 'bg-blue-900/30 border-blue-700' : 'bg-blue-50 border-blue-200'}`}>
               <div className="flex items-start">
                 <AlertCircle className={`h-4 w-4 mt-0.5 mr-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
-                <div>
+                <div className="min-w-0">
                   <strong className={isDark ? 'text-blue-300' : 'text-blue-800'}>CSV Format Example:</strong>
-                  <pre className={`mt-2 text-xs p-2 rounded border ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-white'}`}>{sampleCsv}</pre>
+                  <pre className={`mt-2 text-xs p-2 rounded border overflow-x-auto ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-white'}`}>{sampleCsv}</pre>
                 </div>
               </div>
             </div>

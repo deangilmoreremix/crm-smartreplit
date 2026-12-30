@@ -150,3 +150,29 @@ Known issues: duplicate paths `/voice-profiles` (×3), `/text-messages` (×2), `
 7. 15 routes overflow horizontally on mobile (list above).
 
 **Environment/embedding notes (not app bugs as measured here):** `contacts.smartcrm.vip` refuses framing from this origin (`frame-ancestors 'none'`); `ai-analytics` needs a host token (`HOST_JWT_SECRET`) for its CRM connection; `/funnelcraft-ai` hits a sandboxed-iframe `localStorage` denial. Whether these happen on production hosts is unverified. They bear on the earlier "separate login" question: the contacts iframe is blocked by the remote's own CSP from this origin.
+
+## Mobile overflow fixes (authenticated, via local dev login)
+
+**Result:** all 15 routes that overflowed at 390 px (`/tasks /communication /text-messages /phone-system /video-email /forms /content-library /ai-integration /lead-automation /circle-prospecting /business-analysis /partner-dashboard /bulk-import /feature-management /system-overview`) now have no horizontal document overflow at **320, 375, 390 and 768 px** (plain viewport emulation, empty-state data). At 1440 px and 768 px a before/after pixel comparison is identical except for the intended layout changes noted below.
+
+**Causes and fixes (class-only edits, no logic/auth/data changes):**
+
+| Cause | Routes | Fix |
+|---|---|---|
+| Header action buttons in a non-wrapping row (`flex gap-3 ml-6`) in the shared `CommunicationDashboard` | text-messages, phone-system, video-email, forms, content-library, lead-automation, circle-prospecting, business-analysis | Stack title and buttons below 768 px, let buttons wrap; from 768 px up it is the original row layout |
+| Same pattern, page-level headers | communication, ai-integration, system-overview (`AdvancedFeaturesDashboard`) | Same fix |
+| `TabsList` wider than the screen (inline-flex, no scroll) | communication (page and email card), partner-dashboard, feature-management, tasks | `max-w-full justify-start overflow-x-auto` on those call sites; verified first tab visible at start and last tab reachable by scrolling. The shared `TabsList` is deliberately untouched (see below) |
+| Email card search row (`w-64` input + Filter button) | communication | Stack below 768 px, full-width input |
+| Import step indicator (4 labelled steps) | bulk-import | Compact connectors and only the current step's label shown on phones (others stay in the accessibility tree via `max-sm:sr-only`) |
+| CSV example `<pre>` wider than the card | bulk-import | `min-w-0` plus `overflow-x-auto` on the block |
+| Nested tab row with fixed `grid-cols-4` and no-wrap labels (text overlapped at 390 px) | ai-integration (`AIAutomationDashboard`) | Scrolls on phones, `grid-cols-4` from 768 px up |
+
+**Verification:** `tsc` 4 errors (unchanged baseline); build passes; 7 test files that cover the touched components pass (20/20); desktop 1440 px comparison 0% difference on all 15 routes, 768 px identical for headers after tuning the breakpoint to `md`. Screenshots: `docs/screenshots/app-after/m-overflow-*.jpg` (390 px).
+
+**Deliberately not changed:** the shared `ui/tabs.tsx` `TabsList`. `tailwind-merge` 2.6.1 does not recognise `justify-center-safe`, so a global fix would risk overriding call sites that pass their own `justify-*`/`grid`. Other pages using `TabsList` may still overflow on narrow screens; only the 15 audited routes were measured.
+
+**Open findings from this pass (not fixed):**
+- **7 px layout-viewport widening in the shell.** In Chromium *mobile emulation* (`isMobile`), `innerWidth` is 397 instead of 390 on 9 of 12 sampled routes (e.g. `/pipeline`, `/ai-tools`, `/analytics`, `/white-label`; not `/dashboard`, `/contacts`, `/settings`). No element exceeds 390 px, hiding fixed/absolute elements or any single top-level element does not change it, and plain viewport emulation shows no overflow. Not caused by these fixes (present on routes I did not touch). Unknown whether it reproduces on real devices.
+- **`/dashboard` main column scrolls horizontally inside itself** (`main` is `overflow-y-auto`, which computes `overflow-x: auto`; its content is 600 px wide at 390 px). The document itself does not overflow, so the earlier route-level audit did not flag it.
+- **`/bulk-import` redirect race:** `/bulk-import` -> `/admin/bulk-import` renders, but about 1 load in 16 lands on `/dashboard` instead (admin gating timing for the dev user), and loading `/admin/bulk-import` directly did not render in 6 tries. Pre-existing; auth logic untouched.
+- Layout squeeze at 390 px, not overflow: `/ai-integration` heading column beside its badges, `/tasks` board header text.

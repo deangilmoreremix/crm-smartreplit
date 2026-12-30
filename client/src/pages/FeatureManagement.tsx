@@ -345,7 +345,7 @@ export default function FeatureManagement() {
         </div>
 
         <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="space-y-4">
-          <TabsList>
+          <TabsList className="max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="all" data-testid="tab-all-features">
               All Features
             </TabsTrigger>

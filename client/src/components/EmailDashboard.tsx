@@ -259,16 +259,16 @@ export default function EmailDashboard() {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 md:gap-0 md:flex-row md:items-center md:justify-between">
                   <CardTitle>Emails</CardTitle>
                   <div className="flex items-center gap-2">
-                    <div className="relative">
+                    <div className="relative flex-1 md:flex-none">
                       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <Input
                         placeholder="Search emails..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 w-64"
+                        className="pl-10 w-full md:w-64"
                       />
                     </div>
                     <Button variant="outline" size="sm">
@@ -280,7 +280,7 @@ export default function EmailDashboard() {
               </CardHeader>
               <CardContent>
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="mb-4">
+                  <TabsList className="mb-4 max-w-full justify-start overflow-x-auto">
                     <TabsTrigger value="inbox">Inbox ({filteredEmails.length})</TabsTrigger>
                     <TabsTrigger value="sent">Sent ({sentEmails.length})</TabsTrigger>
                     <TabsTrigger value="drafts">Drafts ({draftEmails.length})</TabsTrigger>
