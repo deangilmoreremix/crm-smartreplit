@@ -1,6 +1,6 @@
 # Dark mode review
 
-**Status: review only. No code was changed for this document.** Measured on the current build (`400f22d`) with the local dev login, empty-state data, 1440 px, 14 routes (10 logged-in with the theme toggle, 4 public without one). Automated axe-core (WCAG 2.x A/AA) plus screenshots.
+**Status: review, plus option 1 applied (see "Applied: option 1" at the end).** Measured on the current build (`400f22d`) with the local dev login, empty-state data, 1440 px, 14 routes (10 logged-in with the theme toggle, 4 public without one). Automated axe-core (WCAG 2.x A/AA) plus screenshots.
 
 ## How dark mode works today
 - Two independent switches exist:
@@ -45,3 +45,25 @@ The OS-dark case is a **bug**: a user whose OS is dark sees a half-dark light ap
 
 ## Not verified
 Pages with real data, hover/focus/disabled states in dark, the embedded remote apps (they receive only a `SET_THEME`/`WL_THEME_CHANGE` message and are separate codebases), 390 px dark layouts, and the 44 routes outside the 14-route sample.
+
+## Applied: option 1 (`dark:` follows the app toggle)
+**Change:** one line in `client/src/index.css`: `@custom-variant dark (&:where(.dark, .dark *));` replaces the `prefers-color-scheme` media query, so `dark:` utilities respond to `html.dark` (set by `ThemeContext`) and ignore the OS setting. Nothing else changed.
+
+**Measured on the new build (same 14-route matrix, 1440 px, axe + pixels):**
+| OS scheme | App theme | Before | After |
+|---|---|---|---|
+| light | light | 0 nodes | 0 nodes |
+| **dark** | light | 3 routes / 9 nodes, half-dark pages | **0 nodes, pixel-identical (0.0%) to OS light on all 14 routes** |
+| light | dark (toggle) | 8 routes / 60 nodes | 8 routes / 65 nodes |
+| dark | dark (toggle) | 8 routes / 65 nodes | 8 routes / 65 nodes |
+
+- Toggle off, OS light: pixel-identical to before on all 14 routes (0.0%).
+- Full scans, app light: **58/58 authenticated routes clean with the OS in dark mode and in light mode** (the OS-dark scan previously had 16 failing routes), and 18/18 public routes clean with the OS in dark mode.
+- Toggle on: three pages now pick up their `dark:` styles, as intended: `/appointments` (80% of pixels changed; calendar and slot text now visible instead of near-invisible), `/settings/api-keys` (45%; dark page background) and `/invoicing` (22%). Compare images: `docs/screenshots/dark-mode-review/toggle-before-after.jpg` (left = before, right = after).
+- The toggle-on contrast count rose from 60 to 65 nodes because pages that used to ignore the toggle now show their `dark:` colours; the toggle-on theme is still half finished (option 2).
+
+**Behaviour changes to be aware of:**
+- Visitors whose OS is in dark mode no longer get partly dark styling on pages that use `dark:` classes (landing, auth, upgrade, OpenClaw, loaders). Those pages are now always light unless the app toggle is on. Public pages have no toggle.
+- The 17 files that use only `dark:` classes now follow the toggle too. The embedded remote apps are unaffected.
+
+**Still open:** the half-finished toggle-on theme (option 2), whether to hide the toggle meanwhile (option 3), and the forced-light startup in `ThemeContext` (option 4). Tests: `tsc` unchanged (4 baseline errors); `KPICards`, `MetricsCards` and `RecentActivity` tests fail identically on the untouched tree (3 tests), the other 7 files in the dark/theme sample pass.

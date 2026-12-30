@@ -2,10 +2,10 @@
 /* Tailwind v4 ignores tailwind.config.ts unless linked: this generates the shadcn colour tokens
    (bg-background, bg-primary, bg-card, ...) and loads tailwindcss-animate / typography. */
 @config '../../tailwind.config.ts';
-/* Keep `dark:` utilities following the OS preference, exactly as before linking the config
-   (the config's darkMode: "class" would switch 57 files to the app's .dark toggle; reviewed
-   separately in docs/SMARTCRM_TAILWIND_CONFIG_REVIEW.md). */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* `dark:` utilities follow the app's theme toggle (ThemeContext sets html.dark), not the OS
+   setting, so an OS in dark mode no longer turns a light-themed page half-dark. See
+   docs/SMARTCRM_DARK_MODE_REVIEW.md. */
+@custom-variant dark (&:where(.dark, .dark *));
 /* WCAG AA: Tailwind v4's default green/yellow/orange/teal/cyan/emerald/amber/red-600 are below
    4.5:1 as text on white/tints or as white-text backgrounds. Use the -700 values (4.9:1 to 6.4:1
    on white). */
