@@ -52,12 +52,12 @@ const RemoteProductResearchLoader: React.FC<RemoteProductResearchLoaderProps> = 
           <div className="flex items-center space-x-2">
             <h3 className="text-sm font-medium text-gray-900 dark:text-white">Product Research</h3>
             {isConnected ? (
-              <div className="flex items-center text-green-600 text-xs">
+              <div className="flex items-center text-green-600 text-xs dark:text-green-400">
                 <Wifi className="w-3 h-3 mr-1" />
                 Connected
               </div>
             ) : (
-              <div className="flex items-center text-gray-500 text-xs">
+              <div className="flex items-center text-gray-500 text-xs dark:text-gray-300">
                 <WifiOff className="w-3 h-3 mr-1" />
                 Disconnected
               </div>
@@ -79,7 +79,7 @@ const RemoteProductResearchLoader: React.FC<RemoteProductResearchLoaderProps> = 
         {error && (
           <div className="absolute inset-0 flex items-center justify-center bg-red-50 dark:bg-red-900/20">
             <div className="text-center p-4">
-              <div className="text-red-600 mb-2">
+              <div className="text-red-600 mb-2 dark:text-red-400">
                 <svg
                   className="w-8 h-8 mx-auto"
                   fill="none"

@@ -194,8 +194,8 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
         <h3 className="text-lg font-semibold flex items-center">
           <Eye size={20} className="text-indigo-600 mr-2" />
           Real-time Document Analyzer
@@ -221,19 +221,19 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
           >
             <input {...getInputProps()} />
             <div className="space-y-2">
-              <Upload size={36} className="mx-auto text-gray-400" />
-              <p className="text-sm text-gray-600 font-medium">
+              <Upload size={36} className="mx-auto text-gray-400 dark:text-gray-300" />
+              <p className="text-sm text-gray-600 font-medium dark:text-gray-300">
                 {isDragActive
                   ? 'Drop the document here'
                   : 'Drag & drop a document, or click to select'}
               </p>
-              <p className="text-xs text-gray-500">Supported formats: JPG, PNG, PDF (Max 10MB)</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">Supported formats: JPG, PNG, PDF (Max 10MB)</p>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
             {/* Document Preview */}
-            <div className="relative border rounded-lg overflow-hidden bg-gray-100">
+            <div className="relative border rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
               <img
                 src={imageUrl}
                 alt="Document preview"
@@ -242,7 +242,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
               <div className="absolute top-2 right-2 flex space-x-1">
                 <button
                   onClick={resetAnalysis}
-                  className="p-1.5 bg-white rounded-full shadow-sm text-gray-600 hover:text-gray-800"
+                  className="p-1.5 bg-white rounded-full shadow-sm text-gray-600 hover:text-gray-800 dark:text-gray-300"
                 >
                   <X size={14} />
                 </button>
@@ -265,10 +265,10 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
             {/* Analysis Progress */}
             {isAnalyzing && (
               <div className="space-y-3">
-                <div className="text-center text-sm text-gray-700 font-medium">
+                <div className="text-center text-sm text-gray-700 font-medium dark:text-gray-200">
                   {currentAnalysisStep}
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <motion.div
                     className="bg-indigo-600 h-2 rounded-full"
                     initial={{ width: 0 }}
@@ -280,7 +280,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
             )}
 
             {/* Error Message */}
-            {error && <div className="bg-red-50 text-red-700 p-3 rounded-md">{error}</div>}
+            {error && <div className="bg-red-50 text-red-700 p-3 rounded-md dark:bg-red-950/40 dark:text-red-300">{error}</div>}
 
             {/* Analysis Results */}
             <AnimatePresence>
@@ -293,7 +293,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   className="space-y-4 overflow-hidden"
                 >
                   <div className="flex justify-between items-center">
-                    <h4 className="text-lg font-medium text-gray-900">Analysis Results</h4>
+                    <h4 className="text-lg font-medium text-gray-900 dark:text-white">Analysis Results</h4>
                     <div className="flex space-x-2">
                       <button
                         onClick={copyToClipboard}
@@ -323,14 +323,14 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   </div>
 
                   <div>
-                    <h5 className="font-medium text-gray-900 mb-2">Key Points</h5>
+                    <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Key Points</h5>
                     <ul className="space-y-2">
                       {analysisResult.keyPoints.map((point, idx) => (
                         <li key={idx} className="flex items-start">
-                          <span className="h-5 w-5 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 mr-2 flex-shrink-0 text-xs">
+                          <span className="h-5 w-5 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 mr-2 flex-shrink-0 text-xs dark:bg-blue-950/50 dark:text-blue-300">
                             <Check size={10} />
                           </span>
-                          <span className="text-sm text-gray-800">{point}</span>
+                          <span className="text-sm text-gray-800 dark:text-gray-100">{point}</span>
                         </li>
                       ))}
                     </ul>
@@ -338,7 +338,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
 
                   {analysisResult.contractTerms && (
                     <div>
-                      <h5 className="font-medium text-gray-900 mb-2">Key Contract Terms</h5>
+                      <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Key Contract Terms</h5>
                       <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
                         <ul className="space-y-2">
                           {analysisResult.contractTerms.map((term, idx) => (
@@ -346,7 +346,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                               <span className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 mr-2 flex-shrink-0 text-xs font-medium">
                                 {idx + 1}
                               </span>
-                              <span className="text-sm text-gray-800">{term}</span>
+                              <span className="text-sm text-gray-800 dark:text-gray-100">{term}</span>
                             </li>
                           ))}
                         </ul>
@@ -356,15 +356,15 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
 
                   {analysisResult.competitorStrengths && (
                     <div>
-                      <h5 className="font-medium text-gray-900 mb-2">Competitor Strengths</h5>
-                      <div className="bg-red-50 p-4 rounded-lg border border-red-100">
+                      <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Competitor Strengths</h5>
+                      <div className="bg-red-50 p-4 rounded-lg border border-red-100 dark:bg-red-950/40">
                         <ul className="space-y-2">
                           {analysisResult.competitorStrengths.map((strength, idx) => (
                             <li key={idx} className="flex items-start">
-                              <span className="h-5 w-5 rounded-full bg-red-100 flex items-center justify-center text-red-700 mr-2 flex-shrink-0 text-xs font-medium">
+                              <span className="h-5 w-5 rounded-full bg-red-100 flex items-center justify-center text-red-700 mr-2 flex-shrink-0 text-xs font-medium dark:bg-red-950/50 dark:text-red-300">
                                 !
                               </span>
-                              <span className="text-sm text-gray-800">{strength}</span>
+                              <span className="text-sm text-gray-800 dark:text-gray-100">{strength}</span>
                             </li>
                           ))}
                         </ul>
@@ -374,7 +374,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
 
                   {analysisResult.riskLevel && (
                     <div className="flex items-center space-x-2">
-                      <span className="text-sm font-medium text-gray-700">Risk Level:</span>
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Risk Level:</span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                           analysisResult.riskLevel === 'low'
@@ -392,15 +392,15 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
 
                   {analysisResult.recommendations && (
                     <div>
-                      <h5 className="font-medium text-gray-900 mb-2">Recommendations</h5>
-                      <div className="bg-green-50 p-4 rounded-lg border border-green-100">
+                      <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Recommendations</h5>
+                      <div className="bg-green-50 p-4 rounded-lg border border-green-100 dark:bg-green-950/40">
                         <ul className="space-y-2">
                           {analysisResult.recommendations.map((rec, idx) => (
                             <li key={idx} className="flex items-start">
-                              <span className="h-5 w-5 rounded-full bg-green-100 flex items-center justify-center text-green-700 mr-2 flex-shrink-0 text-xs">
+                              <span className="h-5 w-5 rounded-full bg-green-100 flex items-center justify-center text-green-700 mr-2 flex-shrink-0 text-xs dark:bg-green-950/50 dark:text-green-300">
                                 <ArrowDown size={10} />
                               </span>
-                              <span className="text-sm text-gray-800">{rec}</span>
+                              <span className="text-sm text-gray-800 dark:text-gray-100">{rec}</span>
                             </li>
                           ))}
                         </ul>
@@ -411,7 +411,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   <div className="flex justify-center pt-2">
                     <button
                       onClick={resetAnalysis}
-                      className="px-4 py-2 bg-white border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 text-sm"
+                      className="px-4 py-2 bg-white border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 text-sm dark:bg-gray-900 dark:border-gray-600 dark:text-gray-200"
                     >
                       Analyze Another Document
                     </button>

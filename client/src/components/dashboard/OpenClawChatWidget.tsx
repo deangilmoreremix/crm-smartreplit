@@ -138,7 +138,7 @@ export const OpenClawChatWidget: React.FC<OpenClawChatWidgetProps> = ({ classNam
           <Bot className="w-5 h-5 text-blue-500" />
           <h3 className="font-semibold text-gray-900 dark:text-white">OpenClaw AI Assistant</h3>
         </div>
-        <MessageSquare className="w-4 h-4 text-gray-500" />
+        <MessageSquare className="w-4 h-4 text-gray-500 dark:text-gray-300" />
       </div>
 
       {/* Messages */}

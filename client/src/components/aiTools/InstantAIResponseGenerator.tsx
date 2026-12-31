@@ -102,13 +102,13 @@ const InstantAIResponseGenerator: React.FC = () => {
   }, [selectedTemplate, contactName, topic]);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-teal-50 to-blue-50">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-teal-50 to-blue-50 dark:border-gray-700">
         <h3 className="text-lg font-semibold flex items-center">
           <Sparkles size={20} className="text-teal-600 mr-2" />
           Instant Response Generator
         </h3>
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="text-sm text-gray-600 mt-1 dark:text-gray-300">
           Generate professional responses in seconds using Gemini 2.5 Flash
         </p>
       </div>
@@ -116,7 +116,7 @@ const InstantAIResponseGenerator: React.FC = () => {
       <div className="p-4 space-y-4">
         {/* Template Selection */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Response Type</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Response Type</label>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {RESPONSE_TEMPLATES.map((template) => (
               <button
@@ -139,7 +139,7 @@ const InstantAIResponseGenerator: React.FC = () => {
                 >
                   {template.title}
                 </span>
-                <span className="text-xs text-gray-500 mt-1">{template.purpose}</span>
+                <span className="text-xs text-gray-500 mt-1 dark:text-gray-300">{template.purpose}</span>
               </button>
             ))}
           </div>
@@ -159,7 +159,7 @@ const InstantAIResponseGenerator: React.FC = () => {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
                   >
                     Contact Name
                   </label>
@@ -174,7 +174,7 @@ const InstantAIResponseGenerator: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="topic" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="topic" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                     Topic / Context
                   </label>
                   <input
@@ -195,10 +195,10 @@ const InstantAIResponseGenerator: React.FC = () => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="relative bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4"
+                    className="relative bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4 dark:bg-gray-950 dark:border-gray-700"
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className="text-sm font-medium text-gray-700 flex items-center">
+                      <h4 className="text-sm font-medium text-gray-700 flex items-center dark:text-gray-200">
                         <Sparkles size={16} className="text-teal-600 mr-1.5" />
                         Generated Response
                       </h4>
@@ -223,7 +223,7 @@ const InstantAIResponseGenerator: React.FC = () => {
                         )}
                       </button>
                     </div>
-                    <div className="text-sm text-gray-800 whitespace-pre-line">
+                    <div className="text-sm text-gray-800 whitespace-pre-line dark:text-gray-100">
                       {generatedResponse}
                     </div>
                   </motion.div>
@@ -233,7 +233,7 @@ const InstantAIResponseGenerator: React.FC = () => {
               {isGenerating && !generatedResponse && (
                 <div className="flex items-center justify-center p-4">
                   <RefreshCw size={20} className="text-teal-600 animate-spin mr-2" />
-                  <span className="text-sm text-gray-600">Generating response...</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">Generating response...</span>
                 </div>
               )}
 

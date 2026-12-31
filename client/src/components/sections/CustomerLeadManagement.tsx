@@ -32,7 +32,7 @@ const CustomerLeadManagement: React.FC = () => {
             <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Customer & Lead Management
             </h2>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
               Manage and nurture your prospect relationships
             </p>
           </div>

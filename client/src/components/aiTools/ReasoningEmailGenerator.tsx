@@ -147,7 +147,7 @@ persuasiveness and clarity.`,
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">
+        <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
           AI email generation unavailable: {error}
         </div>
       )}

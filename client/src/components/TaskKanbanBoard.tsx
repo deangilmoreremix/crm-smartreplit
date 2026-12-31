@@ -32,10 +32,10 @@ import { Card, CardContent, CardHeader } from './ui/card';
 import { TaskDetailsModal } from './TaskDetailsModal';
 
 const statusColumns = [
-  { id: 'pending', title: 'To Do', color: 'bg-gray-100', headerColor: 'bg-gray-50' },
-  { id: 'in-progress', title: 'In Progress', color: 'bg-blue-100', headerColor: 'bg-blue-50' },
-  { id: 'cancelled', title: 'Cancelled', color: 'bg-yellow-100', headerColor: 'bg-yellow-50' },
-  { id: 'completed', title: 'Completed', color: 'bg-green-100', headerColor: 'bg-green-50' },
+  { id: 'pending', title: 'To Do', color: 'bg-gray-100 dark:bg-gray-800/60', headerColor: 'bg-gray-50 dark:bg-gray-800' },
+  { id: 'in-progress', title: 'In Progress', color: 'bg-blue-100 dark:bg-blue-950/40', headerColor: 'bg-blue-50 dark:bg-blue-950/60' },
+  { id: 'cancelled', title: 'Cancelled', color: 'bg-yellow-100 dark:bg-yellow-950/30', headerColor: 'bg-yellow-50 dark:bg-yellow-950/50' },
+  { id: 'completed', title: 'Completed', color: 'bg-green-100 dark:bg-green-950/30', headerColor: 'bg-green-50 dark:bg-green-950/50' },
 ] as const;
 
 const priorityColors = {
@@ -84,33 +84,33 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index, onClick }) => {
             {/* Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center space-x-2">
-                <TypeIcon className="h-4 w-4 text-gray-500" />
+                <TypeIcon className="h-4 w-4 text-gray-500 dark:text-gray-300" />
                 <Badge className={`text-xs ${priorityColors[task.priority]}`}>
                   {task.priority.toUpperCase()}
                 </Badge>
               </div>
-              {task.attachments.length > 0 && <Paperclip className="h-4 w-4 text-gray-400" />}
+              {task.attachments.length > 0 && <Paperclip className="h-4 w-4 text-gray-400 dark:text-gray-300" />}
             </div>
 
             {/* Title */}
-            <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{task.title}</h3>
+            <h3 className="font-medium text-gray-900 mb-2 line-clamp-2 dark:text-white">{task.title}</h3>
 
             {/* Description */}
             {task.description && (
-              <p className="text-sm text-gray-600 mb-3 line-clamp-2">{task.description}</p>
+              <p className="text-sm text-gray-600 mb-3 line-clamp-2 dark:text-gray-300">{task.description}</p>
             )}
 
             {/* Subtasks Progress */}
             {task.subtasks.length > 0 && (
               <div className="mb-3">
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                <div className="flex items-center justify-between text-xs text-gray-500 mb-1 dark:text-gray-300">
                   <span>Subtasks</span>
                   <span>
                     {task.subtasks.filter((s) => s.status === 'completed').length}/
                     {task.subtasks.length}
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-1.5">
+                <div className="w-full bg-gray-200 rounded-full h-1.5 dark:bg-gray-700">
                   <div
                     className="bg-blue-500 h-1.5 rounded-full transition-all duration-300"
                     style={{
@@ -132,13 +132,13 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index, onClick }) => {
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className="text-xs bg-gray-100 text-gray-600"
+                    className="text-xs bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                   >
                     {tag}
                   </Badge>
                 ))}
                 {task.tags.length > 3 && (
-                  <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-600">
+                  <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                     +{task.tags.length - 3}
                   </Badge>
                 )}
@@ -149,8 +149,8 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index, onClick }) => {
             <div className="flex items-center justify-between text-xs">
               {/* Assignee */}
               <div className="flex items-center space-x-1">
-                <User className="h-3 w-3 text-gray-400" />
-                <span className="text-gray-600 truncate max-w-20">
+                <User className="h-3 w-3 text-gray-400 dark:text-gray-300" />
+                <span className="text-gray-600 truncate max-w-20 dark:text-gray-300">
                   {task.assignedUserName || 'Unassigned'}
                 </span>
               </div>
@@ -176,7 +176,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index, onClick }) => {
 
             {/* Estimated Duration */}
             {task.estimatedDuration && (
-              <div className="flex items-center space-x-1 text-xs text-gray-500 mt-2">
+              <div className="flex items-center space-x-1 text-xs text-gray-500 mt-2 dark:text-gray-300">
                 <Clock className="h-3 w-3" />
                 <span>{task.estimatedDuration}min</span>
               </div>
@@ -198,7 +198,7 @@ const ColumnHeader: React.FC<ColumnHeaderProps> = ({ column, taskCount, onAddTas
   <div className={`p-4 rounded-t-lg ${column.headerColor} border-b`}>
     <div className="flex items-center justify-between">
       <div className="flex items-center space-x-2">
-        <h3 className="font-semibold text-gray-800">{column.title}</h3>
+        <h3 className="font-semibold text-gray-800 dark:text-gray-100">{column.title}</h3>
         <Badge variant="secondary" className="text-xs">
           {taskCount}
         </Badge>
@@ -271,16 +271,16 @@ export const TaskKanbanBoard: React.FC = () => {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b bg-white">
+      <div className="flex items-center justify-between p-6 border-b bg-white dark:bg-gray-900">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Task Board</h1>
-          <p className="text-gray-600">Manage and track your tasks</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Task Board</h1>
+          <p className="text-gray-600 dark:text-gray-300">Manage and track your tasks</p>
         </div>
 
         <div className="flex items-center space-x-4">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-300" />
             <Input
               placeholder="Search tasks..."
               value={searchTerm}
@@ -296,7 +296,7 @@ export const TaskKanbanBoard: React.FC = () => {
                 <Filter className="h-4 w-4 mr-2" />
                 Filters
                 {filters && Object.keys(filters).length > 0 && (
-                  <Badge className="ml-2 bg-blue-100 text-blue-800">
+                  <Badge className="ml-2 bg-blue-100 text-blue-800 dark:bg-blue-950/50">
                     {Object.keys(filters).length}
                   </Badge>
                 )}
@@ -391,7 +391,7 @@ export const TaskKanbanBoard: React.FC = () => {
                         {provided.placeholder}
 
                         {columnTasks.length === 0 && (
-                          <div className="flex flex-col items-center justify-center h-32 text-gray-600">
+                          <div className="flex flex-col items-center justify-center h-32 text-gray-600 dark:text-gray-300">
                             <CheckCircle2 className="h-8 w-8 mb-2" />
                             <p className="text-sm">No tasks</p>
                           </div>

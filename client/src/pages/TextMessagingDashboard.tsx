@@ -232,21 +232,21 @@ export default function TextMessagingDashboard() {
   const headerStats = displayStats ? (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{displayStats.totalMessages}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{displayStats.totalMessages}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Messages</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">
           {Math.round(displayStats.deliveryRate * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Delivery Rate</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">—</div>
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">—</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Response Time</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">${displayStats.costPerMessage.toFixed(4)}</div>
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">${displayStats.costPerMessage.toFixed(4)}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Cost per Message</div>
       </div>
     </div>
@@ -280,7 +280,7 @@ export default function TextMessagingDashboard() {
                 <p className="text-sm text-red-500">Could not load messages: {(messagesError as Error).message}</p>
               )}
               {!messagesError && !messagesLoading && displayMessages.length === 0 && (
-                <p className="text-sm text-gray-500">No messages yet.</p>
+                <p className="text-sm text-gray-500 dark:text-gray-300">No messages yet.</p>
               )}
               {displayMessages.map((message: Message) => (
                 <div
@@ -298,7 +298,7 @@ export default function TextMessagingDashboard() {
                       )}
                     </div>
                     <p className="text-sm text-gray-900 dark:text-white mb-2">{message.content}</p>
-                    <div className="flex items-center gap-4 text-xs text-gray-500">
+                    <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-300">
                       <span>To: {message.recipient}</span>
                       <span>{new Date(message.sentAt).toLocaleString()}</span>
                     </div>
@@ -321,7 +321,7 @@ export default function TextMessagingDashboard() {
               <p className="text-sm text-red-500">Could not load providers: {(providersError as Error).message}</p>
             )}
             {!providersError && !providersLoading && displayProviders.length === 0 && (
-              <p className="text-sm text-gray-500">No messaging providers configured.</p>
+              <p className="text-sm text-gray-500 dark:text-gray-300">No messaging providers configured.</p>
             )}
             {displayProviders.map((provider: MessageProvider) => (
               <GlassCard key={provider.id} className="p-6">
@@ -405,7 +405,7 @@ export default function TextMessagingDashboard() {
                     <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                       Messages Delivered
                     </span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {displayStats.deliveredMessages}
                     </span>
                   </div>
@@ -709,7 +709,7 @@ export default function TextMessagingDashboard() {
                 onChange={(e) => setMessageContent(e.target.value)}
                 maxLength={160}
               />
-              <div className="text-right text-sm text-gray-500">
+              <div className="text-right text-sm text-gray-500 dark:text-gray-300">
                 {messageContent.length}/160 characters
               </div>
             </div>

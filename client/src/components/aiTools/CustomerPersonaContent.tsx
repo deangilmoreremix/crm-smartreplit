@@ -153,7 +153,7 @@ const CustomerPersonaContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="industry" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="industry" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Industry
             </label>
             <div className="relative">
@@ -162,7 +162,7 @@ const CustomerPersonaContent: React.FC = () => {
                 id="industry"
                 name="industry"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500 dark:border-gray-600"
                 placeholder="e.g. Software & Technology, Healthcare"
                 value={formData.industry}
                 onChange={handleChange}
@@ -177,7 +177,7 @@ const CustomerPersonaContent: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="companySize" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="companySize" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Company Size
             </label>
             <select
@@ -185,7 +185,7 @@ const CustomerPersonaContent: React.FC = () => {
               name="companySize"
               value={formData.companySize}
               onChange={handleChange}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500 dark:border-gray-600"
             >
               {companySizes.map((size) => (
                 <option key={size.value} value={size.value}>
@@ -197,7 +197,7 @@ const CustomerPersonaContent: React.FC = () => {
 
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 Key Pain Points & Challenges
               </label>
               <button
@@ -217,13 +217,13 @@ const CustomerPersonaContent: React.FC = () => {
                   value={painPoint}
                   onChange={(e) => handlePainPointChange(index, e.target.value)}
                   placeholder={`Pain point ${index + 1} (e.g., "Difficulty tracking sales metrics")`}
-                  className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+                  className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500 dark:border-gray-600"
                 />
                 {formData.painPoints.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removePainPoint(index)}
-                    className="ml-2 p-2 text-red-600 hover:text-red-800 rounded"
+                    className="ml-2 p-2 text-red-600 hover:text-red-800 rounded dark:text-red-400"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -231,7 +231,7 @@ const CustomerPersonaContent: React.FC = () => {
               </div>
             ))}
             {error && formData.painPoints.every((p) => !p.trim()) && (
-              <p className="text-red-600 text-sm mt-1">Please add at least one pain point</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">Please add at least one pain point</p>
             )}
           </div>
 

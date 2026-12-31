@@ -185,18 +185,18 @@ const RealTimeEmailComposer: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-      <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
+      <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold flex items-center">
-            <Mail size={20} className="text-blue-600 mr-2" />
+            <Mail size={20} className="text-blue-600 mr-2 dark:text-blue-400" />
             Real-time Email Composer
           </h3>
           <div>
             <select
               value={emailContext}
               onChange={(e) => setEmailContext(e.target.value)}
-              className="text-sm border border-gray-300 rounded-md py-1 px-2 bg-white"
+              className="text-sm border border-gray-300 rounded-md py-1 px-2 bg-white dark:border-gray-600 dark:bg-gray-900"
             >
               {contextOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -211,7 +211,7 @@ const RealTimeEmailComposer: React.FC = () => {
       <div className="p-6 space-y-4">
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">To</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">To</label>
             <input
               type="email"
               value={to}
@@ -222,7 +222,7 @@ const RealTimeEmailComposer: React.FC = () => {
           </div>
 
           <div className="relative">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Subject</label>
             <div className="flex items-center">
               <input
                 type="text"
@@ -240,7 +240,7 @@ const RealTimeEmailComposer: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Body</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Email Body</label>
             <div className="relative">
               <textarea
                 value={emailBody}
@@ -265,10 +265,10 @@ const RealTimeEmailComposer: React.FC = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4"
+              className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4 dark:bg-blue-950/40"
             >
               <div className="flex items-center mb-2">
-                <Sparkles size={16} className="text-blue-600 mr-2" />
+                <Sparkles size={16} className="text-blue-600 mr-2 dark:text-blue-400" />
                 <h4 className="text-sm font-medium text-blue-900">AI Suggestions</h4>
               </div>
               <div className="space-y-2">
@@ -279,16 +279,16 @@ const RealTimeEmailComposer: React.FC = () => {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 10 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="flex items-start bg-white p-2 rounded border border-blue-100"
+                    className="flex items-start bg-white p-2 rounded border border-blue-100 dark:bg-gray-900"
                   >
                     <button
                       onClick={() => applySuggestion(suggestion)}
-                      className="p-1.5 bg-blue-100 rounded-full text-blue-700 hover:bg-blue-200 mr-2 flex-shrink-0"
+                      className="p-1.5 bg-blue-100 rounded-full text-blue-700 hover:bg-blue-200 mr-2 flex-shrink-0 dark:bg-blue-950/50 dark:text-blue-300"
                     >
                       <CheckCircle size={14} />
                     </button>
                     <div>
-                      <div className="text-xs text-blue-700 font-medium">
+                      <div className="text-xs text-blue-700 font-medium dark:text-blue-300">
                         {suggestion.type === 'subject'
                           ? 'Subject Line'
                           : suggestion.type === 'greeting'
@@ -297,7 +297,7 @@ const RealTimeEmailComposer: React.FC = () => {
                               ? 'Closing'
                               : 'Content'}
                       </div>
-                      <p className="text-sm text-gray-800">{suggestion.text}</p>
+                      <p className="text-sm text-gray-800 dark:text-gray-100">{suggestion.text}</p>
                     </div>
                   </motion.div>
                 ))}
@@ -308,8 +308,8 @@ const RealTimeEmailComposer: React.FC = () => {
 
         {/* Sentiment Analysis */}
         {(sentiment.score !== 0 || sentiment.emotions.length > 0) && emailBody.length > 20 && (
-          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-            <h4 className="text-sm font-medium text-gray-700 mb-2">Email Tone Analysis</h4>
+          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200 dark:bg-gray-950 dark:border-gray-700">
+            <h4 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Email Tone Analysis</h4>
             <div className="flex flex-wrap gap-3">
               <div className="flex items-center">
                 <div className="text-sm font-medium mr-2">Tone:</div>
@@ -323,7 +323,7 @@ const RealTimeEmailComposer: React.FC = () => {
                     {sentiment.emotions.map((emotion, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs"
+                        className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs dark:bg-gray-800 dark:text-gray-200"
                       >
                         {emotion}
                       </span>

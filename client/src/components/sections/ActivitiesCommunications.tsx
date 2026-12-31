@@ -20,7 +20,7 @@ const ActivitiesCommunications: React.FC = () => {
           <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Activities & Communications
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
             Manage your tasks, appointments, and communications
           </p>
         </div>
@@ -88,7 +88,7 @@ const ActivitiesCommunications: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <div
-                        className={`p-2 rounded-lg ${isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-600'}`}
+                        className={`p-2 rounded-lg ${isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600'}`}
                       >
                         <MessageSquare size={14} />
                       </div>
@@ -98,12 +98,12 @@ const ActivitiesCommunications: React.FC = () => {
                         >
                           Email Follow-up
                         </p>
-                        <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                           Microsoft deal
                         </p>
                       </div>
                     </div>
-                    <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                       Today
                     </span>
                   </div>
@@ -125,12 +125,12 @@ const ActivitiesCommunications: React.FC = () => {
                         >
                           Meeting Notes
                         </p>
-                        <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                           Ford collaboration
                         </p>
                       </div>
                     </div>
-                    <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                       Yesterday
                     </span>
                   </div>

@@ -46,8 +46,8 @@ const PipelineIntelligence: React.FC = () => {
       description="Deep insights into your sales pipeline performance"
       actions={
         <div className="flex items-center gap-2">
-          {data && <Badge className="bg-purple-100 text-purple-700 border-purple-200"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
-          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200"><BarChart3 className="h-3 w-3 mr-1" />Pipeline AI</Badge>
+          {data && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900"><BarChart3 className="h-3 w-3 mr-1" />Pipeline AI</Badge>
         </div>
       }
     >
@@ -60,7 +60,7 @@ const PipelineIntelligence: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(totalValue)}</div>
-            <p className="text-xs text-green-600 flex items-center mt-1"><TrendingUp className="h-3 w-3 mr-1" />{activeDeals.length} active deals</p>
+            <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><TrendingUp className="h-3 w-3 mr-1" />{activeDeals.length} active deals</p>
           </CardContent>
         </Card>
 
@@ -71,7 +71,7 @@ const PipelineIntelligence: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(avgDealSize)}</div>
-            <p className="text-xs text-blue-600 flex items-center mt-1"><ArrowUpRight className="h-3 w-3 mr-1" />Per deal average</p>
+            <p className="text-xs text-blue-600 flex items-center mt-1 dark:text-blue-400"><ArrowUpRight className="h-3 w-3 mr-1" />Per deal average</p>
           </CardContent>
         </Card>
 
@@ -82,7 +82,7 @@ const PipelineIntelligence: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{healthScore || Math.round((wonDeals.length / Math.max(dealsArray.length, 1)) * 100)}%</div>
-            <p className="text-xs text-purple-600 flex items-center mt-1"><Star className="h-3 w-3 mr-1" />Pipeline health</p>
+            <p className="text-xs text-purple-600 flex items-center mt-1 dark:text-purple-400"><Star className="h-3 w-3 mr-1" />Pipeline health</p>
           </CardContent>
         </Card>
 
@@ -93,7 +93,7 @@ const PipelineIntelligence: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{wonDeals.length}</div>
-            <p className="text-xs text-green-600 flex items-center mt-1"><ArrowUpRight className="h-3 w-3 mr-1" />{formatCurrency(wonDeals.reduce((s, d) => s + d.value, 0))}</p>
+            <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><ArrowUpRight className="h-3 w-3 mr-1" />{formatCurrency(wonDeals.reduce((s, d) => s + d.value, 0))}</p>
           </CardContent>
         </Card>
       </div>

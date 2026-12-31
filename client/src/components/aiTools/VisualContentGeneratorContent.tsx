@@ -186,14 +186,14 @@ Provide a comprehensive visual content idea including:
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Visual Content Type
             </label>
             <select
               name="contentType"
               value={formData.contentType}
               onChange={handleChange}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
             >
               {contentTypes.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -205,14 +205,14 @@ Provide a comprehensive visual content idea including:
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <FileText className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <FileText className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Industry (Optional)
               </label>
               <input
                 name="industry"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                 placeholder="e.g. Technology, Healthcare, Finance"
                 value={formData.industry}
                 onChange={handleChange}
@@ -220,14 +220,14 @@ Provide a comprehensive visual content idea including:
             </div>
 
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <BarChart2 className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <BarChart2 className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Target Audience (Optional)
               </label>
               <input
                 name="targetAudience"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                 placeholder="e.g. C-level executives, IT managers"
                 value={formData.targetAudience}
                 onChange={handleChange}
@@ -237,7 +237,7 @@ Provide a comprehensive visual content idea including:
 
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 Key Points to Include
               </label>
               <button
@@ -257,13 +257,13 @@ Provide a comprehensive visual content idea including:
                   value={keyPoint}
                   onChange={(e) => handleKeyPointChange(index, e.target.value)}
                   placeholder={`Key point ${index + 1} (e.g., "Our solution increases ROI by 30%")`}
-                  className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500"
+                  className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                 />
                 {formData.keyPoints.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeKeyPoint(index)}
-                    className="ml-2 p-2 text-red-600 hover:text-red-800 rounded"
+                    className="ml-2 p-2 text-red-600 hover:text-red-800 rounded dark:text-red-400"
                   >
                     <Minus size={18} />
                   </button>
@@ -271,18 +271,18 @@ Provide a comprehensive visual content idea including:
               </div>
             ))}
             {error && formData.keyPoints.every((p) => !p.trim()) && (
-              <p className="text-red-600 text-sm mt-1">Please add at least one key point</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">Please add at least one key point</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-              <Palette className="h-4 w-4 mr-1 text-gray-500" />
+            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center dark:text-gray-200">
+              <Palette className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Color Scheme
             </label>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">Primary Color</label>
+                <label className="text-xs text-gray-500 mb-1 block dark:text-gray-300">Primary Color</label>
                 <div className="flex items-center">
                   <input
                     type="color"
@@ -296,12 +296,12 @@ Provide a comprehensive visual content idea including:
                     value={formData.primaryColor}
                     onChange={handleChange}
                     name="primaryColor"
-                    className="ml-2 flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500"
+                    className="ml-2 flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">Secondary Color</label>
+                <label className="text-xs text-gray-500 mb-1 block dark:text-gray-300">Secondary Color</label>
                 <div className="flex items-center">
                   <input
                     type="color"
@@ -315,7 +315,7 @@ Provide a comprehensive visual content idea including:
                     value={formData.secondaryColor}
                     onChange={handleChange}
                     name="secondaryColor"
-                    className="ml-2 flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500"
+                    className="ml-2 flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                   />
                 </div>
               </div>
@@ -387,7 +387,7 @@ Provide a comprehensive visual content idea including:
       )}
 
       {error && (
-        <div className="mt-4 flex items-center text-red-600 text-sm">
+        <div className="mt-4 flex items-center text-red-600 text-sm dark:text-red-400">
           <AlertCircle size={14} className="mr-1" />
           {error}
         </div>

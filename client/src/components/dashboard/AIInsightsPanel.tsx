@@ -62,7 +62,7 @@ const AIInsightsPanel = () => {
       ? { icon: CheckCircle, color: isDark ? 'text-green-400' : 'text-green-600', bgColor: isDark ? 'bg-green-500/20' : 'bg-green-100' }
       : type === 'warning'
         ? { icon: AlertTriangle, color: isDark ? 'text-orange-400' : 'text-orange-600', bgColor: isDark ? 'bg-orange-500/20' : 'bg-orange-100' }
-        : { icon: TrendingUp, color: isDark ? 'text-blue-400' : 'text-blue-600', bgColor: isDark ? 'bg-blue-500/20' : 'bg-blue-100' };
+        : { icon: TrendingUp, color: isDark ? 'text-blue-300' : 'text-blue-600', bgColor: isDark ? 'bg-blue-500/20' : 'bg-blue-100' };
 
   const contactsFor = (list: Array<{ contactId: string }>) =>
     list
@@ -211,7 +211,7 @@ const AIInsightsPanel = () => {
             <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               AI Pipeline Intelligence
             </h2>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
               {aiInsights
                 ? 'AI insights generated from your pipeline'
                 : apiKeysConfigured
@@ -239,7 +239,7 @@ const AIInsightsPanel = () => {
       {error && (
         <div role="alert" className={`p-4 mb-4 rounded-lg ${isDark ? 'bg-red-500/10' : 'bg-red-50'}`}>
           <div className="flex items-start">
-            <Info className={`h-5 w-5 mt-0.5 ${isDark ? 'text-red-400' : 'text-red-500'}`} />
+            <Info className={`h-5 w-5 mt-0.5 ${isDark ? 'text-red-300' : 'text-red-500'}`} />
             <div className="ml-3">
               <h3 className={`text-sm font-medium ${isDark ? 'text-red-300' : 'text-red-800'}`}>
                 AI Service Unavailable
@@ -281,7 +281,7 @@ const AIInsightsPanel = () => {
                 >
                   {insight.title}
                 </h3>
-                <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mt-1`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} mt-1`}>
                   {insight.description}
                 </p>
 

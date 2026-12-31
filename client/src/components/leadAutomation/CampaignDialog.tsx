@@ -164,7 +164,7 @@ export default function CampaignDialog({ open, onOpenChange, contacts, initial, 
             <StepsEditor steps={steps} onChange={setSteps} />
           </div>
 
-          {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel

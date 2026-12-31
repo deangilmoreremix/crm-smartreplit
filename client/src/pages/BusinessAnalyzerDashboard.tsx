@@ -212,7 +212,7 @@ export default function BusinessAnalyzerDashboard() {
       case 'down':
         return <TrendingDown className="h-4 w-4 text-red-500" />;
       default:
-        return <Activity className="h-4 w-4 text-gray-500" />;
+        return <Activity className="h-4 w-4 text-gray-500 dark:text-gray-300" />;
     }
   };
 
@@ -252,23 +252,23 @@ export default function BusinessAnalyzerDashboard() {
   const headerStats = (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
           ${stats.totalRevenue.toLocaleString()}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Revenue</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.totalCustomers}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.totalCustomers}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Customers</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {Math.round(stats.conversionRate * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">{stats.insightsGenerated}</div>
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{stats.insightsGenerated}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">AI Insights</div>
       </div>
     </div>
@@ -381,7 +381,7 @@ export default function BusinessAnalyzerDashboard() {
             <CardContent className="px-0 pb-0">
               <div className="space-y-4">
                 {insights.length === 0 && (
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 dark:text-gray-300">
                     {insightError || 'Click "AI Business Insights" to analyze your CRM numbers.'}
                   </p>
                 )}
@@ -405,7 +405,7 @@ export default function BusinessAnalyzerDashboard() {
                         <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                           {insight.description}
                         </p>
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
+                        <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-300">
                           <span>Category: {insight.category}</span>
                           <span className="flex items-center gap-1">
                             <Sparkles className="h-3 w-3" />
@@ -442,7 +442,7 @@ export default function BusinessAnalyzerDashboard() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth Rate</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats.monthlyGrowth === null ? 'No prior-month revenue' : `${stats.monthlyGrowth > 0 ? '+' : ''}${stats.monthlyGrowth}%`}
                     </span>
                   </div>
@@ -472,7 +472,7 @@ export default function BusinessAnalyzerDashboard() {
               <CardContent className="px-0 pb-0">
                 <div className="space-y-3">
                   {revenueBySource.length === 0 && (
-                    <p className="text-sm text-gray-500">No won deals yet.</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-300">No won deals yet.</p>
                   )}
                   {revenueBySource.map(([source, value]) => (
                     <div key={source} className="flex justify-between items-center">
@@ -496,7 +496,7 @@ export default function BusinessAnalyzerDashboard() {
             </CardHeader>
             <CardContent className="px-0 pb-0">
               <div className="space-y-4">
-                {reports.length === 0 && <p className="text-sm text-gray-500">No reports yet.</p>}
+                {reports.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-300">No reports yet.</p>}
                 {reports.map((report) => (
                   <GlassCard key={report.id} className="p-4">
                     <div className="flex items-center justify-between">

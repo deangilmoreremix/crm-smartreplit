@@ -82,7 +82,7 @@ const SpeechToTextContent: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-gray-600 dark:text-gray-300">
         Record audio or upload a file (mp3, mp4, m4a, wav, webm, ogg, flac; max{' '}
         {Math.round(MAX_TRANSCRIBE_BYTES / 1024 / 1024)} MB). Transcribed with your OpenAI API key.
       </p>
@@ -92,7 +92,7 @@ const SpeechToTextContent: React.FC = () => {
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         placeholder="Optional: names or terms to help recognition (e.g. company or product names)"
-        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm dark:border-gray-600"
       />
 
       <div className="flex flex-wrap gap-3">
@@ -115,37 +115,37 @@ const SpeechToTextContent: React.FC = () => {
         <label
           className={`flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm cursor-pointer ${
             isRecording || isTranscribing ? 'opacity-50 pointer-events-none' : ''
-          }`}
+          } dark:border-gray-600`}
         >
           <Upload size={16} className="mr-2" /> Upload audio
           <input type="file" accept="audio/*,video/mp4,video/webm" className="hidden" onChange={onFile} aria-label="Upload audio" />
         </label>
       </div>
 
-      {isRecording && <p className="text-sm text-red-600">Recording… click Stop when you are done.</p>}
+      {isRecording && <p className="text-sm text-red-600 dark:text-red-400">Recording… click Stop when you are done.</p>}
       {isTranscribing && (
-        <p className="flex items-center text-sm text-gray-600">
+        <p className="flex items-center text-sm text-gray-600 dark:text-gray-300">
           <RefreshCw size={16} className="mr-2 animate-spin" /> Transcribing…
         </p>
       )}
 
       {error && (
-        <div className="flex items-start p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+        <div className="flex items-start p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
           <AlertCircle size={16} className="mr-2 mt-0.5 flex-shrink-0" />
           {error}
         </div>
       )}
 
       {transcript && (
-        <div className="border border-gray-200 rounded-md p-3">
+        <div className="border border-gray-200 rounded-md p-3 dark:border-gray-700">
           <div className="flex justify-between items-center mb-2">
-            <h4 className="text-sm font-medium text-gray-800">Transcript</h4>
-            <button onClick={copy} className="flex items-center text-xs text-gray-600">
+            <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100">Transcript</h4>
+            <button onClick={copy} className="flex items-center text-xs text-gray-600 dark:text-gray-300">
               {copied ? <Check size={14} className="mr-1" /> : <Copy size={14} className="mr-1" />}
               {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
-          <p className="whitespace-pre-wrap text-sm text-gray-800">{transcript}</p>
+          <p className="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-100">{transcript}</p>
         </div>
       )}
     </div>

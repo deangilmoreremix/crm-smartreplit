@@ -55,7 +55,7 @@ const RemoteAppRefreshManager: React.FC = () => {
           {activeRefreshCount > 0 ? (
             <Wifi className="w-4 h-4 text-green-500" />
           ) : (
-            <WifiOff className="w-4 h-4 text-gray-400" />
+            <WifiOff className="w-4 h-4 text-gray-400 dark:text-gray-300" />
           )}
           <span className={`${isDark ? 'text-white' : 'text-gray-900'} font-medium`}>
             {activeRefreshCount} Active

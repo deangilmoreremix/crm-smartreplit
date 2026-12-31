@@ -17,7 +17,7 @@ const SalesPipelineDealAnalytics: React.FC = () => {
           <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Sales Pipeline & Analytics
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
             Comprehensive deal performance and pipeline insights
           </p>
         </div>
@@ -53,7 +53,7 @@ const SalesPipelineDealAnalytics: React.FC = () => {
           <div
             className={`p-4 ${isDark ? 'bg-white/5' : 'bg-gray-50'} rounded-lg border ${isDark ? 'border-white/10' : 'border-gray-200'}`}
           >
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
               Lead to Opportunity
             </p>
             <div className="flex items-center justify-between mt-2">
@@ -73,7 +73,7 @@ const SalesPipelineDealAnalytics: React.FC = () => {
           <div
             className={`p-4 ${isDark ? 'bg-white/5' : 'bg-gray-50'} rounded-lg border ${isDark ? 'border-white/10' : 'border-gray-200'}`}
           >
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
               Opportunity to Proposal
             </p>
             <div className="flex items-center justify-between mt-2">
@@ -93,7 +93,7 @@ const SalesPipelineDealAnalytics: React.FC = () => {
           <div
             className={`p-4 ${isDark ? 'bg-white/5' : 'bg-gray-50'} rounded-lg border ${isDark ? 'border-white/10' : 'border-gray-200'}`}
           >
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
               Proposal to Win
             </p>
             <div className="flex items-center justify-between mt-2">
@@ -102,7 +102,7 @@ const SalesPipelineDealAnalytics: React.FC = () => {
               </p>
               <div
                 className={`text-xs px-2 py-1 rounded-full ${
-                  isDark ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-800'
+                  isDark ? 'bg-red-500/20 text-red-300' : 'bg-red-100 text-red-800'
                 }`}
               >
                 -1.2%

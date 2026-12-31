@@ -189,7 +189,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-[min(42rem,calc(100vw-2rem))] max-w-none left-1/2 -translate-x-1/2 max-h-[85vh] overflow-y-auto bg-white text-gray-900">
+      <DialogContent className="w-[min(42rem,calc(100vw-2rem))] max-w-none left-1/2 -translate-x-1/2 max-h-[85vh] overflow-y-auto bg-white text-gray-900 dark:bg-gray-900 dark:text-white">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">AI API Key Setup</DialogTitle>
           <DialogDescription>
@@ -227,32 +227,32 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
           {/* Step 1: Provider Selection */}
           {currentStep === 0 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800">Choose Your AI Provider</h3>
-              <p className="text-gray-600">
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Choose Your AI Provider</h3>
+              <p className="text-gray-600 dark:text-gray-300">
                 Select which AI provider you want to use for enhanced CRM features.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleProviderSelect('openai')}
-                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left group dark:border-gray-700"
                 >
                   <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <Brain size={24} className="text-white" />
                   </div>
-                  <h4 className="font-semibold text-gray-800 mb-2">OpenAI</h4>
-                  <p className="text-sm text-gray-600">
+                  <h4 className="font-semibold text-gray-800 mb-2 dark:text-gray-100">OpenAI</h4>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     GPT-6.2 Sol and GPT-6.2 Astra for everyday tasks and advanced analysis.
                   </p>
                 </button>
                 <button
                   onClick={() => handleProviderSelect('openclaw')}
-                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left group"
+                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left group dark:border-gray-700"
                 >
                   <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <Bot size={24} className="text-white" />
                   </div>
-                  <h4 className="font-semibold text-gray-800 mb-2">OpenClaw AI</h4>
-                  <p className="text-sm text-gray-600">
+                  <h4 className="font-semibold text-gray-800 mb-2 dark:text-gray-100">OpenClaw AI</h4>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     AI-powered CRM automation with specialized deal intelligence and workflow
                     optimization.
                   </p>
@@ -265,8 +265,8 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
           {currentStep === 1 && (
             <div className="space-y-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-800">Select Your Model</h3>
-                <p className="text-gray-600 mt-1">Choose the model that best fits your use case.</p>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Select Your Model</h3>
+                <p className="text-gray-600 mt-1 dark:text-gray-300">Choose the model that best fits your use case.</p>
               </div>
               <div className="space-y-3 max-h-80 overflow-y-auto">
                 {currentModels.map((model) => (
@@ -282,10 +282,10 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center">
-                          <h4 className="font-semibold text-gray-800">{model.label}</h4>
+                          <h4 className="font-semibold text-gray-800 dark:text-gray-100">{model.label}</h4>
                         </div>
-                        <p className="text-sm text-gray-600 mt-1">{model.description}</p>
-                        <div className="mt-2 text-xs text-gray-500">
+                        <p className="text-sm text-gray-600 mt-1 dark:text-gray-300">{model.description}</p>
+                        <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
                           <span className="font-medium">Pricing:</span> {model.pricing}
                         </div>
                       </div>
@@ -309,20 +309,20 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
           {currentStep === 2 && (
             <div className="space-y-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-800">Enter Your API Key</h3>
-                <p className="text-gray-600 mt-1">
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Enter Your API Key</h3>
+                <p className="text-gray-600 mt-1 dark:text-gray-300">
                   Your API key is stored securely and never shared.
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
                     {provider === 'openai' ? 'OpenAI API Key' : 'OpenClaw API Key'}
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Key size={18} className="text-gray-400" />
+                      <Key size={18} className="text-gray-400 dark:text-gray-300" />
                     </div>
                     <input
                       type="password"
@@ -338,10 +338,10 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                           ? 'sk-XXXXXXXXXXXXXXXXXXXX'
                           : 'oc-skr-XXXXXXXXXXXXXXXXXXXX'
                       }
-                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600"
                     />
                   </div>
-                  <div className="mt-2 text-xs text-gray-500 flex items-center">
+                  <div className="mt-2 text-xs text-gray-500 flex items-center dark:text-gray-300">
                     <Shield size={12} className="mr-1" />
                     Your key is encrypted and stored securely. We never share or log it.
                   </div>
@@ -350,15 +350,15 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                 {/* OpenClaw-specific: Optional custom base URL */}
                 {provider === 'openclaw' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
                       Custom Base URL
-                      <span className="ml-1 text-gray-400 font-normal">
+                      <span className="ml-1 text-gray-400 font-normal dark:text-gray-300">
                         (optional — for self-hosted instances)
                       </span>
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Globe size={18} className="text-gray-400" />
+                        <Globe size={18} className="text-gray-400 dark:text-gray-300" />
                       </div>
                       <input
                         type="text"
@@ -370,10 +370,10 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                           }))
                         }
                         placeholder="https://api.openclaw.example.com"
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:border-gray-600"
                       />
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-300">
                       Leave blank to use the default OpenClaw endpoint.
                     </p>
                   </div>
@@ -390,9 +390,9 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                         }`}
                       >
                         {testResult.success ? (
-                          <Check size={14} className="text-green-600" />
+                          <Check size={14} className="text-green-600 dark:text-green-400" />
                         ) : (
-                          <X size={14} className="text-red-600" />
+                          <X size={14} className="text-red-600 dark:text-red-400" />
                         )}
                       </div>
                       <span className={testResult.success ? 'text-green-800' : 'text-red-800'}>
@@ -420,8 +420,8 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                 <Check size={32} className="text-white" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-800">Ready to Complete Setup!</h3>
-                <p className="text-gray-600 mt-2">
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Ready to Complete Setup!</h3>
+                <p className="text-gray-600 mt-2 dark:text-gray-300">
                   You've selected{' '}
                   <strong>{provider === 'openai' ? 'OpenAI' : 'OpenClaw AI'}</strong>
                   {provider !== 'openclaw' && (
@@ -449,9 +449,9 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                 </p>
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left dark:bg-blue-950/40 dark:border-blue-900">
                 <h4 className="font-semibold text-blue-800 mb-2">What This Enables:</h4>
-                <ul className="text-sm text-blue-700 space-y-2">
+                <ul className="text-sm text-blue-700 space-y-2 dark:text-blue-300">
                   <li className="flex items-start">
                     <Zap size={14} className="mr-2 mt-0.5" />
                     <span>AI-powered contact enrichment and lead scoring</span>

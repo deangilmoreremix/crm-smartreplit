@@ -87,21 +87,21 @@ const AITools: React.FC = () => {
     {
       title: 'Smart Email Composer',
       description: 'Generate personalized, professional emails for your contacts in seconds',
-      icon: <Mail className="h-6 w-6 text-blue-600" />,
+      icon: <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'email-composer' as const,
       categories: ['email'],
     },
     {
       title: 'Email Analysis',
       description: 'Extract key insights, sentiment, and action items from customer emails',
-      icon: <Mail className="h-6 w-6 text-blue-600" />,
+      icon: <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'email-analysis' as const,
       categories: ['email', 'analysis'],
     },
     {
       title: 'Meeting Summary',
       description: 'Transform meeting transcripts into concise, actionable summaries',
-      icon: <MessageSquare className="h-6 w-6 text-purple-600" />,
+      icon: <MessageSquare className="h-6 w-6 text-purple-600 dark:text-purple-400" />,
       id: 'meeting-summary' as const,
       categories: ['meeting'],
     },
@@ -143,14 +143,14 @@ const AITools: React.FC = () => {
     {
       title: 'Sales Insights Generator',
       description: 'AI-powered insights and recommendations based on your CRM data',
-      icon: <BarChart3 className="h-6 w-6 text-green-600" />,
+      icon: <BarChart3 className="h-6 w-6 text-green-600 dark:text-green-400" />,
       id: 'sales-insights' as const,
       categories: ['sales', 'analysis'],
     },
     {
       title: 'Sales Forecasting',
       description: 'Revenue projections and deal closure probability analysis',
-      icon: <PieChart className="h-6 w-6 text-blue-600" />,
+      icon: <PieChart className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'sales-forecast' as const,
       categories: ['sales', 'analysis'],
     },
@@ -171,7 +171,7 @@ const AITools: React.FC = () => {
     {
       title: 'Voice Tone Optimizer',
       description: 'Perfect your communication tone for different audiences and purposes',
-      icon: <Volume2 className="h-6 w-6 text-purple-600" />,
+      icon: <Volume2 className="h-6 w-6 text-purple-600 dark:text-purple-400" />,
       id: 'voice-tone-optimizer' as const,
       categories: ['content', 'voice'],
     },
@@ -230,7 +230,7 @@ const AITools: React.FC = () => {
       title: 'Semantic Search',
       description:
         'Find anything in your CRM with natural language queries and contextual understanding',
-      icon: <Search className="h-6 w-6 text-blue-600" />,
+      icon: <Search className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'semantic-search' as const,
       categories: ['advanced', 'analysis'],
       new: true,
@@ -238,7 +238,7 @@ const AITools: React.FC = () => {
     {
       title: 'Agent Workflow',
       description: 'Create and manage automated AI workflows',
-      icon: <Zap className="h-6 w-6 text-yellow-600" />,
+      icon: <Zap className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />,
       id: 'agent-workflow' as const,
       categories: ['advanced', 'automation'],
       new: true,
@@ -249,7 +249,7 @@ const AITools: React.FC = () => {
     {
       title: 'Real-time Chat',
       description: 'Experience real-time AI responses with our streaming chat interface',
-      icon: <MessagesSquare className="h-6 w-6 text-blue-600" />,
+      icon: <MessagesSquare className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'streaming-chat' as const,
       categories: ['advanced', 'sales', 'realtime'],
       new: true,
@@ -259,7 +259,7 @@ const AITools: React.FC = () => {
       title: 'Function Assistant',
       description:
         'Chat with an AI that can perform real actions in your CRM through natural conversation',
-      icon: <Zap className="h-6 w-6 text-yellow-600" />,
+      icon: <Zap className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />,
       id: 'function-assistant' as const,
       categories: ['advanced', 'sales', 'realtime'],
       new: true,
@@ -267,7 +267,7 @@ const AITools: React.FC = () => {
     {
       title: 'Real-time Form Validation',
       description: 'Get instant feedback on form fields with AI-powered validation',
-      icon: <CheckCircle className="h-6 w-6 text-green-600" />,
+      icon: <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />,
       id: 'form-validation' as const,
       categories: ['analysis', 'realtime'],
       new: true,
@@ -276,7 +276,7 @@ const AITools: React.FC = () => {
     {
       title: 'Live Deal Analysis',
       description: 'Get real-time insights and recommendations on your deals',
-      icon: <BarChart3 className="h-6 w-6 text-purple-600" />,
+      icon: <BarChart3 className="h-6 w-6 text-purple-600 dark:text-purple-400" />,
       id: 'live-deal-analysis' as const,
       categories: ['analysis', 'sales', 'realtime'],
       new: true,
@@ -303,7 +303,7 @@ const AITools: React.FC = () => {
     {
       title: 'Real-time Email Composer',
       description: 'Write emails with real-time AI suggestions and sentiment analysis',
-      icon: <Mail className="h-6 w-6 text-blue-600" />,
+      icon: <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'realtime-email-composer' as const,
       categories: ['email', 'content', 'realtime'],
       new: true,
@@ -313,7 +313,7 @@ const AITools: React.FC = () => {
       // Was "Real-time Voice Analysis", which had no component (opened an empty modal)
       title: 'Speech to Text',
       description: 'Record or upload audio and get an accurate transcript with OpenAI',
-      icon: <Mic className="h-6 w-6 text-purple-600" />,
+      icon: <Mic className="h-6 w-6 text-purple-600 dark:text-purple-400" />,
       id: 'speech-to-text' as const,
       categories: ['voice'],
       new: true,
@@ -348,7 +348,7 @@ const AITools: React.FC = () => {
     {
       title: 'AI Reasoning Email Generator',
       description: 'Generate emails with step-by-step AI reasoning and explanations',
-      icon: <Mail className="h-6 w-6 text-blue-600" />,
+      icon: <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />,
       id: 'reasoning-email' as const,
       categories: ['email', 'reasoning'],
       new: true,
@@ -356,7 +356,7 @@ const AITools: React.FC = () => {
     {
       title: 'AI Reasoning Proposal Generator',
       description: 'Create proposals with detailed reasoning and strategic insights',
-      icon: <FileText className="h-6 w-6 text-green-600" />,
+      icon: <FileText className="h-6 w-6 text-green-600 dark:text-green-400" />,
       id: 'reasoning-proposal' as const,
       categories: ['sales', 'reasoning'],
       new: true,
@@ -364,7 +364,7 @@ const AITools: React.FC = () => {
     {
       title: 'AI Reasoning Call Script Generator',
       description: 'Build call scripts with reasoning-based conversation flows',
-      icon: <Phone className="h-6 w-6 text-purple-600" />,
+      icon: <Phone className="h-6 w-6 text-purple-600 dark:text-purple-400" />,
       id: 'reasoning-script' as const,
       categories: ['sales', 'reasoning'],
       new: true,
@@ -372,7 +372,7 @@ const AITools: React.FC = () => {
     {
       title: 'AI Reasoning Objection Handler',
       description: 'Handle objections with AI-powered reasoning and counter-arguments',
-      icon: <Shield className="h-6 w-6 text-red-600" />,
+      icon: <Shield className="h-6 w-6 text-red-600 dark:text-red-400" />,
       id: 'reasoning-objection' as const,
       categories: ['sales', 'reasoning'],
       new: true,
@@ -388,7 +388,7 @@ const AITools: React.FC = () => {
     {
       title: 'My Image Gallery',
       description: 'View and manage all your AI-generated images stored in the cloud',
-      icon: <Image className="h-6 w-6 text-purple-600" />,
+      icon: <Image className="h-6 w-6 text-purple-600 dark:text-purple-400" />,
       id: 'image-gallery' as const,
       categories: ['vision', 'content'],
       new: true,
@@ -461,8 +461,8 @@ const AITools: React.FC = () => {
         return (
           <div className="text-center py-16">
             <Brain className="h-16 w-16 mx-auto text-gray-300 mb-4" />
-            <h3 className="text-xl font-medium text-gray-700 mb-2">AI Tool Not Found</h3>
-            <p className="text-gray-500">The requested AI tool could not be loaded.</p>
+            <h3 className="text-xl font-medium text-gray-700 mb-2 dark:text-gray-200">AI Tool Not Found</h3>
+            <p className="text-gray-500 dark:text-gray-300">The requested AI tool could not be loaded.</p>
           </div>
         );
     }
@@ -474,22 +474,22 @@ const AITools: React.FC = () => {
     <div className="h-screen overflow-y-auto">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">AI Tools</h1>
-          <p className="text-gray-600 mt-1">Advanced AI capabilities for your CRM</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">AI Tools</h1>
+          <p className="text-gray-600 mt-1 dark:text-gray-300">Advanced AI capabilities for your CRM</p>
         </header>
 
         <div className="flex flex-col md:flex-row justify-between gap-4 mb-8">
           {/* Search Bar */}
           <div className="relative max-w-md w-full">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-gray-400" />
+              <Search className="h-5 w-5 text-gray-400 dark:text-gray-300" />
             </div>
             <input
               type="text"
               placeholder="Search AI tools..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
             />
           </div>
 
@@ -522,7 +522,7 @@ const AITools: React.FC = () => {
               <h2 className="text-2xl font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
                 Complete AI Tools Suite
               </h2>
-              <p className="text-gray-700 text-lg">
+              <p className="text-gray-700 text-lg dark:text-gray-200">
                 Experience our latest AI capabilities powered by OpenAI's GPT-6.2 and GPT Image 2.6
                 and other advanced models. Get intelligent responses, detailed analysis, and
                 comprehensive results for all your CRM and sales needs.
@@ -557,9 +557,9 @@ const AITools: React.FC = () => {
                     )}
                   </div>
                   <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                  <p className="text-gray-600 mb-4 flex-1">{feature.description}</p>
+                  <p className="text-gray-600 mb-4 flex-1 dark:text-gray-300">{feature.description}</p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center font-medium transition-all duration-300 group-hover:translate-x-1 text-blue-600">
+                    <span className="inline-flex items-center font-medium transition-all duration-300 group-hover:translate-x-1 text-blue-600 dark:text-blue-400">
                       Use Tool
                       <ChevronRight className="w-4 h-4 ml-1 transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
@@ -570,8 +570,8 @@ const AITools: React.FC = () => {
           ) : (
             <div className="col-span-full text-center py-16">
               <Brain className="h-16 w-16 mx-auto text-gray-300 mb-4" />
-              <h3 className="text-xl font-medium text-gray-700">No matching tools found</h3>
-              <p className="text-gray-500 mt-2">Try adjusting your search or filter criteria</p>
+              <h3 className="text-xl font-medium text-gray-700 dark:text-gray-200">No matching tools found</h3>
+              <p className="text-gray-500 mt-2 dark:text-gray-300">Try adjusting your search or filter criteria</p>
             </div>
           )}
         </div>
@@ -579,8 +579,8 @@ const AITools: React.FC = () => {
         {/* Interactive Demo Modal */}
         {showDemo && activeDemoTool && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-              <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-indigo-50 to-blue-50">
+            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col dark:bg-gray-900">
+              <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-indigo-50 to-blue-50 dark:border-gray-700">
                 <h3 className="font-bold text-lg flex items-center">
                   <Star className="text-yellow-500 mr-2 h-5 w-5" />
                   {activeDemoTool === 'streaming-chat'
@@ -604,7 +604,7 @@ const AITools: React.FC = () => {
                                     : activeDemoTool === 'agent-workflow'
                                       ? 'Agent Workflow Chat'
                                       : 'Interactive Demo'}
-                  <span className="ml-2 text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-normal">
+                  <span className="ml-2 text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-normal dark:bg-blue-950/50 dark:text-blue-300">
                     Interactive Demo
                   </span>
                 </h3>
@@ -613,7 +613,7 @@ const AITools: React.FC = () => {
                     setShowDemo(false);
                     setActiveDemoTool(null);
                   }}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700 dark:text-gray-300"
                 >
                   <X size={24} />
                 </button>
@@ -631,9 +631,9 @@ const AITools: React.FC = () => {
                 {activeDemoTool === 'agent-workflow' && <AgentWorkflowChat />}
               </div>
 
-              <div className="p-4 border-t border-gray-200 bg-gray-50">
+              <div className="p-4 border-t border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">
+                  <span className="text-sm text-gray-600 dark:text-gray-300">
                     Powered by Gemini 2.5 and OpenAI's latest models
                   </span>
                   <button

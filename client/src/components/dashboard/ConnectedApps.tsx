@@ -38,7 +38,7 @@ const ConnectedApps: React.FC = () => {
       color: isDark
         ? 'from-blue-500/10 to-indigo-500/10 border-white/10 hover:border-blue-400/30'
         : 'from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border-gray-200 hover:border-blue-300',
-      iconColor: isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-600',
+      iconColor: isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600',
     },
     {
       name: 'Calendar',
@@ -49,7 +49,7 @@ const ConnectedApps: React.FC = () => {
       color: isDark
         ? 'from-purple-500/10 to-indigo-500/10 border-white/10 hover:border-purple-400/30'
         : 'from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 border-gray-200 hover:border-purple-300',
-      iconColor: isDark ? 'bg-purple-500/20 text-purple-400' : 'bg-purple-100 text-purple-600',
+      iconColor: isDark ? 'bg-purple-500/20 text-purple-300' : 'bg-purple-100 text-purple-600',
     },
     {
       name: 'Agency',
@@ -116,7 +116,7 @@ const ConnectedApps: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <div
-            className={`p-2 rounded-lg ${isDark ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-400' : 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-600'} mr-3`}
+            className={`p-2 rounded-lg ${isDark ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300' : 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-600'} mr-3`}
           >
             <Grid3X3 size={20} />
           </div>
@@ -124,13 +124,13 @@ const ConnectedApps: React.FC = () => {
             <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Connected Apps
             </h3>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
               Access your entire business toolkit
             </p>
           </div>
         </div>
         <button
-          className={`text-sm ${isDark ? 'text-purple-400 hover:text-purple-300' : 'text-purple-600 hover:text-purple-700'} font-medium flex items-center`}
+          className={`text-sm ${isDark ? 'text-purple-300 hover:text-purple-300' : 'text-purple-600 hover:text-purple-700'} font-medium flex items-center`}
         >
           View All <ExternalLink size={14} className="ml-1" />
         </button>
@@ -155,16 +155,16 @@ const ConnectedApps: React.FC = () => {
                   </div>
                   <ExternalLink
                     size={14}
-                    className={`${isDark ? 'text-gray-400 group-hover:text-purple-400' : 'text-gray-400 group-hover:text-purple-600'} transition-colors`}
+                    className={`${isDark ? 'text-gray-300 group-hover:text-purple-400' : 'text-gray-400 group-hover:text-purple-600'} transition-colors`}
                   />
                 </div>
                 <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}>
                   {app.name}
                 </h4>
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-2`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}>
                   {app.team}
                 </p>
-                <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                   {app.description}
                 </p>
               </a>
@@ -185,10 +185,10 @@ const ConnectedApps: React.FC = () => {
               <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}>
                 {app.name}
               </h4>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-2`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}>
                 {app.team}
               </p>
-              <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                 {app.description}
               </p>
             </button>

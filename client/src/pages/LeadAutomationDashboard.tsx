@@ -391,21 +391,21 @@ export default function LeadAutomationDashboard() {
     )}
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{stats.totalLeads}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalLeads}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Leads</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.activeCampaigns}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.activeCampaigns}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Active Campaigns</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {Math.round(stats.conversionRate * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">{stats.averageLeadScore}</div>
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{stats.averageLeadScore}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Lead Score</div>
       </div>
     </div>
@@ -481,7 +481,7 @@ export default function LeadAutomationDashboard() {
             </div>
             <div className="px-0 pb-0">
               <div className="space-y-4">
-                {filteredLeads.length === 0 && <p className="text-sm text-gray-500">No contacts match. Add contacts to see them here.</p>}
+                {filteredLeads.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-300">No contacts match. Add contacts to see them here.</p>}
                 {filteredLeads.map((lead) => (
                   <GlassCard
                     key={lead.id}
@@ -514,12 +514,12 @@ export default function LeadAutomationDashboard() {
                         <Badge className={getStatusColor(lead.status)}>{lead.status}</Badge>
                         <div className="text-right">
                           <div className="font-semibold">{lead.score}/100</div>
-                          <div className="text-sm text-gray-500">{lead.source}</div>
+                          <div className="text-sm text-gray-500 dark:text-gray-300">{lead.source}</div>
                         </div>
                         {insights[lead.id] && (
                           <div className="flex items-center gap-1">
                             <Sparkles className="h-4 w-4 text-purple-500" />
-                            <span className="text-xs text-purple-600">AI</span>
+                            <span className="text-xs text-purple-600 dark:text-purple-400">AI</span>
                           </div>
                         )}
                       </div>
@@ -541,10 +541,10 @@ export default function LeadAutomationDashboard() {
             </div>
             <div className="px-0 pb-0">
               <div className="space-y-4">
-                {campaignsLoading && <p className="text-sm text-gray-500">Loading campaigns...</p>}
-                {campaignsError && <p className="text-sm text-red-600">{campaignsError}</p>}
+                {campaignsLoading && <p className="text-sm text-gray-500 dark:text-gray-300">Loading campaigns...</p>}
+                {campaignsError && <p className="text-sm text-red-600 dark:text-red-400">{campaignsError}</p>}
                 {!campaignsLoading && !campaignsError && campaigns.length === 0 && (
-                  <p className="text-sm text-gray-500">No campaigns yet. Use Create Campaign to start one.</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-300">No campaigns yet. Use Create Campaign to start one.</p>
                 )}
                 {campaigns.map((campaign) => (
                   <GlassCard key={campaign.id} className="p-4">
@@ -622,7 +622,7 @@ export default function LeadAutomationDashboard() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Lead Growth</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats.monthlyGrowth === null
                         ? 'No contacts added last month'
                         : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
@@ -687,7 +687,7 @@ export default function LeadAutomationDashboard() {
                     </Select>
                   </div>
                   {settings && (
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-300">
                       Model: {settings.scoringModel}. A score of {settings.qualificationThreshold}+ marks the contact as qualified (change in Settings).
                     </p>
                   )}
@@ -695,16 +695,16 @@ export default function LeadAutomationDashboard() {
                     <Sparkles className="h-4 w-4 mr-2" />
                     {scoring ? 'Scoring...' : 'Calculate Lead Score'}
                   </Button>
-                  {scoreError && <p className="text-sm text-red-600" role="alert">{scoreError}</p>}
+                  {scoreError && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{scoreError}</p>}
                   {scoreResult && (
                     <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-sm space-y-1" data-testid="score-result">
                       <div className="flex items-center gap-2">
                         <span className="text-2xl font-bold">{scoreResult.score}/100</span>
                         <Badge className={getPriorityColor(scoreResult.priority === 'hot' ? 'high' : scoreResult.priority === 'warm' ? 'medium' : 'low')}>{scoreResult.priority}</Badge>
-                        {scoreResult.qualified && <Badge className="bg-green-100 text-green-800">marked qualified</Badge>}
+                        {scoreResult.qualified && <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">marked qualified</Badge>}
                       </div>
                       <p className="whitespace-pre-wrap">{scoreResult.rationale}</p>
-                      <p className="text-xs text-gray-500">Method: {scoreResult.method}. The score was saved to the contact.</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-300">Method: {scoreResult.method}. The score was saved to the contact.</p>
                     </div>
                   )}
                 </div>
@@ -751,7 +751,7 @@ export default function LeadAutomationDashboard() {
                     <Play className="h-4 w-4 mr-2" />
                     {generatingSequence ? 'Generating...' : 'Create AI Sequence'}
                   </Button>
-                  {sequenceError && <p className="text-sm text-red-600" role="alert">{sequenceError}</p>}
+                  {sequenceError && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{sequenceError}</p>}
                   {sequenceSteps.length > 0 && (
                     <div className="space-y-3" data-testid="sequence-preview">
                       <p className="text-sm font-medium">Generated steps (edit as needed)</p>
@@ -773,8 +773,8 @@ export default function LeadAutomationDashboard() {
               <CardTitle>Lead Automation Settings</CardTitle>
             </CardHeader>
             <CardContent className="px-0 pb-0">
-              {settingsError && <p className="text-sm text-red-600 mb-4">{settingsError}</p>}
-              {!settings && !settingsError && <p className="text-sm text-gray-500">Loading settings...</p>}
+              {settingsError && <p className="text-sm text-red-600 mb-4 dark:text-red-400">{settingsError}</p>}
+              {!settings && !settingsError && <p className="text-sm text-gray-500 dark:text-gray-300">Loading settings...</p>}
               {settings && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -790,7 +790,7 @@ export default function LeadAutomationDashboard() {
                           <SelectItem value="hybrid">Hybrid (average of both)</SelectItem>
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-gray-500">Rule-based scoring uses the contact record only and needs no OpenAI key.</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-300">Rule-based scoring uses the contact record only and needs no OpenAI key.</p>
                     </div>
 
                     <div className="space-y-2">
@@ -803,7 +803,7 @@ export default function LeadAutomationDashboard() {
                         value={settings.qualificationThreshold}
                         onChange={(e) => setSettings({ ...settings, qualificationThreshold: Number(e.target.value) })}
                       />
-                      <p className="text-xs text-gray-500">When a lead scores at or above this, its status is set to qualified.</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-300">When a lead scores at or above this, its status is set to qualified.</p>
                     </div>
 
                     <div className="space-y-2">
@@ -817,7 +817,7 @@ export default function LeadAutomationDashboard() {
                           <SelectItem value="disabled">Disabled</SelectItem>
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-gray-500">When on, each campaign step becomes a task on its day. Nothing is sent to contacts automatically.</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-300">When on, each campaign step becomes a task on its day. Nothing is sent to contacts automatically.</p>
                     </div>
                   </div>
                   <Button onClick={handleSaveSettings} disabled={savingSettings}>
@@ -954,12 +954,12 @@ export default function LeadAutomationDashboard() {
               </div>
               <div>
                 <div className="font-medium mb-1">Contacts ({campaignDetails.enrollments.length})</div>
-                {campaignDetails.enrollments.length === 0 && <p className="text-gray-500">No contacts matched this audience.</p>}
+                {campaignDetails.enrollments.length === 0 && <p className="text-gray-500 dark:text-gray-300">No contacts matched this audience.</p>}
                 <ul className="space-y-1">
                   {campaignDetails.enrollments.map((e) => (
                     <li key={e.id} className="flex justify-between">
                       <span>{`${e.firstName} ${e.lastName}`.trim()}</span>
-                      <span className="text-gray-500">
+                      <span className="text-gray-500 dark:text-gray-300">
                         {e.status === 'done' ? 'finished' : `step ${e.nextStep + 1} due ${e.nextDueAt ? new Date(e.nextDueAt).toLocaleDateString() : '—'}`}
                       </span>
                     </li>

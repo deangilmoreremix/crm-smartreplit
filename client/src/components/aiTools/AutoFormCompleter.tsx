@@ -58,7 +58,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           type: 'text',
           value: '',
           required: true,
-          icon: <User size={16} className="text-gray-400" />,
+          icon: <User size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '2',
@@ -67,7 +67,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           type: 'email',
           value: '',
           required: true,
-          icon: <Mail size={16} className="text-gray-400" />,
+          icon: <Mail size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '3',
@@ -75,7 +75,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           label: 'Phone Number',
           type: 'tel',
           value: '',
-          icon: <Phone size={16} className="text-gray-400" />,
+          icon: <Phone size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '4',
@@ -83,7 +83,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           label: 'Company',
           type: 'text',
           value: '',
-          icon: <Building size={16} className="text-gray-400" />,
+          icon: <Building size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '5',
@@ -92,7 +92,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           type: 'text',
           value: '',
           placeholder: 'e.g., CTO, Marketing Director',
-          icon: <User size={16} className="text-gray-400" />,
+          icon: <User size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '6',
@@ -153,7 +153,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           type: 'text',
           value: '',
           required: true,
-          icon: <User size={16} className="text-gray-400" />,
+          icon: <User size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '2',
@@ -162,7 +162,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           type: 'email',
           value: '',
           required: true,
-          icon: <Mail size={16} className="text-gray-400" />,
+          icon: <Mail size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '3',
@@ -170,7 +170,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           label: 'Phone Number',
           type: 'tel',
           value: '',
-          icon: <Phone size={16} className="text-gray-400" />,
+          icon: <Phone size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '4',
@@ -178,7 +178,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
           label: 'Company',
           type: 'text',
           value: '',
-          icon: <Building size={16} className="text-gray-400" />,
+          icon: <Building size={16} className="text-gray-400 dark:text-gray-300" />,
         },
         {
           id: '5',
@@ -460,8 +460,8 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-emerald-50 to-teal-50">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold flex items-center">
             <FileText size={20} className="text-emerald-600 mr-2" />
@@ -487,7 +487,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
                   className={`absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transform transition-transform ${isAutocompleteEnabled ? 'translate-x-5' : ''}`}
                 />
               </div>
-              <span className="ml-2 text-sm text-gray-700">AI Autocomplete</span>
+              <span className="ml-2 text-sm text-gray-700 dark:text-gray-200">AI Autocomplete</span>
             </label>
           </div>
         </div>
@@ -497,12 +497,12 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
         {/* Form completion progress */}
         <div className="mb-6">
           <div className="flex justify-between items-center mb-1">
-            <div className="text-sm font-medium text-gray-700">Form Completion</div>
-            <div className="text-sm font-medium text-gray-700">
+            <div className="text-sm font-medium text-gray-700 dark:text-gray-200">Form Completion</div>
+            <div className="text-sm font-medium text-gray-700 dark:text-gray-200">
               {Math.round(completionScore * 100)}%
             </div>
           </div>
-          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden dark:bg-gray-700">
             <div
               className={`h-full rounded-full ${
                 completionScore > 0.8
@@ -519,9 +519,9 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
         </div>
 
         {/* Partial data parser for auto-completion */}
-        <div className="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+        <div className="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200 dark:bg-gray-950 dark:border-gray-700">
           <div className="flex justify-between items-center mb-2">
-            <h4 className="font-medium text-gray-700 flex items-center">
+            <h4 className="font-medium text-gray-700 flex items-center dark:text-gray-200">
               <Sparkles size={16} className="text-emerald-500 mr-1.5" />
               Quick Auto-Fill
             </h4>
@@ -563,7 +563,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-md flex items-center">
+          <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-md flex items-center dark:bg-red-950/40 dark:text-red-300">
             <AlertCircle size={18} className="mr-2 flex-shrink-0" />
             <span>{error}</span>
           </div>
@@ -576,7 +576,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
               <div key={field.id}>
                 <label
                   htmlFor={field.name}
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
                 >
                   {field.label} {field.required && <span className="text-red-500">*</span>}
                 </label>
@@ -662,15 +662,15 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-4 right-4 max-w-md w-full bg-white rounded-lg shadow-xl border border-emerald-200 z-50"
+            className="fixed bottom-4 right-4 max-w-md w-full bg-white rounded-lg shadow-xl border border-emerald-200 z-50 dark:bg-gray-900"
           >
             <div className="p-4">
               <div className="flex justify-between items-center mb-3">
-                <h4 className="font-medium text-gray-800 flex items-center">
+                <h4 className="font-medium text-gray-800 flex items-center dark:text-gray-100">
                   <Sparkles size={18} className="text-emerald-600 mr-2" />
                   AI Suggestions
                 </h4>
-                <button onClick={dismissSuggestions} className="text-gray-400 hover:text-gray-600">
+                <button onClick={dismissSuggestions} className="text-gray-400 hover:text-gray-600 dark:text-gray-300">
                   <AlertCircle size={18} />
                 </button>
               </div>
@@ -683,10 +683,10 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
                   return (
                     <div
                       key={fieldName}
-                      className="flex justify-between items-center bg-gray-50 p-3 rounded-md"
+                      className="flex justify-between items-center bg-gray-50 p-3 rounded-md dark:bg-gray-950"
                     >
                       <div>
-                        <p className="text-sm font-medium text-gray-700">{field.label}</p>
+                        <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{field.label}</p>
                         <p className="text-sm text-emerald-600">{value}</p>
                       </div>
                       <button
@@ -703,7 +703,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
               <div className="mt-3 flex justify-between">
                 <button
                   onClick={dismissSuggestions}
-                  className="text-sm text-gray-500 hover:text-gray-700"
+                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-300"
                 >
                   Dismiss
                 </button>

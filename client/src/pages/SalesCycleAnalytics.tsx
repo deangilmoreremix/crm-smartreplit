@@ -120,12 +120,12 @@ const SalesCycleAnalytics: React.FC = () => {
             <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Sales Cycle Analytics
             </h1>
-            <p className={`mt-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
               Analyze your sales cycle performance and identify optimization opportunities
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900">
               <Clock className="h-3 w-3 mr-1" />
               Cycle Analytics
             </Badge>
@@ -149,7 +149,7 @@ const SalesCycleAnalytics: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {Math.round(avgCycleTime)} days
               </div>
-              <p className="text-xs text-blue-600 flex items-center mt-1">
+              <p className="text-xs text-blue-600 flex items-center mt-1 dark:text-blue-400">
                 <TrendingUp className="h-3 w-3 mr-1" />
                 Across {closedDeals.length} closed deals
               </p>
@@ -171,7 +171,7 @@ const SalesCycleAnalytics: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {Math.round(avgActiveAge)} days
               </div>
-              <p className="text-xs text-green-600 flex items-center mt-1">
+              <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 Across {activeDeals.length} open deals
               </p>
@@ -193,7 +193,7 @@ const SalesCycleAnalytics: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {activeDeals.length}
               </div>
-              <p className="text-xs text-purple-600 flex items-center mt-1">
+              <p className="text-xs text-purple-600 flex items-center mt-1 dark:text-purple-400">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 {newThisWeek} new this week
               </p>
@@ -217,7 +217,7 @@ const SalesCycleAnalytics: React.FC = () => {
                   ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(salesVelocity)}/day`
                   : '—'}
               </div>
-              <p className="text-xs text-orange-600 flex items-center mt-1">
+              <p className="text-xs text-orange-600 flex items-center mt-1 dark:text-orange-400">
                 <TrendingUp className="h-3 w-3 mr-1" />
                 {salesVelocity !== null ? 'Open deals × avg won value × win rate ÷ cycle' : 'Needs closed deals to calculate'}
               </p>
@@ -265,7 +265,7 @@ const SalesCycleAnalytics: React.FC = () => {
                     >
                       {stageDeals.length} deals
                     </div>
-                    <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                       Avg in stage: {avgStageTime}
                     </div>
                   </div>
@@ -286,7 +286,7 @@ const SalesCycleAnalytics: React.FC = () => {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {topContacts.length === 0 && (
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No contacts with closed deals yet.</p>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>No contacts with closed deals yet.</p>
               )}
               {topContacts.map(({ contact, avg }) => (
                 <div
@@ -304,7 +304,7 @@ const SalesCycleAnalytics: React.FC = () => {
                     >
                       {contact.name}
                     </p>
-                    <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                       {contact.company || 'No company'}
                     </p>
                     <div className="flex items-center mt-1">
@@ -343,7 +343,7 @@ const SalesCycleAnalytics: React.FC = () => {
                     >
                       {deal.title}
                     </p>
-                    <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                       {getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}
                     </p>
                   </div>
@@ -360,7 +360,7 @@ const SalesCycleAnalytics: React.FC = () => {
                     >
                       {daysActive} days active
                     </Badge>
-                    <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                       {deal.stage.name}
                     </span>
                   </div>

@@ -89,7 +89,7 @@ export default function PublicForm() {
   return (
     <main className="mx-auto max-w-xl p-6">
       <h1 className="text-2xl font-semibold mb-1">{form.title}</h1>
-      {form.description && <p className="mb-6 text-gray-600">{form.description}</p>}
+      {form.description && <p className="mb-6 text-gray-600 dark:text-gray-300">{form.description}</p>}
       <form onSubmit={submit} className="space-y-5">
         {form.fields.map((f) => {
           const id = `field-${f.id}`;
@@ -197,7 +197,7 @@ export default function PublicForm() {
           );
         })}
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {error}
           </p>
         )}

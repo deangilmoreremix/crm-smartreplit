@@ -94,11 +94,11 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
       <Card className="max-w-md mx-auto">
         <CardContent className="p-8 text-center">
           <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">Purchase Successful!</h3>
-          <p className="text-gray-600 mb-4">
+          <h3 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">Purchase Successful!</h3>
+          <p className="text-gray-600 mb-4 dark:text-gray-300">
             You've successfully purchased {pkg.credits + (pkg.bonusCredits || 0)} AI credits.
           </p>
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 dark:bg-green-950/40 dark:border-green-900">
             <p className="text-green-800 font-medium">
               {pkg.credits + (pkg.bonusCredits || 0)} credits added to your account
             </p>
@@ -118,14 +118,14 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
       </CardHeader>
       <CardContent>
         {/* Order Summary */}
-        <div className="bg-gray-50 rounded-lg p-4 mb-6">
-          <h4 className="font-medium text-gray-900 mb-2">Order Summary</h4>
+        <div className="bg-gray-50 rounded-lg p-4 mb-6 dark:bg-gray-950">
+          <h4 className="font-medium text-gray-900 mb-2 dark:text-white">Order Summary</h4>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span>{pkg.displayName}</span>
               <span>{formatPrice(pkg.basePriceCents)}</span>
             </div>
-            <div className="flex justify-between text-green-600">
+            <div className="flex justify-between text-green-600 dark:text-green-400">
               <span>Bonus Credits ({pkg.bonusCredits})</span>
               <span>FREE</span>
             </div>
@@ -142,7 +142,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
 
         {/* Error Message */}
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex items-center">
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex items-center dark:bg-red-950/40 dark:border-red-900">
             <AlertCircle className="h-4 w-4 text-red-500 mr-2" />
             <span className="text-red-800">{error}</span>
           </div>
@@ -151,8 +151,8 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
         {/* Payment Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Card Information</label>
-            <div className="border border-gray-300 rounded-md p-3 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Card Information</label>
+            <div className="border border-gray-300 rounded-md p-3 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 dark:border-gray-600">
               <CardElement
                 options={{
                   style: {
@@ -193,7 +193,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
         </form>
 
         {/* Security Notice */}
-        <div className="mt-4 text-center text-xs text-gray-500">
+        <div className="mt-4 text-center text-xs text-gray-500 dark:text-gray-300">
           <div className="flex items-center justify-center mb-2">
             <Shield className="h-3 w-3 mr-1" />
             Secured by Stripe

@@ -135,19 +135,19 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'email':
-        return <Mail size={16} className="text-blue-600" />;
+        return <Mail size={16} className="text-blue-600 dark:text-blue-400" />;
       case 'call':
-        return <Phone size={16} className="text-green-600" />;
+        return <Phone size={16} className="text-green-600 dark:text-green-400" />;
       case 'video_call':
-        return <Video size={16} className="text-purple-600" />;
+        return <Video size={16} className="text-purple-600 dark:text-purple-400" />;
       case 'meeting':
-        return <Calendar size={16} className="text-orange-600" />;
+        return <Calendar size={16} className="text-orange-600 dark:text-orange-400" />;
       case 'note':
-        return <MessageSquare size={16} className="text-gray-600" />;
+        return <MessageSquare size={16} className="text-gray-600 dark:text-gray-300" />;
       case 'sms':
         return <MessageSquare size={16} className="text-indigo-600" />;
       default:
-        return <MessageSquare size={16} className="text-gray-600" />;
+        return <MessageSquare size={16} className="text-gray-600 dark:text-gray-300" />;
     }
   };
 
@@ -217,16 +217,16 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full dark:bg-gray-900 dark:border-gray-700">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            <MessageSquare className="h-5 w-5 text-blue-600" />
+          <div className="p-2 bg-blue-100 rounded-lg dark:bg-blue-950/50">
+            <MessageSquare className="h-5 w-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Communication Hub</h2>
-            <p className="text-sm text-gray-600">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Communication Hub</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {selectedContact
                 ? `Communications with ${selectedContact.name}`
                 : `${filteredActivities.length} total communications`}
@@ -239,21 +239,21 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
             <div className="flex items-center space-x-1">
               <button
                 onClick={() => startNewCommunication('email')}
-                className="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors"
+                className="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors dark:text-blue-300 dark:bg-blue-950/50"
               >
                 <Mail size={16} className="mr-1" />
                 Email
               </button>
               <button
                 onClick={() => startNewCommunication('call')}
-                className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors"
+                className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors dark:text-green-300 dark:bg-green-950/50"
               >
                 <Phone size={16} className="mr-1" />
                 Call
               </button>
               <button
                 onClick={() => startNewCommunication('meeting')}
-                className="inline-flex items-center px-3 py-2 text-sm font-medium text-orange-700 bg-orange-100 hover:bg-orange-200 rounded-md transition-colors"
+                className="inline-flex items-center px-3 py-2 text-sm font-medium text-orange-700 bg-orange-100 hover:bg-orange-200 rounded-md transition-colors dark:text-orange-300 dark:bg-orange-950/50"
               >
                 <Calendar size={16} className="mr-1" />
                 Meeting
@@ -264,17 +264,17 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
       </div>
 
       {/* Filters and Search */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
           {/* Search */}
           <div className="relative flex-1 sm:mr-4">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 dark:text-gray-300" />
             <input
               type="text"
               placeholder="Search communications..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
             />
           </div>
 
@@ -283,7 +283,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
             >
               <option value="all">All Types</option>
               <option value="email">Email</option>
@@ -292,7 +292,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
               <option value="note">Notes</option>
             </select>
 
-            <div className="flex border border-gray-300 rounded-md">
+            <div className="flex border border-gray-300 rounded-md dark:border-gray-600">
               <button
                 onClick={() => setViewMode('timeline')}
                 className={`px-3 py-2 text-sm font-medium ${
@@ -321,15 +321,15 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
       {/* Activities List */}
       <div className="flex-1 overflow-y-auto">
         {activitiesError && (
-          <div className="m-4 p-3 rounded-md border border-red-200 bg-red-50 text-sm text-red-700">
+          <div className="m-4 p-3 rounded-md border border-red-200 bg-red-50 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
             Could not load communications: {activitiesError}
           </div>
         )}
         {filteredActivities.length === 0 ? (
           <div className="text-center py-12">
-            <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No communications found</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <MessageSquare className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-300" />
+            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No communications found</h3>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
               {selectedContact
                 ? `Start a conversation with ${selectedContact.name}`
                 : 'No communications match your current filters'}
@@ -364,16 +364,16 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
-                            <span className="text-sm font-medium text-gray-900">
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
                               {activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
                             </span>
                             {activity.direction === 'incoming' && (
-                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full dark:bg-green-950/50">
                                 Incoming
                               </span>
                             )}
                             {activity.priority === 'high' && (
-                              <span className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">
+                              <span className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full dark:bg-red-950/50">
                                 High Priority
                               </span>
                             )}
@@ -381,7 +381,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
 
                           <div className="flex items-center space-x-2">
                             {getStatusIcon(activity.status)}
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-gray-500 dark:text-gray-300">
                               {formatDistanceToNow(new Date(activity.timestamp), {
                                 addSuffix: true,
                               })}
@@ -390,7 +390,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                         </div>
 
                         <div className="mt-1">
-                          <div className="flex items-center text-sm text-gray-600">
+                          <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
                             <User size={14} className="mr-1" />
                             <span className="font-medium">{contact.name}</span>
                             {contact.company && (
@@ -404,17 +404,17 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                         </div>
 
                         {activity.subject && (
-                          <div className="mt-2 text-sm font-medium text-gray-900">
+                          <div className="mt-2 text-sm font-medium text-gray-900 dark:text-white">
                             {activity.subject}
                           </div>
                         )}
 
-                        <div className="mt-1 text-sm text-gray-600 line-clamp-2">
+                        <div className="mt-1 text-sm text-gray-600 line-clamp-2 dark:text-gray-300">
                           {activity.content}
                         </div>
 
                         {activity.duration && (
-                          <div className="mt-2 text-xs text-gray-500">
+                          <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
                             Duration: {activity.duration} minutes
                           </div>
                         )}
@@ -429,7 +429,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                               e.stopPropagation();
                               handleActivityAction(activity, 'reply');
                             }}
-                            className="p-1 text-gray-400 hover:text-blue-600 rounded"
+                            className="p-1 text-gray-400 hover:text-blue-600 rounded dark:text-gray-300"
                             title="Reply"
                           >
                             <Reply size={14} />
@@ -439,7 +439,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                               e.stopPropagation();
                               handleActivityAction(activity, 'forward');
                             }}
-                            className="p-1 text-gray-400 hover:text-blue-600 rounded"
+                            className="p-1 text-gray-400 hover:text-blue-600 rounded dark:text-gray-300"
                             title="Forward"
                           >
                             <Forward size={14} />
@@ -451,7 +451,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                           e.stopPropagation();
                           handleActivityAction(activity, 'archive');
                         }}
-                        className="p-1 text-gray-400 hover:text-orange-600 rounded"
+                        className="p-1 text-gray-400 hover:text-orange-600 rounded dark:text-gray-300"
                         title="Archive"
                       >
                         <Archive size={14} />
@@ -490,13 +490,13 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                       </div>
                     )}
                     <div>
-                      <div className="font-medium text-gray-900">{contact.name}</div>
+                      <div className="font-medium text-gray-900 dark:text-white">{contact.name}</div>
                       {contact.company && (
-                        <div className="text-sm text-gray-600">{contact.company}</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-300">{contact.company}</div>
                       )}
                     </div>
                   </div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-gray-500 dark:text-gray-300">
                     {activities.length} communication{activities.length !== 1 ? 's' : ''}
                   </div>
                 </div>
@@ -505,22 +505,22 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                   {activities.slice(0, 3).map((activity) => (
                     <div
                       key={activity.id}
-                      className="flex items-center justify-between p-2 bg-gray-50 rounded cursor-pointer hover:bg-gray-100"
+                      className="flex items-center justify-between p-2 bg-gray-50 rounded cursor-pointer hover:bg-gray-100 dark:bg-gray-950"
                     >
                       <div className="flex items-center space-x-2">
                         {getActivityIcon(activity.type)}
-                        <span className="text-sm text-gray-900">
+                        <span className="text-sm text-gray-900 dark:text-white">
                           {activity.subject || activity.content}
                         </span>
                       </div>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-300">
                         {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
                       </span>
                     </div>
                   ))}
                   {activities.length > 3 && (
                     <div className="text-center">
-                      <button className="text-sm text-blue-600 hover:text-blue-700">
+                      <button className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400">
                         View {activities.length - 3} more communications
                       </button>
                     </div>

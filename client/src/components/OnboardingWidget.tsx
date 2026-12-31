@@ -42,28 +42,28 @@ export const OnboardingWidget: React.FC = () => {
   };
 
   return (
-    <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50">
+    <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 dark:border-blue-900">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-full">
-              <Sparkles className="h-5 w-5 text-blue-600" />
+            <div className="p-2 bg-blue-100 rounded-full dark:bg-blue-950/50">
+              <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
               <CardTitle className="text-lg text-blue-900">Welcome to SmartCRM!</CardTitle>
-              <CardDescription className="text-blue-700">
+              <CardDescription className="text-blue-700 dark:text-blue-300">
                 Let's get you set up in just a few steps
               </CardDescription>
             </div>
           </div>
-          <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200">
+          <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/50 dark:border-blue-900">
             {progress.completed}/{progress.total} Complete
           </Badge>
         </div>
 
         {/* Progress Bar */}
         <div className="mt-4">
-          <div className="flex items-center justify-between text-sm text-blue-700 mb-2">
+          <div className="flex items-center justify-between text-sm text-blue-700 mb-2 dark:text-blue-300">
             <span>Setup Progress</span>
             <span>{progress.percentage}%</span>
           </div>
@@ -74,7 +74,7 @@ export const OnboardingWidget: React.FC = () => {
       <CardContent className="space-y-4">
         {/* Next Recommended Step */}
         {nextStep && (
-          <div className="p-4 bg-white/70 rounded-lg border border-blue-200">
+          <div className="p-4 bg-white/70 rounded-lg border border-blue-200 dark:border-blue-900">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center space-x-2 mb-2">
@@ -84,7 +84,7 @@ export const OnboardingWidget: React.FC = () => {
                     {nextStep.priority}
                   </Badge>
                 </div>
-                <p className="text-sm text-blue-700 mb-3">{nextStep.description}</p>
+                <p className="text-sm text-blue-700 mb-3 dark:text-blue-300">{nextStep.description}</p>
               </div>
             </div>
             <Button
@@ -121,7 +121,7 @@ export const OnboardingWidget: React.FC = () => {
                 </div>
               ))}
               {steps.length > 4 && (
-                <div className="text-center text-xs text-blue-600 py-1">
+                <div className="text-center text-xs text-blue-600 py-1 dark:text-blue-400">
                   +{steps.length - 4} more steps
                 </div>
               )}
@@ -130,7 +130,7 @@ export const OnboardingWidget: React.FC = () => {
         )}
 
         {/* Skip Option */}
-        <div className="pt-2 border-t border-blue-200">
+        <div className="pt-2 border-t border-blue-200 dark:border-blue-900">
           <Button
             variant="ghost"
             size="sm"
@@ -138,7 +138,7 @@ export const OnboardingWidget: React.FC = () => {
               // Mark all steps as completed
               steps.forEach((step) => markStepCompleted(step.id));
             }}
-            className="w-full text-blue-600 hover:text-blue-800 hover:bg-blue-100"
+            className="w-full text-blue-600 hover:text-blue-800 hover:bg-blue-100 dark:text-blue-400"
           >
             Skip Setup (you can always return later)
           </Button>

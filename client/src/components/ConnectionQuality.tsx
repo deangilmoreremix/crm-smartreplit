@@ -90,7 +90,7 @@ const ConnectionQuality: React.FC = () => {
       case 'disconnected':
         return <WifiOff className="text-red-400" size={16} />;
       default:
-        return <WifiOff className="text-gray-400" size={16} />;
+        return <WifiOff className="text-gray-400 dark:text-gray-300" size={16} />;
     }
   };
 
@@ -118,7 +118,7 @@ const ConnectionQuality: React.FC = () => {
       case 'poor':
         return isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-orange-100 text-orange-800';
       case 'disconnected':
-        return isDark ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-800';
+        return isDark ? 'bg-red-500/20 text-red-300' : 'bg-red-100 text-red-800';
       default:
         return isDark ? 'bg-gray-500/20 text-gray-400' : 'bg-gray-100 text-gray-800';
     }

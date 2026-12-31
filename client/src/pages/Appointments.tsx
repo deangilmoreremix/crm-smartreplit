@@ -415,7 +415,7 @@ const Appointments: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
           <GlassCard className="mb-6">
-            <div className="p-4 border-b border-gray-200">
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-lg font-semibold">Calendar</h2>
             </div>
             <div className="p-4">
@@ -436,7 +436,7 @@ const Appointments: React.FC = () => {
           </GlassCard>
 
           <GlassCard>
-            <div className="p-4 border-b border-gray-200">
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700">
               <div className="flex justify-between items-center">
                 <h2 className="text-lg font-semibold">Upcoming Appointments</h2>
                 <div className="relative">
@@ -447,7 +447,7 @@ const Appointments: React.FC = () => {
                     onChange={(e) => setSearchText(e.target.value)}
                     className="pl-8 pr-4 py-1 text-sm border rounded-md focus:ring-blue-500 focus:border-blue-500"
                   />
-                  <Search size={14} className="absolute left-2 top-2 text-gray-400" />
+                  <Search size={14} className="absolute left-2 top-2 text-gray-400 dark:text-gray-300" />
                 </div>
               </div>
             </div>
@@ -476,7 +476,7 @@ const Appointments: React.FC = () => {
                           {renderAppointmentTypeIcon(appointment.type)}
                           <h3 className="font-medium ml-1 text-sm">{appointment.title}</h3>
                         </div>
-                        <p className="text-xs text-gray-500">{appointment.contactName}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-300">{appointment.contactName}</p>
                       </div>
                       <div className="text-right text-xs">
                         <p className="font-medium">
@@ -485,7 +485,7 @@ const Appointments: React.FC = () => {
                             day: 'numeric',
                           })}
                         </p>
-                        <p className="text-gray-500">{formatTime(appointment.date)}</p>
+                        <p className="text-gray-500 dark:text-gray-300">{formatTime(appointment.date)}</p>
                       </div>
                     </div>
                   </div>
@@ -501,7 +501,7 @@ const Appointments: React.FC = () => {
               ).length === 0 && (
                 <div className="text-center p-4">
                   <CalendarIcon size={32} className="mx-auto text-gray-300 mb-2" />
-                  <p className="text-gray-500">No upcoming appointments</p>
+                  <p className="text-gray-500 dark:text-gray-300">No upcoming appointments</p>
                 </div>
               )}
 
@@ -509,7 +509,7 @@ const Appointments: React.FC = () => {
                 <ModernButton
                   variant="ghost"
                   size="sm"
-                  className="text-blue-600 hover:text-blue-800"
+                  className="text-blue-600 hover:text-blue-800 dark:text-blue-400"
                 >
                   View All Appointments
                 </ModernButton>
@@ -520,7 +520,7 @@ const Appointments: React.FC = () => {
 
         <div className="lg:col-span-2">
           <GlassCard>
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+            <div className="p-4 border-b border-gray-200 flex justify-between items-center dark:border-gray-700">
               <div className="flex items-center space-x-2">
                 <ModernButton
                   onClick={() => {
@@ -554,7 +554,7 @@ const Appointments: React.FC = () => {
                 <div className="relative mr-2">
                   <select
                     aria-label="Filter by appointment type"
-                    className="border border-gray-300 rounded-md pl-3 pr-8 py-1 text-sm"
+                    className="border border-gray-300 rounded-md pl-3 pr-8 py-1 text-sm dark:border-gray-600"
                     onChange={(e) => {
                       const types = [...appointmentTypes];
                       const value = e.target.value;
@@ -579,7 +579,7 @@ const Appointments: React.FC = () => {
                 <ModernButton
                   variant="ghost"
                   size="sm"
-                  className="text-blue-600 hover:text-blue-800"
+                  className="text-blue-600 hover:text-blue-800 dark:text-blue-400"
                 >
                   Share Calendar
                 </ModernButton>
@@ -607,11 +607,11 @@ const Appointments: React.FC = () => {
                     >
                       <div className="flex justify-between items-start">
                         <div className="flex items-center">
-                          <Clock size={16} className="text-gray-400 mr-2" />
+                          <Clock size={16} className="text-gray-400 mr-2 dark:text-gray-300" />
                           <span className="font-medium">{timeSlot}</span>
                         </div>
                         {isTaken && (
-                          <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">
+                          <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full dark:bg-blue-950/50">
                             Booked
                           </span>
                         )}
@@ -624,10 +624,10 @@ const Appointments: React.FC = () => {
                             <p className="text-sm font-medium ml-1">{appointment.title}</p>
                           </div>
                           <div className="flex items-center mt-1">
-                            <User size={14} className="text-gray-400 mr-1" />
-                            <p className="text-xs text-gray-500">{appointment.contactName}</p>
+                            <User size={14} className="text-gray-400 mr-1 dark:text-gray-300" />
+                            <p className="text-xs text-gray-500 dark:text-gray-300">{appointment.contactName}</p>
                           </div>
-                          <div className="flex justify-between items-center mt-2 text-xs text-gray-500">
+                          <div className="flex justify-between items-center mt-2 text-xs text-gray-500 dark:text-gray-300">
                             <span>{formatDuration(appointment.duration)}</span>
 
                             <div className="flex space-x-2">
@@ -635,7 +635,7 @@ const Appointments: React.FC = () => {
                                 <ModernButton
                                   variant="ghost"
                                   size="sm"
-                                  className="p-1 text-purple-600 hover:text-purple-800"
+                                  className="p-1 text-purple-600 hover:text-purple-800 dark:text-purple-400"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     selectAppointment(appointment.id);
@@ -648,7 +648,7 @@ const Appointments: React.FC = () => {
                                 <ModernButton
                                   variant="ghost"
                                   size="sm"
-                                  className="p-1 text-blue-600 hover:text-blue-800"
+                                  className="p-1 text-blue-600 hover:text-blue-800 dark:text-blue-400"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     if (appointment.contactPhone) {
@@ -663,7 +663,7 @@ const Appointments: React.FC = () => {
                                 <ModernButton
                                   variant="ghost"
                                   size="sm"
-                                  className="p-1 text-red-600 hover:text-red-800"
+                                  className="p-1 text-red-600 hover:text-red-800 dark:text-red-400"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     window.open(`mailto:${appointment.contactEmail}`);
@@ -678,7 +678,7 @@ const Appointments: React.FC = () => {
                       )}
 
                       {!isTaken && (
-                        <div className="mt-2 text-center text-sm text-gray-500">Available</div>
+                        <div className="mt-2 text-center text-sm text-gray-500 dark:text-gray-300">Available</div>
                       )}
                     </div>
                   );
@@ -687,14 +687,14 @@ const Appointments: React.FC = () => {
 
               {/* New Appointment Form */}
               {showAppointmentForm && (
-                <div className="mt-6 p-6 bg-gray-50 rounded-lg">
+                <div className="mt-6 p-6 bg-gray-50 rounded-lg dark:bg-gray-950">
                   <h3 className="text-lg font-semibold mb-4">
                     {isEditing ? 'Edit' : 'New'} Appointment
                   </h3>
                   <form onSubmit={handleSubmitAppointment}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Title
                         </label>
                         <input
@@ -708,7 +708,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Contact
                         </label>
                         <Select
@@ -724,7 +724,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Contact Name
                         </label>
                         <input
@@ -740,7 +740,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Contact Email
                         </label>
                         <input
@@ -755,7 +755,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Contact Phone
                         </label>
                         <input
@@ -770,7 +770,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Appointment Type
                         </label>
                         <select
@@ -787,7 +787,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Date & Time
                         </label>
                         <input
@@ -802,7 +802,7 @@ const Appointments: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Duration (minutes)
                         </label>
                         <select
@@ -823,7 +823,7 @@ const Appointments: React.FC = () => {
 
                       {formData.type === 'in-person' && (
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                          <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                             Location
                           </label>
                           <input
@@ -837,7 +837,7 @@ const Appointments: React.FC = () => {
                       )}
 
                       <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                           Notes
                         </label>
                         <textarea
@@ -895,7 +895,7 @@ const Appointments: React.FC = () => {
                     <div className="flex">
                       <div className="w-16 text-center mr-4">
                         <div className="text-sm font-medium">{formatTime(appointment.date)}</div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-500 dark:text-gray-300">
                           {formatDuration(appointment.duration)}
                         </div>
                       </div>
@@ -906,7 +906,7 @@ const Appointments: React.FC = () => {
                               {renderAppointmentTypeIcon(appointment.type)}
                               <h3 className="font-medium ml-1">{appointment.title}</h3>
                             </div>
-                            <p className="text-sm text-gray-500">{appointment.contactName}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-300">{appointment.contactName}</p>
                           </div>
                           <div>
                             <span
@@ -919,14 +919,14 @@ const Appointments: React.FC = () => {
                         </div>
 
                         {appointment.location && (
-                          <div className="flex items-center mt-1 text-xs text-gray-500">
+                          <div className="flex items-center mt-1 text-xs text-gray-500 dark:text-gray-300">
                             <MapPin size={12} className="mr-1" />
                             {appointment.location}
                           </div>
                         )}
 
                         {appointment.notes && (
-                          <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                          <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded dark:text-gray-300 dark:bg-gray-950">
                             {appointment.notes}
                           </div>
                         )}
@@ -947,7 +947,7 @@ const Appointments: React.FC = () => {
                                 }
                                 variant="outline"
                                 size="sm"
-                                className="text-red-600 hover:text-red-700"
+                                className="text-red-600 hover:text-red-700 dark:text-red-400"
                               >
                                 Cancel
                               </ModernButton>
@@ -1002,13 +1002,13 @@ const Appointments: React.FC = () => {
       {showAppointmentDetail && appointmentDetail && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
           <GlassCard className="max-w-lg w-full overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-medium text-gray-900">Appointment Details</h3>
+            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center dark:border-gray-700">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white">Appointment Details</h3>
               <ModernButton
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowAppointmentDetail(false)}
-                className="text-gray-400 hover:text-gray-500"
+                className="text-gray-400 hover:text-gray-500 dark:text-gray-300"
               >
                 <X size={20} />
               </ModernButton>
@@ -1030,10 +1030,10 @@ const Appointments: React.FC = () => {
                 </div>
                 <div className="text-right">
                   <p className="font-medium">{appointmentDetail.date.toLocaleDateString()}</p>
-                  <p className="text-gray-500">
+                  <p className="text-gray-500 dark:text-gray-300">
                     {formatTime(appointmentDetail.date)} - {formatTime(appointmentDetail.endDate)}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">
                     ({formatDuration(appointmentDetail.duration)})
                   </p>
                 </div>
@@ -1041,7 +1041,7 @@ const Appointments: React.FC = () => {
 
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
-                  <h5 className="text-sm font-medium text-gray-700">Contact Information</h5>
+                  <h5 className="text-sm font-medium text-gray-700 dark:text-gray-200">Contact Information</h5>
                   <ModernButton
                     onClick={() => setShowAvatarGenerator(true)}
                     variant="ghost"
@@ -1052,14 +1052,14 @@ const Appointments: React.FC = () => {
                     Generate Avatar
                   </ModernButton>
                 </div>
-                <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="bg-gray-50 p-3 rounded-lg dark:bg-gray-950">
                   <div className="flex items-center mb-1">
-                    <User size={16} className="text-gray-400 mr-2" />
+                    <User size={16} className="text-gray-400 mr-2 dark:text-gray-300" />
                     <span className="font-medium">{appointmentDetail.contactName}</span>
                   </div>
                   {appointmentDetail.contactEmail && (
-                    <div className="flex items-center text-sm text-gray-500 mb-1">
-                      <Mail size={14} className="text-gray-400 mr-2" />
+                    <div className="flex items-center text-sm text-gray-500 mb-1 dark:text-gray-300">
+                      <Mail size={14} className="text-gray-400 mr-2 dark:text-gray-300" />
                       <a
                         href={`mailto:${appointmentDetail.contactEmail}`}
                         className="hover:text-blue-600"
@@ -1069,8 +1069,8 @@ const Appointments: React.FC = () => {
                     </div>
                   )}
                   {appointmentDetail.contactPhone && (
-                    <div className="flex items-center text-sm text-gray-500">
-                      <Phone size={14} className="text-gray-400 mr-2" />
+                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-300">
+                      <Phone size={14} className="text-gray-400 mr-2 dark:text-gray-300" />
                       <a
                         href={`tel:${appointmentDetail.contactPhone}`}
                         className="hover:text-blue-600"
@@ -1084,21 +1084,21 @@ const Appointments: React.FC = () => {
 
               {appointmentDetail.type === 'in-person' && appointmentDetail.location && (
                 <div className="mb-4">
-                  <h5 className="text-sm font-medium text-gray-700 mb-2">Location</h5>
-                  <div className="flex items-center bg-gray-50 p-3 rounded-lg">
-                    <MapPin size={16} className="text-gray-400 mr-2" />
-                    <span className="text-gray-700">{appointmentDetail.location}</span>
+                  <h5 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Location</h5>
+                  <div className="flex items-center bg-gray-50 p-3 rounded-lg dark:bg-gray-950">
+                    <MapPin size={16} className="text-gray-400 mr-2 dark:text-gray-300" />
+                    <span className="text-gray-700 dark:text-gray-200">{appointmentDetail.location}</span>
                   </div>
                 </div>
               )}
 
               {appointmentDetail.type === 'video' && (
                 <div className="mb-4">
-                  <h5 className="text-sm font-medium text-gray-700 mb-2">Meeting Link</h5>
-                  <div className="bg-gray-50 p-3 rounded-lg flex justify-between items-center">
+                  <h5 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Meeting Link</h5>
+                  <div className="bg-gray-50 p-3 rounded-lg flex justify-between items-center dark:bg-gray-950">
                     <div className="flex items-center">
-                      <Video size={16} className="text-gray-400 mr-2" />
-                      <span className="text-gray-700 text-sm">
+                      <Video size={16} className="text-gray-400 mr-2 dark:text-gray-300" />
+                      <span className="text-gray-700 text-sm dark:text-gray-200">
                         https://meeting.example.com/join/abc123
                       </span>
                     </div>
@@ -1107,7 +1107,7 @@ const Appointments: React.FC = () => {
                         onClick={handleCopyMeetingLink}
                         variant="ghost"
                         size="sm"
-                        className="p-1.5 text-gray-500 hover:text-gray-700"
+                        className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-300"
                         title="Copy meeting link"
                       >
                         <Copy size={14} />
@@ -1115,7 +1115,7 @@ const Appointments: React.FC = () => {
                       <ModernButton
                         variant="ghost"
                         size="sm"
-                        className="p-1.5 text-gray-500 hover:text-gray-700"
+                        className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-300"
                         title="Open meeting link"
                       >
                         <Link size={14} />
@@ -1127,15 +1127,15 @@ const Appointments: React.FC = () => {
 
               {appointmentDetail.notes && (
                 <div className="mb-4">
-                  <h5 className="text-sm font-medium text-gray-700 mb-2">Notes</h5>
-                  <div className="bg-gray-50 p-3 rounded-lg text-sm text-gray-700">
+                  <h5 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Notes</h5>
+                  <div className="bg-gray-50 p-3 rounded-lg text-sm text-gray-700 dark:bg-gray-950 dark:text-gray-200">
                     {appointmentDetail.notes}
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="px-6 py-3 bg-gray-50 flex justify-between">
+            <div className="px-6 py-3 bg-gray-50 flex justify-between dark:bg-gray-950">
               <div className="space-x-2">
                 <ModernButton
                   onClick={() =>
@@ -1159,7 +1159,7 @@ const Appointments: React.FC = () => {
                     onClick={() => handleAppointmentStatusChange(appointmentDetail.id, 'canceled')}
                     variant="outline"
                     size="sm"
-                    className="border-red-300 text-red-700 hover:bg-red-50"
+                    className="border-red-300 text-red-700 hover:bg-red-50 dark:text-red-300"
                   >
                     Cancel Appointment
                   </ModernButton>

@@ -133,17 +133,17 @@ export default function SystemOverview() {
     (systemMetrics.completedFeatures / systemMetrics.totalFeatures) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-            <CheckCircle className="w-8 h-8 text-green-600" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4 dark:bg-green-950/50">
+            <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2 dark:text-white">
             🎉 SmartCRM Development Complete!
           </h1>
-          <p className="text-xl text-gray-600 mb-4">
+          <p className="text-xl text-gray-600 mb-4 dark:text-gray-300">
             All 10 phases successfully implemented with 89 advanced features
           </p>
           <div className="flex items-center justify-center gap-4">
@@ -208,7 +208,7 @@ export default function SystemOverview() {
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="text-xl">Development Journey - All Phases Complete</CardTitle>
-            <p className="text-gray-600">
+            <p className="text-gray-600 dark:text-gray-300">
               Comprehensive SmartCRM implementation across 10 strategic phases
             </p>
           </CardHeader>
@@ -225,21 +225,21 @@ export default function SystemOverview() {
                     onClick={() => setSelectedPhase(selectedPhase === phase.id ? null : phase.id)}
                   >
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                        <IconComponent className="w-4 h-4 text-green-600" />
+                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center dark:bg-green-950/50">
+                        <IconComponent className="w-4 h-4 text-green-600 dark:text-green-400" />
                       </div>
-                      <span className="text-sm font-medium text-green-600">Phase {index + 1}</span>
+                      <span className="text-sm font-medium text-green-600 dark:text-green-400">Phase {index + 1}</span>
                     </div>
 
                     <h3 className="font-semibold mb-2">{phase.name}</h3>
-                    <p className="text-sm text-gray-600 mb-3">{phase.description}</p>
+                    <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">{phase.description}</p>
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span>Progress</span>
-                        <span className="font-medium text-green-600">{phase.completion}%</span>
+                        <span className="font-medium text-green-600 dark:text-green-400">{phase.completion}%</span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                         <div
                           className="bg-green-500 h-2 rounded-full transition-all"
                           style={{ width: `${phase.completion}%` }}
@@ -334,39 +334,39 @@ export default function SystemOverview() {
         </GlassCard>
 
         {/* Next Steps */}
-        <Card className="mt-8 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+        <Card className="mt-8 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200 dark:border-blue-900">
           <CardHeader>
             <CardTitle className="text-xl text-blue-900">🎯 Next Steps & Deployment</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <CheckCircle className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-blue-950/50">
+                  <CheckCircle className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
                 <h3 className="font-semibold text-blue-900 mb-2">Ready for Production</h3>
-                <p className="text-sm text-blue-700">
+                <p className="text-sm text-blue-700 dark:text-blue-300">
                   All core features implemented and tested. System is production-ready with
                   comprehensive functionality.
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Users className="w-6 h-6 text-purple-600" />
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-purple-950/50">
+                  <Users className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                 </div>
                 <h3 className="font-semibold text-purple-900 mb-2">User Training</h3>
-                <p className="text-sm text-purple-700">
+                <p className="text-sm text-purple-700 dark:text-purple-300">
                   Comprehensive documentation and user guides available for smooth team onboarding.
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Zap className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-green-950/50">
+                  <Zap className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
                 <h3 className="font-semibold text-green-900 mb-2">Continuous Improvement</h3>
-                <p className="text-sm text-green-700">
+                <p className="text-sm text-green-700 dark:text-green-300">
                   System architecture supports easy feature additions and continuous enhancement.
                 </p>
               </div>
@@ -382,10 +382,10 @@ export default function SystemOverview() {
 
         {/* Congratulations Footer */}
         <div className="text-center mt-8 p-6 bg-gradient-to-r from-green-100 to-blue-100 rounded-lg">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">
             🎉 Congratulations! SmartCRM Development Complete!
           </h2>
-          <p className="text-gray-700">
+          <p className="text-gray-700 dark:text-gray-200">
             You now have a fully-featured, enterprise-grade CRM system with AI integration, mobile
             responsiveness, advanced analytics, and comprehensive security features.
           </p>

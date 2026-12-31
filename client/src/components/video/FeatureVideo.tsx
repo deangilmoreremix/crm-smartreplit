@@ -22,7 +22,7 @@ const FeatureVideo: React.FC<Props> = ({
     >
       <img src={video.poster} alt="" loading="lazy" className="aspect-video w-full object-cover" />
       <span className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/20">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-blue-600 shadow-lg">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-blue-600 shadow-lg dark:text-blue-400">
           <Play size={28} className="ml-1" />
         </span>
       </span>

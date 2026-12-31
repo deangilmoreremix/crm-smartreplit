@@ -35,11 +35,11 @@ const CompanyAdminDashboard: React.FC = () => {
 
   if (!currentCompany) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
         <div className="max-w-4xl mx-auto text-center">
-          <Building2 className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">No Company Selected</h1>
-          <p className="text-gray-600">Please select or create a company to manage.</p>
+          <Building2 className="h-16 w-16 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
+          <h1 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">No Company Selected</h1>
+          <p className="text-gray-600 dark:text-gray-300">Please select or create a company to manage.</p>
         </div>
       </div>
     );
@@ -107,7 +107,7 @@ const CompanyAdminDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <div className="flex items-center space-x-4 mb-4">
@@ -119,52 +119,52 @@ const CompanyAdminDashboard: React.FC = () => {
               />
             )}
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{currentCompany.name}</h1>
-              <p className="text-gray-600 mt-1">Company Administration Dashboard</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{currentCompany.name}</h1>
+              <p className="text-gray-600 mt-1 dark:text-gray-300">Company Administration Dashboard</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-white p-4 rounded-lg border dark:bg-gray-900">
               <div className="flex items-center">
-                <Users className="h-8 w-8 text-blue-600" />
+                <Users className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-600">Team Members</p>
-                  <p className="text-2xl font-bold text-gray-900">{companyUsers.length}</p>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Team Members</p>
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{companyUsers.length}</p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-white p-4 rounded-lg border dark:bg-gray-900">
               <div className="flex items-center">
-                <Crown className="h-8 w-8 text-purple-600" />
+                <Crown className="h-8 w-8 text-purple-600 dark:text-purple-400" />
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-600">Subscription</p>
-                  <p className="text-lg font-bold text-gray-900 capitalize">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Subscription</p>
+                  <p className="text-lg font-bold text-gray-900 capitalize dark:text-white">
                     {currentCompany.subscription_tier}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-white p-4 rounded-lg border dark:bg-gray-900">
               <div className="flex items-center">
-                <Globe className="h-8 w-8 text-green-600" />
+                <Globe className="h-8 w-8 text-green-600 dark:text-green-400" />
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-600">Domain</p>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Domain</p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-white">
                     {currentCompany.domain || 'Not set'}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-white p-4 rounded-lg border dark:bg-gray-900">
               <div className="flex items-center">
-                <Mail className="h-8 w-8 text-orange-600" />
+                <Mail className="h-8 w-8 text-orange-600 dark:text-orange-400" />
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-600">Support Email</p>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Support Email</p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-white">
                     {currentCompany.support_email || 'Not set'}
                   </p>
                 </div>

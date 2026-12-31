@@ -62,7 +62,7 @@ const GPT5EnhancedDashboard: React.FC = () => {
           <br />✓ Strategic insights across 40+ professional domains
         </p>
 
-        <div className={`mt-3 text-xs ${isDark ? 'text-blue-400' : 'text-blue-500'}`}>
+        <div className={`mt-3 text-xs ${isDark ? 'text-blue-300' : 'text-blue-500'}`}>
           Investment: $2,800-4,200/month • Expected ROI: 35% sales velocity improvement
         </div>
       </div>

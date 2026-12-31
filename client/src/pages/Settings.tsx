@@ -219,14 +219,14 @@ const Settings: React.FC = () => {
   const getTestStatusIcon = (status: string | null) => {
     if (status === 'success') return <CheckCircle className="h-4 w-4 text-green-500" />;
     if (status === 'failed') return <XCircle className="h-4 w-4 text-red-500" />;
-    return <AlertCircle className="h-4 w-4 text-gray-400" />;
+    return <AlertCircle className="h-4 w-4 text-gray-400 dark:text-gray-300" />;
   };
 
   if (loading) {
     return (
       <PageLayout title="API Keys" description="Manage your AI API keys">
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600 dark:text-blue-400" />
         </div>
       </PageLayout>
     );
@@ -263,12 +263,12 @@ const Settings: React.FC = () => {
 
         {/* Add new key form */}
         {showAddForm && (
-          <div className="bg-white rounded-lg shadow-sm p-6 border-2 border-blue-200">
+          <div className="bg-white rounded-lg shadow-sm p-6 border-2 border-blue-200 dark:bg-gray-900 dark:border-blue-900">
             <h3 className="text-lg font-semibold mb-4">Add New API Key</h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Provider</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Provider</label>
                 <select
                   value={newProvider}
                   onChange={(e) => setNewProvider(e.target.value as 'openai')}
@@ -279,7 +279,7 @@ const Settings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">API Key</label>
                 <div className="relative">
                   <input
                     type={showNewKey ? 'text' : 'password'}
@@ -291,12 +291,12 @@ const Settings: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowNewKey(!showNewKey)}
-                    className="absolute right-2 top-2.5 text-gray-400 hover:text-gray-600"
+                    className="absolute right-2 top-2.5 text-gray-400 hover:text-gray-600 dark:text-gray-300"
                   >
                     {showNewKey ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">
                   {newProvider === 'openai' ? (
                     <>
                       Get your key from{' '}
@@ -304,7 +304,7 @@ const Settings: React.FC = () => {
                         href="https://platform.openai.com/account/api-keys"
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-600 hover:underline"
+                        className="text-blue-600 hover:underline dark:text-blue-400"
                       >
                         OpenAI dashboard
                       </a>
@@ -316,7 +316,7 @@ const Settings: React.FC = () => {
                         href="https://makersuite.google.com/app/apikey"
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-600 hover:underline"
+                        className="text-blue-600 hover:underline dark:text-blue-400"
                       >
                         Google AI Studio
                       </a>
@@ -326,7 +326,7 @@ const Settings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                   Name (optional)
                 </label>
                 <input
@@ -339,7 +339,7 @@ const Settings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                   Preferred Model (optional)
                 </label>
                 <input
@@ -349,7 +349,7 @@ const Settings: React.FC = () => {
                   placeholder="gpt-6.2-sol"
                   className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 />
-                <p className="text-xs text-gray-500 mt-1">Leave empty to use the default model</p>
+                <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">Leave empty to use the default model</p>
               </div>
 
               <div className="flex gap-2">
@@ -378,17 +378,17 @@ const Settings: React.FC = () => {
         )}
 
         {/* OpenAI Keys */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-lg shadow-sm p-6 dark:bg-gray-900">
           <div className="flex items-center mb-4">
-            <Key size={18} className="mr-2 text-gray-500" />
+            <Key size={18} className="mr-2 text-gray-500 dark:text-gray-300" />
             <h2 className="text-xl font-semibold">OpenAI API Keys</h2>
-            <span className="ml-2 text-sm text-red-600 font-medium">
+            <span className="ml-2 text-sm text-red-600 font-medium dark:text-red-400">
               Required for most AI features
             </span>
           </div>
 
           {openaiKeys.length === 0 ? (
-            <p className="text-gray-500 text-sm">No OpenAI API keys added yet.</p>
+            <p className="text-gray-500 text-sm dark:text-gray-300">No OpenAI API keys added yet.</p>
           ) : (
             <div className="space-y-3">
               {openaiKeys.map((key) => (
@@ -401,12 +401,12 @@ const Settings: React.FC = () => {
                       <div className="font-medium">
                         {key.apiKeyName || 'OpenAI Key'}
                         {key.isDefault && (
-                          <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                          <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full dark:bg-blue-950/50 dark:text-blue-300">
                             Default
                           </span>
                         )}
                         {!key.isActive && (
-                          <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                          <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full dark:bg-gray-800 dark:text-gray-300">
                             Inactive
                           </span>
                         )}
@@ -414,11 +414,11 @@ const Settings: React.FC = () => {
                       {getTestStatusIcon(key.testStatus)}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500 font-mono">{key.apiKey}</span>
+                      <span className="text-xs text-gray-500 font-mono dark:text-gray-300">{key.apiKey}</span>
                     </div>
                   </div>
 
-                  {key.model && <p className="text-xs text-gray-500 mt-1">Model: {key.model}</p>}
+                  {key.model && <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">Model: {key.model}</p>}
 
                   {key.testError && (
                     <p className="text-xs text-red-500 mt-1">Error: {key.testError}</p>
@@ -465,12 +465,12 @@ const Settings: React.FC = () => {
         </div>
 
         {/* Info section */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 dark:bg-blue-950/40 dark:border-blue-900">
           <div className="flex items-start">
-            <SettingsIcon className="text-blue-600 mr-3 mt-0.5 flex-shrink-0" size={20} />
+            <SettingsIcon className="text-blue-600 mr-3 mt-0.5 flex-shrink-0 dark:text-blue-400" size={20} />
             <div>
               <h3 className="text-blue-800 font-medium mb-1">How It Works</h3>
-              <ul className="text-blue-700 text-sm space-y-1">
+              <ul className="text-blue-700 text-sm space-y-1 dark:text-blue-300">
                 <li>
                   • All AI features use <strong>your own API keys</strong> — we never provide
                   unlimited AI

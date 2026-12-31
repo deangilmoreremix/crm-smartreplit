@@ -153,7 +153,7 @@ const MeetingAgendaContent: React.FC = () => {
           <div>
             <label
               htmlFor="meetingPurpose"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
             >
               Meeting Purpose/Type
             </label>
@@ -163,7 +163,7 @@ const MeetingAgendaContent: React.FC = () => {
                 id="meetingPurpose"
                 name="meetingPurpose"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
                 placeholder="e.g. Sales Discovery Call, Product Demo"
                 value={formData.meetingPurpose}
                 onChange={handleChange}
@@ -179,7 +179,7 @@ const MeetingAgendaContent: React.FC = () => {
 
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="block text-sm font-medium text-gray-700">Attendees</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">Attendees</label>
               <button
                 type="button"
                 onClick={addAttendee}
@@ -192,9 +192,9 @@ const MeetingAgendaContent: React.FC = () => {
 
             {formData.attendees.map((attendee, index) => (
               <div key={index} className="flex mb-2">
-                <div className="flex-grow flex items-center border border-gray-300 rounded-md overflow-hidden">
-                  <div className="bg-gray-100 p-2">
-                    <Users size={16} className="text-gray-500" />
+                <div className="flex-grow flex items-center border border-gray-300 rounded-md overflow-hidden dark:border-gray-600">
+                  <div className="bg-gray-100 p-2 dark:bg-gray-800">
+                    <Users size={16} className="text-gray-500 dark:text-gray-300" />
                   </div>
                   <input
                     type="text"
@@ -208,7 +208,7 @@ const MeetingAgendaContent: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => removeAttendee(index)}
-                    className="ml-2 p-2 text-red-600 hover:text-red-800 rounded"
+                    className="ml-2 p-2 text-red-600 hover:text-red-800 rounded dark:text-red-400"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -216,16 +216,16 @@ const MeetingAgendaContent: React.FC = () => {
               </div>
             ))}
             {error && formData.attendees.every((a) => !a.trim()) && (
-              <p className="text-red-600 text-sm mt-1">Please add at least one attendee</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">Please add at least one attendee</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="meetingDuration"
-              className="block text-sm font-medium text-gray-700 mb-1 flex items-center"
+              className="block text-sm font-medium text-gray-700 mb-1 flex items-center dark:text-gray-200"
             >
-              <Clock className="h-4 w-4 mr-1 text-gray-500" />
+              <Clock className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Meeting Duration
             </label>
             <select
@@ -233,7 +233,7 @@ const MeetingAgendaContent: React.FC = () => {
               name="meetingDuration"
               value={formData.meetingDuration}
               onChange={handleChange}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
             >
               {meetingDurations.map((duration) => (
                 <option key={duration.value} value={duration.value}>
@@ -246,16 +246,16 @@ const MeetingAgendaContent: React.FC = () => {
           <div>
             <label
               htmlFor="previousMeetingNotes"
-              className="block text-sm font-medium text-gray-700 mb-1 flex items-center"
+              className="block text-sm font-medium text-gray-700 mb-1 flex items-center dark:text-gray-200"
             >
-              <FileText className="h-4 w-4 mr-1 text-gray-500" />
+              <FileText className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Previous Meeting Notes (Optional)
             </label>
             <textarea
               id="previousMeetingNotes"
               name="previousMeetingNotes"
               rows={3}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
               placeholder="Add any notes from previous meetings to provide context"
               value={formData.previousMeetingNotes}
               onChange={handleChange}

@@ -37,9 +37,9 @@ const AssistantStatusWidget: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 dark:bg-gray-900 dark:border-gray-700">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-gray-900 flex items-center">
+        <h3 className="font-semibold text-gray-900 flex items-center dark:text-white">
           <Bot className="h-5 w-5 mr-2 text-indigo-600" />
           AI Assistants
         </h3>
@@ -50,18 +50,18 @@ const AssistantStatusWidget: React.FC = () => {
 
       <div className="grid grid-cols-3 gap-4 mb-4">
         <div className="text-center">
-          <div className="text-lg font-bold text-gray-900">{assistants.length}</div>
-          <div className="text-xs text-gray-600">Active</div>
+          <div className="text-lg font-bold text-gray-900 dark:text-white">{assistants.length}</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300">Active</div>
         </div>
         <div className="text-center">
-          <div className="text-lg font-bold text-gray-900">{systemStats.totalActiveThreads}</div>
-          <div className="text-xs text-gray-600">Conversations</div>
+          <div className="text-lg font-bold text-gray-900 dark:text-white">{systemStats.totalActiveThreads}</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300">Conversations</div>
         </div>
         <div className="text-center">
-          <div className="text-lg font-bold text-gray-900">
+          <div className="text-lg font-bold text-gray-900 dark:text-white">
             {Math.round(systemStats.avgResponseTime)}ms
           </div>
-          <div className="text-xs text-gray-600">Response</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300">Response</div>
         </div>
       </div>
 
@@ -71,7 +71,7 @@ const AssistantStatusWidget: React.FC = () => {
           return (
             <div
               key={assistant.id}
-              className="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
+              className="flex items-center justify-between p-2 bg-gray-50 rounded-lg dark:bg-gray-950"
             >
               <div className="flex items-center">
                 <div
@@ -79,7 +79,7 @@ const AssistantStatusWidget: React.FC = () => {
                 />
                 <span className="text-sm font-medium">{assistant.name}</span>
               </div>
-              <div className="flex items-center space-x-2 text-xs text-gray-600">
+              <div className="flex items-center space-x-2 text-xs text-gray-600 dark:text-gray-300">
                 <MessageSquare className="h-3 w-3" />
                 <span>{assistant.activeThreads.size}</span>
               </div>
@@ -91,7 +91,7 @@ const AssistantStatusWidget: React.FC = () => {
       {assistants.length === 0 && (
         <div className="text-center py-4">
           <Bot className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-          <p className="text-sm text-gray-500">No assistants active</p>
+          <p className="text-sm text-gray-500 dark:text-gray-300">No assistants active</p>
         </div>
       )}
     </div>

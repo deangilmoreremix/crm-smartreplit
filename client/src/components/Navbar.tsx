@@ -1159,7 +1159,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   {isDark ? (
                     <Sun size={16} className="block overflow-visible shrink-0 text-white" />
                   ) : (
-                    <Moon size={16} className="block overflow-visible shrink-0 text-gray-600" />
+                    <Moon size={16} className="block overflow-visible shrink-0 text-gray-600 dark:text-gray-300" />
                   )}
                 </button>
                 <DevBypassButton />
@@ -1401,7 +1401,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
               >
                 <app.icon size={16} className="block overflow-visible shrink-0 text-indigo-500" />
                 <span className="text-sm font-medium">{app.name}</span>
-                <ExternalLink size={12} className="ml-auto text-gray-400" />
+                <ExternalLink size={12} className="ml-auto text-gray-400 dark:text-gray-300" />
               </a>
             ) : (
               <button

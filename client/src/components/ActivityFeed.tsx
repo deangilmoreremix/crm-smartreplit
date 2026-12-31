@@ -109,13 +109,13 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ activity, showDate = true }
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-900 mb-1">{activity.title}</p>
+        <p className="text-sm font-medium text-gray-900 mb-1 dark:text-white">{activity.title}</p>
 
         {activity.description && (
-          <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
+          <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">{activity.description}</p>
         )}
 
-        <div className="flex items-center space-x-3 text-xs text-gray-500">
+        <div className="flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-300">
           <span>{activity.userName}</span>
           {showDate && (
             <>
@@ -155,8 +155,8 @@ const ActivityGroup: React.FC<ActivityGroupProps> = ({ date, activities }) => {
 
   return (
     <div className="space-y-1">
-      <div className="sticky top-0 bg-white border-b border-gray-200 py-2 mb-2">
-        <h3 className="text-sm font-semibold text-gray-900">{formatGroupDate(date)}</h3>
+      <div className="sticky top-0 bg-white border-b border-gray-200 py-2 mb-2 dark:bg-gray-900 dark:border-gray-700">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{formatGroupDate(date)}</h3>
       </div>
 
       <div className="space-y-1">
@@ -280,13 +280,13 @@ export const ActivityFeed: React.FC = () => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-white dark:bg-gray-900">
       {/* Header */}
       <div className="p-6 border-b">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Activity Feed</h1>
-            <p className="text-gray-600">Track all task and project activities</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Activity Feed</h1>
+            <p className="text-gray-600 dark:text-gray-300">Track all task and project activities</p>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -309,7 +309,7 @@ export const ActivityFeed: React.FC = () => {
         <div className="flex items-center space-x-4">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-300" />
             <Input
               placeholder="Search activities..."
               value={searchTerm}
@@ -343,7 +343,7 @@ export const ActivityFeed: React.FC = () => {
                 <Filter className="h-4 w-4 mr-2" />
                 Filters
                 {getFilterCount() > 0 && (
-                  <Badge className="ml-2 bg-blue-100 text-blue-800">{getFilterCount()}</Badge>
+                  <Badge className="ml-2 bg-blue-100 text-blue-800 dark:bg-blue-950/50">{getFilterCount()}</Badge>
                 )}
               </Button>
             </DropdownMenuTrigger>
@@ -397,7 +397,7 @@ export const ActivityFeed: React.FC = () => {
       {/* Activity List */}
       <div className="flex-1 overflow-auto">
         {filteredActivities.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-64 text-gray-500">
+          <div className="flex flex-col items-center justify-center h-64 text-gray-500 dark:text-gray-300">
             <MessageSquare className="h-12 w-12 mb-4" />
             <h3 className="text-lg font-medium mb-2">No activities found</h3>
             <p className="text-sm text-center max-w-sm">
@@ -424,8 +424,8 @@ export const ActivityFeed: React.FC = () => {
       </div>
 
       {/* Stats Footer */}
-      <div className="p-4 border-t bg-gray-50">
-        <div className="flex items-center justify-between text-sm text-gray-600">
+      <div className="p-4 border-t bg-gray-50 dark:bg-gray-950">
+        <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
           <span>
             Showing {filteredActivities.length} of {activities.length} activities
           </span>

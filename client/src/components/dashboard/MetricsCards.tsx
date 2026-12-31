@@ -104,7 +104,7 @@ const MetricsCards: React.FC = () => {
             >
               {kpi.value}
             </h3>
-            <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>{kpi.title}</p>
+            <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'} text-sm`}>{kpi.title}</p>
           </div>
         </div>
       ))}

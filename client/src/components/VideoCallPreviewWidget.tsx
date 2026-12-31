@@ -171,7 +171,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                   } focus:outline-none focus:ring-2 focus:ring-blue-500`}
                 />
                 <Users
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-300"
                   size={16}
                 />
               </div>
@@ -473,7 +473,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                   </div>
                 ) : (
                   <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                    <VideoOff size={16} className="text-gray-400" />
+                    <VideoOff size={16} className="text-gray-400 dark:text-gray-300" />
                   </div>
                 )}
               </div>
@@ -535,7 +535,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                                 : 'hover:bg-gray-50 text-gray-700'
                             } flex items-center space-x-2`}
                           >
-                            <Settings size={14} className="text-gray-400" />
+                            <Settings size={14} className="text-gray-400 dark:text-gray-300" />
                             <span>Call Settings</span>
                           </button>
                           <button
@@ -545,7 +545,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                                 : 'hover:bg-gray-50 text-gray-700'
                             } flex items-center space-x-2`}
                           >
-                            <Volume2 size={14} className="text-gray-400" />
+                            <Volume2 size={14} className="text-gray-400 dark:text-gray-300" />
                             <span>Audio Settings</span>
                           </button>
                           <button
@@ -555,7 +555,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                                 : 'hover:bg-gray-50 text-gray-700'
                             } flex items-center space-x-2`}
                           >
-                            <Zap size={14} className="text-gray-400" />
+                            <Zap size={14} className="text-gray-400 dark:text-gray-300" />
                             <span>Test Connection</span>
                           </button>
                         </div>

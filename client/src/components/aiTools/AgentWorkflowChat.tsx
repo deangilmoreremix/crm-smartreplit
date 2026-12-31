@@ -240,12 +240,12 @@ const AgentWorkflowChat: React.FC = () => {
       case 'paused':
         return <PauseCircle className="h-4 w-4 text-yellow-500" />;
       default:
-        return <Clock className="h-4 w-4 text-gray-400" />;
+        return <Clock className="h-4 w-4 text-gray-400 dark:text-gray-300" />;
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-white rounded-xl border border-gray-200 shadow-lg">
+    <div className="flex flex-col h-full bg-white rounded-xl border border-gray-200 shadow-lg dark:bg-gray-900 dark:border-gray-700">
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-t-xl">
         <div className="flex items-center justify-between">
@@ -317,7 +317,7 @@ const AgentWorkflowChat: React.FC = () => {
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-gray-100 p-4 rounded-2xl">
+                <div className="bg-gray-100 p-4 rounded-2xl dark:bg-gray-800">
                   <div className="flex items-center space-x-2">
                     <RefreshCw className="h-4 w-4 animate-spin" />
                     <span className="text-sm">Agent is thinking...</span>
@@ -330,7 +330,7 @@ const AgentWorkflowChat: React.FC = () => {
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-gray-200">
+          <div className="p-4 border-t border-gray-200 dark:border-gray-700">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -349,7 +349,7 @@ const AgentWorkflowChat: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="absolute right-2 top-2 p-2 text-purple-600 hover:text-purple-800 disabled:opacity-50"
+                className="absolute right-2 top-2 p-2 text-purple-600 hover:text-purple-800 disabled:opacity-50 dark:text-purple-400"
               >
                 <Send className="h-5 w-5" />
               </button>
@@ -359,19 +359,19 @@ const AgentWorkflowChat: React.FC = () => {
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 onClick={() => setInput('Create a lead nurturing workflow')}
-                className="px-3 py-1 text-xs bg-purple-100 text-purple-700 rounded-full hover:bg-purple-200"
+                className="px-3 py-1 text-xs bg-purple-100 text-purple-700 rounded-full hover:bg-purple-200 dark:bg-purple-950/50 dark:text-purple-300"
               >
                 Lead Nurturing
               </button>
               <button
                 onClick={() => setInput('Build a follow-up automation')}
-                className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200"
+                className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200 dark:bg-blue-950/50 dark:text-blue-300"
               >
                 Follow-up Automation
               </button>
               <button
                 onClick={() => setInput('Create email campaign workflow')}
-                className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-full hover:bg-green-200"
+                className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-full hover:bg-green-200 dark:bg-green-950/50 dark:text-green-300"
               >
                 Email Campaign
               </button>
@@ -381,12 +381,12 @@ const AgentWorkflowChat: React.FC = () => {
 
         {/* Workflow Panel */}
         {showWorkflowBuilder && (
-          <div className="w-80 border-l border-gray-200 bg-gray-50 p-4 overflow-y-auto">
+          <div className="w-80 border-l border-gray-200 bg-gray-50 p-4 overflow-y-auto dark:border-gray-700 dark:bg-gray-950">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900">Active Workflows</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white">Active Workflows</h3>
               <button
                 onClick={() => setShowWorkflowBuilder(false)}
-                className="p-1 text-gray-400 hover:text-gray-600"
+                className="p-1 text-gray-400 hover:text-gray-600 dark:text-gray-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -394,13 +394,13 @@ const AgentWorkflowChat: React.FC = () => {
 
             <div className="space-y-3">
               {workflows.map((workflow) => (
-                <div key={workflow.id} className="bg-white rounded-lg p-3 border border-gray-200">
+                <div key={workflow.id} className="bg-white rounded-lg p-3 border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-medium text-sm">{workflow.name}</h4>
                     {getStatusIcon(workflow.status)}
                   </div>
 
-                  <p className="text-xs text-gray-600 mb-3">{workflow.description}</p>
+                  <p className="text-xs text-gray-600 mb-3 dark:text-gray-300">{workflow.description}</p>
 
                   <div className="space-y-1 mb-3">
                     {workflow.steps.map((step) => (
@@ -411,14 +411,14 @@ const AgentWorkflowChat: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="mt-2 text-xs text-gray-500">
+                  <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
                     Created: {workflow.createdAt.toLocaleDateString()}
                   </div>
                 </div>
               ))}
 
               {workflows.length === 0 && (
-                <div className="text-center py-6 text-gray-500">
+                <div className="text-center py-6 text-gray-500 dark:text-gray-300">
                   <Zap className="h-8 w-8 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">No workflows created yet</p>
                   <p className="text-xs">Chat with the agent to create your first workflow</p>

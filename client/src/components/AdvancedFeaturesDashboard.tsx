@@ -184,7 +184,7 @@ export default function AdvancedFeaturesDashboard() {
                     <span>Average Search Time</span>
                     <span>120ms</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                     <div className="bg-green-500 h-2 rounded-full" style={{ width: '85%' }}></div>
                   </div>
                 </div>
@@ -193,7 +193,7 @@ export default function AdvancedFeaturesDashboard() {
                     <span>Search Accuracy</span>
                     <span>94.7%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                     <div className="bg-blue-500 h-2 rounded-full" style={{ width: '95%' }}></div>
                   </div>
                 </div>
@@ -202,7 +202,7 @@ export default function AdvancedFeaturesDashboard() {
                     <span>Index Size</span>
                     <span>2.4 GB</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                     <div className="bg-purple-500 h-2 rounded-full" style={{ width: '60%' }}></div>
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export default function AdvancedFeaturesDashboard() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-gray-600">{search.usage} uses this month</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{search.usage} uses this month</p>
                 <div className="flex gap-1 mt-2">
                   <Button size="sm" variant="outline" className="text-xs h-6">
                     Edit
@@ -260,7 +260,7 @@ export default function AdvancedFeaturesDashboard() {
             <CardTitle className="text-base">Bulk Update</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-600 mb-3">
+            <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">
               Update multiple records simultaneously with validation
             </p>
             <Button className="w-full" size="sm">
@@ -274,7 +274,7 @@ export default function AdvancedFeaturesDashboard() {
             <CardTitle className="text-base">Bulk Delete</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-600 mb-3">
+            <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">
               Safely delete multiple records with dependency checking
             </p>
             <Button variant="outline" className="w-full" size="sm">
@@ -288,7 +288,7 @@ export default function AdvancedFeaturesDashboard() {
             <CardTitle className="text-base">Bulk Merge</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-600 mb-3">
+            <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">
               Merge duplicate records with AI-powered suggestions
             </p>
             <Button variant="outline" className="w-full" size="sm">
@@ -350,7 +350,7 @@ export default function AdvancedFeaturesDashboard() {
                       {op.status.replace('_', ' ')}
                     </Badge>
                   </div>
-                  <div className="text-xs text-gray-600">
+                  <div className="text-xs text-gray-600 dark:text-gray-300">
                     {op.records} records • {op.user} • {op.time}
                   </div>
                 </div>
@@ -389,7 +389,7 @@ export default function AdvancedFeaturesDashboard() {
                         {feature.level}
                       </Badge>
                     </div>
-                    <p className="text-xs text-gray-600">{feature.description}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{feature.description}</p>
                   </div>
                   <div
                     className={`w-3 h-3 rounded-full ${
@@ -420,7 +420,7 @@ export default function AdvancedFeaturesDashboard() {
                   <span>System Performance</span>
                   <span>98.5%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-green-500 h-2 rounded-full" style={{ width: '98.5%' }}></div>
                 </div>
               </div>
@@ -430,7 +430,7 @@ export default function AdvancedFeaturesDashboard() {
                   <span>Database Optimization</span>
                   <span>94.2%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-blue-500 h-2 rounded-full" style={{ width: '94.2%' }}></div>
                 </div>
               </div>
@@ -440,7 +440,7 @@ export default function AdvancedFeaturesDashboard() {
                   <span>Cache Hit Rate</span>
                   <span>89.7%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-purple-500 h-2 rounded-full" style={{ width: '89.7%' }}></div>
                 </div>
               </div>
@@ -450,7 +450,7 @@ export default function AdvancedFeaturesDashboard() {
                   <span>Memory Usage</span>
                   <span>67.3%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-orange-500 h-2 rounded-full" style={{ width: '67.3%' }}></div>
                 </div>
               </div>
@@ -500,13 +500,13 @@ export default function AdvancedFeaturesDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col gap-4 md:gap-0 md:flex-row md:items-center md:justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Advanced Features</h1>
-            <p className="text-gray-600">Power user tools and enterprise capabilities</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Advanced Features</h1>
+            <p className="text-gray-600 dark:text-gray-300">Power user tools and enterprise capabilities</p>
           </div>
           <div className="flex flex-wrap md:flex-nowrap items-center gap-2">
             <Badge variant="outline" className="flex items-center gap-1">
@@ -528,12 +528,12 @@ export default function AdvancedFeaturesDashboard() {
               <Card key={feature.id} className="cursor-pointer hover:shadow-md transition-shadow">
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-2">
-                    <IconComponent className="w-5 h-5 text-blue-600" />
+                    <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     <CardTitle className="text-base">{feature.name}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600 mb-3">{feature.description}</p>
+                  <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">{feature.description}</p>
                   <div className="flex items-center justify-between">
                     <Badge variant="outline">{feature.category}</Badge>
                     <span className="text-sm font-medium">{feature.usage}% usage</span>
@@ -594,12 +594,12 @@ export default function AdvancedFeaturesDashboard() {
                     }
                   >
                     <div className="flex items-start gap-3">
-                      <div className="p-2 bg-blue-100 rounded-lg">
-                        <IconComponent className="w-4 h-4 text-blue-600" />
+                      <div className="p-2 bg-blue-100 rounded-lg dark:bg-blue-950/50">
+                        <IconComponent className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div className="flex-1">
                         <h4 className="font-medium mb-1">{feature.name}</h4>
-                        <p className="text-sm text-gray-600 mb-2">{feature.description}</p>
+                        <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">{feature.description}</p>
                         <div className="flex items-center justify-between">
                           <Badge variant="outline" className="text-xs">
                             {feature.category}

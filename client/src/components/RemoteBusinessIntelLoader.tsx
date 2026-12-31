@@ -61,7 +61,7 @@ const RemoteBusinessIntelLoader: React.FC = () => {
 
   return (
     <div
-      className="w-full h-full bg-white"
+      className="w-full h-full bg-white dark:bg-gray-900"
       style={{ paddingTop: '80px' }}
       data-testid="business-intel"
     >

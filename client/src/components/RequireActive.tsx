@@ -128,7 +128,7 @@ export default function RequireActive({ children, fallbackPath = '/pricing' }: R
         return {
           title: 'Access Expired',
           description: 'Your subscription access has expired. Renew to continue using SmartCRM.',
-          icon: <Clock className="h-12 w-12 text-gray-500" />,
+          icon: <Clock className="h-12 w-12 text-gray-500 dark:text-gray-300" />,
           action: 'Renew Now',
         };
       case 'refunded':
@@ -142,7 +142,7 @@ export default function RequireActive({ children, fallbackPath = '/pricing' }: R
         return {
           title: 'Access Restricted',
           description: 'You do not have access to this feature.',
-          icon: <AlertTriangle className="h-12 w-12 text-gray-500" />,
+          icon: <AlertTriangle className="h-12 w-12 text-gray-500 dark:text-gray-300" />,
           action: 'Get Access',
         };
     }
@@ -151,17 +151,17 @@ export default function RequireActive({ children, fallbackPath = '/pricing' }: R
   const statusInfo = getStatusMessage();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 dark:bg-gray-950">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">{statusInfo.icon}</div>
-          <CardTitle className="text-2xl font-bold text-gray-900">{statusInfo.title}</CardTitle>
-          <CardDescription className="text-gray-600 mt-2">{statusInfo.description}</CardDescription>
+          <CardTitle className="text-2xl font-bold text-gray-900 dark:text-white">{statusInfo.title}</CardTitle>
+          <CardDescription className="text-gray-600 mt-2 dark:text-gray-300">{statusInfo.description}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           {entitlement && (
-            <div className="bg-gray-50 rounded-lg p-4 text-sm">
+            <div className="bg-gray-50 rounded-lg p-4 text-sm dark:bg-gray-950">
               <div className="grid grid-cols-2 gap-2">
                 <span className="font-medium">Plan:</span>
                 <span>{entitlement.planName || entitlement.productType || 'Unknown'}</span>

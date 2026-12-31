@@ -149,7 +149,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
   };
 
   return (
-    <div className="flex flex-col h-full rounded-xl border border-gray-200 overflow-hidden bg-white shadow-md transition-all duration-200 transform hover:shadow-lg">
+    <div className="flex flex-col h-full rounded-xl border border-gray-200 overflow-hidden bg-white shadow-md transition-all duration-200 transform hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
       {/* Settings Panel */}
       {showSettings && (
         <div className="p-6 bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50 border-b border-indigo-100">
@@ -161,7 +161,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
             {assistantId && (
               <button
                 onClick={() => setShowSettings(false)}
-                className="text-gray-500 hover:text-gray-700 p-1.5 hover:bg-white rounded-full transition-colors"
+                className="text-gray-500 hover:text-gray-700 p-1.5 hover:bg-white rounded-full transition-colors dark:text-gray-300"
               >
                 <X size={20} />
               </button>
@@ -195,7 +195,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
 
             <div>
               <label className="block text-sm font-medium text-indigo-800 mb-2">Capabilities</label>
-              <div className="space-y-2 bg-white p-3 rounded-lg shadow-sm border border-indigo-100">
+              <div className="space-y-2 bg-white p-3 rounded-lg shadow-sm border border-indigo-100 dark:bg-gray-900">
                 <div className="flex items-center">
                   <input
                     type="checkbox"
@@ -208,9 +208,9 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
                         setSelectedTools((prev) => prev.filter((tool) => tool !== 'retrieval'));
                       }
                     }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
-                  <label htmlFor="retrieval" className="ml-2 block text-sm text-gray-900">
+                  <label htmlFor="retrieval" className="ml-2 block text-sm text-gray-900 dark:text-white">
                     Knowledge Retrieval
                   </label>
                 </div>
@@ -229,9 +229,9 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
                         );
                       }
                     }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
-                  <label htmlFor="code_interpreter" className="ml-2 block text-sm text-gray-900">
+                  <label htmlFor="code_interpreter" className="ml-2 block text-sm text-gray-900 dark:text-white">
                     Data Analysis
                   </label>
                 </div>
@@ -248,9 +248,9 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
                         setSelectedTools((prev) => prev.filter((tool) => tool !== 'function'));
                       }
                     }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
-                  <label htmlFor="function" className="ml-2 block text-sm text-gray-900">
+                  <label htmlFor="function" className="ml-2 block text-sm text-gray-900 dark:text-white">
                     Function Calling
                   </label>
                 </div>
@@ -283,7 +283,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
       {/* Messages Area */}
       <div
         ref={messageContainerRef}
-        className="flex-1 p-4 overflow-y-auto bg-gray-50 bg-[linear-gradient(to_right,#f9fafb_1px,transparent_1px),linear-gradient(to_bottom,#f9fafb_1px,transparent_1px)] bg-[size:20px_20px]"
+        className="flex-1 p-4 overflow-y-auto bg-gray-50 bg-[linear-gradient(to_right,#f9fafb_1px,transparent_1px),linear-gradient(to_bottom,#f9fafb_1px,transparent_1px)] bg-[size:20px_20px] dark:bg-gray-950"
       >
         <div className="space-y-4">
           {messages.map((message) => (
@@ -304,8 +304,8 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
                       <Bot size={14} className="text-indigo-600" />
                     </div>
                   ) : (
-                    <div className="bg-blue-100 rounded-full p-1 mr-2">
-                      <User size={14} className="text-blue-600" />
+                    <div className="bg-blue-100 rounded-full p-1 mr-2 dark:bg-blue-950/50">
+                      <User size={14} className="text-blue-600 dark:text-blue-400" />
                     </div>
                   )}
                   <span className="text-xs opacity-75 font-medium">
@@ -368,9 +368,9 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
           )}
 
           {error && (
-            <div className="p-4 mt-2 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm flex items-start">
-              <div className="bg-red-100 p-1 rounded-full mr-2 mt-0.5">
-                <X size={14} className="text-red-600" />
+            <div className="p-4 mt-2 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm flex items-start dark:bg-red-950/40 dark:text-red-300">
+              <div className="bg-red-100 p-1 rounded-full mr-2 mt-0.5 dark:bg-red-950/50">
+                <X size={14} className="text-red-600 dark:text-red-400" />
               </div>
               <div>
                 <p className="font-medium">Error</p>
@@ -382,7 +382,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white p-4 border-t border-gray-200">
+      <div className="bg-white p-4 border-t border-gray-200 dark:bg-gray-900 dark:border-gray-700">
         <div className="flex justify-between items-center mb-3">
           <button
             onClick={() => setShowSettings(true)}
@@ -458,7 +458,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
           </div>
         )}
 
-        <div className="flex justify-between items-center mt-3 px-1 text-xs text-gray-500">
+        <div className="flex justify-between items-center mt-3 px-1 text-xs text-gray-500 dark:text-gray-300">
           <div className="flex items-center space-x-2">
             <Clock size={12} />
             <span>Available 24/7</span>

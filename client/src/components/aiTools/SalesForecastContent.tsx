@@ -90,12 +90,12 @@ const SalesForecastContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
         <div className="flex items-start">
-          <PieChart className="text-blue-600 mt-1 mr-3 h-5 w-5" />
+          <PieChart className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
             <h3 className="font-medium text-blue-800">Sales Forecasting</h3>
-            <p className="text-sm text-blue-700 mt-1">
+            <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Generate AI-powered revenue projections and deal closure probability analysis for your
               sales pipeline.
             </p>
@@ -110,23 +110,23 @@ const SalesForecastContent: React.FC = () => {
         loadingMessage="Generating sales forecast..."
         resultTitle="Sales Forecast"
       >
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-100">
+        <div className="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
           <h2 className="text-xl font-semibold mb-4">Generate Sales Forecast</h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 mb-6 dark:text-gray-300">
             Use AI to analyze your deals pipeline and generate accurate revenue projections,
             probability-weighted forecasts, and recommendations.
           </p>
 
-          <div className="bg-gray-50 p-4 rounded-md mb-6">
-            <h4 className="font-medium text-gray-700 mb-2">Your Pipeline Data</h4>
+          <div className="bg-gray-50 p-4 rounded-md mb-6 dark:bg-gray-950">
+            <h4 className="font-medium text-gray-700 mb-2 dark:text-gray-200">Your Pipeline Data</h4>
             {deals.length === 0 ? (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
                 No deals yet. Add deals to your pipeline to generate a forecast.
               </p>
             ) : (
               <>
-                <p className="text-sm text-gray-600 mb-2">This forecast will analyze:</p>
-                <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 mb-2">
+                <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">This forecast will analyze:</p>
+                <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 mb-2 dark:text-gray-300">
                   {deals.map((d, i) => (
                     <li key={i}>
                       {d.title}: ${d.value.toLocaleString()} ({d.stage}
@@ -134,7 +134,7 @@ const SalesForecastContent: React.FC = () => {
                     </li>
                   ))}
                 </ul>
-                <p className="text-sm text-gray-600 italic">
+                <p className="text-sm text-gray-600 italic dark:text-gray-300">
                   Total pipeline: ${totalValue.toLocaleString()} (Weighted: $
                   {Math.round(weightedValue).toLocaleString()})
                 </p>
@@ -144,7 +144,7 @@ const SalesForecastContent: React.FC = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
-              <label htmlFor="timeframe" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="timeframe" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                 Forecast Timeframe
               </label>
               <select
@@ -203,7 +203,7 @@ const SalesForecastContent: React.FC = () => {
       )}
 
       {error && (
-        <div className="mt-4 flex items-center text-red-600 text-sm">
+        <div className="mt-4 flex items-center text-red-600 text-sm dark:text-red-400">
           <AlertCircle size={14} className="mr-1" />
           {error}
         </div>

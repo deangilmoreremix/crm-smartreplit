@@ -48,7 +48,7 @@ const LocalPipelineFallback: React.FC = () => {
           >
             Retry Connection
           </button>
-          <p className="text-xs text-gray-500">If this issue persists, contact support.</p>
+          <p className="text-xs text-gray-500 dark:text-gray-300">If this issue persists, contact support.</p>
         </div>
       </div>
     </div>
@@ -117,7 +117,7 @@ const ModuleFederationPipeline: React.FC<ModuleFederationPipelineProps> = ({
               {isRetrying ? 'Retrying...' : `Retry Connection (${retryCount}/3)`}
             </button>
             {retryCount >= 3 && (
-              <p className="text-xs text-red-600">
+              <p className="text-xs text-red-600 dark:text-red-400">
                 Maximum retries reached. Please contact support.
               </p>
             )}

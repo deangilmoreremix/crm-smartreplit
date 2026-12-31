@@ -61,13 +61,13 @@ export default function AIAutomationDashboard() {
   const formatPercent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">AI Automation & Integration</h1>
-            <p className="text-gray-600">Intelligent automation and AI-powered insights</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">AI Automation & Integration</h1>
+            <p className="text-gray-600 dark:text-gray-300">Intelligent automation and AI-powered insights</p>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="flex items-center gap-1">
@@ -231,7 +231,7 @@ export default function AIAutomationDashboard() {
                                 {insight.impact}
                               </Badge>
                             </div>
-                            <p className="text-xs text-gray-600 mb-2">{insight.description}</p>
+                            <p className="text-xs text-gray-600 mb-2 dark:text-gray-300">{insight.description}</p>
                             <div className="flex items-center gap-2">
                               <Badge variant="outline" className="text-xs">
                                 {formatPercent(insight.confidence)} confidence
@@ -260,7 +260,7 @@ export default function AIAutomationDashboard() {
                         </div>
                       ))}
                       {insights.length === 0 && (
-                        <div className="text-center py-4 text-gray-500">
+                        <div className="text-center py-4 text-gray-500 dark:text-gray-300">
                           <Lightbulb className="w-6 h-6 mx-auto mb-2 opacity-50" />
                           <p>No insights available</p>
                         </div>
@@ -290,7 +290,7 @@ export default function AIAutomationDashboard() {
                                   {suggestion.type.replace('_', ' ')}
                                 </Badge>
                               </div>
-                              <p className="text-xs text-gray-600 mb-2">{suggestion.description}</p>
+                              <p className="text-xs text-gray-600 mb-2 dark:text-gray-300">{suggestion.description}</p>
                               <Badge variant="secondary" className="text-xs">
                                 {formatPercent(suggestion.confidence)} confidence
                               </Badge>
@@ -314,7 +314,7 @@ export default function AIAutomationDashboard() {
                           </div>
                         ))}
                       {suggestions.filter((s) => s.status === 'pending').length === 0 && (
-                        <div className="text-center py-4 text-gray-500">
+                        <div className="text-center py-4 text-gray-500 dark:text-gray-300">
                           <Target className="w-6 h-6 mx-auto mb-2 opacity-50" />
                           <p>No pending suggestions</p>
                         </div>
@@ -333,7 +333,7 @@ export default function AIAutomationDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-semibold">Automation Rules</h3>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     Manage your automated workflows and triggers
                   </p>
                 </div>
@@ -359,7 +359,7 @@ export default function AIAutomationDashboard() {
                           />
                           <div>
                             <h4 className="font-medium">{rule.name}</h4>
-                            <p className="text-sm text-gray-600">{rule.description}</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-300">{rule.description}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -386,21 +386,21 @@ export default function AIAutomationDashboard() {
                     <CardContent>
                       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                         <div>
-                          <p className="text-xs text-gray-500">Trigger</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-300">Trigger</p>
                           <p className="text-sm font-medium capitalize">
                             {rule.trigger.type.replace('_', ' ')}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Executions</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-300">Executions</p>
                           <p className="text-sm font-medium">{rule.executionCount}</p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Success Rate</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-300">Success Rate</p>
                           <p className="text-sm font-medium">{formatPercent(rule.successRate)}</p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Last Executed</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-300">Last Executed</p>
                           <p className="text-sm font-medium">
                             {rule.lastExecuted
                               ? new Date(rule.lastExecuted).toLocaleDateString()
@@ -451,7 +451,7 @@ export default function AIAutomationDashboard() {
                   <Card>
                     <CardContent className="text-center py-8">
                       <Bot className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-gray-500">No automation rules created yet</p>
+                      <p className="text-gray-500 dark:text-gray-300">No automation rules created yet</p>
                       <Button className="mt-4">Create Your First Rule</Button>
                     </CardContent>
                   </Card>
@@ -467,7 +467,7 @@ export default function AIAutomationDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-semibold">AI Insights</h3>
-                  <p className="text-sm text-gray-600">AI-powered recommendations and analysis</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">AI-powered recommendations and analysis</p>
                 </div>
                 <Button
                   onClick={() => generateInsights()}
@@ -503,14 +503,14 @@ export default function AIAutomationDashboard() {
                             }`}
                           >
                             {type === 'opportunity' && (
-                              <TrendingUp className="w-4 h-4 text-green-600" />
+                              <TrendingUp className="w-4 h-4 text-green-600 dark:text-green-400" />
                             )}
-                            {type === 'risk' && <AlertTriangle className="w-4 h-4 text-red-600" />}
+                            {type === 'risk' && <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400" />}
                             {type === 'prediction' && (
-                              <BarChart3 className="w-4 h-4 text-blue-600" />
+                              <BarChart3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                             )}
                             {type === 'recommendation' && (
-                              <Lightbulb className="w-4 h-4 text-purple-600" />
+                              <Lightbulb className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                             )}
                           </div>
                         </div>
@@ -544,8 +544,8 @@ export default function AIAutomationDashboard() {
                               {insight.type}
                             </Badge>
                           </div>
-                          <p className="text-sm text-gray-600 mb-3">{insight.description}</p>
-                          <div className="flex items-center gap-4 text-xs text-gray-500">
+                          <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">{insight.description}</p>
+                          <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-300">
                             <span>Confidence: {formatPercent(insight.confidence)}</span>
                             <span>Category: {insight.category.replace('_', ' ')}</span>
                             <span>Created: {new Date(insight.createdAt).toLocaleDateString()}</span>
@@ -575,7 +575,7 @@ export default function AIAutomationDashboard() {
                             {insight.data.recommendations.map((rec, index) => (
                               <li
                                 key={index}
-                                className="text-sm text-gray-700 flex items-start gap-2"
+                                className="text-sm text-gray-700 flex items-start gap-2 dark:text-gray-200"
                               >
                                 <span className="text-blue-500 mt-1">•</span>
                                 {rec}
@@ -630,7 +630,7 @@ export default function AIAutomationDashboard() {
                   <Card>
                     <CardContent className="text-center py-8">
                       <Lightbulb className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-gray-500">No insights available</p>
+                      <p className="text-gray-500 dark:text-gray-300">No insights available</p>
                       <Button
                         onClick={() => generateInsights()}
                         disabled={loading.insights}
@@ -652,7 +652,7 @@ export default function AIAutomationDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-semibold">AI Workflows</h3>
-                  <p className="text-sm text-gray-600">Visual workflow builder and execution</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">Visual workflow builder and execution</p>
                 </div>
                 <Button className="flex items-center gap-2">
                   <Plus className="w-4 h-4" />
@@ -718,7 +718,7 @@ export default function AIAutomationDashboard() {
                 <CardContent className="text-center py-12">
                   <Workflow className="w-12 h-12 mx-auto mb-4 opacity-50" />
                   <h3 className="text-lg font-semibold mb-2">Visual Workflow Builder</h3>
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-gray-600 mb-4 dark:text-gray-300">
                     Create sophisticated AI-powered workflows with drag-and-drop interface
                   </p>
                   <Button>Launch Workflow Builder</Button>

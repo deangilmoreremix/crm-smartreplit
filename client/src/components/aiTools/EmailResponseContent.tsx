@@ -91,13 +91,13 @@ const EmailResponseContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Original Email to Respond To
             </label>
             <textarea
               name="originalEmail"
               rows={6}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 dark:border-gray-600"
               placeholder="Paste the email you need to respond to here..."
               value={formData.originalEmail}
               onChange={handleChange}
@@ -107,14 +107,14 @@ const EmailResponseContent: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <User className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <User className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Contact Name (Optional)
               </label>
               <input
                 name="contactName"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500 dark:border-gray-600"
                 placeholder="e.g. John Smith"
                 value={formData.contactName}
                 onChange={handleChange}
@@ -122,14 +122,14 @@ const EmailResponseContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <Briefcase className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <Briefcase className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Company (Optional)
               </label>
               <input
                 name="contactCompany"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500 dark:border-gray-600"
                 placeholder="e.g. Acme Corp"
                 value={formData.contactCompany}
                 onChange={handleChange}
@@ -137,14 +137,14 @@ const EmailResponseContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <User className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <User className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Position (Optional)
               </label>
               <input
                 name="contactPosition"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500 dark:border-gray-600"
                 placeholder="e.g. CTO"
                 value={formData.contactPosition}
                 onChange={handleChange}
@@ -153,13 +153,13 @@ const EmailResponseContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Deal/Relationship Context (Optional)
             </label>
             <textarea
               name="dealContext"
               rows={3}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 dark:border-gray-600"
               placeholder="Provide any context about the deal or relationship (e.g., 'They're evaluating our solution', 'Long-term customer considering upgrade')"
               value={formData.dealContext}
               onChange={handleChange}

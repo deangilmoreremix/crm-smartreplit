@@ -133,7 +133,7 @@ const CompetitorAnalysisContent: React.FC = () => {
             <div>
               <label
                 htmlFor="competitorName"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
               >
                 Competitor Name
               </label>
@@ -141,7 +141,7 @@ const CompetitorAnalysisContent: React.FC = () => {
                 id="competitorName"
                 name="competitorName"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
                 placeholder="e.g. Salesforce, HubSpot"
                 value={formData.competitorName}
                 onChange={handleChange}
@@ -150,12 +150,12 @@ const CompetitorAnalysisContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Industry</label>
               <select
                 name="industry"
                 value={formData.industry}
                 onChange={handleChange}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
               >
                 {industryOptions.map((option) => (
                   <option key={option} value={option}>
@@ -169,19 +169,19 @@ const CompetitorAnalysisContent: React.FC = () => {
           <div>
             <label
               htmlFor="competitorWebsite"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
             >
               Competitor Website (Optional)
             </label>
             <div className="flex">
               <div className="relative flex-1">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Link className="h-4 w-4 text-gray-400" />
+                  <Link className="h-4 w-4 text-gray-400 dark:text-gray-300" />
                 </div>
                 <input
                   id="competitorWebsite"
                   type="url"
-                  className="w-full pl-10 p-2 border border-gray-300 rounded-l-md focus:ring-amber-500 focus:border-amber-500"
+                  className="w-full pl-10 p-2 border border-gray-300 rounded-l-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
                   placeholder="e.g. https://example.com"
                   value={competitorWebsite}
                   onChange={(e) => setCompetitorWebsite(e.target.value)}
@@ -189,7 +189,7 @@ const CompetitorAnalysisContent: React.FC = () => {
               </div>
               <button
                 type="button"
-                className="px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 border-l-0 rounded-r-md hover:bg-gray-200"
+                className="px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 border-l-0 rounded-r-md hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600"
                 onClick={() => {
                   if (competitorWebsite) {
                     // In a real app, we would analyze the website
@@ -205,7 +205,7 @@ const CompetitorAnalysisContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Your Key Strengths/Differentiators
             </label>
 
@@ -217,12 +217,12 @@ const CompetitorAnalysisContent: React.FC = () => {
                     value={strength}
                     onChange={(e) => updateStrength(index, e.target.value)}
                     placeholder="e.g. AI-powered lead scoring"
-                    className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500"
+                    className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
                   />
                   <button
                     type="button"
                     onClick={() => removeStrength(index)}
-                    className="p-2 text-red-600 hover:text-red-800"
+                    className="p-2 text-red-600 hover:text-red-800 dark:text-red-400"
                     disabled={formData.strengths.length <= 1}
                   >
                     <Trash className="h-5 w-5" />
@@ -233,7 +233,7 @@ const CompetitorAnalysisContent: React.FC = () => {
               <button
                 type="button"
                 onClick={addStrength}
-                className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800"
+                className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400"
               >
                 <PlusCircle className="h-4 w-4 mr-1" />
                 Add another strength
@@ -242,11 +242,11 @@ const CompetitorAnalysisContent: React.FC = () => {
           </div>
 
           <div>
-            <p className="block text-sm font-medium text-gray-700 mb-2">
+            <p className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Upload Competitor Materials (Optional)
             </p>
             <FileUpload fileType="document" onFilesAdded={handleFilesAdded} maxFiles={2} />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">
               Add competitor marketing materials, pricing sheets, or product documentation for
               enhanced analysis.
             </p>

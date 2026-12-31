@@ -75,7 +75,7 @@ const LocalContactsFallback: React.FC = () => {
           </a>
           <button
             onClick={() => window.location.reload()}
-            className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors dark:bg-gray-800 dark:text-gray-200"
           >
             Retry Connection
           </button>
@@ -158,7 +158,7 @@ const ModuleFederationContactsContainer: React.FC<ModuleFederationContactsProps>
               {isRetrying ? 'Retrying...' : `Retry Connection (${retryCount}/3)`}
             </button>
             {retryCount >= 3 && (
-              <p className="text-xs text-red-600">
+              <p className="text-xs text-red-600 dark:text-red-400">
                 Maximum retries reached. Please contact support.
               </p>
             )}
@@ -174,7 +174,7 @@ const ModuleFederationContactsContainer: React.FC<ModuleFederationContactsProps>
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400">Loading...</p>
-          <p className="text-xs text-gray-500 mt-2">Initializing remote application</p>
+          <p className="text-xs text-gray-500 mt-2 dark:text-gray-300">Initializing remote application</p>
         </div>
       </div>
     );

@@ -65,16 +65,16 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
   if (compact) {
     return (
       <div
-        className={`p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg ${className}`}
+        className={`p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg ${className} dark:border-blue-900`}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Crown className="h-5 w-5 text-blue-600" />
+            <Crown className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <div>
               <p className="text-sm font-medium text-blue-900">
                 Upgrade to access {featureName || feature}
               </p>
-              <p className="text-xs text-blue-700">
+              <p className="text-xs text-blue-700 dark:text-blue-300">
                 {requiredTier && `Requires ${getTierDisplayName(requiredTier)} plan`}
               </p>
             </div>
@@ -89,14 +89,14 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
 
   return (
     <Card
-      className={`border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}
+      className={`border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 ${className} dark:border-blue-900`}
     >
       <CardHeader className="text-center pb-4">
-        <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-          <Crown className="h-6 w-6 text-blue-600" />
+        <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4 dark:bg-blue-950/50">
+          <Crown className="h-6 w-6 text-blue-600 dark:text-blue-400" />
         </div>
         <CardTitle className="text-xl text-blue-900">Unlock {featureName || feature}</CardTitle>
-        <CardDescription className="text-blue-700">
+        <CardDescription className="text-blue-700 dark:text-blue-300">
           Upgrade your plan to access this premium feature
         </CardDescription>
       </CardHeader>
@@ -108,11 +108,11 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
             <Badge variant="outline" className="mb-2">
               Current Plan
             </Badge>
-            <p className="font-medium text-gray-900">
+            <p className="font-medium text-gray-900 dark:text-white">
               {currentTier ? getTierDisplayName(currentTier) : 'Free'}
             </p>
           </div>
-          <ArrowRight className="h-5 w-5 text-gray-400" />
+          <ArrowRight className="h-5 w-5 text-gray-400 dark:text-gray-300" />
           <div className="text-center">
             <Badge className="mb-2 bg-blue-600">Required Plan</Badge>
             <p className="font-medium text-blue-900">
@@ -131,7 +131,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
             <ul className="space-y-2">
               {getTierFeatures(requiredTier).map((featureItem, index) => (
                 <li key={index} className="flex items-center text-sm text-blue-800">
-                  <CheckCircle className="h-4 w-4 mr-2 text-green-600 flex-shrink-0" />
+                  <CheckCircle className="h-4 w-4 mr-2 text-green-600 flex-shrink-0 dark:text-green-400" />
                   {featureItem}
                 </li>
               ))}
@@ -160,7 +160,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
         </div>
 
         {/* Additional info */}
-        <p className="text-xs text-center text-blue-600">
+        <p className="text-xs text-center text-blue-600 dark:text-blue-400">
           Questions about pricing?{' '}
           <a href="mailto:support@smartcrm.vip" className="underline hover:no-underline">
             Contact support

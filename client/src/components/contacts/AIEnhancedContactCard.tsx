@@ -238,7 +238,7 @@ Contact: ${JSON.stringify({
   return (
     <div
       onClick={handleCardClick}
-      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group relative border border-gray-200 hover:border-gray-300 overflow-hidden text-gray-900"
+      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group relative border border-gray-200 hover:border-gray-300 overflow-hidden text-gray-900 dark:bg-gray-900 dark:border-gray-700 dark:text-white"
     >
       {/* Selection Checkbox */}
       <div className="absolute top-4 left-4 z-10">
@@ -249,7 +249,7 @@ Contact: ${JSON.stringify({
             e.stopPropagation();
             onSelect();
           }}
-          className="h-4 w-4 text-blue-600 rounded focus:ring-blue-500 bg-white border-gray-300"
+          className="h-4 w-4 text-blue-600 rounded focus:ring-blue-500 bg-white border-gray-300 dark:text-blue-400 dark:bg-gray-900 dark:border-gray-600"
         />
       </div>
 
@@ -332,7 +332,7 @@ Contact: ${JSON.stringify({
             e.stopPropagation();
             // Handle edit action
           }}
-          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-300"
         >
           <Edit className="w-3 h-3" />
         </button>
@@ -341,7 +341,7 @@ Contact: ${JSON.stringify({
             e.stopPropagation();
             // Handle more actions
           }}
-          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-300"
         >
           <MoreHorizontal className="w-3 h-3" />
         </button>
@@ -375,11 +375,11 @@ Contact: ${JSON.stringify({
                 </span>
               </div>
             )}
-            <h3 className="text-gray-900 font-semibold text-lg mb-1 group-hover:text-blue-600 transition-colors">
+            <h3 className="text-gray-900 font-semibold text-lg mb-1 group-hover:text-blue-600 transition-colors dark:text-white">
               {contact.name}
             </h3>
-            <p className="text-gray-600 text-sm">{contact.position || contact.title}</p>
-            <p className="text-gray-500 text-xs">{contact.company}</p>
+            <p className="text-gray-600 text-sm dark:text-gray-300">{contact.position || contact.title}</p>
+            <p className="text-gray-500 text-xs dark:text-gray-300">{contact.company}</p>
           </div>
 
           {/* AI Score Display */}
@@ -437,7 +437,7 @@ Contact: ${JSON.stringify({
                 )}
               </button>
             )}
-            <span className="text-xs text-gray-500 font-medium">
+            <span className="text-xs text-gray-500 font-medium dark:text-gray-300">
               {contact.aiScore ? 'AI Score' : 'Click to Score'}
             </span>
           </div>
@@ -448,14 +448,14 @@ Contact: ${JSON.stringify({
           <div
             className={`w-2 h-2 rounded-full ${interestColors[contact.interestLevel as keyof typeof interestColors]} animate-pulse`}
           />
-          <span className="text-xs text-gray-600 font-medium">
+          <span className="text-xs text-gray-600 font-medium dark:text-gray-300">
             {interestLabels[contact.interestLevel as keyof typeof interestLabels]}
           </span>
         </div>
 
         {/* Sources */}
         <div className="mb-4">
-          <p className="text-xs text-gray-500 mb-2 text-center">Source</p>
+          <p className="text-xs text-gray-500 mb-2 text-center dark:text-gray-300">Source</p>
           <div className="flex justify-center flex-wrap gap-1">
             {(contact.sources || [contact.source]).filter(Boolean).map((source, index) => (
               <span
@@ -495,22 +495,22 @@ Contact: ${JSON.stringify({
 
         {/* AI Insights Section */}
         {contact.aiScore && (
-          <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+          <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200 dark:border-blue-900">
             <div className="flex justify-between items-center mb-2">
-              <h4 className="text-sm font-medium text-gray-900 flex items-center">
+              <h4 className="text-sm font-medium text-gray-900 flex items-center dark:text-white">
                 <BarChart className="w-4 h-4 mr-2 text-blue-500" />
                 AI Insights
               </h4>
               <div className="flex space-x-1">
-                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600" aria-label="Helpful suggestion">
+                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600 dark:bg-gray-800 dark:text-gray-300" aria-label="Helpful suggestion">
                   <ThumbsUp className="w-3 h-3" />
                 </button>
-                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600" aria-label="Not helpful">
+                <button className="p-1 bg-gray-100 hover:bg-gray-200 rounded text-gray-600 dark:bg-gray-800 dark:text-gray-300" aria-label="Not helpful">
                   <ThumbsDown className="w-3 h-3" />
                 </button>
               </div>
             </div>
-            <p className="text-xs text-gray-900">
+            <p className="text-xs text-gray-900 dark:text-white">
               {(() => {
                 const score = contact.aiScore || 0;
                 if (score >= 80)
@@ -523,7 +523,7 @@ Contact: ${JSON.stringify({
             </p>
             <div className="mt-2 flex items-center space-x-1">
               <Sparkles className="w-3 h-3 text-purple-500" />
-              <span className="text-xs text-purple-700 font-medium">AI-powered analysis</span>
+              <span className="text-xs text-purple-700 font-medium dark:text-purple-300">AI-powered analysis</span>
             </div>
           </div>
         )}
@@ -535,7 +535,7 @@ Contact: ${JSON.stringify({
               e.stopPropagation();
               window.open(`mailto:${contact.email}`, '_blank');
             }}
-            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-full hover:from-blue-100 hover:to-blue-200 text-xs font-medium transition-all duration-200 border border-blue-200/50 shadow-sm"
+            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-full hover:from-blue-100 hover:to-blue-200 text-xs font-medium transition-all duration-200 border border-blue-200/50 shadow-sm dark:text-blue-300"
           >
             <Mail className="w-3 h-3 mr-1" /> Email
           </button>
@@ -544,7 +544,7 @@ Contact: ${JSON.stringify({
               e.stopPropagation();
               if (contact.phone) window.open(`tel:${contact.phone}`, '_blank');
             }}
-            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-full hover:from-green-100 hover:to-green-200 text-xs font-medium transition-all duration-200 border border-green-200/50 shadow-sm"
+            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-full hover:from-green-100 hover:to-green-200 text-xs font-medium transition-all duration-200 border border-green-200/50 shadow-sm dark:text-green-300"
           >
             <Phone className="w-3 h-3 mr-1" /> Call
           </button>
@@ -553,7 +553,7 @@ Contact: ${JSON.stringify({
               e.stopPropagation();
               onClick();
             }}
-            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-700 rounded-full hover:from-purple-100 hover:to-purple-200 text-xs font-medium transition-all duration-200 border border-purple-200/50 shadow-sm"
+            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-700 rounded-full hover:from-purple-100 hover:to-purple-200 text-xs font-medium transition-all duration-200 border border-purple-200/50 shadow-sm dark:text-purple-300"
           >
             <User className="w-3 h-3 mr-1" /> View
           </button>

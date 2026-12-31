@@ -125,12 +125,12 @@ const SemanticSearchContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
         <div className="flex items-start">
-          <Search className="text-blue-600 mt-1 mr-3 h-5 w-5" />
+          <Search className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
             <h3 className="font-medium text-blue-800">Semantic Search</h3>
-            <p className="text-sm text-blue-700 mt-1">
+            <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Search your contacts, deals, and content using natural language and semantic
               understanding.
             </p>
@@ -146,10 +146,10 @@ const SemanticSearchContent: React.FC = () => {
         resultTitle="Search Results"
       >
         {isGeneratingEmbeddings ? (
-          <div className="p-8 text-center bg-gray-50 rounded-lg">
-            <RefreshCw size={32} className="mx-auto animate-spin text-blue-600 mb-4" />
-            <p className="text-gray-700 font-medium">Generating embeddings...</p>
-            <p className="text-gray-500 text-sm mt-2">
+          <div className="p-8 text-center bg-gray-50 rounded-lg dark:bg-gray-950">
+            <RefreshCw size={32} className="mx-auto animate-spin text-blue-600 mb-4 dark:text-blue-400" />
+            <p className="text-gray-700 font-medium dark:text-gray-200">Generating embeddings...</p>
+            <p className="text-gray-500 text-sm mt-2 dark:text-gray-300">
               This may take a moment as we prepare the search database.
             </p>
           </div>
@@ -158,13 +158,13 @@ const SemanticSearchContent: React.FC = () => {
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search size={18} className="text-gray-400" />
+                  <Search size={18} className="text-gray-400 dark:text-gray-300" />
                 </div>
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search using natural language (e.g., 'customers with budget concerns')"
-                  className="block w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600"
                   disabled={!isEmbeddingCreated}
                 />
               </div>
@@ -173,7 +173,7 @@ const SemanticSearchContent: React.FC = () => {
                 <select
                   value={searchType}
                   onChange={(e) => setSearchType(e.target.value as 'all' | 'contacts' | 'deals')}
-                  className="block w-full py-2 pl-3 pr-10 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full py-2 pl-3 pr-10 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600"
                 >
                   <option value="all">All</option>
                   <option value="contacts">Contacts Only</option>
@@ -203,7 +203,7 @@ const SemanticSearchContent: React.FC = () => {
 
             {/* Search info */}
             <div className="flex items-center justify-between text-sm">
-              <div className="text-gray-500">
+              <div className="text-gray-500 dark:text-gray-300">
                 <Database size={14} className="inline mr-1" />
                 <span>
                   {isEmbeddingCreated
@@ -215,7 +215,7 @@ const SemanticSearchContent: React.FC = () => {
               <div>
                 <button
                   onClick={generateEmbeddings}
-                  className="text-blue-600 hover:text-blue-800"
+                  className="text-blue-600 hover:text-blue-800 dark:text-blue-400"
                   disabled={isGeneratingEmbeddings}
                 >
                   {isGeneratingEmbeddings ? 'Generating...' : 'Refresh Index'}
@@ -231,14 +231,14 @@ const SemanticSearchContent: React.FC = () => {
             {/* Contacts Results */}
             {searchResults.contacts.length > 0 && (
               <div className="mb-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-3">Contacts</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-3 dark:text-white">Contacts</h3>
                 <div className="divide-y divide-gray-200">
                   {searchResults.contacts.map(({ contact, score }) => (
                     <div key={contact.id} className="py-4">
                       <div className="flex justify-between">
                         <div>
-                          <h4 className="font-medium text-blue-600">{contact.name}</h4>
-                          <p className="text-sm text-gray-500">
+                          <h4 className="font-medium text-blue-600 dark:text-blue-400">{contact.name}</h4>
+                          <p className="text-sm text-gray-500 dark:text-gray-300">
                             {contact.position} at {contact.company}
                           </p>
                         </div>
@@ -246,12 +246,12 @@ const SemanticSearchContent: React.FC = () => {
                           <div className="text-sm font-medium">
                             Match: {Math.round(score * 100)}%
                           </div>
-                          <div className="text-xs text-gray-500">{contact.status}</div>
+                          <div className="text-xs text-gray-500 dark:text-gray-300">{contact.status}</div>
                         </div>
                       </div>
 
                       {contact.notes && (
-                        <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-md">
+                        <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-md dark:text-gray-300 dark:bg-gray-950">
                           {contact.notes}
                         </div>
                       )}
@@ -259,7 +259,7 @@ const SemanticSearchContent: React.FC = () => {
                       <div className="mt-2 flex justify-end">
                         <a
                           href={`/contacts/${contact.id}`}
-                          className="text-blue-600 hover:text-blue-800 text-sm flex items-center"
+                          className="text-blue-600 hover:text-blue-800 text-sm flex items-center dark:text-blue-400"
                         >
                           View Contact <ChevronRight size={14} className="ml-1" />
                         </a>
@@ -273,14 +273,14 @@ const SemanticSearchContent: React.FC = () => {
             {/* Deals Results */}
             {searchResults.deals.length > 0 && (
               <div className="mb-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-3">Deals</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-3 dark:text-white">Deals</h3>
                 <div className="divide-y divide-gray-200">
                   {searchResults.deals.map(({ deal, score }) => (
                     <div key={deal.id} className="py-4">
                       <div className="flex justify-between">
                         <div>
-                          <h4 className="font-medium text-purple-600">{deal.title}</h4>
-                          <p className="text-sm text-gray-500">
+                          <h4 className="font-medium text-purple-600 dark:text-purple-400">{deal.title}</h4>
+                          <p className="text-sm text-gray-500 dark:text-gray-300">
                             {deal.company} - ${deal.value.toLocaleString()}
                           </p>
                         </div>
@@ -288,14 +288,14 @@ const SemanticSearchContent: React.FC = () => {
                           <div className="text-sm font-medium">
                             Match: {Math.round(score * 100)}%
                           </div>
-                          <div className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 capitalize">
+                          <div className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 capitalize dark:bg-gray-800 dark:text-gray-100">
                             {deal.stage}
                           </div>
                         </div>
                       </div>
 
                       {deal.notes && (
-                        <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-md">
+                        <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-md dark:text-gray-300 dark:bg-gray-950">
                           {deal.notes}
                         </div>
                       )}
@@ -303,7 +303,7 @@ const SemanticSearchContent: React.FC = () => {
                       <div className="mt-2 flex justify-end">
                         <a
                           href={`/pipeline`}
-                          className="text-purple-600 hover:text-purple-800 text-sm flex items-center"
+                          className="text-purple-600 hover:text-purple-800 text-sm flex items-center dark:text-purple-400"
                         >
                           View Deal <ChevronRight size={14} className="ml-1" />
                         </a>
@@ -315,10 +315,10 @@ const SemanticSearchContent: React.FC = () => {
             )}
 
             {searchResults.contacts.length === 0 && searchResults.deals.length === 0 && (
-              <div className="p-8 text-center bg-gray-50 rounded-lg">
-                <Search size={32} className="mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-700 font-medium">No results found</p>
-                <p className="text-gray-500 text-sm mt-2">
+              <div className="p-8 text-center bg-gray-50 rounded-lg dark:bg-gray-950">
+                <Search size={32} className="mx-auto text-gray-400 mb-4 dark:text-gray-300" />
+                <p className="text-gray-700 font-medium dark:text-gray-200">No results found</p>
+                <p className="text-gray-500 text-sm mt-2 dark:text-gray-300">
                   Try a different search query or expand your search criteria.
                 </p>
               </div>

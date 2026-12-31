@@ -56,7 +56,7 @@ const AIConfigurationStatus: React.FC<AIConfigurationStatusWidgetProps> = ({ cla
     >
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center">
-          <Bot className="h-5 w-5 mr-2 text-purple-600" />
+          <Bot className="h-5 w-5 mr-2 text-purple-600 dark:text-purple-400" />
           AI Configuration
         </h3>
         <button
@@ -68,7 +68,7 @@ const AIConfigurationStatus: React.FC<AIConfigurationStatusWidgetProps> = ({ cla
         </button>
       </div>
 
-      {error && <p className="text-xs text-red-600 mb-2">{error}</p>}
+      {error && <p className="text-xs text-red-600 mb-2 dark:text-red-400">{error}</p>}
 
       {!hasAnyKeys ? (
         <div className="text-center py-4">
@@ -87,7 +87,7 @@ const AIConfigurationStatus: React.FC<AIConfigurationStatusWidgetProps> = ({ cla
       ) : (
         <div className="space-y-3">
           <div className="flex items-center text-sm">
-            <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
+            <CheckCircle className="h-4 w-4 text-green-600 mr-2 dark:text-green-400" />
             <span className="text-gray-700 dark:text-gray-300">
               {configuredProviders.length} AI provider{configuredProviders.length !== 1 ? 's' : ''}{' '}
               configured
@@ -98,12 +98,12 @@ const AIConfigurationStatus: React.FC<AIConfigurationStatusWidgetProps> = ({ cla
             {configuredProviders.map((providerId) => (
               <div key={providerId} className="flex items-center justify-between py-1">
                 <div className="flex items-center">
-                  <CheckCircle className="h-3 w-3 text-green-600 mr-2 flex-shrink-0" />
+                  <CheckCircle className="h-3 w-3 text-green-600 mr-2 flex-shrink-0 dark:text-green-400" />
                   <span className={`text-sm font-medium ${getProviderColor(providerId)}`}>
                     {getProviderDisplayName(providerId)}
                   </span>
                 </div>
-                <div className="flex items-center text-xs text-gray-500">
+                <div className="flex items-center text-xs text-gray-500 dark:text-gray-300">
                   <Zap className="h-3 w-3 mr-1" />
                   Ready
                 </div>

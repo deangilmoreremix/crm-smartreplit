@@ -61,7 +61,7 @@ const TasksSection = () => {
           <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Your Days Tasks
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
             {tasks?.length || 0} active tasks
           </p>
         </div>

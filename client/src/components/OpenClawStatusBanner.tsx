@@ -31,7 +31,7 @@ const OpenClawStatusBanner: React.FC<OpenClawStatusBannerProps> = ({
         <div className="flex items-center space-x-3">
           <button
             onClick={onSetupClick}
-            className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors font-medium"
+            className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors font-medium dark:bg-gray-900 dark:text-purple-400"
           >
             <Settings className="w-4 h-4" />
             <span>Setup OpenClaw</span>

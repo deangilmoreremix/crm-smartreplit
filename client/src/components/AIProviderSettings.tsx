@@ -36,7 +36,7 @@ const AIProviderSettings: React.FC<AIProviderSettingsProps> = ({ className }) =>
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {error}
           </p>
         )}
@@ -45,14 +45,14 @@ const AIProviderSettings: React.FC<AIProviderSettingsProps> = ({ className }) =>
             <li key={p.id} className="flex items-center justify-between" data-testid={`provider-${p.id}`}>
               <span className="font-medium">{p.name}</span>
               {isLoading ? (
-                <span className="text-sm text-gray-500">Checking...</span>
+                <span className="text-sm text-gray-500 dark:text-gray-300">Checking...</span>
               ) : p.configured ? (
-                <Badge className="bg-green-100 text-green-800">
+                <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">
                   <CheckCircle className="h-3 w-3 mr-1" />
                   Key saved
                 </Badge>
               ) : (
-                <Badge className="bg-yellow-100 text-yellow-800">
+                <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50">
                   <AlertCircle className="h-3 w-3 mr-1" />
                   No key
                 </Badge>

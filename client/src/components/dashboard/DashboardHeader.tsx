@@ -144,7 +144,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             </div>
           ) : isLoadingAI ? (
             <div
-              className={`flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
+              className={`flex items-center gap-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
             >
               <div className="animate-spin">
                 <Zap size={14} />
@@ -184,7 +184,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             </button>
           )}
           <div
-            className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm flex items-center`}
+            className={`${isDark ? 'text-gray-300' : 'text-gray-600'} text-sm flex items-center`}
           >
             <Calendar size={16} className="mr-2" />
             {formattedDate}
@@ -209,13 +209,13 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 isDark ? 'bg-blue-500/20' : 'bg-blue-100'
               } mr-3 relative`}
             >
-              <BarChart3 className={`h-6 w-6 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+              <BarChart3 className={`h-6 w-6 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
               <Sparkles
                 className={`absolute -top-1 -right-1 h-3 w-3 ${isDark ? 'text-yellow-400' : 'text-yellow-500'}`}
               />
             </div>
             <div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                 Pipeline Value (GPT-5 Analyzed)
               </div>
               <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -230,13 +230,13 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 isDark ? 'bg-purple-500/20' : 'bg-purple-100'
               } mr-3 relative`}
             >
-              <TrendingUp className={`h-6 w-6 ${isDark ? 'text-purple-400' : 'text-purple-600'}`} />
+              <TrendingUp className={`h-6 w-6 ${isDark ? 'text-purple-300' : 'text-purple-600'}`} />
               <Brain
-                className={`absolute -top-1 -right-1 h-3 w-3 ${isDark ? 'text-blue-400' : 'text-blue-500'}`}
+                className={`absolute -top-1 -right-1 h-3 w-3 ${isDark ? 'text-blue-300' : 'text-blue-500'}`}
               />
             </div>
             <div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                 AI Win Probability
               </div>
               <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -257,7 +257,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <User className={`h-6 w-6 ${isDark ? 'text-green-400' : 'text-green-600'}`} />
             </div>
             <div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                 New Customers
               </div>
               <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -272,8 +272,8 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               isDark ? 'bg-white/10 hover:bg-white/20' : 'bg-white hover:bg-gray-50'
             } flex items-center space-x-2 cursor-pointer transition-colors`}
           >
-            <Search size={16} className={isDark ? 'text-gray-400' : 'text-gray-600'} />
-            <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <Search size={16} className={isDark ? 'text-gray-300' : 'text-gray-600'} />
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
               Search analytics...
             </span>
           </div>

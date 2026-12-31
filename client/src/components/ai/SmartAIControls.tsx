@@ -166,33 +166,33 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
       {/* AI Model Performance Overview */}
       {performance && (
         <GlassCard className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center dark:text-white">
             <BarChart3 className="w-5 h-5 mr-2 text-blue-500" />
             AI Performance Overview
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">{performance.totalTasks}</div>
-              <div className="text-sm text-gray-600">Total Tasks</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{performance.totalTasks}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">Total Tasks</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {Math.round(performance.overallSuccessRate * 100)}%
               </div>
-              <div className="text-sm text-gray-600">Success Rate</div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">Success Rate</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">
+              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 {Math.round(performance.avgResponseTime)}ms
               </div>
-              <div className="text-sm text-gray-600">Avg Response</div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">Avg Response</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-purple-600">
+              <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                 {performance.modelPerformance.length}
               </div>
-              <div className="text-sm text-gray-600">Active Models</div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">Active Models</div>
             </div>
           </div>
         </GlassCard>
@@ -201,8 +201,8 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
       {/* Single Contact Analysis */}
       {contact && (
         <GlassCard className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <Brain className="w-5 h-5 mr-2 text-purple-600" />
+          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center dark:text-white">
+            <Brain className="w-5 h-5 mr-2 text-purple-600 dark:text-purple-400" />
             Smart AI Analysis - {contact.name}
           </h3>
 
@@ -229,12 +229,12 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                       <Icon className="w-4 h-4 text-white" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-900">{op.name}</h4>
-                      <p className="text-sm text-gray-600">{op.description}</p>
+                      <h4 className="font-semibold text-gray-900 dark:text-white">{op.name}</h4>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{op.description}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-gray-500 mt-3">
+                  <div className="flex items-center justify-between text-xs text-gray-500 mt-3 dark:text-gray-300">
                     <div className="flex items-center space-x-1">
                       <Clock className="w-3 h-3" />
                       <span>{op.estimatedTime}</span>
@@ -246,7 +246,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                   </div>
 
                   {recommendations && (
-                    <div className="mt-2 p-2 bg-gray-100 rounded text-xs">
+                    <div className="mt-2 p-2 bg-gray-100 rounded text-xs dark:bg-gray-800">
                       <strong>Recommended:</strong> {recommendations.recommendedProvider}/
                       {recommendations.recommendedModel}
                     </div>
@@ -258,7 +258,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
 
           {/* Urgency Setting */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Analysis Urgency (affects model selection)
             </label>
             <div className="flex space-x-2">
@@ -277,7 +277,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                   }`}
                 >
                   <div className="font-medium">{option.label}</div>
-                  <div className="text-xs text-gray-500">{option.desc}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-300">{option.desc}</div>
                 </button>
               ))}
             </div>
@@ -299,7 +299,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
 
           {/* Results Display */}
           {Object.keys(results).length > 0 && (
-            <div className="mt-6 p-4 bg-green-50 rounded-lg">
+            <div className="mt-6 p-4 bg-green-50 rounded-lg dark:bg-green-950/40">
               <h4 className="font-semibold text-green-900 mb-2 flex items-center">
                 <CheckCircle className="w-4 h-4 mr-2" />
                 Analysis Complete
@@ -308,7 +308,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                 {Object.entries(results).map(([key, result]: [string, any]) => (
                   <div key={key} className="text-sm">
                     <span className="font-medium text-green-800">{key}:</span>
-                    <span className="text-green-700 ml-2">
+                    <span className="text-green-700 ml-2 dark:text-green-300">
                       {result.modelUsed && `Used ${result.modelUsed}`}
                       {result.results &&
                         Object.keys(result.results).length > 0 &&
@@ -322,14 +322,14 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
 
           {/* Errors Display */}
           {Object.keys(errors).length > 0 && (
-            <div className="mt-6 p-4 bg-red-50 rounded-lg">
+            <div className="mt-6 p-4 bg-red-50 rounded-lg dark:bg-red-950/40">
               <h4 className="font-semibold text-red-900 mb-2 flex items-center">
                 <AlertCircle className="w-4 h-4 mr-2" />
                 Analysis Errors
               </h4>
               <div className="space-y-1">
                 {Object.entries(errors).map(([key, error]) => (
-                  <div key={key} className="text-sm text-red-700">
+                  <div key={key} className="text-sm text-red-700 dark:text-red-300">
                     <span className="font-medium">{key}:</span> {error}
                   </div>
                 ))}
@@ -342,15 +342,15 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
       {/* Bulk Analysis */}
       {contacts.length > 1 && (
         <GlassCard className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <Layers className="w-5 h-5 mr-2 text-green-600" />
+          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center dark:text-white">
+            <Layers className="w-5 h-5 mr-2 text-green-600 dark:text-green-400" />
             Smart Bulk Analysis ({contacts.length} contacts)
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Analysis Type */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
                 Bulk Analysis Type
               </label>
               <select
@@ -358,7 +358,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                 onChange={(e) =>
                   setBulkSettings((prev) => ({ ...prev, analysisType: e.target.value as any }))
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
               >
                 <option value="contact_scoring">Contact Scoring</option>
                 <option value="categorization">Categorization</option>
@@ -369,7 +369,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
 
             {/* Constraints */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Cost Limit ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Cost Limit ($)</label>
               <input
                 type="number"
                 step="0.10"
@@ -377,7 +377,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                 onChange={(e) =>
                   setBulkSettings((prev) => ({ ...prev, costLimit: parseFloat(e.target.value) }))
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                 placeholder="1.00"
               />
             </div>
@@ -409,7 +409,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
             {isProcessing && bulkJob && (
               <button
                 onClick={() => batchAPIService.cancelBatchJob(bulkJob.id)}
-                className="text-sm text-gray-600 hover:text-gray-900 underline"
+                className="text-sm text-gray-600 hover:text-gray-900 underline dark:text-gray-300"
               >
                 Cancel
               </button>
@@ -417,14 +417,14 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
           </div>
 
           {bulkJob && (
-            <div className="mt-4 text-sm text-gray-700 space-y-2" data-testid="bulk-job-status">
+            <div className="mt-4 text-sm text-gray-700 space-y-2 dark:text-gray-200" data-testid="bulk-job-status">
               <div>
                 {bulkJob.completedCount} of {bulkJob.itemCount} scored
                 {bulkJob.failed.length > 0 && `, ${bulkJob.failed.length} failed`}
                 {bulkJob.status === 'cancelled' && ' (cancelled)'}
               </div>
               {bulkJob.failed.length > 0 && (
-                <ul className="text-red-600 space-y-1">
+                <ul className="text-red-600 space-y-1 dark:text-red-400">
                   {bulkJob.failed.map((f) => (
                     <li key={f.contactId}>
                       Contact {f.contactId}: {f.message}
@@ -449,8 +449,8 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
       {/* Model Performance Stats */}
       {performance?.modelPerformance && performance.modelPerformance.length > 0 && (
         <GlassCard className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <TrendingUp className="w-5 h-5 mr-2 text-green-600" />
+          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center dark:text-white">
+            <TrendingUp className="w-5 h-5 mr-2 text-green-600 dark:text-green-400" />
             Model Performance Stats
           </h3>
 
@@ -458,20 +458,20 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
             {performance.modelPerformance.slice(0, 5).map((model: any, index: number) => (
               <div
                 key={index}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-950"
               >
                 <div>
-                  <div className="font-medium text-gray-900">{model.model}</div>
-                  <div className="text-sm text-gray-600">
+                  <div className="font-medium text-gray-900 dark:text-white">{model.model}</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300">
                     {Math.round(model.successRate * 100)}% success • {Math.round(model.avgTime)}ms
                     avg
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="text-sm font-medium text-gray-900 dark:text-white">
                     ${model.avgCost.toFixed(4)}
                   </div>
-                  <div className="text-xs text-gray-500">avg cost</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-300">avg cost</div>
                 </div>
               </div>
             ))}

@@ -52,7 +52,7 @@ const DealsBoard: React.FC = () => {
       aria-label="Move to stage"
       value={stageId}
       onChange={(e) => moveDeal(dealId, e.target.value)}
-      className="w-full h-8 rounded border border-gray-300 px-2 text-xs"
+      className="w-full h-8 rounded border border-gray-300 px-2 text-xs dark:border-gray-600"
     >
       {stages.map((stage) => (
         <option key={stage.id} value={stage.id}>
@@ -65,7 +65,7 @@ const DealsBoard: React.FC = () => {
   return (
     <div className="h-full overflow-y-auto p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Deals board</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Deals board</h2>
         <ViewSwitcher value={view} onChange={setView} />
       </div>
       <FilterBuilder fields={FIELDS} conditions={conditions} onConditionsChange={setConditions} />
@@ -84,8 +84,8 @@ const DealsBoard: React.FC = () => {
           )}
         />
       ) : (
-        <table className="w-full text-sm border border-gray-200 bg-white">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <table className="w-full text-sm border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+          <thead className="bg-gray-50 text-left text-gray-600 dark:bg-gray-950 dark:text-gray-300">
             <tr>
               {FIELDS.map((field) => (
                 <th key={field.key} className="px-3 py-2 font-medium">
@@ -96,7 +96,7 @@ const DealsBoard: React.FC = () => {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-t border-gray-100">
+              <tr key={row.id} className="border-t border-gray-100 dark:border-gray-800">
                 <td className="px-3 py-2">{row.title}</td>
                 <td className="px-3 py-2">{stageSelect(row.id, row.stageId)}</td>
                 <td className="px-3 py-2">${Number(row.value || 0).toLocaleString()}</td>

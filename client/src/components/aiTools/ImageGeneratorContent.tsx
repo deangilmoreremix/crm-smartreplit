@@ -122,7 +122,7 @@ const ImageGeneratorContent: React.FC = () => {
       >
         <div className="space-y-4">
           <div>
-            <label htmlFor="prompt" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="prompt" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Image Description
             </label>
             <textarea
@@ -136,7 +136,7 @@ const ImageGeneratorContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               <Lightbulb className="inline h-4 w-4 mr-1 text-amber-500" />
               Need inspiration? Try one of these:
             </label>
@@ -145,7 +145,7 @@ const ImageGeneratorContent: React.FC = () => {
                 <button
                   key={index}
                   onClick={() => handleUseSamplePrompt(sample)}
-                  className="text-xs px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 truncate max-w-xs"
+                  className="text-xs px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 truncate max-w-xs dark:bg-gray-800 dark:text-gray-200"
                 >
                   {sample}
                 </button>
@@ -155,8 +155,8 @@ const ImageGeneratorContent: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-                <Grid3X3 size={16} className="mr-1 text-gray-500" />
+              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center dark:text-gray-200">
+                <Grid3X3 size={16} className="mr-1 text-gray-500 dark:text-gray-300" />
                 Image Size
               </label>
               <select
@@ -172,8 +172,8 @@ const ImageGeneratorContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-                <Layout size={16} className="mr-1 text-gray-500" />
+              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center dark:text-gray-200">
+                <Layout size={16} className="mr-1 text-gray-500 dark:text-gray-300" />
                 Model
               </label>
               <select
@@ -187,8 +187,8 @@ const ImageGeneratorContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-                <Camera size={16} className="mr-1 text-gray-500" />
+              <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center dark:text-gray-200">
+                <Camera size={16} className="mr-1 text-gray-500 dark:text-gray-300" />
                 Quality
               </label>
               <select
@@ -204,7 +204,7 @@ const ImageGeneratorContent: React.FC = () => {
                 <option value="max">Max</option>
               </select>
               {['high', 'xhigh', 'max'].includes(imageQuality) && (
-                <p className="text-xs text-gray-500 mt-1">Higher quality uses more API credits</p>
+                <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">Higher quality uses more API credits</p>
               )}
             </div>
           </div>
@@ -213,7 +213,7 @@ const ImageGeneratorContent: React.FC = () => {
             <div>
               <label
                 htmlFor="image-complexity"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
               >
                 Planning (complexity)
               </label>
@@ -232,7 +232,7 @@ const ImageGeneratorContent: React.FC = () => {
             <div>
               <label
                 htmlFor="image-format"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
               >
                 Format
               </label>
@@ -258,7 +258,7 @@ const ImageGeneratorContent: React.FC = () => {
             <div>
               <label
                 htmlFor="image-background"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
               >
                 Background
               </label>
@@ -281,7 +281,7 @@ const ImageGeneratorContent: React.FC = () => {
             <div>
               <label
                 htmlFor="image-frames"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
               >
                 GIF frames (2–16)
               </label>
@@ -324,10 +324,10 @@ const ImageGeneratorContent: React.FC = () => {
 
         {/* Generated Image Result */}
         {generatedImageUrl && !isLoading && (
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900 mb-3">Generated Image</h3>
+          <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200 dark:bg-gray-950 dark:border-gray-700">
+            <h3 className="text-lg font-medium text-gray-900 mb-3 dark:text-white">Generated Image</h3>
 
-            <div className="mb-4 rounded-lg overflow-hidden shadow-sm border border-gray-200">
+            <div className="mb-4 rounded-lg overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700">
               <img
                 src={generatedImageUrl}
                 alt="Generated image"
@@ -337,14 +337,14 @@ const ImageGeneratorContent: React.FC = () => {
 
             {revisedPrompt && (
               <div className="mb-4">
-                <h4 className="text-sm font-medium text-gray-700 mb-1">Revised Prompt:</h4>
+                <h4 className="text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Revised Prompt:</h4>
                 <div className="relative">
-                  <div className="bg-white p-3 rounded-md border border-gray-200 text-sm text-gray-800">
+                  <div className="bg-white p-3 rounded-md border border-gray-200 text-sm text-gray-800 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100">
                     {revisedPrompt}
                   </div>
                   <button
                     onClick={handleCopyPrompt}
-                    className="absolute right-2 top-2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-2 top-2 text-gray-400 hover:text-gray-600 dark:text-gray-300"
                     title="Copy revised prompt"
                   >
                     {promptCopied ? <Check size={16} /> : <Copy size={16} />}

@@ -38,7 +38,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
         aria-describedby={isVisible ? tooltipId : undefined}
         className="cursor-help"
       >
-        {children || <HelpCircle size={16} className="text-gray-400 hover:text-gray-600" />}
+        {children || <HelpCircle size={16} className="text-gray-400 hover:text-gray-600 dark:text-gray-300" />}
       </div>
 
       {isVisible && (

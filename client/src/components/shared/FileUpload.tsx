@@ -121,7 +121,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
     ) {
       return <FileText size={18} className="text-blue-500" />;
     } else {
-      return <File size={18} className="text-gray-500" />;
+      return <File size={18} className="text-gray-500 dark:text-gray-300" />;
     }
   };
 
@@ -149,8 +149,8 @@ const FileUpload: React.FC<FileUploadProps> = ({
         {isUploading ? (
           <div className="text-center py-4">
             <RefreshCw size={32} className="mx-auto text-blue-500 animate-spin mb-2" />
-            <p className="text-sm text-gray-600 font-medium">Uploading...</p>
-            <p className="text-xs text-gray-500">
+            <p className="text-sm text-gray-600 font-medium dark:text-gray-300">Uploading...</p>
+            <p className="text-xs text-gray-500 dark:text-gray-300">
               Please wait while your files are being processed
             </p>
           </div>
@@ -160,21 +160,21 @@ const FileUpload: React.FC<FileUploadProps> = ({
               {uploadedFiles.map((file, index) => (
                 <li
                   key={index}
-                  className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
+                  className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200 dark:bg-gray-900 dark:border-gray-700"
                 >
                   <div className="flex items-center overflow-hidden">
                     {getFileIcon(file)}
-                    <span className="ml-2 text-sm font-medium text-gray-700 truncate">
+                    <span className="ml-2 text-sm font-medium text-gray-700 truncate dark:text-gray-200">
                       {file.name}
                     </span>
-                    <span className="ml-2 text-xs text-gray-500">{formatFileSize(file.size)}</span>
+                    <span className="ml-2 text-xs text-gray-500 dark:text-gray-300">{formatFileSize(file.size)}</span>
                   </div>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       removeFile(index);
                     }}
-                    className="p-1 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50"
+                    className="p-1 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:text-gray-300"
                   >
                     <X size={16} />
                   </button>
@@ -183,7 +183,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
             </ul>
             {maxFiles > uploadedFiles.length && (
               <div className="text-center mt-4">
-                <button className="text-sm text-blue-600 hover:text-blue-800 inline-flex items-center">
+                <button className="text-sm text-blue-600 hover:text-blue-800 inline-flex items-center dark:text-blue-400">
                   <Upload size={14} className="mr-1.5" />
                   Add more files
                 </button>
@@ -192,13 +192,13 @@ const FileUpload: React.FC<FileUploadProps> = ({
           </div>
         ) : (
           <div className="text-center">
-            <Upload size={36} className="mx-auto text-gray-400 mb-3" />
-            <p className="text-sm text-gray-600 mb-1">
+            <Upload size={36} className="mx-auto text-gray-400 mb-3 dark:text-gray-300" />
+            <p className="text-sm text-gray-600 mb-1 dark:text-gray-300">
               <span className="font-medium">
                 {isDragActive ? 'Drop files here' : 'Drag & drop files here or click to browse'}
               </span>
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-300">
               {fileType === 'document' && 'Supported formats: PDF, DOC, DOCX, PPT, TXT'}
               {fileType === 'image' && 'Supported formats: JPG, PNG, GIF, WebP'}
               {fileType === 'any' && 'Upload any files for processing'}
@@ -207,7 +207,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
         )}
       </div>
 
-      {error && <div className="mt-2 text-sm text-red-600">{error}</div>}
+      {error && <div className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</div>}
     </div>
   );
 };

@@ -261,21 +261,21 @@ export default function InvoicingDashboard() {
   const headerStats = stats ? (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
           ${(stats.totalRevenue ?? 0).toLocaleString()}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Revenue</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.paidInvoices}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.paidInvoices}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Paid Invoices</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">{stats.pendingInvoices}</div>
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{stats.pendingInvoices}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Pending</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-red-600">{stats.overdueInvoices}</div>
+        <div className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.overdueInvoices}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Overdue</div>
       </div>
     </div>
@@ -340,14 +340,14 @@ export default function InvoicingDashboard() {
                         <Badge className={getStatusColor(invoice.status)}>{invoice.status}</Badge>
                         <div className="text-right">
                           <div className="font-semibold">${invoice.amount.toFixed(2)}</div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-gray-500 dark:text-gray-300">
                             Due: {new Date(invoice.dueDate).toLocaleDateString()}
                           </div>
                         </div>
                         {invoice.gpt5Optimization && (
                           <div className="flex items-center gap-1">
                             <Sparkles className="h-4 w-4 text-purple-500" />
-                            <span className="text-xs text-purple-600">AI</span>
+                            <span className="text-xs text-purple-600 dark:text-purple-400">AI</span>
                           </div>
                         )}
                       </div>
@@ -390,7 +390,7 @@ export default function InvoicingDashboard() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats?.monthlyGrowth == null
                         ? '—'
                         : `${(stats?.monthlyGrowth ?? 0) >= 0 ? '+' : ''}${Math.round((stats?.monthlyGrowth ?? 0) * 100)}%`}
@@ -411,17 +411,17 @@ export default function InvoicingDashboard() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Paid This Month</span>
-                    <span className="font-semibold text-green-600">{stats?.paidInvoices ?? 0}</span>
+                    <span className="font-semibold text-green-600 dark:text-green-400">{stats?.paidInvoices ?? 0}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Pending Payment</span>
-                    <span className="font-semibold text-yellow-600">
+                    <span className="font-semibold text-yellow-600 dark:text-yellow-400">
                       {stats?.pendingInvoices ?? 0}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Overdue</span>
-                    <span className="font-semibold text-red-600">
+                    <span className="font-semibold text-red-600 dark:text-red-400">
                       {stats?.overdueInvoices ?? 0}
                     </span>
                   </div>
@@ -548,9 +548,9 @@ export default function InvoicingDashboard() {
                   onClick={() => openEditor({ ...blankDraft(), lines: templates.professional })}
                 >
                   <div className="text-center">
-                    <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                    <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                     <h3 className="font-medium">Professional</h3>
-                    <p className="text-sm text-gray-600">Clean, corporate design</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Clean, corporate design</p>
                   </div>
                 </GlassCard>
 
@@ -560,9 +560,9 @@ export default function InvoicingDashboard() {
                   onClick={() => openEditor({ ...blankDraft(), lines: templates.modern })}
                 >
                   <div className="text-center">
-                    <FileText className="h-8 w-8 mx-auto mb-2 text-green-600" />
+                    <FileText className="h-8 w-8 mx-auto mb-2 text-green-600 dark:text-green-400" />
                     <h3 className="font-medium">Modern</h3>
-                    <p className="text-sm text-gray-600">Contemporary styling</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Contemporary styling</p>
                   </div>
                 </GlassCard>
 
@@ -572,9 +572,9 @@ export default function InvoicingDashboard() {
                   onClick={() => openEditor({ ...blankDraft(), lines: templates.creative })}
                 >
                   <div className="text-center">
-                    <FileText className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                    <FileText className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
                     <h3 className="font-medium">Creative</h3>
-                    <p className="text-sm text-gray-600">Bold, artistic design</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Bold, artistic design</p>
                   </div>
                 </GlassCard>
               </div>
@@ -733,7 +733,7 @@ export default function InvoicingDashboard() {
               )}
             </div>
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {formError}
               </p>
             )}
@@ -916,7 +916,7 @@ export default function InvoicingDashboard() {
               />
             </div>
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {formError}
               </p>
             )}

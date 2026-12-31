@@ -18,7 +18,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 
   return (
     <div className="flex flex-col items-center justify-center py-8 space-y-4" role="status" aria-live="polite">
-      <Loader2 className={`${sizeClasses[size]} animate-spin text-blue-600`} aria-hidden="true" />
+      <Loader2 className={`${sizeClasses[size]} animate-spin text-blue-600 dark:text-blue-400`} aria-hidden="true" />
       <p className="text-sm text-gray-600 dark:text-gray-400">{message}</p>
     </div>
   );

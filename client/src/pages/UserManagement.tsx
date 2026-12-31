@@ -673,7 +673,7 @@ export default function UserManagement() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <Users className="h-8 w-8 text-blue-600 mr-3" />
+              <Users className="h-8 w-8 text-blue-600 mr-3 dark:text-blue-400" />
               <div>
                 <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   User Management
@@ -752,7 +752,7 @@ export default function UserManagement() {
         <div className="mb-8 space-y-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-gray-300" />
               <input
                 type="text"
                 placeholder="Search users..."
@@ -900,7 +900,7 @@ export default function UserManagement() {
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10">
                           <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
-                            <Users className="h-5 w-5 text-gray-600" />
+                            <Users className="h-5 w-5 text-gray-600 dark:text-gray-300" />
                           </div>
                         </div>
                         <div className="ml-4">
@@ -989,7 +989,7 @@ export default function UserManagement() {
                         <button
                           onClick={() => sendPasswordSetupEmail(user.email, user.firstName)}
                           disabled={sendingPasswordEmail === user.email}
-                          className="text-purple-600 hover:text-purple-900 flex items-center gap-1 disabled:opacity-50"
+                          className="text-purple-600 hover:text-purple-900 flex items-center gap-1 disabled:opacity-50 dark:text-purple-400"
                           data-testid={`button-send-password-${user.id}`}
                           title="Send password setup email"
                         >
@@ -998,7 +998,7 @@ export default function UserManagement() {
                         </button>
                         <button
                           onClick={() => setEditingUser(user)}
-                          className="text-blue-600 hover:text-blue-900 flex items-center gap-1"
+                          className="text-blue-600 hover:text-blue-900 flex items-center gap-1 dark:text-blue-400"
                         >
                           <Edit className="h-4 w-4" />
                           Edit
@@ -1007,7 +1007,7 @@ export default function UserManagement() {
                         {user.status === 'active' ? (
                           <button
                             onClick={() => updateUserStatus(user.id, 'suspended')}
-                            className="text-yellow-600 hover:text-yellow-900 flex items-center gap-1"
+                            className="text-yellow-600 hover:text-yellow-900 flex items-center gap-1 dark:text-yellow-400"
                           >
                             <UserX className="h-4 w-4" />
                             Suspend
@@ -1015,7 +1015,7 @@ export default function UserManagement() {
                         ) : (
                           <button
                             onClick={() => updateUserStatus(user.id, 'active')}
-                            className="text-green-600 hover:text-green-900 flex items-center gap-1"
+                            className="text-green-600 hover:text-green-900 flex items-center gap-1 dark:text-green-400"
                           >
                             <UserCheck className="h-4 w-4" />
                             Activate
@@ -1025,7 +1025,7 @@ export default function UserManagement() {
                         {user.id !== currentUser?.id && (
                           <button
                             onClick={() => deleteUser(user.id)}
-                            className="text-red-600 hover:text-red-900 flex items-center gap-1"
+                            className="text-red-600 hover:text-red-900 flex items-center gap-1 dark:text-red-400"
                           >
                             <Trash2 className="h-4 w-4" />
                             Delete
@@ -1320,7 +1320,7 @@ export default function UserManagement() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
+              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
               Delete User
             </DialogTitle>
             <DialogDescription>
@@ -1331,7 +1331,7 @@ export default function UserManagement() {
             <div className="py-4">
               <div className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <div className="flex-shrink-0">
-                  <Users className="h-8 w-8 text-gray-400" />
+                  <Users className="h-8 w-8 text-gray-400 dark:text-gray-300" />
                 </div>
                 <div>
                   <p className="font-medium">
@@ -1340,7 +1340,7 @@ export default function UserManagement() {
                   <p className="text-sm text-gray-600 dark:text-gray-400">
                     {deleteConfirmUser.email}
                   </p>
-                  <p className="text-xs text-gray-500">Role: {deleteConfirmUser.role}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300">Role: {deleteConfirmUser.role}</p>
                 </div>
               </div>
             </div>
@@ -1361,7 +1361,7 @@ export default function UserManagement() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-blue-600" />
+              <Mail className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               Confirm Bulk Action
             </DialogTitle>
             <DialogDescription>{bulkActionConfirm?.action}</DialogDescription>

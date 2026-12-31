@@ -77,7 +77,7 @@ export default function EmailDashboard() {
   const getStatusIcon = (status: Email['status']) => {
     switch (status) {
       case 'draft':
-        return <Clock className="w-4 h-4 text-gray-500" />;
+        return <Clock className="w-4 h-4 text-gray-500 dark:text-gray-300" />;
       case 'sent':
         return <Send className="w-4 h-4 text-blue-500" />;
       case 'delivered':
@@ -89,7 +89,7 @@ export default function EmailDashboard() {
       case 'failed':
         return <Mail className="w-4 h-4 text-red-500" />;
       default:
-        return <Mail className="w-4 h-4 text-gray-500" />;
+        return <Mail className="w-4 h-4 text-gray-500 dark:text-gray-300" />;
     }
   };
 
@@ -111,7 +111,7 @@ export default function EmailDashboard() {
   const EmailList = ({ emails, title }: { emails: Email[]; title: string }) => (
     <div className="space-y-2">
       {emails.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-500 dark:text-gray-300">
           <Mail className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p>No {title.toLowerCase()} found</p>
         </div>
@@ -128,7 +128,7 @@ export default function EmailDashboard() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   {getStatusIcon(email.status)}
-                  <span className="text-sm text-gray-600">{email.fromAddress}</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">{email.fromAddress}</span>
                   <Badge variant="secondary" className={getPriorityColor(email.priority)}>
                     {email.priority}
                   </Badge>
@@ -138,9 +138,9 @@ export default function EmailDashboard() {
                     </Badge>
                   ))}
                 </div>
-                <h3 className="font-medium text-gray-900 truncate">{email.subject}</h3>
-                <p className="text-sm text-gray-600 truncate mt-1">{email.content}</p>
-                <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                <h3 className="font-medium text-gray-900 truncate dark:text-white">{email.subject}</h3>
+                <p className="text-sm text-gray-600 truncate mt-1 dark:text-gray-300">{email.content}</p>
+                <div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-300">
                   <span>{formatDate(email.createdAt)}</span>
                   {email.attachments.length > 0 && (
                     <span className="flex items-center gap-1">📎 {email.attachments.length}</span>
@@ -183,13 +183,13 @@ export default function EmailDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Email</h1>
-            <p className="text-gray-600">Manage your email communications</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Email</h1>
+            <p className="text-gray-600 dark:text-gray-300">Manage your email communications</p>
           </div>
           <Button onClick={() => setIsComposerOpen(true)}>
             <Plus className="w-4 h-4 mr-2" />
@@ -208,7 +208,7 @@ export default function EmailDashboard() {
               <div className="text-2xl font-bold">{analytics.totalSent}</div>
               <p className="text-xs text-muted-foreground">
                 {analytics.deliveryRate > 0 && (
-                  <span className="text-green-600">
+                  <span className="text-green-600 dark:text-green-400">
                     {(analytics.deliveryRate * 100).toFixed(1)}% delivery rate
                   </span>
                 )}
@@ -263,7 +263,7 @@ export default function EmailDashboard() {
                   <CardTitle>Emails</CardTitle>
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1 md:flex-none">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 dark:text-gray-300" />
                       <Input
                         placeholder="Search emails..."
                         value={searchQuery}
@@ -326,7 +326,7 @@ export default function EmailDashboard() {
                         </Badge>
                       </div>
                       <h3 className="font-medium text-lg">{selectedEmail.subject}</h3>
-                      <div className="text-sm text-gray-600 mt-1">
+                      <div className="text-sm text-gray-600 mt-1 dark:text-gray-300">
                         <p>From: {selectedEmail.fromAddress}</p>
                         <p>To: {selectedEmail.toAddresses.join(', ')}</p>
                         <p>Date: {formatDate(selectedEmail.createdAt)}</p>
@@ -350,7 +350,7 @@ export default function EmailDashboard() {
                           {selectedEmail.attachments.map((attachment) => (
                             <div key={attachment.id} className="flex items-center gap-2 text-sm">
                               📎 {attachment.fileName}
-                              <span className="text-gray-500">
+                              <span className="text-gray-500 dark:text-gray-300">
                                 ({(attachment.fileSize / 1024).toFixed(1)} KB)
                               </span>
                             </div>
@@ -390,7 +390,7 @@ export default function EmailDashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
+                  <div className="text-center py-8 text-gray-500 dark:text-gray-300">
                     <Mail className="w-8 h-8 mx-auto mb-2 opacity-50" />
                     <p>Select an email to preview</p>
                   </div>

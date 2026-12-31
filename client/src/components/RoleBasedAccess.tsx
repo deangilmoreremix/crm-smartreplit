@@ -196,7 +196,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredRole,
   requiredPermission,
   resource,
-  fallback = <div className="p-8 text-center text-red-600">Access Denied</div>,
+  fallback = <div className="p-8 text-center text-red-600 dark:text-red-400">Access Denied</div>,
 }) => {
   const { user, isLoading, hasRole, hasPermission, canAccess } = useRole();
 

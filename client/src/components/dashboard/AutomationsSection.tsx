@@ -234,7 +234,7 @@ const AutomationsSection = () => {
           Automations
         </h2>
         <span
-          className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
+          className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
           data-testid="text-tagline"
         >
           Set it and forget it

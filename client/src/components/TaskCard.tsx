@@ -203,7 +203,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
                   window.location.href = `/tasks/${task.id}/edit`;
                 }}
               >
-                <FileText size={14} className="text-gray-400" />
+                <FileText size={14} className="text-gray-400 dark:text-gray-300" />
                 <span>Edit Task</span>
               </button>
             </div>
@@ -244,7 +244,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
                 className={`px-2 py-1 rounded-full text-xs font-medium ${
                   task.priority === 'high'
                     ? isDark
-                      ? 'bg-red-500/20 text-red-400'
+                      ? 'bg-red-500/20 text-red-300'
                       : 'bg-red-100 text-red-800'
                     : task.priority === 'medium'
                       ? isDark

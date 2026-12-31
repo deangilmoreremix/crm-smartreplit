@@ -40,7 +40,7 @@ const AdminAnalytics: React.FC = () => {
     <div className="p-6 max-w-7xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-2">
-          <BarChart3 className="w-8 h-8 text-blue-600" />
+          <BarChart3 className="w-8 h-8 text-blue-600 dark:text-blue-400" />
           <div>
             <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               System Analytics

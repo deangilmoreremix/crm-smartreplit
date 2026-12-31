@@ -208,17 +208,17 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
   const getContentIcon = () => {
     switch (contentType) {
       case 'email':
-        return <Mail className="h-6 w-6 text-blue-600" />;
+        return <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />;
       case 'proposal':
-        return <FileText className="h-6 w-6 text-purple-600" />;
+        return <FileText className="h-6 w-6 text-purple-600 dark:text-purple-400" />;
       case 'script':
-        return <MessageSquare className="h-6 w-6 text-green-600" />;
+        return <MessageSquare className="h-6 w-6 text-green-600 dark:text-green-400" />;
       case 'objection':
-        return <Shield className="h-6 w-6 text-red-600" />;
+        return <Shield className="h-6 w-6 text-red-600 dark:text-red-400" />;
       case 'social':
         return <Hash className="h-6 w-6 text-cyan-600" />;
       default:
-        return <FileText className="h-6 w-6 text-blue-600" />;
+        return <FileText className="h-6 w-6 text-blue-600 dark:text-blue-400" />;
     }
   };
 
@@ -236,12 +236,12 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-4 rounded-lg border border-purple-100">
         <div className="flex items-start">
-          <Brain className="text-purple-600 mt-1 mr-3 h-5 w-5" />
+          <Brain className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
             <h3 className="font-medium text-purple-800">
               {getContentTitle()} Generator with AI Reasoning
             </h3>
-            <p className="text-sm text-purple-700 mt-1">
+            <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">
               Create highly effective {contentType} content using our advanced AI reasoning engine
               that understands context, audience, and strategic objectives.
             </p>
@@ -258,8 +258,8 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-              <Users className="h-4 w-4 mr-1 text-gray-500" />
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+              <Users className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Target Audience
             </label>
             <textarea
@@ -267,15 +267,15 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
               rows={2}
               value={formData.audience}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               placeholder="Describe your audience (e.g., 'IT decision-makers at enterprise companies with 1000+ employees')"
               required
             ></textarea>
           </div>
 
           <div>
-            <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-              <Target className="h-4 w-4 mr-1 text-gray-500" />
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+              <Target className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Objective
             </label>
             <textarea
@@ -283,15 +283,15 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
               rows={2}
               value={formData.objective}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               placeholder="What do you want to achieve? (e.g., 'Schedule a product presentation call', 'Get approval on the proposal')"
               required
             ></textarea>
           </div>
 
           <div>
-            <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-              <FileText className="h-4 w-4 mr-1 text-gray-500" />
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+              <FileText className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Context
             </label>
             <textarea
@@ -299,15 +299,15 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
               rows={3}
               value={formData.context}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               placeholder="Provide relevant context about your product/service, the current situation, and any specific details that would help create better content"
             ></textarea>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <MessageSquare className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <MessageSquare className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Previous Communication (Optional)
               </label>
               <textarea
@@ -315,14 +315,14 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
                 rows={3}
                 value={formData.previousCommunication}
                 onChange={handleChange}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
                 placeholder="Summarize any previous communications or interactions"
               ></textarea>
             </div>
 
             <div>
-              <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                <FileText className="h-4 w-4 mr-1 text-gray-500" />
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+                <FileText className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
                 Constraints (Optional)
               </label>
               <textarea
@@ -330,19 +330,19 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
                 rows={3}
                 value={formData.constraints}
                 onChange={handleChange}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
                 placeholder="Any limitations or specific requirements (e.g., 'Must be under 300 words', 'Cannot mention pricing')"
               ></textarea>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tone</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Tone</label>
             <select
               name="tone"
               value={formData.tone}
               onChange={handleChange}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
             >
               {toneOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -379,7 +379,7 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
           <div className="flex justify-between items-center mb-2">
             <button
               onClick={() => setReasoningVisible(!reasoningVisible)}
-              className="flex items-center text-purple-600 hover:text-purple-700"
+              className="flex items-center text-purple-600 hover:text-purple-700 dark:text-purple-400"
             >
               <Brain className="h-4 w-4 mr-2" />
               {reasoningVisible ? 'Hide AI Reasoning' : 'Show AI Reasoning'}
@@ -398,10 +398,10 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
               </button>
               <button
                 onClick={handleCopy}
-                className="flex items-center px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+                className="flex items-center px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded transition-colors dark:bg-gray-800"
               >
                 {copied ? (
-                  <Check className="h-4 w-4 mr-1 text-green-600" />
+                  <Check className="h-4 w-4 mr-1 text-green-600 dark:text-green-400" />
                 ) : (
                   <Copy className="h-4 w-4 mr-1" />
                 )}
@@ -416,16 +416,16 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
                 <Sparkles className="h-4 w-4 mr-2" />
                 AI Strategic Reasoning
               </h4>
-              <div className="text-sm text-purple-700 whitespace-pre-wrap">{reasoningInsights}</div>
+              <div className="text-sm text-purple-700 whitespace-pre-wrap dark:text-purple-300">{reasoningInsights}</div>
             </div>
           )}
 
-          <div className="bg-white border border-gray-200 rounded-lg p-4">
-            <h4 className="font-medium text-gray-800 mb-3 flex items-center">
+          <div className="bg-white border border-gray-200 rounded-lg p-4 dark:bg-gray-900 dark:border-gray-700">
+            <h4 className="font-medium text-gray-800 mb-3 flex items-center dark:text-gray-100">
               {getContentIcon()}
               <span className="ml-2">Generated {getContentTitle()}</span>
             </h4>
-            <div className="text-sm text-gray-700 whitespace-pre-wrap">{result}</div>
+            <div className="text-sm text-gray-700 whitespace-pre-wrap dark:text-gray-200">{result}</div>
           </div>
         </div>
       )}

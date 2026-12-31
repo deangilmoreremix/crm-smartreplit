@@ -92,7 +92,7 @@ const AdminSettings: React.FC = () => {
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Settings className="w-8 h-8 text-purple-600" />
+            <Settings className="w-8 h-8 text-purple-600 dark:text-purple-400" />
             <div>
               <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 Admin Settings
@@ -122,7 +122,7 @@ const AdminSettings: React.FC = () => {
               className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-2xl p-6`}
             >
               <div className="flex items-center space-x-3 mb-6">
-                <Icon className="w-6 h-6 text-blue-600" />
+                <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {section.title}
                 </h2>
@@ -144,7 +144,7 @@ const AdminSettings: React.FC = () => {
                         onChange={(e) =>
                           setSettings({ ...settings, [setting.id]: e.target.checked })
                         }
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 dark:text-blue-400"
                         data-testid={`input-${setting.id}`}
                       />
                     ) : (

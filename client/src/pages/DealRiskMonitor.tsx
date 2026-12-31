@@ -73,8 +73,8 @@ const DealRiskMonitor: React.FC = () => {
       description="Identify and manage at-risk deals to prevent revenue loss"
       actions={
         <div className="flex items-center gap-2">
-          {riskAnalysis && <Badge className="bg-purple-100 text-purple-700 border-purple-200"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
-          <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200"><Shield className="h-3 w-3 mr-1" />Risk Analysis</Badge>
+          {riskAnalysis && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+          <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900"><Shield className="h-3 w-3 mr-1" />Risk Analysis</Badge>
         </div>
       }
     >
@@ -87,7 +87,7 @@ const DealRiskMonitor: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{displayHighRisk.length}</div>
-            <p className="text-xs text-red-600 flex items-center mt-1"><TrendingDown className="h-3 w-3 mr-1" />Immediate attention needed</p>
+            <p className="text-xs text-red-600 flex items-center mt-1 dark:text-red-400"><TrendingDown className="h-3 w-3 mr-1" />Immediate attention needed</p>
           </CardContent>
         </Card>
 
@@ -98,7 +98,7 @@ const DealRiskMonitor: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(totalAtRiskValue || displayHighRisk.reduce((s: number, d: any) => s + (d.value || 0), 0))}</div>
-            <p className="text-xs text-orange-600 flex items-center mt-1"><AlertTriangle className="h-3 w-3 mr-1" />Revenue at risk</p>
+            <p className="text-xs text-orange-600 flex items-center mt-1 dark:text-orange-400"><AlertTriangle className="h-3 w-3 mr-1" />Revenue at risk</p>
           </CardContent>
         </Card>
 
@@ -109,7 +109,7 @@ const DealRiskMonitor: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{displayMediumRisk.length}</div>
-            <p className="text-xs text-yellow-600 flex items-center mt-1"><Clock className="h-3 w-3 mr-1" />Monitor closely</p>
+            <p className="text-xs text-yellow-600 flex items-center mt-1 dark:text-yellow-400"><Clock className="h-3 w-3 mr-1" />Monitor closely</p>
           </CardContent>
         </Card>
 
@@ -120,7 +120,7 @@ const DealRiskMonitor: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{displayLowRisk.length}</div>
-            <p className="text-xs text-green-600 flex items-center mt-1"><CheckCircle className="h-3 w-3 mr-1" />On track</p>
+            <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><CheckCircle className="h-3 w-3 mr-1" />On track</p>
           </CardContent>
         </Card>
       </div>
@@ -163,10 +163,10 @@ const DealRiskMonitor: React.FC = () => {
                     <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{deal.title}</p>
                     <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <Badge variant="outline" className="text-xs bg-red-50 text-red-700 border-red-200">{deal.probability}% probability</Badge>
-                      <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200">{daysSinceUpdate} days inactive</Badge>
+                      <Badge variant="outline" className="text-xs bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900">{deal.probability}% probability</Badge>
+                      <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300">{daysSinceUpdate} days inactive</Badge>
                       {riskFactors.length > 0 && riskFactors.map((rf: string, i: number) => (
-                        <Badge key={i} variant="outline" className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200">{rf}</Badge>
+                        <Badge key={i} variant="outline" className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-900">{rf}</Badge>
                       ))}
                     </div>
                     {recommendedAction && (

@@ -27,37 +27,37 @@ const ContactPreview: React.FC<{ contact: any; label: string }> = ({ contact, la
   <div className={`p-3 rounded-lg border ${label === 'Primary' ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
     <div className="flex items-center justify-between mb-2">
       <div className="flex items-center gap-2">
-        <Users className="h-4 w-4 text-gray-500" />
-        <span className="text-sm font-medium text-gray-900">{label}</span>
+        <Users className="h-4 w-4 text-gray-500 dark:text-gray-300" />
+        <span className="text-sm font-medium text-gray-900 dark:text-white">{label}</span>
       </div>
-      {label === 'Primary' && <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50">Keep</Badge>}
+      {label === 'Primary' && <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50 dark:text-green-300 dark:border-green-900 dark:bg-green-950/40">Keep</Badge>}
     </div>
-    <div className="space-y-1 text-sm text-gray-700">
+    <div className="space-y-1 text-sm text-gray-700 dark:text-gray-200">
       <div className="flex items-center gap-2">
-        <User className="h-3.5 w-3.5 text-gray-500" />
+        <User className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
         <span>{contact.firstName} {contact.lastName}</span>
       </div>
       {contact.email && (
         <div className="flex items-center gap-2">
-          <Mail className="h-3.5 w-3.5 text-gray-500" />
+          <Mail className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
           <span className="truncate">{contact.email}</span>
         </div>
       )}
       {contact.phone && (
         <div className="flex items-center gap-2">
-          <Phone className="h-3.5 w-3.5 text-gray-500" />
+          <Phone className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
           <span>{contact.phone}</span>
         </div>
       )}
       {contact.company && (
         <div className="flex items-center gap-2">
-          <Building2 className="h-3.5 w-3.5 text-gray-500" />
+          <Building2 className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
           <span className="truncate">{contact.company}</span>
         </div>
       )}
       {(contact.tags || []).length > 0 && (
         <div className="flex items-center gap-2 flex-wrap">
-          <Tag className="h-3.5 w-3.5 text-gray-500" />
+          <Tag className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
           {(contact.tags || []).slice(0, 4).map((tag: string) => (
             <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
           ))}
@@ -68,15 +68,15 @@ const ContactPreview: React.FC<{ contact: any; label: string }> = ({ contact, la
 );
 
 const MergePreview: React.FC<{ merged: any }> = ({ merged }) => (
-  <div className="rounded-md bg-gray-50 border border-gray-200 p-3 text-sm text-gray-800 space-y-1">
-    <div className="font-medium text-gray-900 mb-1">Merged preview</div>
-    <div><span className="text-gray-500">Name:</span> {merged.firstName} {merged.lastName}</div>
-    {merged.email && <div><span className="text-gray-500">Email:</span> {merged.email}</div>}
-    {merged.phone && <div><span className="text-gray-500">Phone:</span> {merged.phone}</div>}
-    {merged.company && <div><span className="text-gray-500">Company:</span> {merged.company}</div>}
+  <div className="rounded-md bg-gray-50 border border-gray-200 p-3 text-sm text-gray-800 space-y-1 dark:bg-gray-950 dark:border-gray-700 dark:text-gray-100">
+    <div className="font-medium text-gray-900 mb-1 dark:text-white">Merged preview</div>
+    <div><span className="text-gray-500 dark:text-gray-300">Name:</span> {merged.firstName} {merged.lastName}</div>
+    {merged.email && <div><span className="text-gray-500 dark:text-gray-300">Email:</span> {merged.email}</div>}
+    {merged.phone && <div><span className="text-gray-500 dark:text-gray-300">Phone:</span> {merged.phone}</div>}
+    {merged.company && <div><span className="text-gray-500 dark:text-gray-300">Company:</span> {merged.company}</div>}
     {(merged.tags || []).length > 0 && (
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-gray-500">Tags:</span>
+        <span className="text-gray-500 dark:text-gray-300">Tags:</span>
         {merged.tags.map((tag: string) => (
           <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
         ))}
@@ -84,7 +84,7 @@ const MergePreview: React.FC<{ merged: any }> = ({ merged }) => (
     )}
     {merged.notes && (
       <div className="flex items-start gap-2">
-        <FileText className="h-3.5 w-3.5 text-gray-500 mt-0.5" />
+        <FileText className="h-3.5 w-3.5 text-gray-500 mt-0.5 dark:text-gray-300" />
         <span className="whitespace-pre-wrap">{merged.notes}</span>
       </div>
     )}
@@ -143,7 +143,7 @@ export const DuplicateContacts: React.FC = () => {
 
       {!loading && duplicates.length === 0 && (
         <div className={`rounded-xl border p-6 flex items-center gap-3 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
-          <CheckCircle2 className="h-5 w-5 text-green-600" />
+          <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
           <div>
             <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>No duplicates found</p>
             <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Your contact list looks clean.</p>

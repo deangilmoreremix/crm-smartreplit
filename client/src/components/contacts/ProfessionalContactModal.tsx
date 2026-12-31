@@ -217,17 +217,17 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <User className="h-6 w-6 text-blue-600" />
+            <div className="p-2 bg-blue-100 rounded-lg dark:bg-blue-950/50">
+              <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{title}</h2>
               {contact && mode === 'view' && (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-300">
                   Created{' '}
                   {contact.createdAt
                     ? formatDistanceToNow(new Date(contact.createdAt), { addSuffix: true })
@@ -243,7 +243,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                 <button
                   onClick={handleAnalyze}
                   disabled={isAnalyzing}
-                  className="inline-flex items-center px-3 py-2 text-sm font-medium text-purple-700 bg-purple-100 hover:bg-purple-200 rounded-md transition-colors disabled:opacity-50"
+                  className="inline-flex items-center px-3 py-2 text-sm font-medium text-purple-700 bg-purple-100 hover:bg-purple-200 rounded-md transition-colors disabled:opacity-50 dark:text-purple-300 dark:bg-purple-950/50"
                 >
                   <Brain size={16} className="mr-1" />
                   {isAnalyzing ? 'Analyzing...' : 'AI Analysis'}
@@ -251,7 +251,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                 <button
                   onClick={handleEnrich}
                   disabled={isEnriching}
-                  className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors disabled:opacity-50"
+                  className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors disabled:opacity-50 dark:text-green-300 dark:bg-green-950/50"
                 >
                   <TrendingUp size={16} className="mr-1" />
                   {isEnriching ? 'Enriching...' : 'Enrich Data'}
@@ -261,7 +261,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
             <button
               onClick={onClose}
               className="p-2 hover:bg-gray-100 rounded-full transition-colors" aria-label="Close">
-              <X className="h-5 w-5 text-gray-500" />
+              <X className="h-5 w-5 text-gray-500 dark:text-gray-300" />
             </button>
           </div>
         </div>
@@ -272,12 +272,12 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
             {/* Main Info */}
             <div className="lg:col-span-2 space-y-6">
               {/* Basic Information */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Basic Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Avatar Management */}
                   <div className="col-span-full mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Avatar</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Avatar</label>
                     <div className="flex items-center space-x-3">
                       <Avatar
                         src={formData.avatarSrc || formData.avatar}
@@ -297,7 +297,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                             }))
                           }
                           disabled={isReadOnly}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                           placeholder="Enter avatar URL"
                         />
                         {!isReadOnly && (
@@ -309,7 +309,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                                 avatar: getRandomAvatar(),
                               }))
                             }
-                            className="mt-2 px-3 py-1 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors"
+                            className="mt-2 px-3 py-1 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors dark:text-blue-300 dark:bg-blue-950/50"
                           >
                             <RefreshCw size={14} className="inline mr-1" />
                             Random Avatar
@@ -321,7 +321,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                   {/* End Avatar Management */}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                       First Name
                     </label>
                     <input
@@ -331,11 +331,11 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, firstName: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                       Last Name
                     </label>
                     <input
@@ -345,39 +345,39 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, lastName: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Email *</label>
                     <input
                       type="email"
                       value={formData.email || ''}
                       onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Phone</label>
                     <input
                       type="tel"
                       value={formData.phone || ''}
                       onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Professional Information */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Professional Information</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Professional Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Company</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Company</label>
                     <input
                       type="text"
                       value={formData.company || ''}
@@ -385,11 +385,11 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, company: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Position</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Position</label>
                     <input
                       type="text"
                       value={formData.position || ''}
@@ -397,18 +397,18 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, position: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Industry</label>
                     <select
                       value={formData.industry || ''}
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, industry: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     >
                       <option value="">Select Industry</option>
                       <option value="Technology">Technology</option>
@@ -422,7 +422,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Location</label>
                     <input
                       type="text"
                       value={formData.location || ''}
@@ -430,21 +430,21 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, location: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Notes */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Notes</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Notes</h3>
                 <textarea
                   value={formData.notes || ''}
                   onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
                   disabled={isReadOnly}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                   placeholder="Add notes about this contact..."
                 />
               </div>
@@ -453,18 +453,18 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
             {/* Sidebar */}
             <div className="space-y-6">
               {/* Contact Status */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Contact Status</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Contact Status</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Status</label>
                     <select
                       value={formData.status || 'lead'}
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, status: e.target.value as any }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     >
                       <option value="lead">Lead</option>
                       <option value="prospect">Prospect</option>
@@ -473,7 +473,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                       Interest Level
                     </label>
                     <select
@@ -482,7 +482,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, interestLevel: e.target.value as any }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     >
                       <option value="hot">Hot</option>
                       <option value="medium">Medium</option>
@@ -491,19 +491,19 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Source</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Source</label>
                     <input
                       type="text"
                       value={formData.source || ''}
                       onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
                       disabled={isReadOnly}
                       placeholder="e.g., LinkedIn, Website, Referral"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                     />
                   </div>
                   {/* isFavorite Toggle */}
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-gray-700">Mark as Favorite</label>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-200">Mark as Favorite</label>
                     <Switch
                       checked={formData.isFavorite || false}
                       onCheckedChange={(checked) =>
@@ -518,10 +518,10 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
 
               {/* AI Score */}
               {contact && (contact.aiScore || contact.score) && (
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <h3 className="text-lg font-medium text-gray-900 mb-4">AI Insights</h3>
+                <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">AI Insights</h3>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Contact Score</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Contact Score</span>
                     <span
                       className={`text-2xl font-bold ${getScoreColor(contact.aiScore || contact.score)}`}
                     >
@@ -529,7 +529,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     </span>
                   </div>
                   {contact.lastContact && (
-                    <div className="mt-3 flex items-center text-sm text-gray-600">
+                    <div className="mt-3 flex items-center text-sm text-gray-600 dark:text-gray-300">
                       <Clock size={14} className="mr-1" />
                       Last contact:{' '}
                       {formatDistanceToNow(new Date(contact.lastContact), { addSuffix: true })}
@@ -539,11 +539,11 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
               )}
 
               {/* Social Profiles */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Social Profiles</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Social Profiles</h3>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">LinkedIn</label>
                     <input
                       type="url"
                       value={formData.socialProfiles?.linkedin || ''}
@@ -554,12 +554,12 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                       placeholder="https://linkedin.com/in/..."
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Twitter</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Twitter</label>
                     <input
                       type="url"
                       value={formData.socialProfiles?.twitter || ''}
@@ -570,12 +570,12 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                       placeholder="https://twitter.com/..."
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Website</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Website</label>
                     <input
                       type="url"
                       value={formData.socialProfiles?.website || ''}
@@ -586,7 +586,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
                       placeholder="https://..."
                     />
                   </div>
@@ -594,8 +594,8 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
               </div>
 
               {/* Tags */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Tags</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Tags</h3>
                 <div className="space-y-3">
                   {!isReadOnly && (
                     <div className="flex space-x-2">
@@ -605,7 +605,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         onChange={(e) => setNewTag(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && addTag()}
                         placeholder="Add tag..."
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       />
                       <button
                         onClick={addTag}
@@ -618,14 +618,14 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     {formData.tags?.map((tag, index) => (
                       <span
                         key={index}
-                        className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
+                        className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm dark:bg-blue-950/50"
                       >
                         <Tag size={12} className="mr-1" />
                         {tag}
                         {!isReadOnly && (
                           <button
                             onClick={() => removeTag(tag)}
-                            className="ml-1 text-blue-600 hover:text-blue-800"
+                            className="ml-1 text-blue-600 hover:text-blue-800 dark:text-blue-400"
                           >
                             <X size={12} />
                           </button>
@@ -637,8 +637,8 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
               </div>
 
               {/* Custom Fields */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Custom Fields</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Custom Fields</h3>
                 <div className="space-y-3">
                   {!isReadOnly && (
                     <div className="space-y-2">
@@ -649,7 +649,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                           setNewCustomField((prev) => ({ ...prev, key: e.target.value }))
                         }
                         placeholder="Field name..."
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       />
                       <div className="flex space-x-2">
                         <input
@@ -659,7 +659,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                             setNewCustomField((prev) => ({ ...prev, value: e.target.value }))
                           }
                           placeholder="Field value..."
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                         />
                         <button
                           onClick={addCustomField}
@@ -673,16 +673,16 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     {Object.entries(formData.customFields || {}).map(([key, value]) => (
                       <div
                         key={key}
-                        className="flex items-center justify-between p-2 bg-white rounded border"
+                        className="flex items-center justify-between p-2 bg-white rounded border dark:bg-gray-900"
                       >
                         <div className="flex-1">
-                          <div className="text-sm font-medium text-gray-900">{key}</div>
-                          <div className="text-sm text-gray-600">{value}</div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">{key}</div>
+                          <div className="text-sm text-gray-600 dark:text-gray-300">{value}</div>
                         </div>
                         {!isReadOnly && (
                           <button
                             onClick={() => removeCustomField(key)}
-                            className="p-1 text-red-600 hover:text-red-800"
+                            className="p-1 text-red-600 hover:text-red-800 dark:text-red-400"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -697,10 +697,10 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md transition-colors"
+            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md transition-colors dark:text-gray-200 dark:bg-gray-900 dark:border-gray-600"
           >
             Cancel
           </button>

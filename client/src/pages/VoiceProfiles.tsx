@@ -152,8 +152,8 @@ const VoiceProfiles: React.FC = () => {
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Voice Profiles</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Voice Profiles</h1>
+          <p className="text-gray-600 mt-1 dark:text-gray-300">
             Manage voice settings and preferences for your content
           </p>
         </div>
@@ -173,14 +173,14 @@ const VoiceProfiles: React.FC = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
+        <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
           {error}
         </div>
       )}
 
       {/* Add/Edit Profile Form */}
       {showAddForm && (
-        <div className="mb-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div className="mb-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6 dark:bg-gray-900 dark:border-gray-700">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold">
               {editingProfile ? 'Edit Voice Profile' : 'Add New Voice Profile'}
@@ -191,7 +191,7 @@ const VoiceProfiles: React.FC = () => {
                 setEditingProfile(null);
                 resetForm();
               }}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
             >
               <X size={20} />
             </button>
@@ -202,7 +202,7 @@ const VoiceProfiles: React.FC = () => {
               <div>
                 <label
                   htmlFor="profileName"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
                 >
                   Profile Name
                 </label>
@@ -218,7 +218,7 @@ const VoiceProfiles: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="voiceType" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="voiceType" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                   Voice Type
                 </label>
                 <select
@@ -238,7 +238,7 @@ const VoiceProfiles: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="pitch" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="pitch" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                   Pitch: {formSettings.pitch}
                 </label>
                 <input
@@ -259,7 +259,7 @@ const VoiceProfiles: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="speed" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="speed" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                   Speed: {formSettings.speed}
                 </label>
                 <input
@@ -280,7 +280,7 @@ const VoiceProfiles: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="volume" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="volume" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                   Volume: {formSettings.volume}
                 </label>
                 <input
@@ -309,7 +309,7 @@ const VoiceProfiles: React.FC = () => {
                   setEditingProfile(null);
                   resetForm();
                 }}
-                className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+                className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:text-gray-200 dark:bg-gray-900 dark:border-gray-600"
               >
                 Cancel
               </button>
@@ -328,14 +328,14 @@ const VoiceProfiles: React.FC = () => {
       {/* Profiles List */}
       {isLoading ? (
         <div className="flex justify-center items-center py-12">
-          <RefreshCw className="animate-spin h-8 w-8 text-blue-600" />
-          <span className="ml-2 text-gray-600">Loading profiles...</span>
+          <RefreshCw className="animate-spin h-8 w-8 text-blue-600 dark:text-blue-400" />
+          <span className="ml-2 text-gray-600 dark:text-gray-300">Loading profiles...</span>
         </div>
       ) : profiles.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
           <Mic size={48} className="mx-auto text-gray-300 mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No voice profiles</h3>
-          <p className="text-gray-500 mb-4">Create your first voice profile to get started</p>
+          <h3 className="text-lg font-medium text-gray-900 mb-2 dark:text-white">No voice profiles</h3>
+          <p className="text-gray-500 mb-4 dark:text-gray-300">Create your first voice profile to get started</p>
           <button
             onClick={() => setShowAddForm(true)}
             className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
@@ -349,23 +349,23 @@ const VoiceProfiles: React.FC = () => {
           {profiles.map((profile) => (
             <div
               key={profile.id}
-              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 dark:bg-gray-900 dark:border-gray-700"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center space-x-3">
-                  <div className="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600">
+                  <div className="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600 dark:bg-purple-950/50 dark:text-purple-400">
                     <Mic size={20} />
                   </div>
                   <div>
-                    <h3 className="font-medium text-gray-900">{profile.name}</h3>
-                    <p className="text-sm text-gray-500">{getVoiceName(profile.voice_id)}</p>
+                    <h3 className="font-medium text-gray-900 dark:text-white">{profile.name}</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-300">{getVoiceName(profile.voice_id)}</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-1">
                   <button
                     onClick={() => playPreview(profile)}
                     disabled={playingAudio !== null}
-                    className="text-gray-400 hover:text-blue-500 disabled:opacity-50"
+                    className="text-gray-400 hover:text-blue-500 disabled:opacity-50 dark:text-gray-300"
                     title="Preview voice"
                   >
                     {playingAudio === profile.id ? (
@@ -376,7 +376,7 @@ const VoiceProfiles: React.FC = () => {
                   </button>
                   <button
                     onClick={() => handleEdit(profile)}
-                    className="text-gray-400 hover:text-blue-500"
+                    className="text-gray-400 hover:text-blue-500 dark:text-gray-300"
                     title="Edit profile"
                   >
                     <Edit size={16} />
@@ -384,7 +384,7 @@ const VoiceProfiles: React.FC = () => {
                   <button
                     onClick={() => handleDelete(profile.id)}
                     disabled={isDeleting === profile.id}
-                    className="text-gray-400 hover:text-red-500 disabled:opacity-50"
+                    className="text-gray-400 hover:text-red-500 disabled:opacity-50 dark:text-gray-300"
                     title="Delete profile"
                   >
                     {isDeleting === profile.id ? (
@@ -399,23 +399,23 @@ const VoiceProfiles: React.FC = () => {
               {profile.settings && (
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Pitch:</span>
+                    <span className="text-gray-500 dark:text-gray-300">Pitch:</span>
                     <span className="font-medium">{profile.settings.pitch}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Speed:</span>
+                    <span className="text-gray-500 dark:text-gray-300">Speed:</span>
                     <span className="font-medium">{profile.settings.speed}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Volume:</span>
+                    <span className="text-gray-500 dark:text-gray-300">Volume:</span>
                     <span className="font-medium">{profile.settings.volume}</span>
                   </div>
                 </div>
               )}
 
               {profile.created_at && (
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <p className="text-xs text-gray-500">
+                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                  <p className="text-xs text-gray-500 dark:text-gray-300">
                     Created {new Date(profile.created_at).toLocaleDateString()}
                   </p>
                 </div>

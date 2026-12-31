@@ -184,35 +184,35 @@ export default function AuditLogViewer() {
           <div className="border rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50">
+                <thead className="bg-gray-50 dark:bg-gray-950">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-300">
                       Action
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-300">
                       Admin
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-300">
                       Target
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-300">
                       Details
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-300">
                       Time
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-gray-200 dark:bg-gray-900">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-300">
                         Loading audit logs...
                       </td>
                     </tr>
                   ) : logs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-300">
                         No audit logs found
                       </td>
                     </tr>
@@ -223,7 +223,7 @@ export default function AuditLogViewer() {
                         <tr key={log.id} className="hover:bg-gray-50">
                           <td className="px-4 py-4 whitespace-nowrap">
                             <div className="flex items-center">
-                              <Icon className="h-4 w-4 mr-2 text-gray-400" />
+                              <Icon className="h-4 w-4 mr-2 text-gray-400 dark:text-gray-300" />
                               <Badge
                                 className={
                                   ACTION_COLORS[log.action as keyof typeof ACTION_COLORS] ||
@@ -235,24 +235,24 @@ export default function AuditLogViewer() {
                             </div>
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap">
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-gray-900 dark:text-white">
                               {log.adminEmail}
                             </div>
-                            <div className="text-sm text-gray-500">{log.ipAddress}</div>
+                            <div className="text-sm text-gray-500 dark:text-gray-300">{log.ipAddress}</div>
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap">
                             {log.targetUserEmail ? (
-                              <div className="text-sm text-gray-900">{log.targetUserEmail}</div>
+                              <div className="text-sm text-gray-900 dark:text-white">{log.targetUserEmail}</div>
                             ) : (
-                              <span className="text-gray-400">-</span>
+                              <span className="text-gray-400 dark:text-gray-300">-</span>
                             )}
                           </td>
                           <td className="px-4 py-4">
-                            <div className="text-sm text-gray-900 max-w-xs truncate">
+                            <div className="text-sm text-gray-900 max-w-xs truncate dark:text-white">
                               {log.details ? JSON.stringify(log.details) : '-'}
                             </div>
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
                             {formatDate(log.createdAt)}
                           </td>
                         </tr>
@@ -267,7 +267,7 @@ export default function AuditLogViewer() {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-700">
+              <div className="text-sm text-gray-700 dark:text-gray-200">
                 Page {page} of {totalPages}
               </div>
               <div className="flex gap-2">

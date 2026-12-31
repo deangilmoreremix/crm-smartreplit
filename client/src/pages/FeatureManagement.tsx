@@ -173,12 +173,12 @@ export default function FeatureManagement() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-gray-50 p-8 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Feature Management</h1>
-            <p className="text-gray-600 mt-2">Manage features and access control</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Feature Management</h1>
+            <p className="text-gray-600 mt-2 dark:text-gray-300">Manage features and access control</p>
           </div>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
@@ -506,7 +506,7 @@ function TierFeatureConfig({ features }: { features: Feature[] }) {
       </Select>
 
       {isLoading ? (
-        <div className="text-center text-gray-500 py-8">Loading tier features...</div>
+        <div className="text-center text-gray-500 py-8 dark:text-gray-300">Loading tier features...</div>
       ) : (
         <div className="grid gap-2">
           {features.map((feature) => (
@@ -517,7 +517,7 @@ function TierFeatureConfig({ features }: { features: Feature[] }) {
             >
               <div>
                 <div className="font-medium">{feature.name}</div>
-                <div className="text-sm text-gray-500">{feature.featureKey}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-300">{feature.featureKey}</div>
               </div>
               <Switch
                 data-testid={`switch-tier-feature-${feature.id}`}

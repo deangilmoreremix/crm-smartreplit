@@ -157,7 +157,7 @@ export default function AutomatedLifecycle() {
       case 'cleanup_old_data':
         return <Clock className="h-5 w-5 text-orange-500" />;
       default:
-        return <Zap className="h-5 w-5 text-gray-500" />;
+        return <Zap className="h-5 w-5 text-gray-500 dark:text-gray-300" />;
     }
   };
 
@@ -187,11 +187,11 @@ export default function AutomatedLifecycle() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-gray-500 dark:text-gray-300">
                         {action.isActive ? 'Active' : 'Inactive'}
                       </div>
                       {action.lastRun && (
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-300">
                           Last run: {new Date(action.lastRun).toLocaleDateString()}
                         </div>
                       )}
@@ -309,7 +309,7 @@ export default function AutomatedLifecycle() {
                   </Button>
 
                   {action.config.enabled && (
-                    <div className="flex items-center gap-2 text-sm text-green-600">
+                    <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
                       <AlertTriangle className="h-4 w-4" />
                       This action runs automatically
                     </div>
@@ -320,13 +320,13 @@ export default function AutomatedLifecycle() {
           ))}
 
           {/* Summary Card */}
-          <Card className="bg-blue-50 border-blue-200">
+          <Card className="bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
-                <Clock className="h-5 w-5 text-blue-600" />
+                <Clock className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 <div>
                   <h3 className="font-medium text-blue-900">Automation Summary</h3>
-                  <p className="text-sm text-blue-700">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
                     {actions.filter((a) => a.config.enabled).length} of {actions.length} automated
                     actions are currently active. These actions help maintain system health and user
                     engagement automatically.

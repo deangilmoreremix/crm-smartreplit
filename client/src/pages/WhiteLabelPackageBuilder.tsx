@@ -422,7 +422,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                         <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-3`}>
                           {template.description}
                         </p>
-                        <p className="text-lg font-bold text-blue-600">
+                        <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
                           ${template.basePrice}/month
                         </p>
                       </div>
@@ -532,7 +532,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                     <div className="border-t pt-4">
                       <div className="flex justify-between items-center mb-4">
                         <span className={`text-lg font-semibold`}>Total Price:</span>
-                        <span className="text-2xl font-bold text-blue-600">
+                        <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                           ${calculateTotalPrice()}/month
                         </span>
                       </div>
@@ -591,7 +591,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center">
                               <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-800 flex items-center justify-center">
-                                <Users className="h-5 w-5 text-blue-600" />
+                                <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                               </div>
                               <div className="ml-4">
                                 <div className="text-sm font-medium">{user.name}</div>
@@ -714,7 +714,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-sm font-medium">Monthly Price:</span>{' '}
-                      <span className="text-lg font-bold text-blue-600">
+                      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
                         ${calculateTotalPrice()}
                       </span>
                     </div>
@@ -742,7 +742,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                         ) : null;
                       })
                     ) : (
-                      <p className="text-sm text-gray-500">No features selected</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-300">No features selected</p>
                     )}
                   </div>
                 </div>
@@ -830,7 +830,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
             </DialogHeader>
             <div className="space-y-6 py-4">
               <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
-                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Upload a CSV file with user information
                 </p>
@@ -850,7 +850,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
               </div>
               <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 dark:text-blue-400" />
                   <div>
                     <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
                       CSV Format Requirements

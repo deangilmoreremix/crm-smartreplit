@@ -268,7 +268,7 @@ export default function UserTemplateSystem() {
           {loading ? (
             <div className="text-center py-8">Loading templates...</div>
           ) : templates.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-gray-500 dark:text-gray-300">
               No templates created yet. Create your first template to get started.
             </div>
           ) : (
@@ -316,7 +316,7 @@ export default function UserTemplateSystem() {
 
                     {template.config.permissions && template.config.permissions.length > 0 && (
                       <div>
-                        <div className="text-sm font-medium text-gray-700 mb-1">Permissions:</div>
+                        <div className="text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Permissions:</div>
                         <div className="flex flex-wrap gap-1">
                           {template.config.permissions.slice(0, 3).map((permission) => (
                             <Badge key={permission} variant="outline" className="text-xs">
@@ -332,7 +332,7 @@ export default function UserTemplateSystem() {
                       </div>
                     )}
 
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-gray-500 dark:text-gray-300">
                       Created {new Date(template.createdAt).toLocaleDateString()}
                     </div>
                   </CardContent>

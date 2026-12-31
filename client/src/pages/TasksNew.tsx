@@ -120,14 +120,14 @@ export const Tasks: React.FC = () => {
   };
 
   return (
-    <div className="h-full bg-gray-50 flex flex-col">
+    <div className="h-full bg-gray-50 flex flex-col dark:bg-gray-950">
       {/* Header */}
-      <div className="bg-white border-b">
+      <div className="bg-white border-b dark:bg-gray-900">
         <div className="p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Task Management</h1>
-              <p className="text-gray-600">Organize, track, and manage your tasks efficiently</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Task Management</h1>
+              <p className="text-gray-600 dark:text-gray-300">Organize, track, and manage your tasks efficiently</p>
             </div>
             <Button onClick={() => setShowTaskModal(true)}>
               <LayoutGrid className="h-4 w-4 mr-2" />
@@ -172,12 +172,12 @@ export const Tasks: React.FC = () => {
           {(overdueTasks.length > 0 || tasksDueToday.length > 0) && (
             <div className="space-y-2 mb-6">
               {overdueTasks.length > 0 && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-950/40 dark:border-red-900">
                   <div className="flex items-center">
-                    <Badge className="bg-red-100 text-red-800 mr-3">
+                    <Badge className="bg-red-100 text-red-800 mr-3 dark:bg-red-950/50">
                       {overdueTasks.length} Overdue
                     </Badge>
-                    <span className="text-sm text-red-700">
+                    <span className="text-sm text-red-700 dark:text-red-300">
                       You have {overdueTasks.length} overdue task
                       {overdueTasks.length > 1 ? 's' : ''} that need attention
                     </span>
@@ -186,12 +186,12 @@ export const Tasks: React.FC = () => {
               )}
 
               {tasksDueToday.length > 0 && (
-                <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 dark:bg-orange-950/40">
                   <div className="flex items-center">
-                    <Badge className="bg-orange-100 text-orange-800 mr-3">
+                    <Badge className="bg-orange-100 text-orange-800 mr-3 dark:bg-orange-950/50">
                       {tasksDueToday.length} Due Today
                     </Badge>
-                    <span className="text-sm text-orange-700">
+                    <span className="text-sm text-orange-700 dark:text-orange-300">
                       {tasksDueToday.length} task{tasksDueToday.length > 1 ? 's' : ''} due today
                     </span>
                   </div>
@@ -203,7 +203,7 @@ export const Tasks: React.FC = () => {
 
         {/* Tab Navigation */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-transparent border-b border-gray-200 rounded-none w-full max-w-full justify-start overflow-x-auto h-auto p-0">
+          <TabsList className="bg-transparent border-b border-gray-200 rounded-none w-full max-w-full justify-start overflow-x-auto h-auto p-0 dark:border-gray-700">
             <TabsTrigger
               value="board"
               className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-500 data-[state=active]:bg-transparent px-6 py-3"
@@ -354,27 +354,27 @@ export const Tasks: React.FC = () => {
       {/* Search Modal */}
       {showSearchModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4">
+          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 dark:bg-gray-900">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Search Tasks</h3>
               <button
                 onClick={() => setShowSearchModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
-                <Search className="h-4 w-4 text-gray-400" />
+                <Search className="h-4 w-4 text-gray-400 dark:text-gray-300" />
                 <input
                   type="text"
                   placeholder="Search tasks..."
-                  className="flex-1 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                   autoFocus
                 />
               </div>
-              <div className="text-sm text-gray-500">
+              <div className="text-sm text-gray-500 dark:text-gray-300">
                 Search through your tasks by title, description, or category.
               </div>
             </div>
@@ -385,12 +385,12 @@ export const Tasks: React.FC = () => {
       {/* Templates Modal */}
       {showTemplatesModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4">
+          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 dark:bg-gray-900">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Task Templates</h3>
               <button
                 onClick={() => setShowTemplatesModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -400,14 +400,14 @@ export const Tasks: React.FC = () => {
                 (template) => (
                   <button
                     key={template}
-                    className="w-full text-left p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition-colors"
+                    className="w-full text-left p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition-colors dark:border-gray-700"
                     onClick={() => {
                       setShowTemplatesModal(false);
                       setShowTaskModal(true);
                     }}
                   >
                     <div className="flex items-center space-x-2">
-                      <FileText className="h-4 w-4 text-gray-400" />
+                      <FileText className="h-4 w-4 text-gray-400 dark:text-gray-300" />
                       <span className="font-medium">{template}</span>
                     </div>
                   </button>

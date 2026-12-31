@@ -116,13 +116,13 @@ const ObjectionHandlerContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Objection to Address
             </label>
             <textarea
               name="objection"
               rows={3}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 dark:border-gray-600"
               placeholder="What objection are you facing? (e.g., 'Your product is too expensive for us')"
               value={formData.objection}
               onChange={handleChange}
@@ -130,7 +130,7 @@ const ObjectionHandlerContent: React.FC = () => {
             ></textarea>
 
             <div className="mt-2">
-              <p className="text-sm text-gray-600 mb-2">Common objections:</p>
+              <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">Common objections:</p>
               <div className="flex flex-wrap gap-2">
                 {commonObjections.map((objection, index) => (
                   <button
@@ -148,13 +148,13 @@ const ObjectionHandlerContent: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
                 Industry (Optional)
               </label>
               <input
                 name="industry"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:border-gray-600"
                 placeholder="e.g., Healthcare, Tech, Finance"
                 value={formData.industry}
                 onChange={handleChange}
@@ -162,12 +162,12 @@ const ObjectionHandlerContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Deal Stage</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Deal Stage</label>
               <select
                 name="dealStage"
                 value={formData.dealStage}
                 onChange={handleChange}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:border-gray-600"
               >
                 {dealStages.map((stage) => (
                   <option key={stage.value} value={stage.value}>
@@ -179,13 +179,13 @@ const ObjectionHandlerContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Product/Service Information
             </label>
             <textarea
               name="productInfo"
               rows={4}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 dark:border-gray-600"
               placeholder="Briefly describe your product/service, key benefits, and value proposition"
               value={formData.productInfo}
               onChange={handleChange}

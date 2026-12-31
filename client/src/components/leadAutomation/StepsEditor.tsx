@@ -21,7 +21,7 @@ export default function StepsEditor({ steps, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      {steps.length === 0 && <p className="text-sm text-gray-500">No steps yet. Add one or generate them with AI.</p>}
+      {steps.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-300">No steps yet. Add one or generate them with AI.</p>}
       {steps.map((step, index) => (
         <div key={index} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 space-y-2" data-testid="campaign-step">
           <div className="flex gap-2 items-end">

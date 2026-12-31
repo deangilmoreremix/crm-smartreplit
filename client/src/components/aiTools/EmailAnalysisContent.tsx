@@ -54,12 +54,12 @@ const EmailAnalysisContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
         <div className="flex items-start">
-          <Mail className="text-blue-600 mt-1 mr-3 h-5 w-5" />
+          <Mail className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
             <h3 className="font-medium text-blue-800">Email Analysis Tool</h3>
-            <p className="text-sm text-blue-700 mt-1">
+            <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Extract key information, sentiment, and action items from customer emails. Helps you
               prioritize responses and identify critical requests.
             </p>
@@ -76,13 +76,13 @@ const EmailAnalysisContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email-content" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="email-content" className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Email Content
             </label>
             <textarea
               id="email-content"
               rows={8}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600"
               placeholder="Paste customer email here..."
               value={emailText}
               onChange={(e) => setEmailText(e.target.value)}
@@ -90,7 +90,7 @@ const EmailAnalysisContent: React.FC = () => {
           </div>
 
           <div>
-            <p className="block text-sm font-medium text-gray-700 mb-2">Or upload an email file:</p>
+            <p className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Or upload an email file:</p>
             <FileUpload
               fileType="document"
               onFilesAdded={handleFilesAdded}

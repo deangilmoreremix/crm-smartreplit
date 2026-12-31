@@ -55,10 +55,10 @@ const ContactsWorking: React.FC = () => {
           <div className="h-full overflow-y-auto p-6">
             <div className="max-w-4xl mx-auto">
               <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">
                   Contact AI Analytics & Insights
                 </h2>
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-gray-300">
                   AI-powered recommendations and analytics for your contact management. Get
                   intelligent insights to improve engagement and conversion rates.
                 </p>

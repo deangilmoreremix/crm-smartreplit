@@ -208,7 +208,7 @@ export const RoleMigrationPanel: React.FC<RoleMigrationPanelProps> = ({ onComple
         <CardContent>
           <div className="space-y-3 text-sm">
             <div className="flex items-start gap-2">
-              <span className="font-semibold text-blue-600 mt-0.5">1.</span>
+              <span className="font-semibold text-blue-600 mt-0.5 dark:text-blue-400">1.</span>
               <p>
                 <strong>Run Role Migration first:</strong> Updates all existing users in your
                 database to the correct roles (Super Admin for dean@, victor@, samuel@ and WL User
@@ -216,14 +216,14 @@ export const RoleMigrationPanel: React.FC<RoleMigrationPanelProps> = ({ onComple
               </p>
             </div>
             <div className="flex items-start gap-2">
-              <span className="font-semibold text-blue-600 mt-0.5">2.</span>
+              <span className="font-semibold text-blue-600 mt-0.5 dark:text-blue-400">2.</span>
               <p>
                 <strong>Run Metadata Sync:</strong> Synchronizes the role information with Supabase
                 Auth to ensure proper email template routing and consistent data.
               </p>
             </div>
             <div className="flex items-start gap-2">
-              <span className="font-semibold text-blue-600 mt-0.5">3.</span>
+              <span className="font-semibold text-blue-600 mt-0.5 dark:text-blue-400">3.</span>
               <p>
                 <strong>Future invites:</strong> When inviting new users, they'll be assigned roles
                 properly and get the correct email templates automatically.

@@ -136,7 +136,7 @@ export default function Communication() {
         Communication Timeline
       </h3>
         {recentCommunications.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-300">
             <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
             <p>No communications logged yet</p>
           </div>
@@ -158,10 +158,10 @@ export default function Communication() {
                     <Badge variant="outline">{comm.direction}</Badge>
                   </div>
                   {comm.subject && (
-                    <h4 className="font-medium text-gray-900 mb-1">{comm.subject}</h4>
+                    <h4 className="font-medium text-gray-900 mb-1 dark:text-white">{comm.subject}</h4>
                   )}
-                  <p className="text-sm text-gray-700 line-clamp-2">{comm.content}</p>
-                  <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+                  <p className="text-sm text-gray-700 line-clamp-2 dark:text-gray-200">{comm.content}</p>
+                  <div className="flex items-center gap-2 mt-2 text-xs text-gray-500 dark:text-gray-300">
                     <span>{formatDate(comm.timestamp)}</span>
                     {comm.duration && <span>{comm.duration} min</span>}
                     {comm.tags.map((tag) => (
@@ -238,13 +238,13 @@ export default function Communication() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col gap-4 md:gap-0 md:flex-row md:items-center md:justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Communications</h1>
-            <p className="text-gray-600">Manage all your customer communications</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Communications</h1>
+            <p className="text-gray-600 dark:text-gray-300">Manage all your customer communications</p>
           </div>
           <div className="flex flex-wrap md:flex-nowrap items-center gap-2">
             <Button variant="outline">

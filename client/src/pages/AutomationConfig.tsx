@@ -212,7 +212,7 @@ const AutomationConfig = () => {
               Cancel
             </Button>
             {saveError && (
-              <span className="text-sm text-red-600 self-center" data-testid="text-save-error">
+              <span className="text-sm text-red-600 self-center dark:text-red-400" data-testid="text-save-error">
                 {saveError}
               </span>
             )}

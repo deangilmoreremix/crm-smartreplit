@@ -95,7 +95,7 @@ const ContactCard: React.FC<ContactCardProps> = ({ contact, onContactClick }) =>
                     e.stopPropagation();
                   }}
                 >
-                  <MapPin size={14} className="text-gray-400" />
+                  <MapPin size={14} className="text-gray-400 dark:text-gray-300" />
                   <span>Edit Contact</span>
                 </button>
 
@@ -108,7 +108,7 @@ const ContactCard: React.FC<ContactCardProps> = ({ contact, onContactClick }) =>
                     window.open(`mailto:${contact.email}`, '_blank');
                   }}
                 >
-                  <Mail size={14} className="text-gray-400" />
+                  <Mail size={14} className="text-gray-400 dark:text-gray-300" />
                   <span>Send Email</span>
                 </button>
               </div>

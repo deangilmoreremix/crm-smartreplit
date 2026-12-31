@@ -119,7 +119,7 @@ const LiveDealAnalysis: React.FC = () => {
           actions={
             <div className="flex items-center gap-2">
               {analysis && (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
                   <Sparkles className="h-3 w-3 mr-1" />
                   AI-Powered
                 </span>

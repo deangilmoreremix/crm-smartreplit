@@ -123,12 +123,12 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40">
         <div className="flex items-start">
-          <Image className="text-purple-600 mt-1 mr-3 h-5 w-5" />
+          <Image className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
             <h3 className="font-medium text-purple-800">{title}</h3>
-            <p className="text-sm text-purple-700 mt-1">{description}</p>
+            <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">{description}</p>
           </div>
         </div>
       </div>
@@ -143,7 +143,7 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
         <div className="space-y-4">
           {/* Image Drop Zone */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Upload Image</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Upload Image</label>
             <div
               {...getRootProps()}
               className={`border-2 border-dashed rounded-lg p-8 cursor-pointer transition ${
@@ -165,7 +165,7 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
                       className="h-full w-full object-contain"
                     />
                   </div>
-                  <p className="text-sm text-gray-600 font-medium">Image ready for analysis</p>
+                  <p className="text-sm text-gray-600 font-medium dark:text-gray-300">Image ready for analysis</p>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -173,22 +173,22 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
                       setImageUrl(null);
                       setImageFile(null);
                     }}
-                    className="mt-2 text-xs text-red-600 hover:text-red-800"
+                    className="mt-2 text-xs text-red-600 hover:text-red-800 dark:text-red-400"
                   >
                     Remove image
                   </button>
                 </div>
               ) : (
                 <div className="text-center">
-                  <Upload size={36} className="mx-auto text-gray-400 mb-3" />
-                  <p className="text-sm text-gray-600 mb-1">
+                  <Upload size={36} className="mx-auto text-gray-400 mb-3 dark:text-gray-300" />
+                  <p className="text-sm text-gray-600 mb-1 dark:text-gray-300">
                     <span className="font-medium">
                       {isDragActive
                         ? 'Drop image here'
                         : 'Drag & drop image here or click to browse'}
                     </span>
                   </p>
-                  <p className="text-xs text-gray-500">Supported formats: JPG, PNG, GIF, WebP</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300">Supported formats: JPG, PNG, GIF, WebP</p>
                 </div>
               )}
             </div>
@@ -196,21 +196,21 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
 
           {/* OR Separator */}
           <div className="flex items-center">
-            <div className="flex-grow border-t border-gray-300"></div>
-            <span className="flex-shrink mx-4 text-gray-500 text-sm">OR</span>
-            <div className="flex-grow border-t border-gray-300"></div>
+            <div className="flex-grow border-t border-gray-300 dark:border-gray-600"></div>
+            <span className="flex-shrink mx-4 text-gray-500 text-sm dark:text-gray-300">OR</span>
+            <div className="flex-grow border-t border-gray-300 dark:border-gray-600"></div>
           </div>
 
           {/* Image URL Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Image URL</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Image URL</label>
             <div className="flex">
               <input
                 type="url"
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
                 placeholder="https://example.com/image.jpg"
-                className="flex-1 rounded-l-md border border-gray-300 focus:ring-purple-500 focus:border-purple-500"
+                className="flex-1 rounded-l-md border border-gray-300 focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               />
               <button
                 type="button"
@@ -221,13 +221,13 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
               </button>
             </div>
             {imageUrl && !imageFile && (
-              <p className="mt-2 text-xs text-green-600">Image URL loaded: {imageUrl}</p>
+              <p className="mt-2 text-xs text-green-600 dark:text-green-400">Image URL loaded: {imageUrl}</p>
             )}
           </div>
 
           {/* Analysis Options */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Analysis Prompt (Optional)
             </label>
             <textarea

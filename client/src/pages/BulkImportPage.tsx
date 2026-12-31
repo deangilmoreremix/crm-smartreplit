@@ -86,9 +86,9 @@ export default function BulkImportPage() {
       <div className="container mx-auto p-6 max-w-4xl">
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center">
-            <Shield className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-            <h2 className="text-xl font-semibold text-gray-700 mb-2">Verifying Admin Access...</h2>
-            <p className="text-gray-500">Please wait while we verify your permissions.</p>
+            <Shield className="w-16 h-16 mx-auto mb-4 text-gray-400 dark:text-gray-300" />
+            <h2 className="text-xl font-semibold text-gray-700 mb-2 dark:text-gray-200">Verifying Admin Access...</h2>
+            <p className="text-gray-500 dark:text-gray-300">Please wait while we verify your permissions.</p>
           </div>
         </div>
       </div>
@@ -190,18 +190,18 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
     <div className="container mx-auto p-6 max-w-4xl">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <Shield className="w-8 h-8 text-red-600" />
+          <Shield className="w-8 h-8 text-red-600 dark:text-red-400" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Admin: Bulk User Import</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Admin: Bulk User Import</h1>
             <div className="flex items-center space-x-2 mt-1">
-              <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full">
+              <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full dark:bg-red-950/50">
                 ADMIN ONLY
               </span>
-              <span className="text-gray-500 text-sm">Logged in as: {user?.email}</span>
+              <span className="text-gray-500 text-sm dark:text-gray-300">Logged in as: {user?.email}</span>
             </div>
           </div>
         </div>
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-300">
           Import users for SmartCRM. All users get access to the complete suite of apps and
           features.
         </p>
@@ -324,7 +324,7 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
       {step === 'complete' && importResult && (
         <GlassCard className="p-6">
           <h3 className={`text-lg font-semibold mb-2 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-            <CheckCircle className="w-5 h-5 text-green-600" />
+            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
             Import Complete
           </h3>
           <p className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Your bulk user import has been completed</p>

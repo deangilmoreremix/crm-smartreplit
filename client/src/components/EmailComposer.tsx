@@ -467,14 +467,14 @@ ${formData.content || '(empty)'}`,
                     onClick={() => handleUseTemplate(template.id)}
                   >
                     <h3 className="font-medium">{template.name}</h3>
-                    <p className="text-sm text-gray-600">{template.subject}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">{template.subject}</p>
                     <Badge variant="outline" className="mt-2">
                       {template.category}
                     </Badge>
                   </div>
                 ))}
               {templates.filter((t) => t.isActive).length === 0 && (
-                <p className="text-gray-500 text-center py-8">No active templates found</p>
+                <p className="text-gray-500 text-center py-8 dark:text-gray-300">No active templates found</p>
               )}
             </div>
           </TabsContent>
@@ -488,7 +488,7 @@ ${formData.content || '(empty)'}`,
             </div>
 
             {aiError && (
-              <div className="p-3 rounded-md border border-red-200 bg-red-50 text-sm text-red-700">
+              <div className="p-3 rounded-md border border-red-200 bg-red-50 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                 AI suggestions unavailable: {aiError}
               </div>
             )}
@@ -564,7 +564,7 @@ ${formData.content || '(empty)'}`,
 
               <div>
                 <h3 className="font-medium mb-2">Best Send Times</h3>
-                <div className="text-sm text-gray-600 space-y-1">
+                <div className="text-sm text-gray-600 space-y-1 dark:text-gray-300">
                   <p>• Tuesday-Thursday: 2-4 PM</p>
                   <p>• Avoid Mondays and Fridays</p>
                   <p>• Based on recipient's timezone</p>

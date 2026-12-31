@@ -67,3 +67,24 @@ Pages with real data, hover/focus/disabled states in dark, the embedded remote a
 - The 17 files that use only `dark:` classes now follow the toggle too. The embedded remote apps are unaffected.
 
 **Still open:** the half-finished toggle-on theme (option 2), whether to hide the toggle meanwhile (option 3), and the forced-light startup in `ThemeContext` (option 4). Tests: `tsc` unchanged (4 baseline errors); `KPICards`, `MetricsCards` and `RecentActivity` tests fail identically on the untouched tree (3 tests), the other 7 files in the dark/theme sample pass.
+
+## Applied: option 2 (dark-theme pass over the app pages)
+**What changed (186 files, class names and CSS only):**
+- A scripted pass added `dark:` counterparts to hard-coded light classes (`bg-white`, `bg-gray-50/100/200`, `text-gray-400..900`, `border-gray-*`, tinted `bg-*-50/100`, and `text-red/green/blue/orange/purple/yellow-600/700`) in static `className` strings across `pages/` and `components/`. It skips any string that already sets a `dark:` value for the same property (background / text / border), skips round `bg-white` elements (switch thumbs), and excludes the landing, features, demo, auth and sign-in/up pages, which have no toggle. Typical pairs: `bg-white` to `dark:bg-gray-900`, `text-gray-900` to `dark:text-white`, `text-gray-600` to `dark:text-gray-300`.
+- `index.css`: `.glass-card` colour variables now also switch under `.dark` (they only switched under `[data-theme='dark']`, which the toggle never sets; this was why stat cards stayed white); dark styles for the Appointments calendar (react-calendar hard-codes a white surface); white text for Buttons that override their background with a saturated colour (they kept the near-black `--primary-foreground`); Kanban column colours.
+- Dark-branch text in `isDark ? '...'` ternaries on dashboard/section components raised one step where it measured below 4.5:1 (`gray-400/500` to `gray-300`, `red/purple/blue-400` to `-300`), plus a handful of chips.
+- Not touched: any logic, props, data, routing, auth. Light theme is unchanged.
+
+**Measured (58 authenticated routes, 1440 px, toggle on, axe contrast):**
+| | Clean routes | Contrast failures |
+|---|---|---|
+| Before (after the toggle fix) | 21 / 58 | 451 nodes on 37 routes |
+| After | **50 / 58** | **39 nodes on 8 routes** |
+
+- **Toggle off is unchanged:** 20 routes (dashboard, tasks, communication, communication-hub, invoicing, white-label, appointments, system-overview, assistants, analytics, partner-dashboard, phone-system, text-messages, api-keys, ai-tools, features, upgrade, sign-in, landing, contacts) are pixel-identical (0.0%) between the previous build and this one with the toggle off.
+- **Visual:** tasks, communication, invoicing, white-label, appointments, assistants, system-overview, partner-dashboard and phone-system now render as consistent dark pages instead of white cards under a dark header; the appointments calendar is readable. Montages: `docs/screenshots/dark-mode-review/toggle-on-after-8-routes.jpg` (final) and `toggle-on-mid-8-routes.jpg` (an intermediate build).
+- Type check: unchanged (4 baseline errors). Tests: 33 test files cover the touched components; the 5 that fail (`AISalesForecast`, `DealIntelligenceDashboard`, `KPICards`, `MetricsCards`, `RecentActivity`; 7 tests) fail identically on the untouched tree, the rest pass (86 tests).
+
+**Still not dark-clean (39 nodes, 8 routes):** `/admin` and `/dashboard` (small grey labels and status chips on dark cards, 3.4 to 4.5:1, generated from data components I did not find by string), `/communication-hub` (inactive tab text), `/business-analysis` (red `0%`), `/revenue-sharing` (blue tab text), and `/live-deal-analysis`, `/revenue-intelligence`, `/win-rate-intelligence` (one dark-grey button each).
+
+**Limits:** automated contrast only; the dark theme was not reviewed by eye on routes outside the 12-route montage, with real data, at 390 px, or for hover/focus states and dialogs (modals render in portals and were not scanned). Gradient backgrounds (the purple body, auth pages) are not measurable by axe. Colour pairs were chosen by rule, not designed per page; some cards may look flatter than a hand-tuned dark theme. The forced-light startup in `ThemeContext` and the decision to keep or hide the toggle are still open.

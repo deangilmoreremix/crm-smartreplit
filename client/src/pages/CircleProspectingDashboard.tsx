@@ -286,21 +286,21 @@ export default function CircleProspectingDashboard() {
   const headerStats = stats ? (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{stats.totalProspects}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalProspects}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Prospects</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.activeCircles}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.activeCircles}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Active Circles</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {Math.round(stats.conversionRate * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
           {Math.round(stats.engagementRate * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Engagement Rate</div>
@@ -343,7 +343,7 @@ export default function CircleProspectingDashboard() {
             <div className="flex gap-4 items-center flex-wrap">
               <div className="flex-1 min-w-64">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 dark:text-gray-300" />
                   <Input
                     placeholder="Search prospects..."
                     value={searchQuery}
@@ -422,7 +422,7 @@ export default function CircleProspectingDashboard() {
                           <div className="text-sm text-gray-600 dark:text-gray-400">
                             {prospect.title} at {prospect.company}
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-gray-500 dark:text-gray-300">
                             {prospect.location} • {prospect.industry}
                           </div>
                         </div>
@@ -433,14 +433,14 @@ export default function CircleProspectingDashboard() {
                           <div className="text-sm font-semibold">
                             {prospect.connections} connections
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-gray-500 dark:text-gray-300">
                             {Math.round(prospect.engagement * 100)}% engaged
                           </div>
                         </div>
                         {prospect.gpt5Insights && (
                           <div className="flex items-center gap-1">
                             <Sparkles className="h-4 w-4 text-purple-500" />
-                            <span className="text-xs text-purple-600">AI</span>
+                            <span className="text-xs text-purple-600 dark:text-purple-400">AI</span>
                           </div>
                         )}
                       </div>
@@ -468,7 +468,7 @@ export default function CircleProspectingDashboard() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="font-medium">{circle.name}</h3>
-                          <Badge className="bg-blue-100 text-blue-800">
+                          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-950/50">
                             {circle.members} members
                           </Badge>
                         </div>
@@ -485,7 +485,7 @@ export default function CircleProspectingDashboard() {
                           </div>
                           <div>
                             <span className="text-gray-600 dark:text-gray-400">Growth:</span>
-                            <span className="font-medium ml-1 text-green-600">
+                            <span className="font-medium ml-1 text-green-600 dark:text-green-400">
                               {circle.growth === null
                                 ? '—'
                                 : `${circle.growth >= 0 ? '+' : ''}${Math.round(circle.growth * 100)}%`}
@@ -561,7 +561,7 @@ export default function CircleProspectingDashboard() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Prospect Growth</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats?.monthlyGrowth == null
                         ? '—'
                         : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
@@ -930,7 +930,7 @@ export default function CircleProspectingDashboard() {
               )}
             </div>
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {formError}
               </p>
             )}
@@ -978,7 +978,7 @@ export default function CircleProspectingDashboard() {
               />
             </div>
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {formError}
               </p>
             )}
@@ -1027,7 +1027,7 @@ export default function CircleProspectingDashboard() {
             ))}
           </div>
           {formError && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {formError}
             </p>
           )}

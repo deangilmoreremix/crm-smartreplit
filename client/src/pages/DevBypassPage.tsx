@@ -88,15 +88,15 @@ const DevBypassPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center">
-      <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md mx-4">
+      <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md mx-4 dark:bg-gray-900">
         <div className="mb-6">
           <LoadingSpinner size="lg" />
         </div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">
+        <h2 className="text-xl font-semibold text-gray-900 mb-2 dark:text-white">
           🚀 Setting up Development Access
         </h2>
-        <p className="text-gray-600 mb-4">Bypassing authentication for development...</p>
-        <div className="mt-4 text-sm text-green-600 font-medium">Redirecting to dashboard...</div>
+        <p className="text-gray-600 mb-4 dark:text-gray-300">Bypassing authentication for development...</p>
+        <div className="mt-4 text-sm text-green-600 font-medium dark:text-green-400">Redirecting to dashboard...</div>
       </div>
     </div>
   );

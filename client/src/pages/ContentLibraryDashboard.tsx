@@ -195,21 +195,21 @@ export default function ContentLibraryDashboard() {
     )}
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{stats.totalContent}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalContent}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Content</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.publishedContent}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.publishedContent}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Published</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {stats.totalViews.toLocaleString()}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Views</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
           {Math.round(stats.averageEngagement * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Engagement</div>
@@ -254,7 +254,7 @@ export default function ContentLibraryDashboard() {
             <div className="flex gap-4 items-center flex-wrap">
               <div className="flex-1 min-w-64">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 dark:text-gray-300" />
                   <Input
                     placeholder="Search content..."
                     value={searchQuery}
@@ -324,7 +324,7 @@ export default function ContentLibraryDashboard() {
 
           {/* Content Grid/List */}
           {filteredContent.length === 0 && (
-            <p className="text-sm text-gray-500">No content yet. Content storage isn't set up for this account.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-300">No content yet. Content storage isn't set up for this account.</p>
           )}
           {viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -342,7 +342,7 @@ export default function ContentLibraryDashboard() {
                         className="w-full h-full object-cover rounded-lg"
                       />
                     ) : (
-                      <div className="text-gray-400">{getTypeIcon(item.type)}</div>
+                      <div className="text-gray-400 dark:text-gray-300">{getTypeIcon(item.type)}</div>
                     )}
                   </div>
                   <div className="space-y-2">
@@ -355,7 +355,7 @@ export default function ContentLibraryDashboard() {
                     </p>
                     <div className="flex items-center justify-between">
                       <Badge className={getStatusColor(item.status)}>{item.status}</Badge>
-                      <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
                         <Eye className="h-3 w-3" />
                         {item.views}
                       </div>
@@ -388,7 +388,7 @@ export default function ContentLibraryDashboard() {
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                         {item.description}
                       </p>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                      <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-300">
                         <span>By {item.author}</span>
                         <span>{item.category}</span>
                         <span>{item.views} views</span>
@@ -423,7 +423,7 @@ export default function ContentLibraryDashboard() {
             </CardHeader>
             <CardContent className="px-0 pb-0">
               <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
-                <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                 <h3 className="text-lg font-medium mb-2">Drag & drop files here</h3>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
                   or click to browse files (max 100MB each)
@@ -503,7 +503,7 @@ export default function ContentLibraryDashboard() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats.monthlyGrowth === null ? '—' : `${Math.round(stats.monthlyGrowth * 100)}%`}
                     </span>
                   </div>
@@ -529,7 +529,7 @@ export default function ContentLibraryDashboard() {
               </CardHeader>
               <CardContent className="px-0 pb-0">
                 <div className="space-y-3">
-                  {topContent.length === 0 && <p className="text-sm text-gray-500">No content yet.</p>}
+                  {topContent.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-300">No content yet.</p>}
                   {topContent.map((item) => (
                     <div key={item.id} className="flex justify-between items-center">
                       <span className="text-sm">{item.title}</span>
@@ -636,25 +636,25 @@ export default function ContentLibraryDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-blue-50">
                   <div className="text-center">
-                    <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                    <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                     <h3 className="font-medium">Blog Post</h3>
-                    <p className="text-sm text-gray-600">SEO-optimized blog post template</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">SEO-optimized blog post template</p>
                   </div>
                 </GlassCard>
 
                 <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-green-50">
                   <div className="text-center">
-                    <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-600" />
+                    <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-600 dark:text-green-400" />
                     <h3 className="font-medium">Social Media</h3>
-                    <p className="text-sm text-gray-600">Engaging social media content</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Engaging social media content</p>
                   </div>
                 </GlassCard>
 
                 <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-purple-50">
                   <div className="text-center">
-                    <Video className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                    <Video className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
                     <h3 className="font-medium">Video Script</h3>
-                    <p className="text-sm text-gray-600">Professional video content script</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Professional video content script</p>
                   </div>
                 </GlassCard>
               </div>

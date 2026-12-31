@@ -379,7 +379,7 @@ const ChartsSection: React.FC = () => {
               className={`w-4 h-4 mr-2 ${isDark ? 'text-green-400' : 'text-green-600'}`}
             />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                 Conversion Rate
               </div>
               <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>23.5%</div>
@@ -389,9 +389,9 @@ const ChartsSection: React.FC = () => {
 
         <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
           <div className="flex items-center">
-            <TrendingUp className={`w-4 h-4 mr-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+            <TrendingUp className={`w-4 h-4 mr-2 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                 Avg Deal Size
               </div>
               <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -406,10 +406,10 @@ const ChartsSection: React.FC = () => {
         <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
           <div className="flex items-center">
             <TrendingUp
-              className={`w-4 h-4 mr-2 ${isDark ? 'text-purple-400' : 'text-purple-600'}`}
+              className={`w-4 h-4 mr-2 ${isDark ? 'text-purple-300' : 'text-purple-600'}`}
             />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                 Sales Cycle
               </div>
               <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -425,7 +425,7 @@ const ChartsSection: React.FC = () => {
               className={`w-4 h-4 mr-2 ${isDark ? 'text-orange-400' : 'text-orange-600'}`}
             />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
                 Win Rate
               </div>
               <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>64%</div>

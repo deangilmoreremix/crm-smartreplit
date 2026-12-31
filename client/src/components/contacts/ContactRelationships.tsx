@@ -71,7 +71,7 @@ export const ContactRelationships: React.FC = () => {
 
       {groups.length === 0 ? (
         <div className={`rounded-xl border p-6 flex items-center gap-3 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm`}>
-          <Building2 className="h-5 w-5 text-gray-500" />
+          <Building2 className="h-5 w-5 text-gray-500 dark:text-gray-300" />
           <div>
             <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>No relationships found</p>
             <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -84,7 +84,7 @@ export const ContactRelationships: React.FC = () => {
           {groups.map((group) => (
             <div key={group.company} className={`rounded-xl border p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm`}>
               <div className="flex items-center gap-2 mb-4">
-                <Building2 className="h-4 w-4 text-blue-600" />
+                <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {group.company}
                 </h3>
@@ -97,7 +97,7 @@ export const ContactRelationships: React.FC = () => {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <User className="h-3.5 w-3.5 text-gray-500" />
+                        <User className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
                         <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>{contact.name}</span>
                       </div>
                       <Badge variant="outline" className="text-xs capitalize">

@@ -279,19 +279,19 @@ export default function FormsSurveysDashboard() {
   const headerStats = stats ? (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{stats.totalForms}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalForms}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Forms</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.activeForms}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.activeForms}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Active Forms</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">{stats.totalResponses}</div>
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.totalResponses}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Responses</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">{pct(stats.averageCompletionRate)}</div>
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{pct(stats.averageCompletionRate)}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Completion</div>
       </div>
     </div>
@@ -386,7 +386,7 @@ export default function FormsSurveysDashboard() {
                           <div className="text-sm text-gray-600 dark:text-gray-400">
                             {form.description}
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-gray-500 dark:text-gray-300">
                             {form.responses} responses • {Math.round(form.completionRate * 100)}%
                             completion
                           </div>
@@ -438,7 +438,7 @@ export default function FormsSurveysDashboard() {
                         {form.gpt5Optimization && (
                           <div className="flex items-center gap-1">
                             <Sparkles className="h-4 w-4 text-purple-500" />
-                            <span className="text-xs text-purple-600">AI</span>
+                            <span className="text-xs text-purple-600 dark:text-purple-400">AI</span>
                           </div>
                         )}
                       </div>
@@ -466,9 +466,9 @@ export default function FormsSurveysDashboard() {
                   onClick={() => openEditor(templates.feedback)}
                 >
                   <div className="text-center">
-                    <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                    <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                     <h3 className="font-medium">Customer Feedback</h3>
-                    <p className="text-sm text-gray-600">Gather customer satisfaction insights</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Gather customer satisfaction insights</p>
                   </div>
                 </GlassCard>
 
@@ -478,9 +478,9 @@ export default function FormsSurveysDashboard() {
                   onClick={() => openEditor(templates.event)}
                 >
                   <div className="text-center">
-                    <Users className="h-8 w-8 mx-auto mb-2 text-green-600" />
+                    <Users className="h-8 w-8 mx-auto mb-2 text-green-600 dark:text-green-400" />
                     <h3 className="font-medium">Event Registration</h3>
-                    <p className="text-sm text-gray-600">Collect attendee information</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Collect attendee information</p>
                   </div>
                 </GlassCard>
 
@@ -490,9 +490,9 @@ export default function FormsSurveysDashboard() {
                   onClick={() => openEditor(templates.lead)}
                 >
                   <div className="text-center">
-                    <Target className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                    <Target className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
                     <h3 className="font-medium">Lead Generation</h3>
-                    <p className="text-sm text-gray-600">Capture prospect information</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">Capture prospect information</p>
                   </div>
                 </GlassCard>
               </div>
@@ -536,7 +536,7 @@ export default function FormsSurveysDashboard() {
 
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats?.monthlyGrowth == null
                         ? '—'
                         : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
@@ -862,7 +862,7 @@ export default function FormsSurveysDashboard() {
               )}
             </div>
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {formError}
               </p>
             )}
@@ -1036,7 +1036,7 @@ export default function FormsSurveysDashboard() {
               </Button>
             </div>
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {formError}
               </p>
             )}

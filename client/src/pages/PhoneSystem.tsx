@@ -170,7 +170,7 @@ const PhoneSystem: React.FC = () => {
       title="Phone System"
       description="Make and receive calls directly from your CRM"
       actions={
-        <div className="border-b border-gray-200">
+        <div className="border-b border-gray-200 dark:border-gray-700">
           <nav className="-mb-px flex space-x-8">
             {['dialer', 'logs', 'voicemail', 'settings'].map((tab) => (
               <button
@@ -201,7 +201,7 @@ const PhoneSystem: React.FC = () => {
                 type="text"
                 value={formatPhoneNumber(dialerNumber)}
                 readOnly
-                className="w-full text-2xl text-center p-4 border-2 border-gray-300 rounded-lg bg-gray-50"
+                className="w-full text-2xl text-center p-4 border-2 border-gray-300 rounded-lg bg-gray-50 dark:border-gray-600 dark:bg-gray-950"
                 placeholder="Enter phone number"
               />
             </div>
@@ -212,7 +212,7 @@ const PhoneSystem: React.FC = () => {
                 <button
                   key={digit}
                   onClick={() => handleDialerInput(digit)}
-                  className="aspect-square bg-gray-100 hover:bg-gray-200 rounded-lg text-xl font-semibold transition-colors"
+                  className="aspect-square bg-gray-100 hover:bg-gray-200 rounded-lg text-xl font-semibold transition-colors dark:bg-gray-800"
                   disabled={isCallInProgress}
                 >
                   {digit}
@@ -252,9 +252,9 @@ const PhoneSystem: React.FC = () => {
               <div className="text-center">
                 <div className="mb-4">
                   <div className="text-lg font-semibold">{callStatus}</div>
-                  <div className="text-gray-600">{formatPhoneNumber(dialerNumber)}</div>
+                  <div className="text-gray-600 dark:text-gray-300">{formatPhoneNumber(dialerNumber)}</div>
                   {callStatus === 'Connected' && (
-                    <div className="text-2xl font-bold text-green-600 mt-2">
+                    <div className="text-2xl font-bold text-green-600 mt-2 dark:text-green-400">
                       {formatDuration(callDuration)}
                     </div>
                   )}
@@ -287,7 +287,7 @@ const PhoneSystem: React.FC = () => {
                 </ModernButton>
               </div>
             ) : (
-              <div className="text-center text-gray-500">
+              <div className="text-center text-gray-500 dark:text-gray-300">
                 <Phone size={48} className="mx-auto mb-4 text-gray-300" />
                 <p>No active call</p>
                 <p className="text-sm">Use the dialer to start a call</p>
@@ -299,7 +299,7 @@ const PhoneSystem: React.FC = () => {
 
       {activeTab === 'logs' && (
         <GlassCard>
-          <div className="p-6 border-b border-gray-200">
+          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
             <h2 className="text-xl font-semibold">Call History</h2>
           </div>
 
@@ -310,7 +310,7 @@ const PhoneSystem: React.FC = () => {
               </div>
             )}
             {!callsError && !callsLoading && callLogs.length === 0 && (
-              <div className="p-6 text-sm text-gray-500">No calls recorded yet.</div>
+              <div className="p-6 text-sm text-gray-500 dark:text-gray-300">No calls recorded yet.</div>
             )}
             {callLogs.map((log) => (
               <div key={log.id} className="p-6 flex items-center justify-between">
@@ -328,9 +328,9 @@ const PhoneSystem: React.FC = () => {
 
                   <div>
                     <div className="font-medium">{log.contactName}</div>
-                    <div className="text-sm text-gray-600">{log.phoneNumber}</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-300">{log.phoneNumber}</div>
                     {log.startTime && (
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-500 dark:text-gray-300">
                         {log.startTime.toLocaleDateString()} {log.startTime.toLocaleTimeString()}
                       </div>
                     )}
@@ -350,7 +350,7 @@ const PhoneSystem: React.FC = () => {
                     {log.status}
                   </div>
                   {log.duration > 0 && (
-                    <div className="text-sm text-gray-600 mt-1">
+                    <div className="text-sm text-gray-600 mt-1 dark:text-gray-300">
                       {formatCallDuration(log.duration)}
                     </div>
                   )}
@@ -359,7 +359,7 @@ const PhoneSystem: React.FC = () => {
                       onClick={() => playRecording(log.recordingUrl!)}
                       variant="ghost"
                       size="sm"
-                      className="mt-2 text-blue-600 hover:text-blue-700"
+                      className="mt-2 text-blue-600 hover:text-blue-700 dark:text-blue-400"
                     >
                       {recordingPlayback === log.recordingUrl && isPlayingRecording ? (
                         <Pause size={14} className="mr-1" />
@@ -378,13 +378,13 @@ const PhoneSystem: React.FC = () => {
 
       {activeTab === 'voicemail' && (
         <GlassCard>
-          <div className="p-6 border-b border-gray-200">
+          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
             <h2 className="text-xl font-semibold">Voicemails ({voicemails.length})</h2>
           </div>
 
           <div className="divide-y divide-gray-200">
             {voicemails.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">
+              <div className="p-8 text-center text-gray-500 dark:text-gray-300">
                 <MessageSquare size={48} className="mx-auto mb-4 text-gray-300" />
                 <p>No voicemails</p>
               </div>
@@ -394,22 +394,22 @@ const PhoneSystem: React.FC = () => {
                   <div className="flex items-center justify-between mb-2">
                     <div className="font-medium">{voicemail.contactName}</div>
                     {voicemail.startTime && (
-                      <div className="text-sm text-gray-600">
+                      <div className="text-sm text-gray-600 dark:text-gray-300">
                         {voicemail.startTime.toLocaleDateString()}{' '}
                         {voicemail.startTime.toLocaleTimeString()}
                       </div>
                     )}
                   </div>
-                  <div className="text-sm text-gray-600 mb-2">{voicemail.phoneNumber}</div>
+                  <div className="text-sm text-gray-600 mb-2 dark:text-gray-300">{voicemail.phoneNumber}</div>
                   {voicemail.notes && (
-                    <div className="text-sm text-gray-800 mb-3">{voicemail.notes}</div>
+                    <div className="text-sm text-gray-800 mb-3 dark:text-gray-100">{voicemail.notes}</div>
                   )}
                   {voicemail.recordingUrl && (
                     <ModernButton
                       onClick={() => playRecording(voicemail.recordingUrl!)}
                       variant="outline"
                       size="sm"
-                      className="bg-blue-100 text-blue-800 hover:bg-blue-200"
+                      className="bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-950/50"
                     >
                       {recordingPlayback === voicemail.recordingUrl && isPlayingRecording ? (
                         <Pause size={14} className="mr-1" />
@@ -432,10 +432,10 @@ const PhoneSystem: React.FC = () => {
 
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
                 Default Country Code
               </label>
-              <select className="block w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+              <select className="block w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600">
                 <option value="+1">+1 (United States)</option>
                 <option value="+44">+44 (United Kingdom)</option>
                 <option value="+49">+49 (Germany)</option>
@@ -444,21 +444,21 @@ const PhoneSystem: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Call Recording</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Call Recording</label>
               <div className="space-y-2">
                 <label className="flex items-center">
-                  <input type="checkbox" className="rounded border-gray-300" defaultChecked />
+                  <input type="checkbox" className="rounded border-gray-300 dark:border-gray-600" defaultChecked />
                   <span className="ml-2 text-sm">Enable call recording</span>
                 </label>
                 <label className="flex items-center">
-                  <input type="checkbox" className="rounded border-gray-300" />
+                  <input type="checkbox" className="rounded border-gray-300 dark:border-gray-600" />
                   <span className="ml-2 text-sm">Auto-record all calls</span>
                 </label>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
                 Ringtone Volume
               </label>
               <input type="range" min="0" max="100" defaultValue="80" className="w-full max-w-xs" />

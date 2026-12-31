@@ -129,7 +129,7 @@ const MarketTrendContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="industry" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="industry" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Industry
             </label>
             <div className="relative">
@@ -138,7 +138,7 @@ const MarketTrendContent: React.FC = () => {
                 id="industry"
                 name="industry"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500 dark:border-gray-600"
                 placeholder="e.g. Software & Technology, Healthcare"
                 value={formData.industry}
                 onChange={handleChange}
@@ -153,7 +153,7 @@ const MarketTrendContent: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="targetMarket" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="targetMarket" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Target Market / Segment
             </label>
             <div className="relative">
@@ -162,7 +162,7 @@ const MarketTrendContent: React.FC = () => {
                 id="targetMarket"
                 name="targetMarket"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500 dark:border-gray-600"
                 placeholder="e.g. Enterprise businesses, Healthcare providers"
                 value={formData.targetMarket}
                 onChange={handleChange}
@@ -177,13 +177,13 @@ const MarketTrendContent: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="timeframe" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="timeframe" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Timeframe
             </label>
             <select
               id="timeframe"
               name="timeframe"
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-cyan-500 focus:border-cyan-500 dark:border-gray-600"
               value={formData.timeframe}
               onChange={handleChange}
             >
@@ -198,7 +198,7 @@ const MarketTrendContent: React.FC = () => {
           <div>
             <label
               htmlFor="additionalContext"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200"
             >
               Additional Context (Optional)
             </label>
@@ -206,7 +206,7 @@ const MarketTrendContent: React.FC = () => {
               id="additionalContext"
               name="additionalContext"
               rows={3}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-cyan-500 focus:border-cyan-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-cyan-500 focus:border-cyan-500 dark:border-gray-600"
               placeholder="Any specific areas of interest or additional context for the analysis"
               value={formData.additionalContext}
               onChange={handleChange}
@@ -214,7 +214,7 @@ const MarketTrendContent: React.FC = () => {
           </div>
 
           <div>
-            <p className="block text-sm font-medium text-gray-700 mb-2">
+            <p className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Upload Market Reports (Optional)
             </p>
             <FileUpload
@@ -227,13 +227,13 @@ const MarketTrendContent: React.FC = () => {
                 'text/csv': ['.csv'],
               }}
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">
               Upload relevant market reports or data sheets to enhance your analysis.
             </p>
           </div>
 
           <div className="flex justify-between items-center pt-4">
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-gray-500 dark:text-gray-300">
               Analysis includes: trends, opportunities, challenges, and recommendations
             </div>
             <button

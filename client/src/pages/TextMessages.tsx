@@ -289,14 +289,14 @@ const TextMessages: React.FC = () => {
   const MessageStatus = ({ status }: { status: Message['status'] }) => {
     switch (status) {
       case 'sending':
-        return <Clock size={12} className="text-gray-400" />;
+        return <Clock size={12} className="text-gray-400 dark:text-gray-300" />;
       case 'sent':
-        return <Check size={12} className="text-gray-400" />;
+        return <Check size={12} className="text-gray-400 dark:text-gray-300" />;
       case 'delivered':
         return (
           <div className="flex">
-            <Check size={12} className="text-gray-400" />
-            <Check size={12} className="text-gray-400 -ml-1" />
+            <Check size={12} className="text-gray-400 dark:text-gray-300" />
+            <Check size={12} className="text-gray-400 -ml-1 dark:text-gray-300" />
           </div>
         );
       case 'read':
@@ -323,21 +323,21 @@ const TextMessages: React.FC = () => {
         </button>
       }
     >
-      <div className="flex h-[calc(100vh-200px)] bg-gray-50">
+      <div className="flex h-[calc(100vh-200px)] bg-gray-50 dark:bg-gray-950">
         {/* Contacts Sidebar */}
-        <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col">
-          <div className="p-4 border-b border-gray-200">
+        <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col dark:bg-gray-900 dark:border-gray-700">
+          <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <div className="relative">
               <Search
                 size={16}
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-300"
               />
               <input
                 type="text"
                 placeholder="Search contacts..."
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600"
               />
             </div>
           </div>
@@ -349,7 +349,7 @@ const TextMessages: React.FC = () => {
               </p>
             )}
             {filteredContacts.length === 0 && (
-              <p className="p-4 text-sm text-gray-500">No contacts with a phone number.</p>
+              <p className="p-4 text-sm text-gray-500 dark:text-gray-300">No contacts with a phone number.</p>
             )}
             {filteredContacts.map((contact) => (
               <div
@@ -357,29 +357,29 @@ const TextMessages: React.FC = () => {
                 onClick={() => selectContact(contact.id)}
                 className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 ${
                   selectedContactId === contact.id ? 'bg-blue-50 border-blue-200' : ''
-                }`}
+                } dark:border-gray-800`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
-                      <User size={20} className="text-gray-600" />
+                      <User size={20} className="text-gray-600 dark:text-gray-300" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-900 truncate">{contact.name}</p>
+                        <p className="text-sm font-medium text-gray-900 truncate dark:text-white">{contact.name}</p>
                         {contact.unread > 0 && (
                           <span className="bg-blue-600 text-white text-xs rounded-full px-2 py-1 ml-2">
                             {contact.unread}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500">{contact.phone}</p>
-                      <p className="text-sm text-gray-600 truncate mt-1">{contact.lastMessage}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-300">{contact.phone}</p>
+                      <p className="text-sm text-gray-600 truncate mt-1 dark:text-gray-300">{contact.lastMessage}</p>
                     </div>
                   </div>
                 </div>
                 {contact.lastActivity && (
-                  <p className="text-xs text-gray-400 mt-1">{formatDate(contact.lastActivity)}</p>
+                  <p className="text-xs text-gray-400 mt-1 dark:text-gray-300">{formatDate(contact.lastActivity)}</p>
                 )}
               </div>
             ))}
@@ -391,28 +391,28 @@ const TextMessages: React.FC = () => {
           {selectedContact ? (
             <>
               {/* Header */}
-              <div className="p-4 border-b border-gray-200 bg-white flex items-center justify-between">
+              <div className="p-4 border-b border-gray-200 bg-white flex items-center justify-between dark:border-gray-700 dark:bg-gray-900">
                 <div className="flex items-center space-x-3">
                   <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                    <User size={16} className="text-gray-600" />
+                    <User size={16} className="text-gray-600 dark:text-gray-300" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-medium text-gray-900">{selectedContact.name}</h2>
-                    <p className="text-sm text-gray-500">{selectedContact.phone}</p>
+                    <h2 className="text-lg font-medium text-gray-900 dark:text-white">{selectedContact.name}</h2>
+                    <p className="text-sm text-gray-500 dark:text-gray-300">{selectedContact.phone}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => setShowTemplates(!showTemplates)}
-                    className="p-2 rounded-md bg-gray-100 hover:bg-gray-200"
+                    className="p-2 rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800"
                   >
                     <MessageSquare size={16} />
                   </button>
-                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200" aria-label="Call">
+                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800" aria-label="Call">
                     <Phone size={16} />
                   </button>
-                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200" aria-label="Settings">
+                  <button className="p-2 rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800" aria-label="Settings">
                     <Settings size={16} />
                   </button>
                 </div>
@@ -445,14 +445,14 @@ const TextMessages: React.FC = () => {
 
               {/* AI Suggestion */}
               {generatedText && (
-                <div className="p-4 bg-blue-50 border-t border-blue-200">
+                <div className="p-4 bg-blue-50 border-t border-blue-200 dark:bg-blue-950/40 dark:border-blue-900">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center mb-2">
-                        <Brain size={16} className="text-blue-600 mr-2" />
+                        <Brain size={16} className="text-blue-600 mr-2 dark:text-blue-400" />
                         <span className="text-sm font-medium text-blue-900">AI Suggestion</span>
                       </div>
-                      <p className="text-sm text-gray-700">{generatedText}</p>
+                      <p className="text-sm text-gray-700 dark:text-gray-200">{generatedText}</p>
                     </div>
                     <div className="flex space-x-2 ml-4">
                       <button
@@ -463,7 +463,7 @@ const TextMessages: React.FC = () => {
                       </button>
                       <button
                         onClick={() => setGeneratedText(null)}
-                        className="p-1 text-gray-400 hover:text-gray-600"
+                        className="p-1 text-gray-400 hover:text-gray-600 dark:text-gray-300"
                       >
                         <X size={12} />
                       </button>
@@ -474,12 +474,12 @@ const TextMessages: React.FC = () => {
 
               {/* Templates Panel */}
               {showTemplates && (
-                <div className="p-4 bg-gray-50 border-t border-gray-200">
+                <div className="p-4 bg-gray-50 border-t border-gray-200 dark:bg-gray-950 dark:border-gray-700">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-medium text-gray-900">Message Templates</h3>
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white">Message Templates</h3>
                     <button
                       onClick={() => setShowTemplates(false)}
-                      className="text-gray-400 hover:text-gray-600"
+                      className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
                     >
                       <X size={16} />
                     </button>
@@ -489,10 +489,10 @@ const TextMessages: React.FC = () => {
                       <button
                         key={template.id}
                         onClick={() => useTemplate(template.content)}
-                        className="text-left p-2 bg-white rounded border border-gray-200 hover:border-blue-300 transition-colors"
+                        className="text-left p-2 bg-white rounded border border-gray-200 hover:border-blue-300 transition-colors dark:bg-gray-900 dark:border-gray-700"
                       >
-                        <div className="text-sm font-medium text-gray-900">{template.name}</div>
-                        <div className="text-xs text-gray-500 mt-1">{template.content}</div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">{template.name}</div>
+                        <div className="text-xs text-gray-500 mt-1 dark:text-gray-300">{template.content}</div>
                       </button>
                     ))}
                   </div>
@@ -500,7 +500,7 @@ const TextMessages: React.FC = () => {
               )}
 
               {/* Input Area */}
-              <div className="p-4 bg-white border-t border-gray-200">
+              <div className="p-4 bg-white border-t border-gray-200 dark:bg-gray-900 dark:border-gray-700">
                 {sendError && <p className="mb-2 text-sm text-red-500">{sendError}</p>}
                 <div className="flex items-end space-x-2">
                   <div className="flex-1">
@@ -508,7 +508,7 @@ const TextMessages: React.FC = () => {
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
                       placeholder="Type your message..."
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-none"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-none dark:border-gray-600"
                       rows={3}
                       onKeyPress={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
@@ -522,7 +522,7 @@ const TextMessages: React.FC = () => {
                     <button
                       onClick={generateTextSuggestion}
                       disabled={isGenerating}
-                      className="p-2 bg-gray-100 hover:bg-gray-200 rounded-md"
+                      className="p-2 bg-gray-100 hover:bg-gray-200 rounded-md dark:bg-gray-800"
                     >
                       {isGenerating ? (
                         <RefreshCw size={16} className="animate-spin" />
@@ -548,9 +548,9 @@ const TextMessages: React.FC = () => {
           ) : (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">
-                <MessageSquare size={48} className="text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Select a conversation</h3>
-                <p className="text-gray-500">
+                <MessageSquare size={48} className="text-gray-400 mx-auto mb-4 dark:text-gray-300" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2 dark:text-white">Select a conversation</h3>
+                <p className="text-gray-500 dark:text-gray-300">
                   Choose a contact from the sidebar to start messaging
                 </p>
               </div>

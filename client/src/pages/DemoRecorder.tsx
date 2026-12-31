@@ -74,7 +74,7 @@ const DemoRecorder: React.FC = () => {
     <div className={`p-6 max-w-6xl mx-auto min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-2">
-          <Video className="w-8 h-8 text-purple-600" />
+          <Video className="w-8 h-8 text-purple-600 dark:text-purple-400" />
           <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Demo Recorder
           </h1>
@@ -258,7 +258,7 @@ const DemoRecorder: React.FC = () => {
                     </div>
                     <button
                       onClick={() => handleDeleteFeature(feature.id)}
-                      className="text-red-600 hover:text-red-700 p-2"
+                      className="text-red-600 hover:text-red-700 p-2 dark:text-red-400"
                       data-testid={`button-delete-feature-${feature.id}`}
                     >
                       <Trash2 className="w-4 h-4" />

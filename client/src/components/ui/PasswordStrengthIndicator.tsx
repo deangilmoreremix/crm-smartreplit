@@ -22,7 +22,7 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
     <div className={`space-y-2 ${className}`}>
       {/* Strength Bar */}
       <div className="flex items-center space-x-2">
-        <div className="flex-1 bg-gray-200 rounded-full h-2">
+        <div className="flex-1 bg-gray-200 rounded-full h-2 dark:bg-gray-700">
           <div
             className={`h-2 rounded-full transition-all duration-300 ${
               validation.strength === 'weak'
@@ -41,11 +41,11 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
       </div>
 
       {/* Strength Text */}
-      <p className="text-sm text-gray-600">{getPasswordStrengthText(validation.strength)}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-300">{getPasswordStrengthText(validation.strength)}</p>
 
       {/* Validation Errors */}
       {validation.errors.length > 0 && (
-        <ul className="text-sm text-red-600 space-y-1">
+        <ul className="text-sm text-red-600 space-y-1 dark:text-red-400">
           {validation.errors.map((error, index) => (
             <li key={index} className="flex items-start">
               <span className="text-red-500 mr-1">•</span>
@@ -56,7 +56,7 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
       )}
 
       {/* Requirements Checklist */}
-      <div className="text-xs text-gray-500 space-y-1">
+      <div className="text-xs text-gray-500 space-y-1 dark:text-gray-300">
         <div className="flex items-center">
           <span className={password.length >= 12 ? 'text-green-500' : 'text-gray-400'}>
             {password.length >= 12 ? '✓' : '○'}

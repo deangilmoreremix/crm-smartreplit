@@ -111,9 +111,9 @@ const CommandMenu: React.FC<CommandMenuProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="min-h-screen px-4 pt-20 pb-6 flex justify-center">
         <div className="fixed inset-0 bg-black bg-opacity-50" onClick={() => setIsOpen(false)} />
-        <div className="relative w-full max-w-xl bg-white rounded-xl shadow-2xl overflow-hidden">
-          <div className="flex items-center px-4 border-b border-gray-200">
-            <svg className="w-5 h-5 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="relative w-full max-w-xl bg-white rounded-xl shadow-2xl overflow-hidden dark:bg-gray-900">
+          <div className="flex items-center px-4 border-b border-gray-200 dark:border-gray-700">
+            <svg className="w-5 h-5 text-gray-400 mr-3 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -124,20 +124,20 @@ const CommandMenu: React.FC<CommandMenuProps> = ({
               placeholder={placeholder}
               className="w-full py-4 text-lg outline-none placeholder-gray-400"
             />
-            <kbd className="hidden sm:inline-flex items-center px-2 py-1 text-xs font-medium text-gray-500 bg-gray-100 rounded">
+            <kbd className="hidden sm:inline-flex items-center px-2 py-1 text-xs font-medium text-gray-500 bg-gray-100 rounded dark:text-gray-300 dark:bg-gray-800">
               ESC
             </kbd>
           </div>
 
           <div className="max-h-96 overflow-y-auto py-2">
             {flatItems.length === 0 ? (
-              <div className="px-4 py-8 text-center text-gray-500">
+              <div className="px-4 py-8 text-center text-gray-500 dark:text-gray-300">
                 No commands found
               </div>
             ) : (
               Object.entries(groupedItems).map(([category, categoryItems]) => (
                 <div key={category} className="mb-2">
-                  <div className="px-4 py-1 text-xs font-semibold text-gray-500 uppercase">
+                  <div className="px-4 py-1 text-xs font-semibold text-gray-500 uppercase dark:text-gray-300">
                     {category}
                   </div>
                   {categoryItems.map((item) => {
@@ -154,17 +154,17 @@ const CommandMenu: React.FC<CommandMenuProps> = ({
                       >
                         <div className="flex items-center">
                           {item.icon && (
-                            <span className="mr-3 text-gray-400">{item.icon}</span>
+                            <span className="mr-3 text-gray-400 dark:text-gray-300">{item.icon}</span>
                           )}
                           <div className="text-left">
-                            <div className="font-medium text-gray-900">{item.label}</div>
+                            <div className="font-medium text-gray-900 dark:text-white">{item.label}</div>
                             {item.description && (
-                              <div className="text-sm text-gray-500">{item.description}</div>
+                              <div className="text-sm text-gray-500 dark:text-gray-300">{item.description}</div>
                             )}
                           </div>
                         </div>
                         {item.shortcut && (
-                          <kbd className="px-2 py-1 text-xs font-medium text-gray-400 bg-gray-100 rounded">
+                          <kbd className="px-2 py-1 text-xs font-medium text-gray-400 bg-gray-100 rounded dark:text-gray-300 dark:bg-gray-800">
                             {item.shortcut}
                           </kbd>
                         )}
@@ -176,19 +176,19 @@ const CommandMenu: React.FC<CommandMenuProps> = ({
             )}
           </div>
 
-          <div className="px-4 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-xs text-gray-500">
+          <div className="px-4 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-300">
             <div className="flex items-center space-x-4">
               <span className="flex items-center">
-                <kbd className="px-1.5 py-0.5 bg-white border border-gray-300 rounded mr-1">↑↓</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white border border-gray-300 rounded mr-1 dark:bg-gray-900 dark:border-gray-600">↑↓</kbd>
                 Navigate
               </span>
               <span className="flex items-center">
-                <kbd className="px-1.5 py-0.5 bg-white border border-gray-300 rounded mr-1">↵</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white border border-gray-300 rounded mr-1 dark:bg-gray-900 dark:border-gray-600">↵</kbd>
                 Select
               </span>
             </div>
             <span>
-              <kbd className="px-1.5 py-0.5 bg-white border border-gray-300 rounded">⌘K</kbd>
+              <kbd className="px-1.5 py-0.5 bg-white border border-gray-300 rounded dark:bg-gray-900 dark:border-gray-600">⌘K</kbd>
               to toggle
             </span>
           </div>

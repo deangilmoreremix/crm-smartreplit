@@ -25,7 +25,7 @@ const RemoteSmartCRMLoader: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full h-full bg-white">
+    <div className="w-full h-full bg-white dark:bg-gray-900">
       <iframe
         ref={iframeRef}
         src="https://agency.smartcrm.vip/"

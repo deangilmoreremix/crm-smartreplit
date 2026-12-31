@@ -24,7 +24,7 @@ const RemoteIntelLoader: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full h-screen bg-white" style={{ paddingTop: '64px' }}>
+    <div className="w-full h-screen bg-white dark:bg-gray-900" style={{ paddingTop: '64px' }}>
       <iframe
         ref={iframeRef}
         src="https://ai-analytics.smartcrm.vip"

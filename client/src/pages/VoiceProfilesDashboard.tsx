@@ -379,21 +379,21 @@ export default function VoiceProfilesDashboard() {
   const headerStats = (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{stats.totalProfiles}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalProfiles}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Profiles</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">{stats.activeProfiles}</div>
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.activeProfiles}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Active Profiles</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {stats.totalUsage.toLocaleString()}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Usage</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">{pct(stats.averageQuality)}</div>
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{pct(stats.averageQuality)}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Quality</div>
       </div>
     </div>
@@ -420,7 +420,7 @@ export default function VoiceProfilesDashboard() {
       headerStats={headerStats}
     >
       {(profilesError || statsError) && (
-        <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+        <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 dark:bg-yellow-950/40 dark:border-yellow-900">
           Voice profiles are not available yet: the voice service is not set up.
         </div>
       )}
@@ -440,7 +440,7 @@ export default function VoiceProfilesDashboard() {
             <div className="flex gap-4 items-center flex-wrap">
               <div className="flex-1 min-w-64">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 dark:text-gray-300" />
                   <Input
                     placeholder="Search voice profiles..."
                     value={searchQuery}
@@ -702,7 +702,7 @@ export default function VoiceProfilesDashboard() {
                 </Button>
               </div>
               {actionError && (
-                <p role="alert" className="mt-3 text-sm text-red-600">
+                <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
                   {actionError}
                 </p>
               )}
@@ -806,28 +806,28 @@ export default function VoiceProfilesDashboard() {
               <div className="px-0 pb-0">
                 <div className="space-y-4">
                   <div className="h-32 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                    <Radio className="h-8 w-8 text-gray-400" />
+                    <Radio className="h-8 w-8 text-gray-400 dark:text-gray-300" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-blue-600">
+                      <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                         {take ? `${take.seconds.toFixed(1)} s` : '—'}
                       </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Take Length</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-green-600">
+                      <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                         {take ? take.level.toFixed(2) : '—'}
                       </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Level (0–1)</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-purple-600">{pct(take?.voiced)}</div>
+                      <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{pct(take?.voiced)}</div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Speech Share</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-orange-600">
+                      <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                         {take
                           ? take.level > 0.5
                             ? 'Loud'
@@ -858,7 +858,7 @@ export default function VoiceProfilesDashboard() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Monthly Growth</span>
-                    <span className="font-semibold text-green-600">
+                    <span className="font-semibold text-green-600 dark:text-green-400">
                       {stats.monthlyGrowth == null
                         ? '—'
                         : `${stats.monthlyGrowth >= 0 ? '+' : ''}${Math.round(stats.monthlyGrowth * 100)}%`}
@@ -1207,7 +1207,7 @@ export default function VoiceProfilesDashboard() {
               )}
             </div>
             {actionError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {actionError}
               </p>
             )}

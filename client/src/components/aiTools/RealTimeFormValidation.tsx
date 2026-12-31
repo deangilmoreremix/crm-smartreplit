@@ -193,14 +193,14 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">
+    <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
+      <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">
         Contact Form with Real-time Validation
       </h3>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {formErrors.length > 0 && (
-          <div className="bg-red-50 text-red-700 p-3 rounded-md border border-red-100">
+          <div className="bg-red-50 text-red-700 p-3 rounded-md border border-red-100 dark:bg-red-950/40 dark:text-red-300">
             <div className="flex items-center gap-2 mb-1">
               <AlertCircle size={16} />
               <span className="font-medium">Please correct the following errors:</span>
@@ -216,7 +216,7 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
         {fields.map((field) => (
           <div key={field.name}>
             <div className="flex justify-between">
-              <label htmlFor={field.name} className="block text-sm font-medium text-gray-700">
+              <label htmlFor={field.name} className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 {field.label} {field.required && <span className="text-red-500">*</span>}
               </label>
               <FieldStatusIndicator field={field} />
@@ -259,11 +259,11 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
             </div>
 
             {field.validation && !field.validation.valid && (
-              <p className="mt-1 text-sm text-red-600">{field.validation.message}</p>
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{field.validation.message}</p>
             )}
 
             {aiSuggestions[field.name] && (
-              <p className="mt-1 text-sm text-blue-600">
+              <p className="mt-1 text-sm text-blue-600 dark:text-blue-400">
                 <span className="font-medium">Suggestion:</span> {aiSuggestions[field.name]}
               </p>
             )}

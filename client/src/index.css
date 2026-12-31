@@ -478,7 +478,8 @@ textarea,
 }
 
 /* Dark theme support */
-[data-theme='dark'] {
+[data-theme='dark'],
+.dark {
   --glass-bg: rgba(30, 41, 59, 0.8);
   --glass-border: rgba(148, 163, 184, 0.2);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
@@ -774,4 +775,70 @@ html.landing-window-scroll #main-content {
 }
 html.landing-window-scroll .landing-content {
   padding-top: 4rem;
+}
+
+
+/* react-calendar (Appointments) in the app's dark theme: its stylesheet hard-codes a white
+   surface and near-black text, which left the day labels unreadable under html.dark. */
+.dark .react-calendar {
+  background: transparent;
+  color: #e5e7eb;
+  border-color: #374151;
+}
+.dark .react-calendar__navigation button,
+.dark .react-calendar__tile,
+.dark .react-calendar__month-view__weekdays__weekday abbr {
+  color: #e5e7eb;
+  background: transparent;
+}
+.dark .react-calendar__navigation button:enabled:hover,
+.dark .react-calendar__navigation button:enabled:focus,
+.dark .react-calendar__tile:enabled:hover,
+.dark .react-calendar__tile:enabled:focus {
+  background: #1f2937;
+}
+.dark .react-calendar__month-view__days__day--neighboringMonth {
+  color: #9ca3af;
+}
+.dark .react-calendar__month-view__days__day--weekend {
+  color: #fca5a5;
+}
+.dark .react-calendar__tile--now {
+  background: #1e3a5f;
+}
+.dark .react-calendar__tile--active,
+.dark .react-calendar__tile--active:enabled:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+
+/* In the app's dark theme --primary-foreground is near-black. A Button that overrides its
+   background with a saturated colour (bg-green-600, bg-blue-700, ...) keeps that dark text, so
+   force white on those. */
+.dark [class*="text-primary-foreground"][class*="bg-green-6"],
+.dark [class*="text-primary-foreground"][class*="bg-green-7"],
+.dark [class*="text-primary-foreground"][class*="bg-blue-6"],
+.dark [class*="text-primary-foreground"][class*="bg-blue-7"],
+.dark [class*="text-primary-foreground"][class*="bg-red-6"],
+.dark [class*="text-primary-foreground"][class*="bg-red-7"],
+.dark [class*="text-primary-foreground"][class*="bg-purple-6"],
+.dark [class*="text-primary-foreground"][class*="bg-purple-7"],
+.dark [class*="text-primary-foreground"][class*="bg-orange-6"],
+.dark [class*="text-primary-foreground"][class*="bg-orange-7"],
+.dark [class*="text-primary-foreground"][class*="bg-emerald-6"],
+.dark [class*="text-primary-foreground"][class*="bg-emerald-7"],
+.dark [class*="text-primary-foreground"][class*="bg-indigo-6"],
+.dark [class*="text-primary-foreground"][class*="bg-indigo-7"],
+.dark [class*="text-primary-foreground"][class*="bg-pink-6"],
+.dark [class*="text-primary-foreground"][class*="bg-pink-7"],
+.dark [class*="text-primary-foreground"][class*="bg-teal-6"],
+.dark [class*="text-primary-foreground"][class*="bg-teal-7"],
+.dark [class*="text-primary-foreground"][class*="bg-cyan-6"],
+.dark [class*="text-primary-foreground"][class*="bg-cyan-7"],
+.dark [class*="text-primary-foreground"][class*="bg-yellow-6"],
+.dark [class*="text-primary-foreground"][class*="bg-yellow-7"],
+.dark [class*="text-primary-foreground"][class*="bg-amber-6"],
+.dark [class*="text-primary-foreground"][class*="bg-amber-7"] {
+  color: #ffffff;
 }

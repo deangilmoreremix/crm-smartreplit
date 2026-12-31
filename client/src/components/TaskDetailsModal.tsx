@@ -289,7 +289,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-full justify-start text-red-600 hover:text-red-700"
+                        className="w-full justify-start text-red-600 hover:text-red-700 dark:text-red-400"
                         onClick={handleDelete}
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
@@ -555,7 +555,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                   </div>
 
                   {task.createdAt && (
-                    <div className="text-sm text-gray-500">
+                    <div className="text-sm text-gray-500 dark:text-gray-300">
                       Created {format(task.createdAt, 'PPP')}
                     </div>
                   )}
@@ -589,9 +589,9 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       <div className="flex items-center space-x-3">
                         <button onClick={() => handleToggleSubtask(subtask)} disabled={!isEditing}>
                           {subtask.status === 'completed' ? (
-                            <CheckCircle2 className="h-5 w-5 text-green-600" />
+                            <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
                           ) : (
-                            <Circle className="h-5 w-5 text-gray-400" />
+                            <Circle className="h-5 w-5 text-gray-400 dark:text-gray-300" />
                           )}
                         </button>
 
@@ -611,7 +611,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeleteSubtask(subtask.id)}
-                          className="text-red-600 hover:text-red-700"
+                          className="text-red-600 hover:text-red-700 dark:text-red-400"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -620,7 +620,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                   ))}
 
                   {(!task?.subtasks || task.subtasks.length === 0) && (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="text-center py-8 text-gray-500 dark:text-gray-300">
                       <Circle className="h-8 w-8 mx-auto mb-2" />
                       <p>No subtasks yet</p>
                     </div>
@@ -636,10 +636,10 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                     key={activity.id}
                     className="flex items-start space-x-3 p-3 border rounded-lg"
                   >
-                    <MessageSquare className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <MessageSquare className="h-5 w-5 text-blue-600 mt-0.5 dark:text-blue-400" />
                     <div className="flex-1">
                       <p className="text-sm font-medium">{activity.title}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-gray-300">
                         by {activity.userName} • {format(activity.createdAt, 'PPp')}
                       </p>
                     </div>
@@ -647,7 +647,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                 ))}
 
                 {activities.length === 0 && (
-                  <div className="text-center py-8 text-gray-500">
+                  <div className="text-center py-8 text-gray-500 dark:text-gray-300">
                     <MessageSquare className="h-8 w-8 mx-auto mb-2" />
                     <p>No activity yet</p>
                   </div>
@@ -671,10 +671,10 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50"
                     >
                       <div className="flex items-center space-x-3">
-                        <Paperclip className="h-5 w-5 text-gray-400" />
+                        <Paperclip className="h-5 w-5 text-gray-400 dark:text-gray-300" />
                         <div>
                           <p className="text-sm font-medium">{attachment.name}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-gray-500 dark:text-gray-300">
                             {attachment.size} • {format(attachment.uploadedAt, 'PPp')}
                           </p>
                         </div>
@@ -688,7 +688,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 hover:text-red-700 dark:text-red-400"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -698,7 +698,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                   ))}
 
                   {(!formData.attachments || formData.attachments.length === 0) && (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="text-center py-8 text-gray-500 dark:text-gray-300">
                       <Paperclip className="h-8 w-8 mx-auto mb-2" />
                       <p>No attachments</p>
                     </div>

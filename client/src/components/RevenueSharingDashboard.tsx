@@ -321,7 +321,7 @@ export default function RevenueSharingDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
                 <div className="flex items-center">
-                  <DollarSign className="h-8 w-8 text-green-600" />
+                  <DollarSign className="h-8 w-8 text-green-600 dark:text-green-400" />
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                       Total Revenue
@@ -335,7 +335,7 @@ export default function RevenueSharingDashboard() {
 
               <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
                 <div className="flex items-center">
-                  <Award className="h-8 w-8 text-blue-600" />
+                  <Award className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                       Total Commissions
@@ -349,7 +349,7 @@ export default function RevenueSharingDashboard() {
 
               <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
                 <div className="flex items-center">
-                  <Building2 className="h-8 w-8 text-purple-600" />
+                  <Building2 className="h-8 w-8 text-purple-600 dark:text-purple-400" />
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                       Active Partners
@@ -363,7 +363,7 @@ export default function RevenueSharingDashboard() {
 
               <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
                 <div className="flex items-center">
-                  <TrendingUp className="h-8 w-8 text-orange-600" />
+                  <TrendingUp className="h-8 w-8 text-orange-600 dark:text-orange-400" />
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                       Growth Rate
@@ -500,11 +500,11 @@ export default function RevenueSharingDashboard() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div className="flex gap-2">
-                              <button className="text-blue-600 hover:text-blue-900 flex items-center gap-1">
+                              <button className="text-blue-600 hover:text-blue-900 flex items-center gap-1 dark:text-blue-400">
                                 <Eye className="h-4 w-4" />
                                 View
                               </button>
-                              <button className="text-gray-600 hover:text-gray-900 flex items-center gap-1">
+                              <button className="text-gray-600 hover:text-gray-900 flex items-center gap-1 dark:text-gray-300">
                                 <Edit className="h-4 w-4" />
                                 Edit
                               </button>
@@ -795,7 +795,7 @@ export default function RevenueSharingDashboard() {
 
           <div className="space-y-6 py-4">
             <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
-              <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                 Upload a CSV file with partner information
               </p>
@@ -807,7 +807,7 @@ export default function RevenueSharingDashboard() {
 
             <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
               <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 dark:text-blue-400" />
                 <div>
                   <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
                     CSV Format Requirements

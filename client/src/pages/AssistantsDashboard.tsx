@@ -126,24 +126,24 @@ const AssistantsDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center dark:bg-gray-950">
         <div className="text-center">
-          <RefreshCw className="h-8 w-8 animate-spin text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600">Loading AI Assistants...</p>
+          <RefreshCw className="h-8 w-8 animate-spin text-blue-600 mx-auto mb-4 dark:text-blue-400" />
+          <p className="text-gray-600 dark:text-gray-300">Loading AI Assistants...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">AI Assistants Dashboard</h1>
-              <p className="text-gray-600">Monitor and manage your persistent AI assistants</p>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2 dark:text-white">AI Assistants Dashboard</h1>
+              <p className="text-gray-600 dark:text-gray-300">Monitor and manage your persistent AI assistants</p>
             </div>
             <button
               onClick={loadAssistantData}
@@ -157,54 +157,54 @@ const AssistantsDashboard: React.FC = () => {
 
         {/* System Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
             <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg mr-4">
-                <Bot className="h-6 w-6 text-blue-600" />
+              <div className="p-2 bg-blue-100 rounded-lg mr-4 dark:bg-blue-950/50">
+                <Bot className="h-6 w-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Active Assistants</p>
-                <p className="text-2xl font-bold text-gray-900">{assistants.length}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">Active Assistants</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{assistants.length}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
             <div className="flex items-center">
-              <div className="p-2 bg-green-100 rounded-lg mr-4">
-                <MessageSquare className="h-6 w-6 text-green-600" />
+              <div className="p-2 bg-green-100 rounded-lg mr-4 dark:bg-green-950/50">
+                <MessageSquare className="h-6 w-6 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Interactions</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-gray-600 dark:text-gray-300">Total Interactions</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                   {systemStats.totalInteractions?.toLocaleString()}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
             <div className="flex items-center">
-              <div className="p-2 bg-purple-100 rounded-lg mr-4">
-                <Clock className="h-6 w-6 text-purple-600" />
+              <div className="p-2 bg-purple-100 rounded-lg mr-4 dark:bg-purple-950/50">
+                <Clock className="h-6 w-6 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Avg Response Time</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-gray-600 dark:text-gray-300">Avg Response Time</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                   {Math.round(systemStats.avgResponseTime || 0)}ms
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
             <div className="flex items-center">
-              <div className="p-2 bg-yellow-100 rounded-lg mr-4">
-                <TrendingUp className="h-6 w-6 text-yellow-600" />
+              <div className="p-2 bg-yellow-100 rounded-lg mr-4 dark:bg-yellow-950/50">
+                <TrendingUp className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Success Rate</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-gray-600 dark:text-gray-300">Success Rate</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                   {Math.round((systemStats.overallSuccessRate || 0) * 100)}%
                 </p>
               </div>
@@ -217,7 +217,7 @@ const AssistantsDashboard: React.FC = () => {
           {assistants.map((assistant) => (
             <div
               key={assistant.id}
-              className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+              className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer dark:bg-gray-900 dark:border-gray-700"
               onClick={() => setSelectedAssistant(assistant)}
             >
               <div className="flex items-center justify-between mb-4">
@@ -226,8 +226,8 @@ const AssistantsDashboard: React.FC = () => {
                     {getAssistantIcon(assistant.type)}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900">{assistant.name}</h3>
-                    <p className="text-sm text-gray-600 capitalize">{assistant.type} Assistant</p>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">{assistant.name}</h3>
+                    <p className="text-sm text-gray-600 capitalize dark:text-gray-300">{assistant.type} Assistant</p>
                   </div>
                 </div>
                 <span
@@ -239,34 +239,34 @@ const AssistantsDashboard: React.FC = () => {
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Interactions</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">Interactions</span>
                   <span className="text-sm font-medium">
                     {assistant.totalInteractions.toLocaleString()}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Active Threads</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">Active Threads</span>
                   <span className="text-sm font-medium">{assistant.activeThreads.size}</span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Success Rate</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">Success Rate</span>
                   <span className="text-sm font-medium">
                     {Math.round(assistant.performance.successRate * 100)}%
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Avg Response</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">Avg Response</span>
                   <span className="text-sm font-medium">
                     {Math.round(assistant.performance.averageResponseTime)}ms
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-gray-100">
+                <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Satisfaction</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Satisfaction</span>
                     <div className="flex items-center">
                       <Star className="h-4 w-4 text-yellow-400 mr-1" />
                       <span className="text-sm font-medium">
@@ -277,7 +277,7 @@ const AssistantsDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center text-blue-600 text-sm font-medium">
+              <div className="mt-4 flex items-center text-blue-600 text-sm font-medium dark:text-blue-400">
                 <Eye className="h-4 w-4 mr-2" />
                 View Details
                 <ArrowRight className="h-4 w-4 ml-1" />
@@ -289,21 +289,21 @@ const AssistantsDashboard: React.FC = () => {
         {/* Assistant Detail Modal */}
         {selectedAssistant && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-              <div className="p-6 border-b border-gray-200">
+            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900">
+              <div className="p-6 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <div className="p-3 bg-indigo-100 rounded-lg mr-4">
                       {getAssistantIcon(selectedAssistant.type)}
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-gray-900">{selectedAssistant.name}</h2>
-                      <p className="text-gray-600 capitalize">{selectedAssistant.type} Assistant</p>
+                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{selectedAssistant.name}</h2>
+                      <p className="text-gray-600 capitalize dark:text-gray-300">{selectedAssistant.type} Assistant</p>
                     </div>
                   </div>
                   <button
                     onClick={() => setSelectedAssistant(null)}
-                    className="text-gray-400 hover:text-gray-600"
+                    className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
                   >
                     <X className="h-6 w-6" />
                   </button>
@@ -314,28 +314,28 @@ const AssistantsDashboard: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   {/* Performance Metrics */}
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-gray-900">Performance Metrics</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">Performance Metrics</h3>
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-600">Total Interactions</span>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-950">
+                        <span className="text-gray-600 dark:text-gray-300">Total Interactions</span>
                         <span className="font-medium">
                           {selectedAssistant.totalInteractions.toLocaleString()}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-600">Success Rate</span>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-950">
+                        <span className="text-gray-600 dark:text-gray-300">Success Rate</span>
                         <span className="font-medium">
                           {Math.round(selectedAssistant.performance.successRate * 100)}%
                         </span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-600">Average Response Time</span>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-950">
+                        <span className="text-gray-600 dark:text-gray-300">Average Response Time</span>
                         <span className="font-medium">
                           {Math.round(selectedAssistant.performance.averageResponseTime)}ms
                         </span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-600">User Satisfaction</span>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-950">
+                        <span className="text-gray-600 dark:text-gray-300">User Satisfaction</span>
                         <div className="flex items-center">
                           <Star className="h-4 w-4 text-yellow-400 mr-1" />
                           <span className="font-medium">
@@ -348,27 +348,27 @@ const AssistantsDashboard: React.FC = () => {
 
                   {/* Active Threads */}
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-gray-900">Active Conversations</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">Active Conversations</h3>
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {Array.from(selectedAssistant.activeThreads.entries()).map(
                         ([entityId, threadId]) => (
                           <div
                             key={entityId}
-                            className="flex items-center justify-between p-3 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100"
+                            className="flex items-center justify-between p-3 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 dark:bg-blue-950/40"
                             onClick={() => loadConversationHistory(selectedAssistant, entityId)}
                           >
                             <div className="flex items-center">
-                              <MessageCircle className="h-4 w-4 text-blue-600 mr-2" />
+                              <MessageCircle className="h-4 w-4 text-blue-600 mr-2 dark:text-blue-400" />
                               <span className="text-sm font-medium">
                                 Entity {entityId.slice(0, 8)}...
                               </span>
                             </div>
-                            <span className="text-xs text-blue-600">View Chat</span>
+                            <span className="text-xs text-blue-600 dark:text-blue-400">View Chat</span>
                           </div>
                         )
                       )}
                       {selectedAssistant.activeThreads.size === 0 && (
-                        <p className="text-gray-500 text-center py-4">No active conversations</p>
+                        <p className="text-gray-500 text-center py-4 dark:text-gray-300">No active conversations</p>
                       )}
                     </div>
                   </div>
@@ -376,9 +376,9 @@ const AssistantsDashboard: React.FC = () => {
 
                 {/* Instructions */}
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-900">Assistant Instructions</h3>
-                  <div className="p-4 bg-gray-50 rounded-lg">
-                    <p className="text-sm text-gray-700">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">Assistant Instructions</h3>
+                  <div className="p-4 bg-gray-50 rounded-lg dark:bg-gray-950">
+                    <p className="text-sm text-gray-700 dark:text-gray-200">
                       {selectedAssistant.instructions || 'No specific instructions configured.'}
                     </p>
                   </div>
@@ -387,7 +387,7 @@ const AssistantsDashboard: React.FC = () => {
                 {/* Conversation History */}
                 {conversationHistory.length > 0 && (
                   <div className="space-y-4 mt-6">
-                    <h3 className="font-semibold text-gray-900">Recent Conversation</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">Recent Conversation</h3>
                     <div className="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-4">
                       {conversationHistory.slice(0, 10).map((message, index) => (
                         <div
@@ -395,14 +395,14 @@ const AssistantsDashboard: React.FC = () => {
                           className={`p-2 rounded ${message.role === 'user' ? 'bg-blue-50 ml-8' : 'bg-gray-50 mr-8'}`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-medium text-gray-600 capitalize">
+                            <span className="text-xs font-medium text-gray-600 capitalize dark:text-gray-300">
                               {message.role}
                             </span>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-gray-500 dark:text-gray-300">
                               {message.timestamp.toLocaleTimeString()}
                             </span>
                           </div>
-                          <p className="text-sm text-gray-700">{message.content}</p>
+                          <p className="text-sm text-gray-700 dark:text-gray-200">{message.content}</p>
                         </div>
                       ))}
                     </div>
@@ -417,8 +417,8 @@ const AssistantsDashboard: React.FC = () => {
         {assistants.length === 0 && (
           <div className="text-center py-16">
             <Bot className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-700 mb-2">No AI Assistants Found</h3>
-            <p className="text-gray-500 mb-6">
+            <h3 className="text-xl font-medium text-gray-700 mb-2 dark:text-gray-200">No AI Assistants Found</h3>
+            <p className="text-gray-500 mb-6 dark:text-gray-300">
               Your AI assistants will appear here once they're initialized.
             </p>
             <button

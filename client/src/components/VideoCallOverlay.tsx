@@ -317,7 +317,7 @@ const VideoCallOverlay = () => {
                       />
                     ) : (
                       <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                        <VideoOff size={16} className="text-gray-400" />
+                        <VideoOff size={16} className="text-gray-400 dark:text-gray-300" />
                       </div>
                     )}
                   </div>

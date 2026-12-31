@@ -46,7 +46,7 @@ const IntegrationsSystem: React.FC = () => {
           <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Integrations & System
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
             Manage connected apps and system settings
           </p>
         </div>
@@ -65,7 +65,7 @@ const IntegrationsSystem: React.FC = () => {
           <h3
             className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
           >
-            <Settings className="h-5 w-5 mr-2 text-gray-500" />
+            <Settings className="h-5 w-5 mr-2 text-gray-500 dark:text-gray-300" />
             System Settings
           </h3>
         </div>
@@ -78,7 +78,7 @@ const IntegrationsSystem: React.FC = () => {
             <h4 className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-3`}>
               Default AI Model
             </h4>
-            <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-4`}>
+            <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-4`}>
               Select the default model for general AI operations
             </p>
             <AIModelSelector
@@ -95,7 +95,7 @@ const IntegrationsSystem: React.FC = () => {
             <h4 className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-3`}>
               API Configuration
             </h4>
-            <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-4`}>
+            <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-4`}>
               Configure external API connections
             </p>
 
@@ -103,7 +103,7 @@ const IntegrationsSystem: React.FC = () => {
               className={`p-3 ${isDark ? 'bg-white/5' : 'bg-gray-100'} rounded-lg flex items-center justify-between mb-3`}
             >
               <div className="flex items-center space-x-2">
-                <Cpu size={16} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
+                <Cpu size={16} className={isDark ? 'text-blue-300' : 'text-blue-600'} />
                 <span className={`text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   Google AI API
                 </span>
@@ -115,7 +115,7 @@ const IntegrationsSystem: React.FC = () => {
                       ? 'bg-green-500/20 text-green-400'
                       : 'bg-green-100 text-green-700'
                     : isDark
-                      ? 'bg-red-500/20 text-red-400'
+                      ? 'bg-red-500/20 text-red-300'
                       : 'bg-red-100 text-red-700'
                 }`}
               >
@@ -127,7 +127,7 @@ const IntegrationsSystem: React.FC = () => {
               className={`p-3 ${isDark ? 'bg-white/5' : 'bg-gray-100'} rounded-lg flex items-center justify-between mb-3`}
             >
               <div className="flex items-center space-x-2">
-                <Cpu size={16} className={isDark ? 'text-purple-400' : 'text-purple-600'} />
+                <Cpu size={16} className={isDark ? 'text-purple-300' : 'text-purple-600'} />
                 <span className={`text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   OpenAI API
                 </span>
@@ -139,7 +139,7 @@ const IntegrationsSystem: React.FC = () => {
                       ? 'bg-green-500/20 text-green-400'
                       : 'bg-green-100 text-green-700'
                     : isDark
-                      ? 'bg-red-500/20 text-red-400'
+                      ? 'bg-red-500/20 text-red-300'
                       : 'bg-red-100 text-red-700'
                 }`}
               >

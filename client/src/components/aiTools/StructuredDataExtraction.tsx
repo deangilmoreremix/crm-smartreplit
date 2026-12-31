@@ -107,11 +107,11 @@ const StructuredDataExtraction: React.FC = () => {
         onChange={(e) => setText(e.target.value)}
         rows={6}
         placeholder="Paste text (emails, notes, lists, documents)…"
-        className="w-full border border-gray-300 rounded-md p-3 text-sm"
+        className="w-full border border-gray-300 rounded-md p-3 text-sm dark:border-gray-600"
       />
 
       <div className="flex items-center gap-3 text-sm">
-        <label className="flex items-center px-3 py-1.5 rounded-md border border-gray-300 cursor-pointer">
+        <label className="flex items-center px-3 py-1.5 rounded-md border border-gray-300 cursor-pointer dark:border-gray-600">
           <Upload size={14} className="mr-2" /> {file ? 'Change file' : 'Upload file'}
           <input
             type="file"
@@ -122,9 +122,9 @@ const StructuredDataExtraction: React.FC = () => {
           />
         </label>
         {file && (
-          <span className="flex items-center text-gray-700">
+          <span className="flex items-center text-gray-700 dark:text-gray-200">
             {file.name}
-            <button onClick={() => setFile(null)} className="ml-1 text-gray-500" aria-label="Remove file">
+            <button onClick={() => setFile(null)} className="ml-1 text-gray-500 dark:text-gray-300" aria-label="Remove file">
               <X size={14} />
             </button>
           </span>
@@ -132,7 +132,7 @@ const StructuredDataExtraction: React.FC = () => {
       </div>
 
       <div>
-        <h4 className="text-sm font-medium text-gray-800 mb-2">Fields to extract</h4>
+        <h4 className="text-sm font-medium text-gray-800 mb-2 dark:text-gray-100">Fields to extract</h4>
         <div className="space-y-2">
           {fields.map((f, i) => (
             <div key={i} className="flex gap-2">
@@ -141,13 +141,13 @@ const StructuredDataExtraction: React.FC = () => {
                 onChange={(e) => updateField(i, { name: e.target.value })}
                 placeholder="Field name"
                 aria-label={`Field ${i + 1} name`}
-                className="flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm"
+                className="flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm dark:border-gray-600"
               />
               <select
                 value={f.type}
                 onChange={(e) => updateField(i, { type: e.target.value as FieldType })}
                 aria-label={`Field ${i + 1} type`}
-                className="border border-gray-300 rounded-md px-2 py-1 text-sm"
+                className="border border-gray-300 rounded-md px-2 py-1 text-sm dark:border-gray-600"
               >
                 <option value="string">Text</option>
                 <option value="number">Number</option>
@@ -156,7 +156,7 @@ const StructuredDataExtraction: React.FC = () => {
               </select>
               <button
                 onClick={() => setFields((prev) => prev.filter((_, j) => j !== i))}
-                className="text-gray-500"
+                className="text-gray-500 dark:text-gray-300"
                 aria-label={`Remove field ${i + 1}`}
               >
                 <X size={16} />
@@ -166,7 +166,7 @@ const StructuredDataExtraction: React.FC = () => {
         </div>
         <button
           onClick={() => setFields((prev) => [...prev, { name: '', type: 'string' }])}
-          className="mt-2 flex items-center text-sm text-blue-600"
+          className="mt-2 flex items-center text-sm text-blue-600 dark:text-blue-400"
         >
           <Plus size={14} className="mr-1" /> Add field
         </button>
@@ -182,7 +182,7 @@ const StructuredDataExtraction: React.FC = () => {
       </button>
 
       {error && (
-        <div className="flex items-start p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+        <div className="flex items-start p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
           <AlertCircle size={16} className="mr-2 mt-0.5 flex-shrink-0" />
           {error}
         </div>
@@ -191,14 +191,14 @@ const StructuredDataExtraction: React.FC = () => {
       {records && (
         <div className="space-y-3">
           {records.length === 0 ? (
-            <p className="text-sm text-gray-600">No matching records found.</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">No matching records found.</p>
           ) : (
-            <div className="overflow-x-auto border border-gray-200 rounded-md">
+            <div className="overflow-x-auto border border-gray-200 rounded-md dark:border-gray-700">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50">
+                <thead className="bg-gray-50 dark:bg-gray-950">
                   <tr>
                     {columns.map((c) => (
-                      <th key={c} className="px-3 py-2 text-left font-medium text-gray-700">
+                      <th key={c} className="px-3 py-2 text-left font-medium text-gray-700 dark:text-gray-200">
                         {c}
                       </th>
                     ))}
@@ -206,9 +206,9 @@ const StructuredDataExtraction: React.FC = () => {
                 </thead>
                 <tbody>
                   {records.map((r, i) => (
-                    <tr key={i} className="border-t border-gray-100">
+                    <tr key={i} className="border-t border-gray-100 dark:border-gray-800">
                       {columns.map((c) => (
-                        <td key={c} className="px-3 py-2 text-gray-800">
+                        <td key={c} className="px-3 py-2 text-gray-800 dark:text-gray-100">
                           {r[c] == null ? '' : Array.isArray(r[c]) ? (r[c] as unknown[]).join(', ') : String(r[c])}
                         </td>
                       ))}
@@ -225,12 +225,12 @@ const StructuredDataExtraction: React.FC = () => {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);
               }}
-              className="absolute top-2 right-2 flex items-center text-xs text-gray-600"
+              className="absolute top-2 right-2 flex items-center text-xs text-gray-600 dark:text-gray-300"
             >
               {copied ? <Check size={14} className="mr-1" /> : <Copy size={14} className="mr-1" />}
               {copied ? 'Copied' : 'Copy JSON'}
             </button>
-            <pre className="bg-gray-50 border border-gray-200 rounded-md p-3 text-xs overflow-x-auto">{json}</pre>
+            <pre className="bg-gray-50 border border-gray-200 rounded-md p-3 text-xs overflow-x-auto dark:bg-gray-950 dark:border-gray-700">{json}</pre>
           </div>
         </div>
       )}

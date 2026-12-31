@@ -323,7 +323,7 @@ const WhiteLabelCustomization: React.FC = () => {
               : previewDevice === 'tablet'
                 ? 'w-96 mx-auto'
                 : 'w-full'
-          }`}
+          } dark:bg-gray-900`}
           style={{
             transform:
               previewDevice === 'mobile'
@@ -374,14 +374,14 @@ const WhiteLabelCustomization: React.FC = () => {
           </div>
 
           {/* Preview Hero */}
-          <div className="px-6 py-16 text-center bg-gray-50">
+          <div className="px-6 py-16 text-center bg-gray-50 dark:bg-gray-950">
             <h1
-              className="text-4xl font-bold text-gray-900 mb-4"
+              className="text-4xl font-bold text-gray-900 mb-4 dark:text-white"
               style={{ fontFamily: previewConfig.fontFamily || 'Inter, sans-serif' }}
             >
               {previewConfig.heroTitle || 'Transform Your Sales Process with AI'}
             </h1>
-            <p className="text-gray-600 mb-8 max-w-2xl mx-auto text-lg">
+            <p className="text-gray-600 mb-8 max-w-2xl mx-auto text-lg dark:text-gray-300">
               {previewConfig.heroSubtitle || 'SmartCRM combines powerful sales tools with advanced AI capabilities.'}
             </p>
             <div className="flex justify-center space-x-4">
@@ -792,7 +792,7 @@ const WhiteLabelCustomization: React.FC = () => {
                       <p className="text-sm text-red-500">{cssError}</p>
                     )}
                     {previewConfig.customCss && previewConfig.customCss.length > 7000 && (
-                      <p className="text-sm text-yellow-600">Warning: CSS is large and may impact performance.</p>
+                      <p className="text-sm text-yellow-600 dark:text-yellow-400">Warning: CSS is large and may impact performance.</p>
                     )}
                   </CardContent>
                 </GlassCard>

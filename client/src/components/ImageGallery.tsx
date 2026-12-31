@@ -73,7 +73,7 @@ export default function ImageGallery({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        <span className="ml-2 text-gray-600">Loading images...</span>
+        <span className="ml-2 text-gray-600 dark:text-gray-300">Loading images...</span>
       </div>
     );
   }
@@ -82,7 +82,7 @@ export default function ImageGallery({
     return (
       <div className="text-center py-12">
         <div className="text-red-500 mb-2">⚠️ {error}</div>
-        <button onClick={loadUserImages} className="text-blue-600 hover:text-blue-800 text-sm">
+        <button onClick={loadUserImages} className="text-blue-600 hover:text-blue-800 text-sm dark:text-blue-400">
           Try again
         </button>
       </div>
@@ -93,8 +93,8 @@ export default function ImageGallery({
     return (
       <div className="text-center py-12">
         <ImageIcon size={48} className="mx-auto text-gray-300 mb-4" />
-        <h3 className="text-lg font-medium text-gray-700 mb-2">No images yet</h3>
-        <p className="text-gray-500 text-sm">
+        <h3 className="text-lg font-medium text-gray-700 mb-2 dark:text-gray-200">No images yet</h3>
+        <p className="text-gray-500 text-sm dark:text-gray-300">
           Generate some images with the AI Image Generator to see them here.
         </p>
       </div>
@@ -104,10 +104,10 @@ export default function ImageGallery({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gray-900">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
           Your Generated Images ({images.length})
         </h3>
-        <button onClick={loadUserImages} className="text-sm text-blue-600 hover:text-blue-800">
+        <button onClick={loadUserImages} className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400">
           Refresh
         </button>
       </div>
@@ -116,7 +116,7 @@ export default function ImageGallery({
         {images.map((image) => (
           <div
             key={image.id}
-            className="group relative bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
+            className="group relative bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition-shadow dark:bg-gray-900 dark:border-gray-700"
           >
             {/* Image */}
             <div className="aspect-square overflow-hidden">
@@ -134,18 +134,18 @@ export default function ImageGallery({
                 <div className="opacity-0 group-hover:opacity-100 flex space-x-2">
                   <button
                     onClick={() => handleDownloadImage(image)}
-                    className="p-2 bg-white rounded-full text-gray-700 hover:text-gray-900 transition-colors"
+                    className="p-2 bg-white rounded-full text-gray-700 hover:text-gray-900 transition-colors dark:text-gray-200"
                     title="Download image"
                   >
                     <Download size={16} />
                   </button>
                   <button
                     onClick={() => handleCopyUrl(image.publicUrl)}
-                    className="p-2 bg-white rounded-full text-gray-700 hover:text-gray-900 transition-colors"
+                    className="p-2 bg-white rounded-full text-gray-700 hover:text-gray-900 transition-colors dark:text-gray-200"
                     title="Copy image URL"
                   >
                     {copiedUrl === image.publicUrl ? (
-                      <Check size={16} className="text-green-600" />
+                      <Check size={16} className="text-green-600 dark:text-green-400" />
                     ) : (
                       <Copy size={16} />
                     )}
@@ -154,7 +154,7 @@ export default function ImageGallery({
                     href={image.publicUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-white rounded-full text-gray-700 hover:text-gray-900 transition-colors"
+                    className="p-2 bg-white rounded-full text-gray-700 hover:text-gray-900 transition-colors dark:text-gray-200"
                     title="Open in new tab"
                   >
                     <ExternalLink size={16} />
@@ -172,15 +172,15 @@ export default function ImageGallery({
 
             {/* Image info */}
             <div className="p-3">
-              <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+              <div className="flex items-center justify-between text-xs text-gray-500 mb-1 dark:text-gray-300">
                 <span>{image.feature || 'General'}</span>
                 <span>{image.format || 'N/A'}</span>
               </div>
-              <p className="text-xs text-gray-400 truncate">
+              <p className="text-xs text-gray-400 truncate dark:text-gray-300">
                 {new Date(image.createdAt).toLocaleDateString()}
               </p>
               {image.promptText && (
-                <p className="text-xs text-gray-600 mt-1 line-clamp-2">
+                <p className="text-xs text-gray-600 mt-1 line-clamp-2 dark:text-gray-300">
                   {image.promptText.substring(0, 60)}...
                 </p>
               )}
@@ -191,9 +191,9 @@ export default function ImageGallery({
 
       {images.length >= maxImages && (
         <div className="text-center py-4">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-300">
             Showing first {maxImages} images.{' '}
-            <button className="text-blue-600 hover:text-blue-800">View all</button>
+            <button className="text-blue-600 hover:text-blue-800 dark:text-blue-400">View all</button>
           </p>
         </div>
       )}

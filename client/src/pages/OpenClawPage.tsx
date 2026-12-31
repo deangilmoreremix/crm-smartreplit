@@ -491,7 +491,7 @@ const OpenClawPage: React.FC = () => {
             <Card className="h-[600px] flex flex-col">
               <CardHeader className="border-b">
                 <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5 text-purple-600" />
+                  <MessageSquare className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   AI Assistant
                 </CardTitle>
               </CardHeader>
@@ -529,7 +529,7 @@ const OpenClawPage: React.FC = () => {
                       )}
                     </Button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-2">
+                  <p className="text-xs text-gray-500 mt-2 dark:text-gray-300">
                     Press Enter to send, Shift+Enter for new line
                   </p>
                 </div>
@@ -542,10 +542,10 @@ const OpenClawPage: React.FC = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Wrench className="h-5 w-5 text-purple-600" />
+                  <Wrench className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   Available Tools
                 </CardTitle>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-gray-300">
                   Click any tool to execute it directly. These tools can control all Module
                   Federation apps.
                 </p>
@@ -570,7 +570,7 @@ const OpenClawPage: React.FC = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-purple-600" />
+                  <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   How to Use OpenClaw
                 </CardTitle>
               </CardHeader>

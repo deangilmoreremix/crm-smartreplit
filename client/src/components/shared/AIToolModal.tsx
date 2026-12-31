@@ -61,24 +61,24 @@ const AIToolModal: React.FC<AIToolModalProps> = ({
         }}
       >
         {/* Header with gradient background */}
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-gray-50 via-white to-gray-50">
+        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-gray-50 via-white to-gray-50 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="p-2 rounded-full bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 shadow-sm border border-blue-100">
+            <div className="p-2 rounded-full bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 shadow-sm border border-blue-100 dark:text-blue-400">
               {icon}
             </div>
-            <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">{title}</h2>
           </div>
           <div className="flex items-center space-x-2">
             <button
               onClick={toggleFullScreen}
-              className="p-1.5 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              className="p-1.5 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors dark:text-gray-300"
               aria-label={isFullScreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             >
               {isFullScreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              className="p-1.5 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors dark:text-gray-300"
               aria-label="Close dialog"
             >
               <X size={20} />
@@ -87,15 +87,15 @@ const AIToolModal: React.FC<AIToolModalProps> = ({
         </div>
 
         {/* Body with subtle background and improved scrolling */}
-        <div className="flex-1 p-6 overflow-y-auto bg-white bg-opacity-80 bg-[radial-gradient(#f3f4f6_1px,transparent_1px)] bg-[size:20px_20px]">
-          <div className="bg-white bg-opacity-95 p-6 rounded-xl border border-gray-100 shadow-sm">
+        <div className="flex-1 p-6 overflow-y-auto bg-white bg-opacity-80 bg-[radial-gradient(#f3f4f6_1px,transparent_1px)] bg-[size:20px_20px] dark:bg-gray-900">
+          <div className="bg-white bg-opacity-95 p-6 rounded-xl border border-gray-100 shadow-sm dark:bg-gray-900 dark:border-gray-800">
             {children}
           </div>
         </div>
 
         {/* Optional footer */}
-        <div className="px-6 py-3 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-white">
-          <div className="flex justify-between items-center text-xs text-gray-500">
+        <div className="px-6 py-3 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-white dark:border-gray-700">
+          <div className="flex justify-between items-center text-xs text-gray-500 dark:text-gray-300">
             <div>Powered by AI</div>
             <div className="flex items-center space-x-2">
               <span>Last updated: {new Date().toLocaleDateString()}</span>

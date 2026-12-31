@@ -87,7 +87,7 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
           Upcoming Appointments
         </h2>
         {upcomingAppointments.length > 0 && (
-          <span className="text-sm text-gray-400">{upcomingAppointments.length} scheduled</span>
+          <span className="text-sm text-gray-400 dark:text-gray-300">{upcomingAppointments.length} scheduled</span>
         )}
       </div>
 
@@ -111,11 +111,11 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
                       {appointment.title}
                     </h3>
                     {appointment.description && (
-                      <p className="text-xs text-gray-400 mt-1 truncate">
+                      <p className="text-xs text-gray-400 mt-1 truncate dark:text-gray-300">
                         {appointment.description}
                       </p>
                     )}
-                    <div className="flex items-center mt-2 text-xs text-gray-400">
+                    <div className="flex items-center mt-2 text-xs text-gray-400 dark:text-gray-300">
                       <Clock size={12} className="mr-1" />
                       {formatDateTime(appointment.startTime)}
                     </div>
@@ -134,7 +134,7 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
                     >
                       {appointment.type}
                     </span>
-                    <button className="text-gray-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100" aria-label="More options">
+                    <button className="text-gray-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100 dark:text-gray-300" aria-label="More options">
                       <MoreHorizontal size={14} />
                     </button>
                   </div>
@@ -145,8 +145,8 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
         </div>
       ) : (
         <div className="text-center py-10">
-          <Calendar size={32} className="mx-auto text-gray-600 mb-3" />
-          <p className="text-gray-600 mb-3">No upcoming appointments</p>
+          <Calendar size={32} className="mx-auto text-gray-600 mb-3 dark:text-gray-300" />
+          <p className="text-gray-600 mb-3 dark:text-gray-300">No upcoming appointments</p>
           <button
             onClick={() => navigate('/appointments/new')}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm transition-colors"

@@ -76,8 +76,8 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
               </div>
             </div>
             <div>
-              <h3 className="font-medium text-blue-700 text-lg">{loadingMessage}</h3>
-              <p className="mt-1 text-blue-600 text-sm">
+              <h3 className="font-medium text-blue-700 text-lg dark:text-blue-300">{loadingMessage}</h3>
+              <p className="mt-1 text-blue-600 text-sm dark:text-blue-400">
                 This may take a moment as our AI processes your request...
               </p>
             </div>
@@ -86,8 +86,8 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
       )}
 
       {error && (
-        <div className="my-6 bg-red-50 border-l-4 border-red-500 rounded-lg p-6 shadow-sm">
-          <h3 className="text-red-700 font-medium mb-2 flex items-center">
+        <div className="my-6 bg-red-50 border-l-4 border-red-500 rounded-lg p-6 shadow-sm dark:bg-red-950/40">
+          <h3 className="text-red-700 font-medium mb-2 flex items-center dark:text-red-300">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-5 w-5 mr-2"
@@ -102,7 +102,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
             </svg>
             Error Occurred
           </h3>
-          <p className="text-red-600">{error}</p>
+          <p className="text-red-600 dark:text-red-400">{error}</p>
         </div>
       )}
 
@@ -111,7 +111,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
           <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
             {/* Header section */}
             <div className="flex justify-between items-center p-4 border-b border-indigo-100 bg-white/70 backdrop-blur-sm">
-              <h3 className="text-lg font-semibold text-gray-800 flex items-center">
+              <h3 className="text-lg font-semibold text-gray-800 flex items-center dark:text-gray-100">
                 <span className="w-3 h-3 bg-indigo-500 rounded-full mr-2"></span>
                 {resultTitle}
               </h3>
@@ -161,7 +161,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                 </button>
                 <button
                   onClick={handleDownload}
-                  className="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors ring-1 ring-gray-200"
+                  className="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-200"
                   title="Download as Markdown file"
                 >
                   <Download className="h-4 w-4 mr-1" />
@@ -180,7 +180,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                 )}
                 <button
                   onClick={handlePreview}
-                  className="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors ring-1 ring-gray-200"
+                  className="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-200"
                   title="Preview"
                 >
                   <Eye className="h-4 w-4 mr-1" />
@@ -200,19 +200,19 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                     return (
                       <h2
                         key={index}
-                        className="text-xl font-bold text-gray-900 border-b pb-1 border-gray-200"
+                        className="text-xl font-bold text-gray-900 border-b pb-1 border-gray-200 dark:text-white dark:border-gray-700"
                       >
                         {content}
                       </h2>
                     );
                   if (level === 2)
                     return (
-                      <h3 key={index} className="text-lg font-semibold text-gray-800 mt-4">
+                      <h3 key={index} className="text-lg font-semibold text-gray-800 mt-4 dark:text-gray-100">
                         {content}
                       </h3>
                     );
                   return (
-                    <h4 key={index} className="text-base font-medium text-gray-800 mt-3">
+                    <h4 key={index} className="text-base font-medium text-gray-800 mt-3 dark:text-gray-100">
                       {content}
                     </h4>
                   );

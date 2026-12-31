@@ -45,11 +45,11 @@ class RemoteAppErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <Card className="w-full h-64 flex items-center justify-center border-red-200 bg-red-50">
+        <Card className="w-full h-64 flex items-center justify-center border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40">
           <CardContent className="text-center p-6">
             <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
             <CardTitle className="text-red-800 mb-2">{this.props.appName} Unavailable</CardTitle>
-            <p className="text-red-600 mb-4 max-w-md mx-auto">
+            <p className="text-red-600 mb-4 max-w-md mx-auto dark:text-red-400">
               The {this.props.appName} could not be loaded. This might be due to network issues or
               the remote service being temporarily unavailable.
             </p>
@@ -71,10 +71,10 @@ class RemoteAppErrorBoundary extends Component<Props, State> {
             </div>
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <details className="mt-4 text-left">
-                <summary className="text-sm text-red-700 cursor-pointer">
+                <summary className="text-sm text-red-700 cursor-pointer dark:text-red-300">
                   Error Details (Development)
                 </summary>
-                <pre className="text-xs text-red-600 mt-2 p-2 bg-red-100 rounded overflow-auto max-h-32">
+                <pre className="text-xs text-red-600 mt-2 p-2 bg-red-100 rounded overflow-auto max-h-32 dark:text-red-400 dark:bg-red-950/50">
                   {this.state.error.message}
                 </pre>
               </details>

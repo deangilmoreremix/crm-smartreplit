@@ -166,7 +166,7 @@ Format with clear sections and speaking points.`;
           </button>
 
           {error && (
-            <div className="flex items-center text-red-600 text-sm mt-2">
+            <div className="flex items-center text-red-600 text-sm mt-2 dark:text-red-400">
               <AlertCircle size={14} className="mr-1" />
               {error}
             </div>
@@ -184,14 +184,14 @@ Format with clear sections and speaking points.`;
                   <Copy size={14} /> Copy
                 </button>
               </div>
-              <div className="bg-gray-100 p-4 rounded whitespace-pre-wrap">{result}</div>
+              <div className="bg-gray-100 p-4 rounded whitespace-pre-wrap dark:bg-gray-800">{result}</div>
             </div>
           )}
 
           {result && reasoning && (
             <div className="mt-4">
               <h4 className="text-indigo-700 font-medium mb-2">Strategy Reasoning</h4>
-              <div className="bg-blue-50 p-4 rounded border-l-4 border-blue-400">
+              <div className="bg-blue-50 p-4 rounded border-l-4 border-blue-400 dark:bg-blue-950/40">
                 <p className="text-sm text-blue-800 whitespace-pre-wrap">{reasoning}</p>
               </div>
             </div>

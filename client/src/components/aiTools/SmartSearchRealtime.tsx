@@ -321,12 +321,12 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
         <h3 className="text-lg font-semibold flex items-center">
-          <Search size={20} className="text-blue-600 mr-2" />
+          <Search size={20} className="text-blue-600 mr-2 dark:text-blue-400" />
           Smart Search
-          <span className="ml-2 text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-medium">
+          <span className="ml-2 text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-medium dark:bg-blue-950/50 dark:text-blue-300">
             {embedData.ready ? 'AI-Powered' : 'Basic Search'}
           </span>
         </h3>
@@ -364,16 +364,16 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
 
         {/* Show API key error message if applicable */}
         {embedData.apiUnavailable && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-950/40 dark:border-red-900">
             <div className="flex items-start">
-              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0 dark:text-red-400" />
               <div className="flex-1">
                 <h4 className="text-sm font-medium text-red-800 mb-1">OpenAI API Key Required</h4>
-                <p className="text-sm text-red-700 mb-3">
+                <p className="text-sm text-red-700 mb-3 dark:text-red-300">
                   The smart search feature requires a valid OpenAI API key. Please check your API
                   configuration. Using basic keyword search instead.
                 </p>
-                <div className="flex items-center text-xs text-red-600">
+                <div className="flex items-center text-xs text-red-600 dark:text-red-400">
                   <ExternalLink size={12} className="mr-1" />
                   <a
                     href="https://platform.openai.com/api-keys"
@@ -391,12 +391,12 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
 
         {/* Show general error message for other API errors */}
         {embedData.error && !embedData.quotaExceeded && !embedData.apiUnavailable && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-950/40 dark:border-red-900">
             <div className="flex items-start">
-              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0 dark:text-red-400" />
               <div className="flex-1">
                 <h4 className="text-sm font-medium text-red-800 mb-1">Smart Search Unavailable</h4>
-                <p className="text-sm text-red-700">
+                <p className="text-sm text-red-700 dark:text-red-300">
                   Unable to initialize AI-powered search. Using basic keyword search instead.
                 </p>
               </div>
@@ -406,7 +406,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
 
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-gray-400" />
+            <Search className="h-5 w-5 text-gray-400 dark:text-gray-300" />
           </div>
           <input
             ref={searchInputRef}
@@ -418,14 +418,14 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                 ? "Search using natural language (e.g., 'high priority deals closing this month')"
                 : 'Search contacts and deals using keywords'
             }
-            className="block w-full pl-10 pr-10 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700"
+            className="block w-full pl-10 pr-10 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700 dark:text-gray-200"
           />
           {searchQuery && (
             <button
               className="absolute inset-y-0 right-3 flex items-center"
               onClick={() => setSearchQuery('')}
             >
-              <X className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+              <X className="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-300" />
             </button>
           )}
         </div>
@@ -485,8 +485,8 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
         </div>
 
         {/* Search metadata */}
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <div className="flex items-center text-xs text-gray-500">
+        <div className="bg-gray-50 p-3 rounded-lg dark:bg-gray-950">
+          <div className="flex items-center text-xs text-gray-500 dark:text-gray-300">
             {embedData.ready && keywordReason ? (
               <>
                 <AlertCircle size={14} className="text-amber-500 mr-1.5" />
@@ -523,7 +523,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                 className="flex justify-center items-center py-12"
               >
                 <RefreshCw size={32} className="text-blue-500 animate-spin" />
-                <span className="ml-3 text-gray-600">
+                <span className="ml-3 text-gray-600 dark:text-gray-300">
                   {embedData.ready ? 'Searching with AI...' : 'Searching...'}
                 </span>
               </motion.div>
@@ -532,11 +532,11 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
 
           {!isSearching && searchResults.length > 0 && (
             <div>
-              <h4 className="font-medium text-gray-900 mb-4 flex items-center">
+              <h4 className="font-medium text-gray-900 mb-4 flex items-center dark:text-white">
                 {embedData.ready ? (
                   <Sparkles size={16} className="text-blue-500 mr-2" />
                 ) : (
-                  <Search size={16} className="text-gray-500 mr-2" />
+                  <Search size={16} className="text-gray-500 mr-2 dark:text-gray-300" />
                 )}
                 {searchResults.length} Results for "{searchQuery}"
                 {!embedData.ready && (
@@ -559,12 +559,12 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                       <div className="flex justify-between">
                         <div>
                           <div className="flex items-center">
-                            <User size={16} className="text-blue-600 mr-2" />
-                            <h3 className="font-medium text-blue-600">
+                            <User size={16} className="text-blue-600 mr-2 dark:text-blue-400" />
+                            <h3 className="font-medium text-blue-600 dark:text-blue-400">
                               {(result.item as Contact).name}
                             </h3>
                           </div>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-gray-500 dark:text-gray-300">
                             {(result.item as Contact).position} at{' '}
                             {(result.item as Contact).company}
                           </p>
@@ -575,7 +575,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                               ? `Match: ${Math.round((result.score ?? 0) * 100)}%`
                               : 'Keyword Match'}
                           </div>
-                          <div className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 capitalize">
+                          <div className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 capitalize dark:bg-blue-950/50">
                             {(result.item as Contact).status}
                           </div>
                         </div>
@@ -584,12 +584,12 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                       <div className="flex justify-between">
                         <div>
                           <div className="flex items-center">
-                            <Briefcase size={16} className="text-purple-600 mr-2" />
-                            <h3 className="font-medium text-purple-600">
+                            <Briefcase size={16} className="text-purple-600 mr-2 dark:text-purple-400" />
+                            <h3 className="font-medium text-purple-600 dark:text-purple-400">
                               {(result.item as Deal).title}
                             </h3>
                           </div>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-gray-500 dark:text-gray-300">
                             {(result.item as Deal).company} - $
                             {(result.item as Deal).value.toLocaleString()}
                           </p>
@@ -600,7 +600,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                               ? `Match: ${Math.round((result.score ?? 0) * 100)}%`
                               : 'Keyword Match'}
                           </div>
-                          <div className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 capitalize">
+                          <div className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 capitalize dark:bg-gray-800 dark:text-gray-100">
                             {(result.item as Deal).stage}
                           </div>
                         </div>
@@ -608,13 +608,13 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                     )}
 
                     {result.type === 'contact' && (result.item as Contact).notes && (
-                      <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-md">
+                      <div className="mt-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-md dark:text-gray-300 dark:bg-gray-950">
                         {(result.item as Contact).notes}
                       </div>
                     )}
 
                     {result.type === 'deal' && (
-                      <div className="flex items-center mt-2 text-xs text-gray-500">
+                      <div className="flex items-center mt-2 text-xs text-gray-500 dark:text-gray-300">
                         <Clock size={14} className="mr-1" />
                         Due: {formatDate((result.item as Deal).dueDate)}
                         <span
@@ -632,7 +632,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                     )}
 
                     <div className="mt-2 flex justify-end">
-                      <button className="text-blue-600 hover:text-blue-800 text-xs flex items-center">
+                      <button className="text-blue-600 hover:text-blue-800 text-xs flex items-center dark:text-blue-400">
                         View Details <ArrowRight size={12} className="ml-1" />
                       </button>
                     </div>
@@ -645,25 +645,25 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
           {!isSearching && searchQuery && searchResults.length === 0 && (
             <div className="text-center py-12">
               <Search size={48} className="mx-auto text-gray-300 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-1">No results found</h3>
-              <p className="text-gray-500 text-sm">Try using different keywords or filters</p>
+              <h3 className="text-lg font-medium text-gray-900 mb-1 dark:text-white">No results found</h3>
+              <p className="text-gray-500 text-sm dark:text-gray-300">Try using different keywords or filters</p>
             </div>
           )}
 
           {!isSearching && !searchQuery && (
-            <div className="text-center py-12 bg-gray-50 rounded-lg">
+            <div className="text-center py-12 bg-gray-50 rounded-lg dark:bg-gray-950">
               <Search size={48} className="mx-auto text-gray-300 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
+              <h3 className="text-lg font-medium text-gray-900 mb-2 dark:text-white">
                 {embedData.ready ? 'Smart Semantic Search' : 'Keyword Search'}
               </h3>
-              <p className="text-gray-500 max-w-md mx-auto mb-4">
+              <p className="text-gray-500 max-w-md mx-auto mb-4 dark:text-gray-300">
                 {embedData.ready
                   ? 'Use natural language to find exactly what you need across all your CRM data.'
                   : 'Search through your contacts and deals using keywords.'}
               </p>
               <div className="max-w-md mx-auto">
                 <div className="text-sm text-left">Try searching for:</div>
-                <ul className="text-left text-sm text-gray-700 space-y-2 mt-2">
+                <ul className="text-left text-sm text-gray-700 space-y-2 mt-2 dark:text-gray-200">
                   <li className="flex items-center">
                     <ArrowRight size={12} className="text-blue-500 mr-2" />
                     {embedData.ready

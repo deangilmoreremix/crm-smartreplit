@@ -355,16 +355,16 @@ export default function ProposalGenerator() {
 
           {/* Status Messages */}
           {error && (
-            <div className="mt-4 p-3 bg-red-100 border border-red-300 rounded-lg flex items-center">
+            <div className="mt-4 p-3 bg-red-100 border border-red-300 rounded-lg flex items-center dark:bg-red-950/50">
               <AlertCircle className="w-5 h-5 text-red-500 mr-2" />
-              <span className="text-red-700">{error}</span>
+              <span className="text-red-700 dark:text-red-300">{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="mt-4 p-3 bg-green-100 border border-green-300 rounded-lg flex items-center">
+            <div className="mt-4 p-3 bg-green-100 border border-green-300 rounded-lg flex items-center dark:bg-green-950/50">
               <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
-              <span className="text-green-700">Proposal generated successfully!</span>
+              <span className="text-green-700 dark:text-green-300">Proposal generated successfully!</span>
             </div>
           )}
         </motion.div>

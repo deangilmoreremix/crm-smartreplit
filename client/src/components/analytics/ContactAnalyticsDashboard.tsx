@@ -456,7 +456,7 @@ const ContactAnalyticsDashboard: React.FC = () => {
           {/* Search and Filter */}
           <div className="flex items-center space-x-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 dark:text-gray-300" />
               <Input
                 placeholder="Search contacts..."
                 value={searchTerm}
@@ -477,7 +477,7 @@ const ContactAnalyticsDashboard: React.FC = () => {
           {contactIntelligence.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-12">
-                <Brain className="w-12 h-12 text-gray-400 mb-4" />
+                <Brain className="w-12 h-12 text-gray-400 mb-4 dark:text-gray-300" />
                 <h4 className="text-lg font-semibold mb-2">No Intelligence Data</h4>
                 <p className="text-gray-600 dark:text-gray-400 text-center mb-4">
                   Click "Analyze Contacts" to generate AI-powered insights for your contact database
@@ -599,7 +599,7 @@ const ContactAnalyticsDashboard: React.FC = () => {
                                 key={index}
                                 className="text-sm text-gray-600 dark:text-gray-400 flex items-start"
                               >
-                                <span className="text-green-600 mr-2">•</span>
+                                <span className="text-green-600 mr-2 dark:text-green-400">•</span>
                                 {rec}
                               </li>
                             ))}
@@ -616,9 +616,9 @@ const ContactAnalyticsDashboard: React.FC = () => {
                           View Details
                         </Button>
                         <div className="flex items-center space-x-2">
-                          <Mail className="w-4 h-4 text-gray-400" />
-                          <Phone className="w-4 h-4 text-gray-400" />
-                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <Mail className="w-4 h-4 text-gray-400 dark:text-gray-300" />
+                          <Phone className="w-4 h-4 text-gray-400 dark:text-gray-300" />
+                          <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-300" />
                         </div>
                       </div>
                     </CardContent>
@@ -637,7 +637,7 @@ const ContactAnalyticsDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="text-center py-12">
-                <Target className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <Target className="w-12 h-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                 <h4 className="text-lg font-semibold mb-2">Advanced Scoring</h4>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
                   Multi-factor lead scoring with engagement patterns and predictive analytics
@@ -658,7 +658,7 @@ const ContactAnalyticsDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="text-center py-12">
-                <Brain className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <Brain className="w-12 h-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                 <h4 className="text-lg font-semibold mb-2">Smart Insights</h4>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
                   AI-powered insights and personalized recommendations for each contact

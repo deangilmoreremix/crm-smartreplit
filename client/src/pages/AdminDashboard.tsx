@@ -357,7 +357,7 @@ const AdminDashboard: React.FC = () => {
       <div className="p-6 max-w-7xl mx-auto">
         {/* Connection Status */}
         {!isOnline && (
-          <div className="mb-4 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg flex items-center">
+          <div className="mb-4 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg flex items-center dark:bg-yellow-950/50 dark:text-yellow-300">
             <WifiOff className="w-4 h-4 mr-2" />
             You are currently offline. Some features may not be available.
           </div>
@@ -367,7 +367,7 @@ const AdminDashboard: React.FC = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-3">
-              <Shield className="w-8 h-8 text-red-600" />
+              <Shield className="w-8 h-8 text-red-600 dark:text-red-400" />
               <div>
                 <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   Admin Dashboard
@@ -378,23 +378,23 @@ const AdminDashboard: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              {isLoading && <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />}
+              {isLoading && <RefreshCw className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />}
               {!isOnline ? (
-                <WifiOff className="w-4 h-4 text-yellow-600" />
+                <WifiOff className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
               ) : (
-                <Wifi className="w-4 h-4 text-green-600" />
+                <Wifi className="w-4 h-4 text-green-600 dark:text-green-400" />
               )}
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full">
+            <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50">
               ADMIN ACCESS
             </span>
             <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
               System Administrator
             </span>
             {error && (
-              <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full">
+              <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50">
                 CONNECTION ERROR
               </span>
             )}
@@ -403,12 +403,12 @@ const AdminDashboard: React.FC = () => {
 
         {/* Error State */}
         {error && !isLoading && (
-          <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg dark:bg-red-950/40 dark:border-red-900">
             <div className="flex items-center">
-              <AlertTriangle className="w-5 h-5 text-red-600 mr-3" />
+              <AlertTriangle className="w-5 h-5 text-red-600 mr-3 dark:text-red-400" />
               <div className="flex-1">
                 <h3 className="text-sm font-medium text-red-800">Failed to load statistics</h3>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
+                <p className="text-sm text-red-700 mt-1 dark:text-red-300">{error}</p>
               </div>
               <button
                 onClick={() => fetchAdminStats(true)}

@@ -84,12 +84,12 @@ const MeetingSummaryContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40">
         <div className="flex items-start">
-          <MessageSquare className="text-purple-600 mt-1 mr-3 h-5 w-5" />
+          <MessageSquare className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
             <h3 className="font-medium text-purple-800">Meeting Summarizer</h3>
-            <p className="text-sm text-purple-700 mt-1">
+            <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">
               Transform meeting transcripts into concise, actionable summaries. Identify key points,
               decisions made, and action items in seconds.
             </p>
@@ -106,13 +106,13 @@ const MeetingSummaryContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="transcript" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="transcript" className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Meeting Transcript
             </label>
             <textarea
               id="transcript"
               rows={10}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600"
               placeholder="Paste meeting transcript here..."
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
@@ -120,7 +120,7 @@ const MeetingSummaryContent: React.FC = () => {
           </div>
 
           <div>
-            <p className="block text-sm font-medium text-gray-700 mb-2">
+            <p className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Or upload a transcript file:
             </p>
             <FileUpload
@@ -134,14 +134,14 @@ const MeetingSummaryContent: React.FC = () => {
                 'video/mp4': ['.mp4'],
               }}
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-500 mt-1 dark:text-gray-300">
               Supports text files. Audio/video transcription requires additional services.
             </p>
           </div>
 
           <div className="flex justify-between">
-            <p className="text-sm text-gray-600">
-              <Upload className="inline h-4 w-4 mr-1 text-gray-500" />
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              <Upload className="inline h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Max size: 25MB
             </p>
             <button
@@ -179,7 +179,7 @@ const MeetingSummaryContent: React.FC = () => {
       )}
 
       {error && (
-        <div className="mt-4 flex items-center text-red-600 text-sm">
+        <div className="mt-4 flex items-center text-red-600 text-sm dark:text-red-400">
           <AlertCircle size={14} className="mr-1" />
           {error}
         </div>

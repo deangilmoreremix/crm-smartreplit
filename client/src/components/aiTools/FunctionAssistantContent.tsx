@@ -172,9 +172,9 @@ const FunctionAssistantContent: React.FC = () => {
       </div>
 
       <AIToolContent isLoading={false} error={error} result={null} loadingMessage="" resultTitle="">
-        <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+        <div className="border border-gray-200 rounded-lg overflow-hidden bg-white dark:border-gray-700 dark:bg-gray-900">
           {/* Header with settings */}
-          <div className="flex justify-between items-center p-3 bg-indigo-50 border-b border-gray-200">
+          <div className="flex justify-between items-center p-3 bg-indigo-50 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center">
               <Zap size={18} className="text-indigo-600 mr-2" />
               <span className="font-medium">CRM Function-Enabled AI Assistant</span>
@@ -182,7 +182,7 @@ const FunctionAssistantContent: React.FC = () => {
 
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100"
+              className="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 dark:text-gray-300"
               title="Assistant Settings"
             >
               <Settings size={18} />
@@ -191,19 +191,19 @@ const FunctionAssistantContent: React.FC = () => {
 
           {/* Settings panel */}
           {showSettings && (
-            <div className="p-4 bg-gray-50 border-b border-gray-200">
+            <div className="p-4 bg-gray-50 border-b border-gray-200 dark:bg-gray-950 dark:border-gray-700">
               <div className="flex justify-between items-center mb-3">
                 <h3 className="text-sm font-medium">Available Functions</h3>
                 <button
                   onClick={() => setShowSettings(false)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700 dark:text-gray-300"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors">
+                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors dark:border-gray-700">
                   <div className="flex items-center">
                     <Database size={16} className="text-blue-500 mr-2" />
                     <span className="text-sm">Search Deals</span>
@@ -212,11 +212,11 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('searchDeals')}
                     onChange={() => toggleFunctionStatus('searchDeals')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors">
+                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors dark:border-gray-700">
                   <div className="flex items-center">
                     <User size={16} className="text-green-500 mr-2" />
                     <span className="text-sm">Search Contacts</span>
@@ -225,11 +225,11 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('searchContacts')}
                     onChange={() => toggleFunctionStatus('searchContacts')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors">
+                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors dark:border-gray-700">
                   <div className="flex items-center">
                     <CheckSquare size={16} className="text-amber-500 mr-2" />
                     <span className="text-sm">Create Task</span>
@@ -238,11 +238,11 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('createTask')}
                     onChange={() => toggleFunctionStatus('createTask')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors">
+                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors dark:border-gray-700">
                   <div className="flex items-center">
                     <Calendar size={16} className="text-purple-500 mr-2" />
                     <span className="text-sm">Schedule Follow Up</span>
@@ -251,13 +251,13 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('scheduleFollowUp')}
                     onChange={() => toggleFunctionStatus('scheduleFollowUp')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors">
+                <div className="flex items-center justify-between p-2 border border-gray-200 rounded hover:bg-white transition-colors dark:border-gray-700">
                   <div className="flex items-center">
-                    <Database size={16} className="text-gray-500 mr-2" />
+                    <Database size={16} className="text-gray-500 mr-2 dark:text-gray-300" />
                     <span className="text-sm">Get Contact/Deal Info</span>
                   </div>
                   <input
@@ -275,7 +275,7 @@ const FunctionAssistantContent: React.FC = () => {
                         setEnabledFunctions((prev) => [...prev, 'getContactInfo', 'getDealInfo']);
                       }
                     }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
                   />
                 </div>
               </div>
@@ -292,11 +292,11 @@ const FunctionAssistantContent: React.FC = () => {
           {/* Function execution logs panel */}
           {showFunctionLogs && (
             <div className="p-3 bg-gray-800 text-gray-200 text-xs font-mono max-h-40 overflow-y-auto">
-              <div className="mb-2 text-gray-400 border-b border-gray-700 pb-1">
+              <div className="mb-2 text-gray-400 border-b border-gray-700 pb-1 dark:text-gray-300">
                 Function Execution Logs
               </div>
               {functionLogs.length === 0 ? (
-                <div className="text-gray-400">No functions executed yet</div>
+                <div className="text-gray-400 dark:text-gray-300">No functions executed yet</div>
               ) : (
                 functionLogs.map((log, i) => (
                   <div key={i} className="mb-2">
@@ -346,7 +346,7 @@ const FunctionAssistantContent: React.FC = () => {
                   <div className="text-sm whitespace-pre-wrap">{message.content}</div>
 
                   {message.functionCall && (
-                    <div className="mt-2 text-xs bg-gray-100 p-2 rounded">
+                    <div className="mt-2 text-xs bg-gray-100 p-2 rounded dark:bg-gray-800">
                       <div className="font-bold">Function Call:</div>
                       <div className="font-mono">{message.functionCall.name}()</div>
                     </div>
@@ -358,7 +358,7 @@ const FunctionAssistantContent: React.FC = () => {
           </div>
 
           {/* Input area */}
-          <div className="p-3 border-t border-gray-200">
+          <div className="p-3 border-t border-gray-200 dark:border-gray-700">
             <form
               onSubmit={(e) => {
                 e.preventDefault();

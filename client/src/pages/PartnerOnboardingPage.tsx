@@ -189,11 +189,11 @@ export default function PartnerOnboardingPage() {
                   <input
                     id="companyName"
                     {...form.register('companyName')}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                     placeholder="Your Company LLC"
                   />
                   {form.formState.errors.companyName && (
-                    <p className="text-sm text-red-600">
+                    <p className="text-sm text-red-600 dark:text-red-400">
                       {form.formState.errors.companyName.message}
                     </p>
                   )}
@@ -206,11 +206,11 @@ export default function PartnerOnboardingPage() {
                   <input
                     id="contactName"
                     {...form.register('contactName')}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                     placeholder="John Smith"
                   />
                   {form.formState.errors.contactName && (
-                    <p className="text-sm text-red-600">
+                    <p className="text-sm text-red-600 dark:text-red-400">
                       {form.formState.errors.contactName.message}
                     </p>
                   )}
@@ -221,16 +221,16 @@ export default function PartnerOnboardingPage() {
                     Email Address *
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-gray-300" />
                     <input
                       id="contactEmail"
                       {...form.register('contactEmail')}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       placeholder="john@company.com"
                     />
                   </div>
                   {form.formState.errors.contactEmail && (
-                    <p className="text-sm text-red-600">
+                    <p className="text-sm text-red-600 dark:text-red-400">
                       {form.formState.errors.contactEmail.message}
                     </p>
                   )}
@@ -241,11 +241,11 @@ export default function PartnerOnboardingPage() {
                     Phone Number
                   </label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-gray-300" />
                     <input
                       id="phone"
                       {...form.register('phone')}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       placeholder="+1 (555) 123-4567"
                     />
                   </div>
@@ -256,16 +256,16 @@ export default function PartnerOnboardingPage() {
                     Website
                   </label>
                   <div className="relative">
-                    <Globe className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Globe className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-gray-300" />
                     <input
                       id="website"
                       {...form.register('website')}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       placeholder="https://www.yourcompany.com"
                     />
                   </div>
                   {form.formState.errors.website && (
-                    <p className="text-sm text-red-600">{form.formState.errors.website.message}</p>
+                    <p className="text-sm text-red-600 dark:text-red-400">{form.formState.errors.website.message}</p>
                   )}
                 </div>
               </div>
@@ -290,7 +290,7 @@ export default function PartnerOnboardingPage() {
                   </label>
                   <select
                     {...form.register('businessType')}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                   >
                     <option value="">Select business type</option>
                     {businessTypes.map((type) => (
@@ -300,7 +300,7 @@ export default function PartnerOnboardingPage() {
                     ))}
                   </select>
                   {form.formState.errors.businessType && (
-                    <p className="text-sm text-red-600">
+                    <p className="text-sm text-red-600 dark:text-red-400">
                       {form.formState.errors.businessType.message}
                     </p>
                   )}
@@ -314,12 +314,12 @@ export default function PartnerOnboardingPage() {
                     id="expectedCustomers"
                     type="number"
                     {...form.register('expectedCustomers', { valueAsNumber: true })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                     placeholder="10"
                     min="1"
                   />
                   {form.formState.errors.expectedCustomers && (
-                    <p className="text-sm text-red-600">
+                    <p className="text-sm text-red-600 dark:text-red-400">
                       {form.formState.errors.expectedCustomers.message}
                     </p>
                   )}
@@ -333,7 +333,7 @@ export default function PartnerOnboardingPage() {
                     <input
                       id="subdomain"
                       {...form.register('subdomain')}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       placeholder="yourcompany"
                     />
                     <div className="bg-gray-100 dark:bg-gray-700 px-3 py-2 border border-l-0 rounded-r-md text-sm text-gray-600 dark:text-gray-300">
@@ -341,7 +341,7 @@ export default function PartnerOnboardingPage() {
                     </div>
                   </div>
                   {form.formState.errors.subdomain && (
-                    <p className="text-sm text-red-600">
+                    <p className="text-sm text-red-600 dark:text-red-400">
                       {form.formState.errors.subdomain.message}
                     </p>
                   )}
@@ -354,7 +354,7 @@ export default function PartnerOnboardingPage() {
                   <input
                     id="customDomain"
                     {...form.register('customDomain')}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                     placeholder="crm.yourcompany.com"
                   />
                 </div>
@@ -402,11 +402,11 @@ export default function PartnerOnboardingPage() {
                       id="primaryColor"
                       type="color"
                       {...form.register('primaryColor')}
-                      className="w-20 h-10 border border-gray-300 rounded"
+                      className="w-20 h-10 border border-gray-300 rounded dark:border-gray-600"
                     />
                     <input
                       {...form.register('primaryColor')}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       placeholder="#3b82f6"
                     />
                   </div>
@@ -421,11 +421,11 @@ export default function PartnerOnboardingPage() {
                       id="secondaryColor"
                       type="color"
                       {...form.register('secondaryColor')}
-                      className="w-20 h-10 border border-gray-300 rounded"
+                      className="w-20 h-10 border border-gray-300 rounded dark:border-gray-600"
                     />
                     <input
                       {...form.register('secondaryColor')}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                       placeholder="#1e40af"
                     />
                   </div>
@@ -438,7 +438,7 @@ export default function PartnerOnboardingPage() {
                   <input
                     id="logo"
                     {...form.register('logo')}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                     placeholder="https://yourcompany.com/logo.png"
                   />
                 </div>
@@ -572,7 +572,7 @@ export default function PartnerOnboardingPage() {
               type="button"
               onClick={prevStep}
               disabled={step === 1}
-              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-300 dark:border-gray-600"
             >
               Previous
             </button>

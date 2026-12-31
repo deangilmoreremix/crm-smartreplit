@@ -258,23 +258,23 @@ export default function VideoEmailDashboard() {
   const headerStats = displayStats ? (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{displayStats.totalVideos}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{displayStats.totalVideos}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Videos</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">
           {displayStats.totalViews.toLocaleString()}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Views</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {Math.round(displayStats.averageEngagement * 100)}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Engagement</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
           {displayStats.conversionRate === null ? '—' : `${Math.round(displayStats.conversionRate * 100)}%`}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</div>
@@ -303,7 +303,7 @@ export default function VideoEmailDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {videosError && <p className="text-sm text-red-500">Could not load videos: {(videosError as Error).message}</p>}
             {!videosError && !videosLoading && displayVideos.length === 0 && (
-              <p className="text-sm text-gray-500">No video emails yet.</p>
+              <p className="text-sm text-gray-500 dark:text-gray-300">No video emails yet.</p>
             )}
             {displayVideos.map((video: VideoEmail) => (
               <Card
@@ -403,14 +403,14 @@ export default function VideoEmailDashboard() {
               <Card key={index} className="cursor-pointer hover:shadow-lg transition-shadow">
                 <CardContent className="p-6">
                   <div className="aspect-video bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg mb-4 flex items-center justify-center">
-                    <Video className="h-12 w-12 text-blue-600" />
+                    <Video className="h-12 w-12 text-blue-600 dark:text-blue-400" />
                   </div>
                   <CardTitle className="text-lg mb-2">{template.name}</CardTitle>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                     {template.description}
                   </p>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-500">{template.duration}</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-300">{template.duration}</span>
                     <Button size="sm">Use Template</Button>
                   </div>
                 </CardContent>
@@ -490,7 +490,7 @@ export default function VideoEmailDashboard() {
             </div>
           ) : (
             <div className="text-center py-12">
-              <BarChart3 className="h-16 w-16 mx-auto text-gray-400 mb-4" />
+              <BarChart3 className="h-16 w-16 mx-auto text-gray-400 mb-4 dark:text-gray-300" />
               <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
                 No Analytics Available
               </h3>

@@ -229,12 +229,12 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white rounded-lg shadow-lg p-6 dark:bg-gray-900">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <h3 className="text-lg font-semibold text-gray-900 mb-2 dark:text-white">
           GTM AI Recommendations
         </h3>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-gray-300">
           {contact && `AI-powered insights for ${contact.firstName} ${contact.lastName}`}
           {deal && `AI-powered insights for deal: ${deal.title}`}
         </p>
@@ -244,32 +244,32 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
       {(contact || deal) && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {contact && (
-            <div className="bg-blue-50 p-4 rounded-lg">
+            <div className="bg-blue-50 p-4 rounded-lg dark:bg-blue-950/40">
               <h4 className="font-medium text-blue-900">Contact Score</h4>
-              <p className="text-2xl font-bold text-blue-600">{contact.score || 'N/A'}</p>
-              <p className="text-sm text-blue-700">Engagement level</p>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{contact.score || 'N/A'}</p>
+              <p className="text-sm text-blue-700 dark:text-blue-300">Engagement level</p>
             </div>
           )}
 
           {deal && (
-            <div className="bg-green-50 p-4 rounded-lg">
+            <div className="bg-green-50 p-4 rounded-lg dark:bg-green-950/40">
               <h4 className="font-medium text-green-900">Deal Health</h4>
-              <p className="text-2xl font-bold text-green-600">{deal.healthScore || 'N/A'}</p>
-              <p className="text-sm text-green-700">Overall health score</p>
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">{deal.healthScore || 'N/A'}</p>
+              <p className="text-sm text-green-700 dark:text-green-300">Overall health score</p>
             </div>
           )}
 
-          <div className="bg-purple-50 p-4 rounded-lg">
+          <div className="bg-purple-50 p-4 rounded-lg dark:bg-purple-950/40">
             <h4 className="font-medium text-purple-900">AI Insights</h4>
-            <p className="text-2xl font-bold text-purple-600">{recommendedPrompts.length}</p>
-            <p className="text-sm text-purple-700">Recommendations available</p>
+            <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{recommendedPrompts.length}</p>
+            <p className="text-sm text-purple-700 dark:text-purple-300">Recommendations available</p>
           </div>
         </div>
       )}
 
       {/* Recommended Prompts */}
       <div className="space-y-4">
-        <h4 className="font-medium text-gray-900">Recommended Actions</h4>
+        <h4 className="font-medium text-gray-900 dark:text-white">Recommended Actions</h4>
 
         {loading ? (
           <div className="flex justify-center py-8">
@@ -278,15 +278,15 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
         ) : recommendedPrompts.length > 0 ? (
           <div className="space-y-3">
             {recommendedPrompts.map((rec, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
+              <div key={index} className="border border-gray-200 rounded-lg p-4 dark:border-gray-700">
                 <div className="flex justify-between items-start mb-2">
-                  <h5 className="font-medium text-gray-900">{rec.title}</h5>
+                  <h5 className="font-medium text-gray-900 dark:text-white">{rec.title}</h5>
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs text-gray-500 capitalize">{rec.category}</span>
+                    <span className="text-xs text-gray-500 capitalize dark:text-gray-300">{rec.category}</span>
                   </div>
                 </div>
 
-                <p className="text-sm text-gray-600 mb-3">{rec.reasoning}</p>
+                <p className="text-sm text-gray-600 mb-3 dark:text-gray-300">{rec.reasoning}</p>
 
                 <div className="flex justify-between items-center">
                   <button
@@ -296,7 +296,7 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
                     Apply Recommendation
                   </button>
 
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-gray-300">
                     Click to track usage and improve AI recommendations
                   </span>
                 </div>
@@ -304,11 +304,11 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
             ))}
           </div>
         ) : recsError ? (
-          <div className="text-center py-8 text-red-600">
+          <div className="text-center py-8 text-red-600 dark:text-red-400">
             <p>{recsError}</p>
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-300">
             <p>No AI recommendations available at this time.</p>
             <p className="text-sm mt-1">Recommendations will appear as more data becomes available.</p>
           </div>
@@ -317,13 +317,13 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
 
       {/* Analytics Details */}
       {analytics && (
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <h4 className="font-medium text-gray-900 mb-4">Performance Analytics</h4>
+        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+          <h4 className="font-medium text-gray-900 mb-4 dark:text-white">Performance Analytics</h4>
 
           {analytics.contact && (
             <div className="mb-4">
-              <h5 className="text-sm font-medium text-gray-700 mb-2">Contact Interaction History</h5>
-              <div className="bg-gray-50 p-3 rounded text-sm">
+              <h5 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Contact Interaction History</h5>
+              <div className="bg-gray-50 p-3 rounded text-sm dark:bg-gray-950">
                 <p>Last activity: {analytics.contact.lastActivity || 'Never'}</p>
                 <p>Interaction score: {analytics.contact.interactionScore || 'N/A'}</p>
               </div>
@@ -332,8 +332,8 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
 
           {analytics.deal && (
             <div className="mb-4">
-              <h5 className="text-sm font-medium text-gray-700 mb-2">Deal Progress Analytics</h5>
-              <div className="bg-gray-50 p-3 rounded text-sm">
+              <h5 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Deal Progress Analytics</h5>
+              <div className="bg-gray-50 p-3 rounded text-sm dark:bg-gray-950">
                 <p>Stagnation risk: {analytics.deal.stagnationRisk || 'N/A'}</p>
                 <p>Next action recommended: {analytics.deal.nextAction || 'N/A'}</p>
               </div>

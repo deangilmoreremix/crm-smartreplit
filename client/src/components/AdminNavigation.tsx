@@ -82,7 +82,7 @@ const AdminNavigation: React.FC = () => {
       className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-2xl p-6 mb-6`}
     >
       <div className="flex items-center space-x-3 mb-6">
-        <Shield className="w-6 h-6 text-red-600" />
+        <Shield className="w-6 h-6 text-red-600 dark:text-red-400" />
         <div>
           <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Admin Panel

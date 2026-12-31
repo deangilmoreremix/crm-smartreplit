@@ -60,12 +60,12 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
 
   if (loading) {
     return (
-      <div className={`p-6 bg-white rounded-lg shadow-sm ${className}`}>
+      <div className={`p-6 bg-white rounded-lg shadow-sm ${className} dark:bg-gray-900`}>
         <div className="animate-pulse space-y-4">
-          <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/4 dark:bg-gray-700"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-24 bg-gray-200 rounded"></div>
+              <div key={i} className="h-24 bg-gray-200 rounded dark:bg-gray-700"></div>
             ))}
           </div>
         </div>
@@ -75,8 +75,8 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
 
   if (error) {
     return (
-      <div className={`p-6 bg-white rounded-lg shadow-sm ${className}`}>
-        <div className="text-center text-red-600">
+      <div className={`p-6 bg-white rounded-lg shadow-sm ${className} dark:bg-gray-900`}>
+        <div className="text-center text-red-600 dark:text-red-400">
           <p>{error}</p>
           <button
             onClick={fetchDashboardData}
@@ -90,10 +90,10 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
   }
 
   return (
-    <div className={`p-6 bg-white rounded-lg shadow-sm ${className}`}>
+    <div className={`p-6 bg-white rounded-lg shadow-sm ${className} dark:bg-gray-900`}>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">CRM Dashboard</h2>
-        <p className="text-gray-600">Real-time business metrics</p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">CRM Dashboard</h2>
+        <p className="text-gray-600 dark:text-gray-300">Real-time business metrics</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -105,7 +105,7 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
           <CardContent>
             <div className="text-2xl font-bold">{metrics.totalDeals}</div>
             <p className="text-xs text-muted-foreground">
-              <Badge variant="secondary" className="text-green-600">
+              <Badge variant="secondary" className="text-green-600 dark:text-green-400">
                 +12%
               </Badge>{' '}
               from last month
@@ -121,7 +121,7 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
           <CardContent>
             <div className="text-2xl font-bold">${(metrics.totalValue / 1000).toFixed(0)}k</div>
             <p className="text-xs text-muted-foreground">
-              <Badge variant="secondary" className="text-green-600">
+              <Badge variant="secondary" className="text-green-600 dark:text-green-400">
                 +8%
               </Badge>{' '}
               from last month
@@ -137,7 +137,7 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
           <CardContent>
             <div className="text-2xl font-bold">{metrics.activeContacts}</div>
             <p className="text-xs text-muted-foreground">
-              <Badge variant="secondary" className="text-blue-600">
+              <Badge variant="secondary" className="text-blue-600 dark:text-blue-400">
                 +5%
               </Badge>{' '}
               from last month
@@ -153,7 +153,7 @@ const EmbeddableDashboard: React.FC<EmbeddableDashboardProps> = ({
           <CardContent>
             <div className="text-2xl font-bold">{metrics.conversionRate}%</div>
             <p className="text-xs text-muted-foreground">
-              <Badge variant="secondary" className="text-green-600">
+              <Badge variant="secondary" className="text-green-600 dark:text-green-400">
                 +2.1%
               </Badge>{' '}
               from last month

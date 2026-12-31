@@ -189,7 +189,7 @@ Readability Score: ${post.readability}/100
         transition={{ delay: 0.1, duration: 0.5 }}
       >
         <div className="flex items-center">
-          <Share2 className="w-6 h-6 mr-2 text-blue-600" />
+          <Share2 className="w-6 h-6 mr-2 text-blue-600 dark:text-blue-400" />
           <h2 className="text-xl sm:text-2xl font-bold">Social Media Post Generator</h2>
         </div>
       </motion.div>
@@ -379,24 +379,24 @@ Readability Score: ${post.readability}/100
               {/* Performance Metrics */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                 <div className="text-center">
-                  <div className="text-lg font-bold text-green-600">{post.engagement}/100</div>
-                  <div className="text-xs text-gray-500">Engagement</div>
+                  <div className="text-lg font-bold text-green-600 dark:text-green-400">{post.engagement}/100</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-300">Engagement</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-lg font-bold text-blue-600">{post.readability}/100</div>
-                  <div className="text-xs text-gray-500">Readability</div>
+                  <div className="text-lg font-bold text-blue-600 dark:text-blue-400">{post.readability}/100</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-300">Readability</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-lg font-bold text-purple-600">
+                  <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
                     {post.content?.length || 0}
                   </div>
-                  <div className="text-xs text-gray-500">Characters</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-300">Characters</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-lg font-bold text-orange-600">
+                  <div className="text-lg font-bold text-orange-600 dark:text-orange-400">
                     {post.hashtags?.length || 0}
                   </div>
-                  <div className="text-xs text-gray-500">Hashtags</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-300">Hashtags</div>
                 </div>
               </div>
 
@@ -429,7 +429,7 @@ Readability Score: ${post.readability}/100
                     }`}
                   >
                     <div className="flex items-center mb-1">
-                      <Target className="w-4 h-4 mr-2 text-blue-600" />
+                      <Target className="w-4 h-4 mr-2 text-blue-600 dark:text-blue-400" />
                       <span className="font-medium text-blue-700 dark:text-blue-300">
                         Call to Action
                       </span>

@@ -20,7 +20,7 @@ const OpenClawFeatureGate: React.FC<OpenClawFeatureGateProps> = ({
         className={`flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 ${className}`}
       >
         <div className="text-center">
-          <Lock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+          <Lock className="w-8 h-8 text-gray-400 mx-auto mb-2 dark:text-gray-300" />
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
             {feature} requires OpenClaw API key
           </p>
@@ -42,7 +42,7 @@ const OpenClawFeatureGate: React.FC<OpenClawFeatureGateProps> = ({
     >
       <div className="text-center max-w-md mx-auto p-8">
         <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-          <Brain className="w-8 h-8 text-purple-600" />
+          <Brain className="w-8 h-8 text-purple-600 dark:text-purple-400" />
         </div>
 
         <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Unlock {feature}</h3>
@@ -67,7 +67,7 @@ const OpenClawFeatureGate: React.FC<OpenClawFeatureGateProps> = ({
               href="https://openclaw.ai"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-purple-600 hover:text-purple-700 underline"
+              className="text-purple-600 hover:text-purple-700 underline dark:text-purple-400"
             >
               Get one at openclaw.ai
             </a>

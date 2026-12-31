@@ -348,7 +348,7 @@ const DealIntelligenceDashboard: React.FC = () => {
           {dealIntelligence.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-12">
-                <Brain className="w-12 h-12 text-gray-400 mb-4" />
+                <Brain className="w-12 h-12 text-gray-400 mb-4 dark:text-gray-300" />
                 <h4 className="text-lg font-semibold mb-2">No Intelligence Data</h4>
                 <p className="text-gray-600 dark:text-gray-400 text-center mb-4">
                   Click "Analyze Deals" to generate AI-powered insights for your pipeline
@@ -429,7 +429,7 @@ const DealIntelligenceDashboard: React.FC = () => {
                                 key={index}
                                 className="text-sm text-gray-600 dark:text-gray-400 flex items-start"
                               >
-                                <span className="text-green-600 mr-2">•</span>
+                                <span className="text-green-600 mr-2 dark:text-green-400">•</span>
                                 {rec}
                               </li>
                             ))}
@@ -470,7 +470,7 @@ const DealIntelligenceDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="text-center py-12">
-                <TrendingUp className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <TrendingUp className="w-12 h-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                 <h4 className="text-lg font-semibold mb-2">Forecasting Engine</h4>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
                   Advanced revenue forecasting with statistical models and AI predictions coming
@@ -492,7 +492,7 @@ const DealIntelligenceDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="text-center py-12">
-                <Activity className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <Activity className="w-12 h-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                 <h4 className="text-lg font-semibold mb-2">Business Intelligence</h4>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
                   AI-powered business insights and automated recommendations coming soon

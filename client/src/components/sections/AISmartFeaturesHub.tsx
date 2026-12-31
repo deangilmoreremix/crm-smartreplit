@@ -33,7 +33,7 @@ const AISmartFeaturesHub: React.FC = () => {
           <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
             AI Smart Features Hub
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
             AI-powered insights and productivity tools
           </p>
         </div>
@@ -97,7 +97,7 @@ const AISmartFeaturesHub: React.FC = () => {
                 <h3
                   className={`font-semibold flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
                 >
-                  <Zap size={18} className="text-purple-600 mr-2" />
+                  <Zap size={18} className="text-purple-600 mr-2 dark:text-purple-400" />
                   <button
                     onClick={() => openTool('live-deal-analysis')}
                     className="text-inherit hover:underline focus:outline-none"
@@ -130,7 +130,7 @@ const AISmartFeaturesHub: React.FC = () => {
                 <h3
                   className={`font-semibold flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
                 >
-                  <Search size={18} className="text-blue-600 mr-2" />
+                  <Search size={18} className="text-blue-600 mr-2 dark:text-blue-400" />
                   <button
                     onClick={() => openTool('semantic-search')}
                     className="text-inherit hover:underline focus:outline-none"

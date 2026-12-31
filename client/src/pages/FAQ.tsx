@@ -22,7 +22,7 @@ const FAQ: React.FC = () => {
   const [filteredFaqs, setFilteredFaqs] = useState<FAQ[]>([]);
 
   const categories: Category[] = [
-    { id: 'general', name: 'General', icon: <div className="w-5 h-5 text-blue-600">?</div> },
+    { id: 'general', name: 'General', icon: <div className="w-5 h-5 text-blue-600 dark:text-blue-400">?</div> },
     {
       id: 'ai-features',
       name: 'AI Features',
@@ -31,7 +31,7 @@ const FAQ: React.FC = () => {
     {
       id: 'pricing',
       name: 'Pricing & Billing',
-      icon: <div className="w-5 h-5 text-green-600">💲</div>,
+      icon: <div className="w-5 h-5 text-green-600 dark:text-green-400">💲</div>,
     },
     {
       id: 'setup',
@@ -41,12 +41,12 @@ const FAQ: React.FC = () => {
     {
       id: 'security',
       name: 'Security & Privacy',
-      icon: <div className="w-5 h-5 text-red-600">🔒</div>,
+      icon: <div className="w-5 h-5 text-red-600 dark:text-red-400">🔒</div>,
     },
     {
       id: 'integrations',
       name: 'Integrations',
-      icon: <div className="w-5 h-5 text-purple-600">🔌</div>,
+      icon: <div className="w-5 h-5 text-purple-600 dark:text-purple-400">🔌</div>,
     },
   ];
 
@@ -350,8 +350,8 @@ const FAQ: React.FC = () => {
   return (
     <div className="container mx-auto px-4 py-12 max-w-7xl">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">Frequently Asked Questions</h1>
-        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+        <h1 className="text-4xl font-bold text-gray-900 mb-4 dark:text-white">Frequently Asked Questions</h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto dark:text-gray-300">
           Find answers to common questions about Smart CRM, our AI features, pricing, and more.
         </p>
       </div>
@@ -360,11 +360,11 @@ const FAQ: React.FC = () => {
       <div className="max-w-3xl mx-auto mb-12">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-gray-400" />
+            <Search className="h-5 w-5 text-gray-400 dark:text-gray-300" />
           </div>
           <input
             type="text"
-            className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+            className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm dark:border-gray-600"
             placeholder="Search for answers..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -376,7 +376,7 @@ const FAQ: React.FC = () => {
         {/* Categories sidebar */}
         <div className="lg:col-span-1">
           <div className="sticky top-24">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Categories</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4 dark:text-white">Categories</h3>
             <div className="space-y-2">
               <button
                 onClick={() => {
@@ -389,7 +389,7 @@ const FAQ: React.FC = () => {
                     : 'hover:bg-gray-50 text-gray-700'
                 }`}
               >
-                <div className="w-5 h-5 text-blue-600 mr-3">🔍</div>
+                <div className="w-5 h-5 text-blue-600 mr-3 dark:text-blue-400">🔍</div>
                 <span>All Questions</span>
                 <ChevronRight size={16} className="ml-auto" />
               </button>
@@ -412,13 +412,13 @@ const FAQ: React.FC = () => {
             </div>
 
             <div className="mt-8 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
-              <h3 className="font-medium text-gray-900 mb-2">Still have questions?</h3>
-              <p className="text-sm text-gray-600 mb-4">
+              <h3 className="font-medium text-gray-900 mb-2 dark:text-white">Still have questions?</h3>
+              <p className="text-sm text-gray-600 mb-4 dark:text-gray-300">
                 Can't find the answer you're looking for? Please contact our support team.
               </p>
               <Link
                 to="/contact"
-                className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
+                className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400"
               >
                 Contact Support <ArrowRight size={16} className="ml-1" />
               </Link>
@@ -429,23 +429,23 @@ const FAQ: React.FC = () => {
         {/* FAQ Content */}
         <div className="lg:col-span-3">
           {searchQuery && (
-            <div className="mb-6 text-sm text-gray-500">
+            <div className="mb-6 text-sm text-gray-500 dark:text-gray-300">
               Found {filteredFaqs.length} result{filteredFaqs.length !== 1 ? 's' : ''} for "
               {searchQuery}"
             </div>
           )}
 
           {filteredFaqs.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg">
+            <div className="text-center py-12 bg-gray-50 rounded-lg dark:bg-gray-950">
               <div className="text-4xl mb-4">😕</div>
-              <h3 className="text-xl font-medium text-gray-900 mb-2">No results found</h3>
-              <p className="text-gray-600 mb-4">We couldn't find any FAQs matching your search.</p>
+              <h3 className="text-xl font-medium text-gray-900 mb-2 dark:text-white">No results found</h3>
+              <p className="text-gray-600 mb-4 dark:text-gray-300">We couldn't find any FAQs matching your search.</p>
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setActiveCategory(null);
                 }}
-                className="text-blue-600 hover:text-blue-800 font-medium"
+                className="text-blue-600 hover:text-blue-800 font-medium dark:text-blue-400"
               >
                 Clear filters
               </button>
@@ -462,30 +462,30 @@ const FAQ: React.FC = () => {
                       <div key={category.id} className="mb-10">
                         <div className="flex items-center mb-4">
                           <div className="mr-2">{category.icon}</div>
-                          <h2 className="text-xl font-bold text-gray-900">{category.name}</h2>
+                          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{category.name}</h2>
                         </div>
                         <div className="space-y-4 ml-1">
                           {categoryFaqs.slice(0, 3).map((faq) => (
                             <div
                               key={faq.id}
-                              className="border border-gray-200 rounded-lg overflow-hidden shadow-sm"
+                              className="border border-gray-200 rounded-lg overflow-hidden shadow-sm dark:border-gray-700"
                             >
                               <button
                                 onClick={() => toggleFaq(faq.id)}
                                 className="flex justify-between items-center w-full p-4 text-left focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                               >
-                                <h3 className="text-lg font-medium text-gray-900">
+                                <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                                   {faq.question}
                                 </h3>
                                 {expandedFaqs[faq.id] ? (
-                                  <Minus size={20} className="text-gray-500 flex-shrink-0" />
+                                  <Minus size={20} className="text-gray-500 flex-shrink-0 dark:text-gray-300" />
                                 ) : (
-                                  <Plus size={20} className="text-gray-500 flex-shrink-0" />
+                                  <Plus size={20} className="text-gray-500 flex-shrink-0 dark:text-gray-300" />
                                 )}
                               </button>
                               {expandedFaqs[faq.id] && (
                                 <div className="p-4 pt-0">
-                                  <p className="text-gray-700">{faq.answer}</p>
+                                  <p className="text-gray-700 dark:text-gray-200">{faq.answer}</p>
                                 </div>
                               )}
                             </div>
@@ -495,7 +495,7 @@ const FAQ: React.FC = () => {
                             <div className="pt-2">
                               <button
                                 onClick={() => selectCategory(category.id)}
-                                className="text-blue-600 hover:text-blue-800 flex items-center text-sm font-medium"
+                                className="text-blue-600 hover:text-blue-800 flex items-center text-sm font-medium dark:text-blue-400"
                               >
                                 View all {categoryFaqs.length} {category.name.toLowerCase()}{' '}
                                 questions
@@ -511,24 +511,24 @@ const FAQ: React.FC = () => {
                   filteredFaqs.map((faq) => (
                     <div
                       key={faq.id}
-                      className="border border-gray-200 rounded-lg overflow-hidden shadow-sm"
+                      className="border border-gray-200 rounded-lg overflow-hidden shadow-sm dark:border-gray-700"
                     >
                       <button
                         onClick={() => toggleFaq(faq.id)}
                         className="flex justify-between items-center w-full p-4 text-left focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                       >
-                        <h3 className="text-lg font-medium text-gray-900">
+                        <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                           {searchQuery ? highlightSearchTerms(faq.question) : faq.question}
                         </h3>
                         {expandedFaqs[faq.id] ? (
-                          <Minus size={20} className="text-gray-500 flex-shrink-0" />
+                          <Minus size={20} className="text-gray-500 flex-shrink-0 dark:text-gray-300" />
                         ) : (
-                          <Plus size={20} className="text-gray-500 flex-shrink-0" />
+                          <Plus size={20} className="text-gray-500 flex-shrink-0 dark:text-gray-300" />
                         )}
                       </button>
                       {expandedFaqs[faq.id] && (
                         <div className="p-4 pt-0">
-                          <p className="text-gray-700">
+                          <p className="text-gray-700 dark:text-gray-200">
                             {searchQuery ? highlightSearchTerms(faq.answer) : faq.answer}
                           </p>
                         </div>
@@ -540,10 +540,10 @@ const FAQ: React.FC = () => {
 
           {/* Not finding your answer section */}
           <div className="mt-12 p-6 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl border border-blue-100 text-center">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            <h3 className="text-xl font-semibold text-gray-900 mb-4 dark:text-white">
               Not finding what you're looking for?
             </h3>
-            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+            <p className="text-gray-600 mb-6 max-w-2xl mx-auto dark:text-gray-300">
               Our support team is ready to answer any questions you may have about Smart CRM. We're
               here to help you get the most out of our platform.
             </p>
@@ -556,7 +556,7 @@ const FAQ: React.FC = () => {
               </Link>
               <a
                 href="#"
-                className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition-colors"
+                className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition-colors dark:bg-gray-900 dark:border-gray-600 dark:text-gray-200"
               >
                 View Documentation
               </a>

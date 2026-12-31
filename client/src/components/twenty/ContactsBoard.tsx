@@ -42,7 +42,7 @@ const ContactsBoard: React.FC = () => {
       aria-label="Change status"
       value={status}
       onChange={(e) => updateContact(contactId, { status: e.target.value })}
-      className="w-full h-8 rounded border border-gray-300 px-2 text-xs"
+      className="w-full h-8 rounded border border-gray-300 px-2 text-xs dark:border-gray-600"
     >
       {statuses.map((s) => (
         <option key={s} value={s}>
@@ -55,7 +55,7 @@ const ContactsBoard: React.FC = () => {
   return (
     <div className="h-full overflow-y-auto p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Contacts board</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Contacts board</h2>
         <ViewSwitcher value={view} onChange={setView} />
       </div>
       <FilterBuilder fields={FIELDS} conditions={conditions} onConditionsChange={setConditions} />
@@ -74,8 +74,8 @@ const ContactsBoard: React.FC = () => {
           )}
         />
       ) : (
-        <table className="w-full text-sm border border-gray-200 bg-white">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <table className="w-full text-sm border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+          <thead className="bg-gray-50 text-left text-gray-600 dark:bg-gray-950 dark:text-gray-300">
             <tr>
               {FIELDS.map((field) => (
                 <th key={field.key} className="px-3 py-2 font-medium">
@@ -86,7 +86,7 @@ const ContactsBoard: React.FC = () => {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-t border-gray-100">
+              <tr key={row.id} className="border-t border-gray-100 dark:border-gray-800">
                 <td className="px-3 py-2">{row.name}</td>
                 <td className="px-3 py-2">{row.company}</td>
                 <td className="px-3 py-2">{row.email}</td>

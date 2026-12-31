@@ -225,7 +225,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                           {contact.name}
                         </p>
                         <div className="flex items-center space-x-2 mt-1">
-                          <Building2 className="h-3 w-3 text-gray-400" />
+                          <Building2 className="h-3 w-3 text-gray-400 dark:text-gray-300" />
                           <p
                             className={`text-sm truncate ${
                               isDark ? 'text-gray-300' : 'text-gray-600'
@@ -239,7 +239,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-green-600 text-sm">
+                        <p className="font-semibold text-green-600 text-sm dark:text-green-400">
                           {contact.tags?.some((t) => t.toLowerCase().includes('enterprise'))
                             ? '$50,000'
                             : contact.tags?.some((t) => t.toLowerCase().includes('mid-market'))
@@ -290,7 +290,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-green-600 text-lg">
+                  <p className="font-semibold text-green-600 text-lg dark:text-green-400">
                     {formatCurrency(
                       Object.values(contacts).reduce((total, contact) => {
                         if (contact.tags?.some((t) => t.toLowerCase().includes('enterprise')))
@@ -463,7 +463,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold text-green-600 text-sm">
+                            <p className="font-semibold text-green-600 text-sm dark:text-green-400">
                               {formatCurrency(deal.value)}
                             </p>
                           </div>
@@ -657,7 +657,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold text-purple-600 text-sm">
+                            <p className="font-semibold text-purple-600 text-sm dark:text-purple-400">
                               {formatCurrency(deal.value)}
                             </p>
                           </div>
@@ -1022,7 +1022,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                               >
                                 {contact.company}
                               </p>
-                              <p className="font-semibold text-green-600 text-sm">
+                              <p className="font-semibold text-green-600 text-sm dark:text-green-400">
                                 {totalValue > 0
                                   ? formatCurrency(totalValue)
                                   : contact.tags?.some((t) =>
@@ -1063,7 +1063,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-purple-600 text-lg">+12.5%</p>
+                      <p className="font-semibold text-purple-600 text-lg dark:text-purple-400">+12.5%</p>
                       <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
                         Growth Rate
                       </p>

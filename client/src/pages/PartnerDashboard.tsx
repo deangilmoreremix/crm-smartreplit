@@ -179,7 +179,7 @@ export default function PartnerDashboard() {
             <div className="text-2xl font-bold">
               {formatCurrency(partnerStats?.totalRevenue || '0')}
             </div>
-            <div className="text-xs text-green-600 flex items-center gap-1">
+            <div className="text-xs text-green-600 flex items-center gap-1 dark:text-green-400">
               <ArrowUpRight className="h-3 w-3" />
               {formatPercentage(partnerStats?.monthlyGrowth || 0)} this month
             </div>
@@ -279,13 +279,13 @@ export default function PartnerDashboard() {
                   <div className="flex justify-between items-center p-4 border rounded-lg">
                     <div>
                       <div className="font-medium">This Month</div>
-                      <div className="text-sm text-gray-500">Revenue Generated</div>
+                      <div className="text-sm text-gray-500 dark:text-gray-300">Revenue Generated</div>
                     </div>
                     <div className="text-right">
-                      <div className="text-2xl font-bold text-green-600">
+                      <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                         {formatCurrency(partnerStats?.totalRevenue || '0')}
                       </div>
-                      <div className="text-sm text-green-600">
+                      <div className="text-sm text-green-600 dark:text-green-400">
                         +{formatPercentage(partnerStats?.monthlyGrowth || 0)}
                       </div>
                     </div>
@@ -294,13 +294,13 @@ export default function PartnerDashboard() {
                   <div className="flex justify-between items-center p-4 border rounded-lg">
                     <div>
                       <div className="font-medium">Commission Earned</div>
-                      <div className="text-sm text-gray-500">This Month</div>
+                      <div className="text-sm text-gray-500 dark:text-gray-300">This Month</div>
                     </div>
                     <div className="text-right">
-                      <div className="text-2xl font-bold text-blue-600">
+                      <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                         {formatCurrency(partnerStats?.totalCommissions || '0')}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-gray-500 dark:text-gray-300">
                         {formatPercentage(parseFloat(partnerStats?.commissionRate || '0') / 100)}{' '}
                         rate
                       </div>
@@ -310,11 +310,11 @@ export default function PartnerDashboard() {
                   <div className="flex justify-between items-center p-4 border rounded-lg">
                     <div>
                       <div className="font-medium">Customer Growth</div>
-                      <div className="text-sm text-gray-500">Active Customers</div>
+                      <div className="text-sm text-gray-500 dark:text-gray-300">Active Customers</div>
                     </div>
                     <div className="text-right">
                       <div className="text-2xl font-bold">{partnerStats?.customerCount || 0}</div>
-                      <div className="text-sm text-green-600">+15% growth</div>
+                      <div className="text-sm text-green-600 dark:text-green-400">+15% growth</div>
                     </div>
                   </div>
                 </div>
@@ -337,7 +337,7 @@ export default function PartnerDashboard() {
                   <div className="text-2xl font-bold mt-2">
                     {formatPercentage(parseFloat(partnerStats?.commissionRate || '0') / 100)}
                   </div>
-                  <div className="text-sm text-gray-500">Commission Rate</div>
+                  <div className="text-sm text-gray-500 dark:text-gray-300">Commission Rate</div>
                 </div>
 
                 <div className="space-y-2">
@@ -385,8 +385,8 @@ export default function PartnerDashboard() {
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="animate-pulse">
-                      <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-4 bg-gray-200 rounded w-full mb-2 dark:bg-gray-700"></div>
+                      <div className="h-3 bg-gray-200 rounded w-3/4 dark:bg-gray-700"></div>
                     </div>
                   ))}
                 </div>
@@ -399,12 +399,12 @@ export default function PartnerDashboard() {
                     >
                       <div>
                         <div className="font-medium">{commission.description}</div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-gray-500 dark:text-gray-300">
                           {new Date(commission.createdAt).toLocaleDateString()}
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-semibold text-green-600">
+                        <div className="font-semibold text-green-600 dark:text-green-400">
                           +{formatCurrency(commission.amount)}
                         </div>
                         <Badge
@@ -422,9 +422,9 @@ export default function PartnerDashboard() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                   <h3 className="text-lg font-semibold mb-2">No Commissions Yet</h3>
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 dark:text-gray-300">
                     Your commission history will appear here once you start earning.
                   </p>
                 </div>
@@ -443,8 +443,8 @@ export default function PartnerDashboard() {
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="animate-pulse">
-                      <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-4 bg-gray-200 rounded w-full mb-2 dark:bg-gray-700"></div>
+                      <div className="h-3 bg-gray-200 rounded w-3/4 dark:bg-gray-700"></div>
                     </div>
                   ))}
                 </div>
@@ -464,14 +464,14 @@ export default function PartnerDashboard() {
                       {customers.map((customer) => (
                         <tr key={customer.id} className="border-b hover:bg-gray-50">
                           <td className="p-4 font-medium">{customer.name}</td>
-                          <td className="p-4 text-gray-600">{customer.email}</td>
+                          <td className="p-4 text-gray-600 dark:text-gray-300">{customer.email}</td>
                           <td className="p-4">
-                            <Badge className="bg-green-100 text-green-800">{customer.status}</Badge>
+                            <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">{customer.status}</Badge>
                           </td>
                           <td className="text-right p-4 font-semibold">
                             {formatCurrency(customer.value)}
                           </td>
-                          <td className="text-right p-4 text-gray-600">
+                          <td className="text-right p-4 text-gray-600 dark:text-gray-300">
                             {new Date(customer.acquisitionDate).toLocaleDateString()}
                           </td>
                         </tr>
@@ -481,9 +481,9 @@ export default function PartnerDashboard() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <Users className="h-12 w-12 text-gray-400 mx-auto mb-4 dark:text-gray-300" />
                   <h3 className="text-lg font-semibold mb-2">No Customers Yet</h3>
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 dark:text-gray-300">
                     Start referring customers to build your revenue stream.
                   </p>
                 </div>

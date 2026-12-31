@@ -441,23 +441,23 @@ export default function PhoneSystemDashboard() {
   const headerStats = stats ? (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
       <div className="text-center">
-        <div className="text-2xl font-bold text-blue-600">{displayStats.totalCalls}</div>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{displayStats.totalCalls}</div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Total Calls</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-green-600">
+        <div className="text-2xl font-bold text-green-600 dark:text-green-400">
           {displayStats.totalCalls > 0 ? Math.round((displayStats.answeredCalls / displayStats.totalCalls) * 100) : 0}%
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Answer Rate</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-purple-600">
+        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
           {displayStats.averageCallDuration}m
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Duration</div>
       </div>
       <div className="text-center">
-        <div className="text-2xl font-bold text-orange-600">
+        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
           {displayStats.averageSentiment === null ? '—' : `${Math.round(displayStats.averageSentiment * 100)}%`}
         </div>
         <div className="text-sm text-gray-600 dark:text-gray-400">Avg Sentiment</div>
@@ -495,7 +495,7 @@ export default function PhoneSystemDashboard() {
               <div className="space-y-4">
                 {callsError && <p className="text-sm text-red-500">Could not load calls: {(callsError as Error).message}</p>}
                 {!callsError && !callsLoading && displayCalls.length === 0 && (
-                  <p className="text-sm text-gray-500">No calls yet.</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-300">No calls yet.</p>
                 )}
                 {displayCalls.map((call: Call) => (
                   <GlassCard
@@ -537,7 +537,7 @@ export default function PhoneSystemDashboard() {
                         {call.gpt5Analysis && (
                           <div className="flex items-center gap-1">
                             <Sparkles className="h-4 w-4 text-purple-500" />
-                            <span className="text-xs text-purple-600">AI</span>
+                            <span className="text-xs text-purple-600 dark:text-purple-400">AI</span>
                           </div>
                         )}
                       </div>
@@ -561,7 +561,7 @@ export default function PhoneSystemDashboard() {
               </div>
               <div className="px-0 pb-0">
                 <div className="text-center py-8">
-                  <div className="text-6xl font-bold text-blue-600 mb-2">
+                  <div className="text-6xl font-bold text-blue-600 mb-2 dark:text-blue-400">
                     {Math.floor(callDuration / 60)}:
                     {(callDuration % 60).toString().padStart(2, '0')}
                   </div>
@@ -583,7 +583,7 @@ export default function PhoneSystemDashboard() {
                     </Button>
                   </div>
 
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-gray-500 dark:text-gray-300">
                     {isRecording ? 'Recording active' : 'Recording paused'}
                   </div>
                 </div>
@@ -601,7 +601,7 @@ export default function PhoneSystemDashboard() {
               <div className="px-0 pb-0">
                 <div className="h-64 bg-gray-50 dark:bg-gray-800 rounded-lg p-4 overflow-y-auto">
                   <div className="space-y-2 text-sm">
-                    <div className="text-blue-600 font-medium">Caller:</div>
+                    <div className="text-blue-600 font-medium dark:text-blue-400">Caller:</div>
                     <p className="text-gray-700 dark:text-gray-300">
                       {transcript || 'Transcript will appear here during live calls...'}
                     </p>
@@ -680,7 +680,7 @@ export default function PhoneSystemDashboard() {
                   <Button
                     variant="ghost"
                     onClick={() => setDialNumber('')}
-                    className="w-full text-red-600 hover:text-red-700"
+                    className="w-full text-red-600 hover:text-red-700 dark:text-red-400"
                   >
                     Clear Number
                   </Button>
@@ -1048,21 +1048,21 @@ export default function PhoneSystemDashboard() {
             <div className="px-0 pb-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="text-center p-4 border rounded-lg">
-                  <Mic className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                  <Mic className="h-8 w-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                   <div className="font-medium">Microphone</div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
                     {navigator.mediaDevices ? 'Granted' : 'Not Available'}
                   </div>
                 </div>
                 <div className="text-center p-4 border rounded-lg">
-                  <Camera className="h-8 w-8 mx-auto mb-2 text-green-600" />
+                  <Camera className="h-8 w-8 mx-auto mb-2 text-green-600 dark:text-green-400" />
                   <div className="font-medium">Camera</div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
                     {navigator.mediaDevices ? 'Granted' : 'Not Available'}
                   </div>
                 </div>
                 <div className="text-center p-4 border rounded-lg">
-                  <Monitor className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                  <Monitor className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
                   <div className="font-medium">Screen Share</div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">{'Available'}</div>
                 </div>
@@ -1070,7 +1070,7 @@ export default function PhoneSystemDashboard() {
 
               <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 dark:text-blue-400" />
                   <div>
                     <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
                       Browser Permissions Required
@@ -1155,7 +1155,7 @@ export default function PhoneSystemDashboard() {
               <Button
                 variant="ghost"
                 onClick={() => setDialNumber('')}
-                className="text-red-600 hover:text-red-700"
+                className="text-red-600 hover:text-red-700 dark:text-red-400"
               >
                 Clear
               </Button>

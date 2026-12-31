@@ -112,17 +112,17 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
 
   if (!deal) {
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center text-sm text-gray-600">
-        <BarChart3 size={24} className="mx-auto text-gray-400 mb-2" />
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center text-sm text-gray-600 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300">
+        <BarChart3 size={24} className="mx-auto text-gray-400 mb-2 dark:text-gray-300" />
         No deals yet. Add a deal to your pipeline to run an AI deal analysis.
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
       {/* Header */}
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-indigo-50 to-purple-50">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 dark:border-gray-700">
         <div className="flex justify-between items-center">
           <h3 className="text-lg font-semibold flex items-center">
             <BarChart3 size={20} className="text-indigo-600 mr-2" />
@@ -141,7 +141,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
             {!isAnalyzing && analysisResults && (
               <button
                 onClick={runAnalysis}
-                className="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 focus:outline-none flex items-center"
+                className="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 focus:outline-none flex items-center dark:bg-gray-900 dark:border-gray-600 dark:text-gray-200"
               >
                 <RefreshCw size={16} className="mr-1.5" />
                 Refresh Analysis
@@ -152,11 +152,11 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
       </div>
 
       {/* Deal summary */}
-      <div className="p-4 border-b border-gray-100 bg-gray-50">
+      <div className="p-4 border-b border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-950">
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center">
-            <DollarSign size={16} className="text-green-600 mr-1.5" />
-            <span className="text-sm font-semibold text-gray-900">
+            <DollarSign size={16} className="text-green-600 mr-1.5 dark:text-green-400" />
+            <span className="text-sm font-semibold text-gray-900 dark:text-white">
               {new Intl.NumberFormat('en-US', {
                 style: 'currency',
                 currency: 'USD',
@@ -203,7 +203,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
       <div className="p-4">
         {!dealProp && dealList.length > 1 && (
           <div className="mb-4">
-            <label className="block text-xs font-medium text-gray-600 mb-1">Deal to analyze</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1 dark:text-gray-300">Deal to analyze</label>
             <select
               value={String(deal.id)}
               onChange={(e) => {
@@ -211,7 +211,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                 setAnalysisResults(null);
                 setError(null);
               }}
-              className="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm"
+              className="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm dark:border-gray-600"
             >
               {dealList.map((d) => (
                 <option key={d.id} value={String(d.id)}>
@@ -222,7 +222,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
           </div>
         )}
         {error && !isAnalyzing && (
-          <div className="mb-4 flex items-start p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+          <div className="mb-4 flex items-start p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
             <AlertCircle size={16} className="mr-2 mt-0.5 flex-shrink-0" />
             AI analysis unavailable: {error}
           </div>
@@ -231,7 +231,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
           <div className="space-y-4">
             <div className="text-center">
               <RefreshCw size={24} className="mx-auto text-indigo-600 mb-2 animate-spin" />
-              <p className="text-sm font-medium text-gray-700">Analyzing deal...</p>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Analyzing deal...</p>
             </div>
 
           </div>
@@ -247,9 +247,9 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
               className="space-y-6"
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 dark:bg-gray-950 dark:border-gray-700">
                   <div className="flex justify-between items-start mb-2">
-                    <h4 className="text-sm font-medium text-gray-700">Win Probability</h4>
+                    <h4 className="text-sm font-medium text-gray-700 dark:text-gray-200">Win Probability</h4>
                     <div
                       className={`text-sm font-semibold ${
                         analysisResults.winProbability > 70
@@ -267,7 +267,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                       ) : null}
                     </div>
                   </div>
-                  <div className="h-2 bg-gray-200 rounded-full">
+                  <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700">
                     <div
                       className={`h-2 rounded-full ${
                         analysisResults.winProbability > 70
@@ -281,9 +281,9 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                   </div>
                 </div>
 
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 dark:bg-gray-950 dark:border-gray-700">
                   <div className="flex justify-between items-start mb-2">
-                    <h4 className="text-sm font-medium text-gray-700">Risk Level</h4>
+                    <h4 className="text-sm font-medium text-gray-700 dark:text-gray-200">Risk Level</h4>
                     <div
                       className={`text-sm font-semibold ${
                         analysisResults.riskLevel === 'low'
@@ -302,7 +302,7 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                       ) : null}
                     </div>
                   </div>
-                  <div className="h-2 bg-gray-200 rounded-full">
+                  <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700">
                     <div
                       className={`h-2 rounded-full ${
                         analysisResults.riskLevel === 'low'
@@ -323,27 +323,27 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                   </div>
                 </div>
 
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 dark:bg-gray-950 dark:border-gray-700">
                   <div className="flex justify-between items-start mb-2">
-                    <h4 className="text-sm font-medium text-gray-700">Timeline</h4>
-                    <div className="text-sm font-semibold text-gray-900">
+                    <h4 className="text-sm font-medium text-gray-700 dark:text-gray-200">Timeline</h4>
+                    <div className="text-sm font-semibold text-gray-900 dark:text-white">
                       {analysisResults.timelineEstimate}
                     </div>
                   </div>
-                  <p className="text-xs text-gray-600">Estimated time to close this deal</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">Estimated time to close this deal</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center dark:text-gray-200">
                     <AlertCircle size={16} className="text-red-500 mr-1.5" />
                     Risk Factors
                   </h4>
                   <ul className="space-y-2">
                     {analysisResults.riskFactors.map((factor, idx) => (
-                      <li key={idx} className="text-sm text-gray-700 flex items-start">
-                        <span className="h-5 w-5 rounded-full bg-red-100 flex items-center justify-center text-red-600 mr-2 flex-shrink-0 text-xs font-medium">
+                      <li key={idx} className="text-sm text-gray-700 flex items-start dark:text-gray-200">
+                        <span className="h-5 w-5 rounded-full bg-red-100 flex items-center justify-center text-red-600 mr-2 flex-shrink-0 text-xs font-medium dark:bg-red-950/50 dark:text-red-400">
                           {idx + 1}
                         </span>
                         {factor}
@@ -353,14 +353,14 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center dark:text-gray-200">
                     <TrendingUp size={16} className="text-green-500 mr-1.5" />
                     Opportunities
                   </h4>
                   <ul className="space-y-2">
                     {analysisResults.opportunities.map((opportunity, idx) => (
-                      <li key={idx} className="text-sm text-gray-700 flex items-start">
-                        <span className="h-5 w-5 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-2 flex-shrink-0 text-xs font-medium">
+                      <li key={idx} className="text-sm text-gray-700 flex items-start dark:text-gray-200">
+                        <span className="h-5 w-5 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-2 flex-shrink-0 text-xs font-medium dark:bg-green-950/50 dark:text-green-400">
                           {idx + 1}
                         </span>
                         {opportunity}
@@ -371,14 +371,14 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
               </div>
 
               <div>
-                <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center dark:text-gray-200">
                   <CheckCircle size={16} className="text-blue-500 mr-1.5" />
                   Recommended Next Steps
                 </h4>
-                <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
+                <div className="bg-blue-50 rounded-lg p-4 border border-blue-100 dark:bg-blue-950/40">
                   <ul className="space-y-2">
                     {analysisResults.nextSteps.map((step, idx) => (
-                      <li key={idx} className="text-sm text-gray-700 flex items-start">
+                      <li key={idx} className="text-sm text-gray-700 flex items-start dark:text-gray-200">
                         <CheckCircle size={16} className="text-blue-500 mr-2 flex-shrink-0" />
                         {step}
                       </li>
@@ -388,12 +388,12 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
               </div>
 
               <div>
-                <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center dark:text-gray-200">
                   <Shield size={16} className="text-purple-500 mr-1.5" />
                   Competitive Position
                 </h4>
-                <div className="bg-purple-50 rounded-lg p-4 border border-purple-100">
-                  <p className="text-sm text-gray-700">{analysisResults.competitivePosition}</p>
+                <div className="bg-purple-50 rounded-lg p-4 border border-purple-100 dark:bg-purple-950/40">
+                  <p className="text-sm text-gray-700 dark:text-gray-200">{analysisResults.competitivePosition}</p>
                 </div>
               </div>
             </motion.div>
@@ -403,8 +403,8 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
         {!isAnalyzing && !analysisResults && (
           <div className="text-center py-12">
             <BarChart3 size={48} className="mx-auto text-gray-300 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">AI Deal Analysis</h3>
-            <p className="text-sm text-gray-500 mb-6 max-w-md mx-auto">
+            <h3 className="text-lg font-medium text-gray-900 mb-2 dark:text-white">AI Deal Analysis</h3>
+            <p className="text-sm text-gray-500 mb-6 max-w-md mx-auto dark:text-gray-300">
               Get AI-powered insights on this deal's win probability, risk factors, and recommended
               next steps.
             </p>

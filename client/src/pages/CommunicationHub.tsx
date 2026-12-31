@@ -174,9 +174,9 @@ const CommunicationHub: React.FC = () => {
   const getStatusIcon = (status: Message['status']) => {
     switch (status) {
       case 'sent':
-        return <Clock size={12} className="text-gray-400" />;
+        return <Clock size={12} className="text-gray-400 dark:text-gray-300" />;
       case 'delivered':
-        return <Check size={12} className="text-gray-400" />;
+        return <Check size={12} className="text-gray-400 dark:text-gray-300" />;
       case 'read':
         return <Check size={12} className="text-green-500" />;
       case 'failed':
@@ -195,7 +195,7 @@ const CommunicationHub: React.FC = () => {
       case 'email':
         return <Mail size={16} className="text-purple-500" />;
       default:
-        return <MessageSquare size={16} className="text-gray-500" />;
+        return <MessageSquare size={16} className="text-gray-500 dark:text-gray-300" />;
     }
   };
 
@@ -240,17 +240,17 @@ const CommunicationHub: React.FC = () => {
                 <div
                   key={template.id}
                   onClick={() => useTemplate(template)}
-                  className="p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
+                  className="p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-700"
                   data-testid={`template-${template.id}`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <h4 className="font-medium text-gray-900">{template.name}</h4>
-                    <span className="text-xs text-gray-500">{template.category}</span>
+                    <h4 className="font-medium text-gray-900 dark:text-white">{template.name}</h4>
+                    <span className="text-xs text-gray-500 dark:text-gray-300">{template.category}</span>
                   </div>
-                  <p className="text-sm text-gray-600 line-clamp-2">{template.content}</p>
+                  <p className="text-sm text-gray-600 line-clamp-2 dark:text-gray-300">{template.content}</p>
                   <div className="flex items-center mt-2">
                     {getTypeIcon(template.type)}
-                    <span className="text-xs text-gray-500 ml-1 capitalize">{template.type}</span>
+                    <span className="text-xs text-gray-500 ml-1 capitalize dark:text-gray-300">{template.type}</span>
                   </div>
                 </div>
               ))}
@@ -261,8 +261,8 @@ const CommunicationHub: React.FC = () => {
         return (
           <div className="p-4 text-center overflow-y-auto h-full">
             <Users size={48} className="mx-auto text-gray-300 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Broadcast Messages</h3>
-            <p className="text-gray-500 mb-4">Send messages to multiple contacts at once</p>
+            <h3 className="text-lg font-medium text-gray-900 mb-2 dark:text-white">Broadcast Messages</h3>
+            <p className="text-gray-500 mb-4 dark:text-gray-300">Send messages to multiple contacts at once</p>
             <button
               className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
               data-testid="button-create-broadcast"
@@ -282,9 +282,9 @@ const CommunicationHub: React.FC = () => {
       title="Communication Hub"
       description="Unified messaging and communication platform"
     >
-      <div className="h-screen bg-gray-50 flex flex-col">
+      <div className="h-screen bg-gray-50 flex flex-col dark:bg-gray-950">
         {/* Top Tab Navigation Bar */}
-        <div className="bg-white border-b border-gray-200 shadow-sm relative z-[60]">
+        <div className="bg-white border-b border-gray-200 shadow-sm relative z-[60] dark:bg-gray-900 dark:border-gray-700">
           <div className="max-w-7xl mx-auto px-4">
             <div className="flex items-center space-x-1 overflow-x-auto">
               {[
@@ -325,15 +325,15 @@ const CommunicationHub: React.FC = () => {
         <div className="flex-1 flex overflow-hidden">
           {/* Sidebar - only show for messages/templates/broadcast tabs */}
           {(activeTab === 'messages' || activeTab === 'templates' || activeTab === 'broadcast') && (
-            <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
+            <div className="w-80 bg-white border-r border-gray-200 flex flex-col dark:bg-gray-900 dark:border-gray-700">
               {/* Header */}
-              <div className="p-4 border-b border-gray-200">
-                <h1 className="text-xl font-semibold text-gray-900">
+              <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+                <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
                   {activeTab === 'messages' && 'Messages'}
                   {activeTab === 'templates' && 'Templates'}
                   {activeTab === 'broadcast' && 'Broadcast'}
                 </h1>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-300">
                   {activeTab === 'messages' && 'SMS, WhatsApp & Email'}
                   {activeTab === 'templates' && 'Message templates'}
                   {activeTab === 'broadcast' && 'Send to multiple contacts'}
@@ -349,14 +349,14 @@ const CommunicationHub: React.FC = () => {
                       <div className="relative">
                         <Search
                           size={16}
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-300"
                         />
                         <input
                           type="text"
                           placeholder="Search contacts..."
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
                           data-testid="input-search-contacts"
                         />
                       </div>
@@ -372,21 +372,21 @@ const CommunicationHub: React.FC = () => {
                             selectedContact?.id === contact.id
                               ? 'bg-blue-50 border-r-2 border-blue-500'
                               : ''
-                          }`}
+                          } dark:border-gray-800`}
                           data-testid={`contact-${contact.id}`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <h3 className="font-medium text-gray-900">{contact.name}</h3>
+                            <h3 className="font-medium text-gray-900 dark:text-white">{contact.name}</h3>
                             {contact.unreadCount > 0 && (
                               <span className="inline-flex items-center justify-center px-2 py-1 text-xs bg-blue-600 text-white rounded-full">
                                 {contact.unreadCount}
                               </span>
                             )}
                           </div>
-                          <div className="text-sm text-gray-600">
+                          <div className="text-sm text-gray-600 dark:text-gray-300">
                             {contact.phone && <div>{contact.phone}</div>}
                             {contact.lastMessage && (
-                              <div className="text-xs text-gray-500 mt-1">
+                              <div className="text-xs text-gray-500 mt-1 dark:text-gray-300">
                                 {formatDate(contact.lastMessage)} {formatTime(contact.lastMessage)}
                               </div>
                             )}
@@ -416,13 +416,13 @@ const CommunicationHub: React.FC = () => {
             selectedContact ? (
               <>
                 {/* Chat Header */}
-                <div className="bg-white border-b border-gray-200 p-4">
+                <div className="bg-white border-b border-gray-200 p-4 dark:bg-gray-900 dark:border-gray-700">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-lg font-semibold text-gray-900">
+                      <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                         {selectedContact.name}
                       </h2>
-                      <div className="flex items-center space-x-4 text-sm text-gray-600">
+                      <div className="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-300">
                         {selectedContact.phone && (
                           <div className="flex items-center">
                             <Phone size={14} className="mr-1" />
@@ -442,14 +442,14 @@ const CommunicationHub: React.FC = () => {
                       <select
                         value={messageType}
                         onChange={(e) => setMessageType(e.target.value as any)}
-                        className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
                         data-testid="select-message-type"
                       >
                         <option value="sms">SMS</option>
                         <option value="whatsapp">WhatsApp</option>
                         <option value="email">Email</option>
                       </select>
-                      <button className="p-2 text-gray-400 hover:text-gray-600" aria-label="More options">
+                      <button className="p-2 text-gray-400 hover:text-gray-600 dark:text-gray-300" aria-label="More options">
                         <MoreVertical size={16} />
                       </button>
                     </div>
@@ -461,8 +461,8 @@ const CommunicationHub: React.FC = () => {
                   {contactMessages.length === 0 ? (
                     <div className="text-center py-8">
                       <MessageSquare size={48} className="mx-auto text-gray-300 mb-4" />
-                      <h3 className="text-lg font-medium text-gray-900 mb-2">No messages yet</h3>
-                      <p className="text-gray-500">
+                      <h3 className="text-lg font-medium text-gray-900 mb-2 dark:text-white">No messages yet</h3>
+                      <p className="text-gray-500 dark:text-gray-300">
                         Start a conversation with {selectedContact.name}
                       </p>
                     </div>
@@ -499,7 +499,7 @@ const CommunicationHub: React.FC = () => {
                 </div>
 
                 {/* Message Input */}
-                <div className="bg-white border-t border-gray-200 p-4">
+                <div className="bg-white border-t border-gray-200 p-4 dark:bg-gray-900 dark:border-gray-700">
                   <div className="flex items-end space-x-3">
                     <div className="flex-1">
                       <textarea
@@ -513,13 +513,13 @@ const CommunicationHub: React.FC = () => {
                         }}
                         placeholder={`Type a ${messageType} message...`}
                         rows={3}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none resize-none dark:border-gray-600"
                         data-testid="textarea-new-message"
                       />
                     </div>
                     <div className="flex flex-col space-y-2">
                       <button
-                        className="p-2 text-gray-400 hover:text-gray-600"
+                        className="p-2 text-gray-400 hover:text-gray-600 dark:text-gray-300"
                         data-testid="button-attach" aria-label="Attach file">
                         <Paperclip size={16} />
                       </button>
@@ -538,8 +538,8 @@ const CommunicationHub: React.FC = () => {
               <div className="flex-1 flex items-center justify-center">
                 <div className="text-center">
                   <MessageSquare size={64} className="mx-auto text-gray-300 mb-4" />
-                  <h3 className="text-xl font-medium text-gray-900 mb-2">Select a Contact</h3>
-                  <p className="text-gray-500">
+                  <h3 className="text-xl font-medium text-gray-900 mb-2 dark:text-white">Select a Contact</h3>
+                  <p className="text-gray-500 dark:text-gray-300">
                     Choose a contact from the sidebar to start messaging
                   </p>
                 </div>

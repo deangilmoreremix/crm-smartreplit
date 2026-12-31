@@ -280,15 +280,15 @@ Best regards,
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Send className="h-5 w-5 text-blue-600" />
+            <div className="p-2 bg-blue-100 rounded-lg dark:bg-blue-950/50">
+              <Send className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                 {mode === 'compose'
                   ? 'Compose Email'
                   : mode === 'reply'
@@ -296,7 +296,7 @@ Best regards,
                     : 'Forward Email'}
               </h2>
               {recipient && (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-300">
                   To: {recipient.name} ({recipient.email})
                 </p>
               )}
@@ -322,7 +322,7 @@ Best regards,
             <button
               onClick={onClose}
               className="p-2 hover:bg-gray-100 rounded-full transition-colors" aria-label="Close">
-              <X className="h-5 w-5 text-gray-500" />
+              <X className="h-5 w-5 text-gray-500 dark:text-gray-300" />
             </button>
           </div>
         </div>
@@ -331,40 +331,40 @@ Best regards,
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
           <div className="space-y-4">
             {actionError && (
-              <div className="p-3 rounded-md border border-red-200 bg-red-50 text-sm text-red-700">
+              <div className="p-3 rounded-md border border-red-200 bg-red-50 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                 {actionError}
               </div>
             )}
             {/* Recipients */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">To *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">To *</label>
                 <input
                   type="email"
                   value={emailData.to}
                   onChange={(e) => setEmailData((prev) => ({ ...prev, to: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                   placeholder="recipient@example.com"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">CC</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">CC</label>
                 <input
                   type="email"
                   value={emailData.cc}
                   onChange={(e) => setEmailData((prev) => ({ ...prev, cc: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                   placeholder="cc@example.com"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">BCC</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">BCC</label>
                 <input
                   type="email"
                   value={emailData.bcc}
                   onChange={(e) => setEmailData((prev) => ({ ...prev, bcc: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                   placeholder="bcc@example.com"
                 />
               </div>
@@ -372,12 +372,12 @@ Best regards,
 
             {/* Subject */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Subject *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Subject *</label>
               <input
                 type="text"
                 value={emailData.subject}
                 onChange={(e) => setEmailData((prev) => ({ ...prev, subject: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                 placeholder="Email subject"
                 required
               />
@@ -388,7 +388,7 @@ Best regards,
               <button
                 onClick={generateAIContent}
                 disabled={isGeneratingAI || !recipient}
-                className="inline-flex items-center px-3 py-2 text-sm font-medium text-purple-700 bg-purple-100 hover:bg-purple-200 rounded-md transition-colors disabled:opacity-50"
+                className="inline-flex items-center px-3 py-2 text-sm font-medium text-purple-700 bg-purple-100 hover:bg-purple-200 rounded-md transition-colors disabled:opacity-50 dark:text-purple-300 dark:bg-purple-950/50"
               >
                 <Brain size={16} className="mr-1" />
                 {isGeneratingAI ? 'Generating...' : 'AI Generate'}
@@ -397,7 +397,7 @@ Best regards,
 
               <button
                 onClick={() => setShowTemplates(!showTemplates)}
-                className="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors"
+                className="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-md transition-colors dark:text-blue-300 dark:bg-blue-950/50"
               >
                 <Eye size={16} className="mr-1" />
                 Templates
@@ -405,7 +405,7 @@ Best regards,
 
               <button
                 onClick={() => setShowScheduler(!showScheduler)}
-                className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors"
+                className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-md transition-colors dark:text-green-300 dark:bg-green-950/50"
               >
                 <Clock size={16} className="mr-1" />
                 Schedule
@@ -414,17 +414,17 @@ Best regards,
 
             {/* Templates Panel */}
             {showTemplates && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-sm font-medium text-gray-900 mb-3">Email Templates</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-sm font-medium text-gray-900 mb-3 dark:text-white">Email Templates</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {emailTemplates.map((template) => (
                     <button
                       key={template.id}
                       onClick={() => applyTemplate(template)}
-                      className="text-left p-3 bg-white rounded-md border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors"
+                      className="text-left p-3 bg-white rounded-md border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors dark:bg-gray-900 dark:border-gray-700"
                     >
-                      <div className="font-medium text-sm text-gray-900">{template.name}</div>
-                      <div className="text-xs text-gray-600 mt-1">{template.subject}</div>
+                      <div className="font-medium text-sm text-gray-900 dark:text-white">{template.name}</div>
+                      <div className="text-xs text-gray-600 mt-1 dark:text-gray-300">{template.subject}</div>
                     </button>
                   ))}
                 </div>
@@ -433,8 +433,8 @@ Best regards,
 
             {/* Scheduler Panel */}
             {showScheduler && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-sm font-medium text-gray-900 mb-3">Schedule Email</h3>
+              <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+                <h3 className="text-sm font-medium text-gray-900 mb-3 dark:text-white">Schedule Email</h3>
                 <div className="flex items-center space-x-3">
                   <input
                     type="datetime-local"
@@ -442,9 +442,9 @@ Best regards,
                     onChange={(e) =>
                       setEmailData((prev) => ({ ...prev, scheduledTime: e.target.value }))
                     }
-                    className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                   />
-                  <label className="flex items-center text-sm text-gray-700">
+                  <label className="flex items-center text-sm text-gray-700 dark:text-gray-200">
                     <input
                       type="checkbox"
                       checked={emailData.sendLater}
@@ -461,12 +461,12 @@ Best regards,
 
             {/* Email Body */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Message *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Message *</label>
               <textarea
                 value={emailData.body}
                 onChange={(e) => setEmailData((prev) => ({ ...prev, body: e.target.value }))}
                 rows={12}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
                 placeholder="Write your message here..."
                 required
               />
@@ -474,11 +474,11 @@ Best regards,
 
             {/* Attachments */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Attachments</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Attachments</label>
               <div className="space-y-2">
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                  className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:bg-gray-900"
                 >
                   <Paperclip size={16} className="mr-1" />
                   Add Attachment
@@ -496,12 +496,12 @@ Best regards,
                     {attachments.map((file, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between p-2 bg-gray-50 rounded border"
+                        className="flex items-center justify-between p-2 bg-gray-50 rounded border dark:bg-gray-950"
                       >
-                        <span className="text-sm text-gray-700">{file.name}</span>
+                        <span className="text-sm text-gray-700 dark:text-gray-200">{file.name}</span>
                         <button
                           onClick={() => removeAttachment(index)}
-                          className="text-red-600 hover:text-red-800"
+                          className="text-red-600 hover:text-red-800 dark:text-red-400"
                         >
                           <X size={16} />
                         </button>
@@ -513,17 +513,17 @@ Best regards,
             </div>
 
             {/* Email Options */}
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-gray-900 mb-3">Email Options</h3>
+            <div className="bg-gray-50 rounded-lg p-4 dark:bg-gray-950">
+              <h3 className="text-sm font-medium text-gray-900 mb-3 dark:text-white">Email Options</h3>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm text-gray-700">Priority</label>
+                  <label className="text-sm text-gray-700 dark:text-gray-200">Priority</label>
                   <select
                     value={emailData.priority}
                     onChange={(e) =>
                       setEmailData((prev) => ({ ...prev, priority: e.target.value as any }))
                     }
-                    className="px-3 py-1 border border-gray-300 rounded text-sm"
+                    className="px-3 py-1 border border-gray-300 rounded text-sm dark:border-gray-600"
                   >
                     <option value="low">Low</option>
                     <option value="normal">Normal</option>
@@ -532,26 +532,26 @@ Best regards,
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <label className="text-sm text-gray-700">Track email opens</label>
+                  <label className="text-sm text-gray-700 dark:text-gray-200">Track email opens</label>
                   <input
                     type="checkbox"
                     checked={emailData.trackOpens}
                     onChange={(e) =>
                       setEmailData((prev) => ({ ...prev, trackOpens: e.target.checked }))
                     }
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded dark:text-blue-400 dark:border-gray-600"
                   />
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <label className="text-sm text-gray-700">Track link clicks</label>
+                  <label className="text-sm text-gray-700 dark:text-gray-200">Track link clicks</label>
                   <input
                     type="checkbox"
                     checked={emailData.trackClicks}
                     onChange={(e) =>
                       setEmailData((prev) => ({ ...prev, trackClicks: e.target.checked }))
                     }
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded dark:text-blue-400 dark:border-gray-600"
                   />
                 </div>
               </div>
@@ -560,8 +560,8 @@ Best regards,
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between p-4 border-t border-gray-200 bg-gray-50">
-          <div className="flex items-center space-x-2 text-sm text-gray-600">
+        <div className="flex items-center justify-between p-4 border-t border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
+          <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
             <Users size={16} />
             <span>Sending as: your-email@company.com</span>
           </div>
@@ -569,7 +569,7 @@ Best regards,
           <div className="flex items-center space-x-3">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md transition-colors dark:text-gray-200 dark:bg-gray-900 dark:border-gray-600"
             >
               Cancel
             </button>

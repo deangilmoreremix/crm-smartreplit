@@ -52,8 +52,8 @@ const SmartConversionInsights: React.FC = () => {
       description="AI-powered conversion optimization and funnel analysis"
       actions={
         <div className="flex items-center gap-2">
-          {optimization && <Badge className="bg-purple-100 text-purple-700 border-purple-200"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
-          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200"><Zap className="h-3 w-3 mr-1" />Conversion AI</Badge>
+          {optimization && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900"><Zap className="h-3 w-3 mr-1" />Conversion AI</Badge>
         </div>
       }
     >
@@ -66,7 +66,7 @@ const SmartConversionInsights: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{aiConversionRate.toFixed(1)}%</div>
-            <p className="text-xs text-green-600 flex items-center mt-1"><ArrowUpRight className="h-3 w-3 mr-1" />{projectedImprovement > 0 ? `+${projectedImprovement}% projected` : 'Optimizing'}</p>
+            <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><ArrowUpRight className="h-3 w-3 mr-1" />{projectedImprovement > 0 ? `+${projectedImprovement}% projected` : 'Optimizing'}</p>
           </CardContent>
         </Card>
 
@@ -77,7 +77,7 @@ const SmartConversionInsights: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{highPotentialDeals.length}</div>
-            <p className="text-xs text-yellow-600 flex items-center mt-1"><ArrowUpRight className="h-3 w-3 mr-1" />Ready to close</p>
+            <p className="text-xs text-yellow-600 flex items-center mt-1 dark:text-yellow-400"><ArrowUpRight className="h-3 w-3 mr-1" />Ready to close</p>
           </CardContent>
         </Card>
 
@@ -88,7 +88,7 @@ const SmartConversionInsights: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{stuckDeals.length}</div>
-            <p className="text-xs text-red-600 flex items-center mt-1"><ArrowDownRight className="h-3 w-3 mr-1" />Need attention</p>
+            <p className="text-xs text-red-600 flex items-center mt-1 dark:text-red-400"><ArrowDownRight className="h-3 w-3 mr-1" />Need attention</p>
           </CardContent>
         </Card>
 
@@ -99,7 +99,7 @@ const SmartConversionInsights: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(wonDeals.reduce((s, d) => s + d.value, 0))}</div>
-            <p className="text-xs text-green-600 flex items-center mt-1"><CheckCircle className="h-3 w-3 mr-1" />Total won</p>
+            <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><CheckCircle className="h-3 w-3 mr-1" />Total won</p>
           </CardContent>
         </Card>
       </div>
@@ -183,7 +183,7 @@ const SmartConversionInsights: React.FC = () => {
                   <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{deal.title}</p>
                   <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{formatCurrency(deal.value)} • {deal.probability}% probability</p>
                 </div>
-                <Badge className="bg-green-100 text-green-800">High Potential</Badge>
+                <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">High Potential</Badge>
               </div>
             ))
           )}

@@ -59,18 +59,18 @@ const InteractionHistory: React.FC = () => {
         </h2>
         <div className="flex items-center space-x-2">
           <button
-            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
+            className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
             <MoreHorizontal className="w-5 h-5" />
           </button>
           <button
-            className={`p-2 ${isDark ? 'text-gray-400 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
+            className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
             <ArrowRight className="w-5 h-5" />
           </button>
         </div>
       </div>
 
       {interactions.length === 0 && (
-        <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+        <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
           No deals yet. Deal activity will appear here.
         </p>
       )}

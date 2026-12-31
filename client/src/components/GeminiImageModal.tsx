@@ -328,19 +328,19 @@ export default function GeminiImageModal({ open, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* History Panel */}
-        <aside className="rounded-2xl bg-white p-4 shadow-xl">
+        <aside className="rounded-2xl bg-white p-4 shadow-xl dark:bg-gray-900">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-sm font-semibold">History</h3>
             <button
               onClick={() => setHistory(clearHistory())}
-              className="rounded-md bg-gray-100 px-2 py-1 text-xs"
+              className="rounded-md bg-gray-100 px-2 py-1 text-xs dark:bg-gray-800"
             >
               Clear
             </button>
           </div>
           <div className="grid gap-2 max-h-[70vh] overflow-auto pr-1">
             {history.length === 0 && (
-              <p className="text-xs text-gray-500">No runs yet — generate to see history here.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">No runs yet — generate to see history here.</p>
             )}
             {history.map((h) => (
               <div
@@ -352,13 +352,13 @@ export default function GeminiImageModal({ open, onClose }: Props) {
                     <div className="truncate text-[13px] font-medium">
                       {h.feature} • {h.format}
                     </div>
-                    <div className="truncate text-[11px] text-gray-500">
+                    <div className="truncate text-[11px] text-gray-500 dark:text-gray-300">
                       {new Date(h.ts).toLocaleString()}
                     </div>
                   </div>
                   <button
                     onClick={() => setHistory(deleteHistory(h.id))}
-                    className="rounded bg-gray-100 px-2 py-1 text-[11px]"
+                    className="rounded bg-gray-100 px-2 py-1 text-[11px] dark:bg-gray-800"
                   >
                     Del
                   </button>
@@ -390,10 +390,10 @@ export default function GeminiImageModal({ open, onClose }: Props) {
         </aside>
 
         {/* Main Panel */}
-        <main className="rounded-2xl bg-white p-4 shadow-xl">
+        <main className="rounded-2xl bg-white p-4 shadow-xl dark:bg-gray-900">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-lg font-bold">Gemini (Nano Banana) Image Workspace</h2>
-            <button onClick={onClose} className="rounded-md bg-gray-100 px-3 py-1 text-sm">
+            <button onClick={onClose} className="rounded-md bg-gray-100 px-3 py-1 text-sm dark:bg-gray-800">
               Close
             </button>
           </div>
@@ -495,7 +495,7 @@ export default function GeminiImageModal({ open, onClose }: Props) {
                   promptText + '\nMake it more photorealistic, premium lighting, crisp edges.'
                 )
               }
-              className="rounded-lg bg-gray-100 px-3 py-2 text-sm"
+              className="rounded-lg bg-gray-100 px-3 py-2 text-sm dark:bg-gray-800"
             >
               More Photoreal
             </button>
@@ -505,7 +505,7 @@ export default function GeminiImageModal({ open, onClose }: Props) {
                   promptText + '\nAvoid: busy backgrounds, tiny unreadable text, harsh artifacts.'
                 )
               }
-              className="rounded-lg bg-gray-100 px-3 py-2 text-sm"
+              className="rounded-lg bg-gray-100 px-3 py-2 text-sm dark:bg-gray-800"
             >
               Stronger Negatives
             </button>
@@ -519,7 +519,7 @@ export default function GeminiImageModal({ open, onClose }: Props) {
               onChange={(e) => setPromptText(e.target.value)}
               className="w-full rounded-lg border p-2"
             />
-            <span className="text-[11px] text-gray-500">
+            <span className="text-[11px] text-gray-500 dark:text-gray-300">
               Tip: keep the aspect ratio in the text for consistency (e.g., "Render in {aspect}").
             </span>
           </label>
@@ -555,7 +555,7 @@ export default function GeminiImageModal({ open, onClose }: Props) {
                     </div>
                   ))}
                 </div>
-                <button onClick={clearSeeds} className="mt-2 rounded bg-gray-100 px-2 py-1 text-xs">
+                <button onClick={clearSeeds} className="mt-2 rounded bg-gray-100 px-2 py-1 text-xs dark:bg-gray-800">
                   Clear seeds
                 </button>
               </>
@@ -590,12 +590,12 @@ export default function GeminiImageModal({ open, onClose }: Props) {
                     {savingToCloud ? 'Saving…' : 'Save All to Cloud'}
                   </button>
                 )}
-                <span className="text-xs text-gray-500">{images.length} variants</span>
+                <span className="text-xs text-gray-500 dark:text-gray-300">{images.length} variants</span>
               </>
             )}
-            {error && <span className="ml-2 text-sm text-red-600">{error}</span>}
+            {error && <span className="ml-2 text-sm text-red-600 dark:text-red-400">{error}</span>}
             {savedImages.length > 0 && (
-              <span className="text-xs text-green-600">✓ {savedImages.length} saved to cloud</span>
+              <span className="text-xs text-green-600 dark:text-green-400">✓ {savedImages.length} saved to cloud</span>
             )}
           </div>
 
@@ -603,13 +603,13 @@ export default function GeminiImageModal({ open, onClose }: Props) {
           {!!images.length && (
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {images.map((src, i) => (
-                <div key={i} className="rounded-xl border bg-gray-50">
+                <div key={i} className="rounded-xl border bg-gray-50 dark:bg-gray-950">
                   <img src={src} alt={`out-${i}`} className="w-full object-contain" />
                   <div className="p-2">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs text-gray-600">Variant {i + 1}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300">Variant {i + 1}</span>
                       {savedImages.includes(src) && (
-                        <span className="text-xs text-green-600">✓ Saved</span>
+                        <span className="text-xs text-green-600 dark:text-green-400">✓ Saved</span>
                       )}
                     </div>
                     <div className="flex gap-1">

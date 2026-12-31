@@ -172,7 +172,7 @@ const CommPerformance: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900">
               <TrendingUp className="h-3 w-3 mr-1" />
               ROI Tracking
             </Badge>
@@ -196,7 +196,7 @@ const CommPerformance: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {formatCurrency(totalInvestment)}
               </div>
-              <p className="text-xs text-blue-600 flex items-center mt-1">
+              <p className="text-xs text-blue-600 flex items-center mt-1 dark:text-blue-400">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 +8% this month
               </p>
@@ -218,7 +218,7 @@ const CommPerformance: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {formatCurrency(generatedRevenue)}
               </div>
-              <p className="text-xs text-green-600 flex items-center mt-1">
+              <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 +15% this month
               </p>
@@ -240,7 +240,7 @@ const CommPerformance: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {roi}%
               </div>
-              <p className="text-xs text-purple-600 flex items-center mt-1">
+              <p className="text-xs text-purple-600 flex items-center mt-1 dark:text-purple-400">
                 <TrendingUp className="h-3 w-3 mr-1" />
                 Excellent performance
               </p>
@@ -262,7 +262,7 @@ const CommPerformance: React.FC = () => {
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {conversionRate}%
               </div>
-              <p className="text-xs text-orange-600 flex items-center mt-1">
+              <p className="text-xs text-orange-600 flex items-center mt-1 dark:text-orange-400">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 +3% improvement
               </p>

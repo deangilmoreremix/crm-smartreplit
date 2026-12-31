@@ -49,7 +49,7 @@ export const AvatarWithStatus: React.FC<AvatarWithStatusProps> = ({
         <img
           src={src}
           alt={name}
-          className={`${sizeClass} rounded-full object-cover border-2 border-gray-200`}
+          className={`${sizeClass} rounded-full object-cover border-2 border-gray-200 dark:border-gray-700`}
         />
       ) : (
         <div

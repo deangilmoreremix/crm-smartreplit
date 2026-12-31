@@ -124,7 +124,7 @@ const SubjectLineContent: React.FC = () => {
       </div>
 
       {/* Main Form Section */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 dark:bg-gray-900 dark:border-gray-700">
         <h2 className="text-xl font-semibold mb-4 flex items-center gap-3">
           <Target className="h-6 w-6 text-rose-600" />
           Subject Line Generator
@@ -132,12 +132,12 @@ const SubjectLineContent: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email Purpose</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Email Purpose</label>
             <select
               name="purpose"
               value={formData.purpose}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
               required
             >
               <option value="" disabled>
@@ -152,12 +152,12 @@ const SubjectLineContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Target Audience</label>
             <select
               name="audience"
               value={formData.audience}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
               required
             >
               <option value="" disabled>
@@ -172,14 +172,14 @@ const SubjectLineContent: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="keyMessage" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="keyMessage" className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">
               Key Message or Offer
             </label>
             <textarea
               id="keyMessage"
               name="keyMessage"
               rows={3}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
               placeholder="What is the main message or value proposition of your email?"
               value={formData.keyMessage}
               onChange={handleChange}
@@ -187,7 +187,7 @@ const SubjectLineContent: React.FC = () => {
             ></textarea>
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+          <div className="flex justify-between items-center pt-4 border-t border-gray-200 dark:border-gray-700">
             <div />
             <button
               type="submit"
@@ -214,12 +214,12 @@ const SubjectLineContent: React.FC = () => {
 
       {/* Error Display */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-6">
+        <div className="bg-red-50 border border-red-200 rounded-xl p-6 dark:bg-red-950/40 dark:border-red-900">
           <div className="flex items-center gap-3 text-red-800">
             <AlertCircle className="h-5 w-5" />
             <span className="font-medium">Generation Error</span>
           </div>
-          <p className="text-red-700 mt-2">{error}</p>
+          <p className="text-red-700 mt-2 dark:text-red-300">{error}</p>
         </div>
       )}
 

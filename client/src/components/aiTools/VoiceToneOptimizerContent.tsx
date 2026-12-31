@@ -84,12 +84,12 @@ const VoiceToneOptimizerContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40">
         <div className="flex items-start">
-          <Volume2 className="text-purple-600 mt-1 mr-3 h-5 w-5" />
+          <Volume2 className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
             <h3 className="font-medium text-purple-800">Voice Tone Optimizer</h3>
-            <p className="text-sm text-purple-700 mt-1">
+            <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">
               Perfect your communication tone for different audiences and purposes. Get enhanced
               messaging that resonates with your specific audience.
             </p>
@@ -106,13 +106,13 @@ const VoiceToneOptimizerContent: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Content to Optimize
             </label>
             <textarea
               name="content"
               rows={5}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               placeholder="Enter the message or content you want to optimize"
               value={formData.content}
               onChange={handleChange}
@@ -121,8 +121,8 @@ const VoiceToneOptimizerContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-              <User className="h-4 w-4 mr-1 text-gray-500" />
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+              <User className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Target Audience
             </label>
             <div className="relative">
@@ -130,7 +130,7 @@ const VoiceToneOptimizerContent: React.FC = () => {
                 list="audience-options"
                 name="targetAudience"
                 type="text"
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500"
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
                 placeholder="e.g., C-level executives, technical professionals, etc."
                 value={formData.targetAudience}
                 onChange={handleChange}
@@ -145,15 +145,15 @@ const VoiceToneOptimizerContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
-              <MessageCircle className="h-4 w-4 mr-1 text-gray-500" />
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+              <MessageCircle className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Communication Goal
             </label>
             <select
               name="communicationGoal"
               value={formData.communicationGoal}
               onChange={handleChange}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               required
             >
               {communicationGoals.map((goal) => (

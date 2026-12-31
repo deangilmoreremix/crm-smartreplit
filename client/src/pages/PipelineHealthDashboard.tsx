@@ -70,8 +70,8 @@ const PipelineHealthDashboard: React.FC = () => {
             <p className={`mt-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Monitor your pipeline health and identify potential issues early</p>
           </div>
           <div className="flex items-center gap-2">
-            {health && <Badge className="bg-purple-100 text-purple-700 border-purple-200"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200"><Heart className="h-3 w-3 mr-1" />Health Monitor</Badge>
+            {health && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900"><Heart className="h-3 w-3 mr-1" />Health Monitor</Badge>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ const PipelineHealthDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{healthScore}%</div>
-              <p className="text-xs text-green-600 flex items-center mt-1">
+              <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400">
                 <TrendingUp className="h-3 w-3 mr-1" />
                 {velocityTrend === 'improving' ? 'Improving' : velocityTrend === 'declining' ? 'Needs attention' : 'Stable'}
               </p>
@@ -98,7 +98,7 @@ const PipelineHealthDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{healthyCount}</div>
-              <p className="text-xs text-green-600 flex items-center mt-1"><ArrowUpRight className="h-3 w-3 mr-1" />High probability & fresh</p>
+              <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><ArrowUpRight className="h-3 w-3 mr-1" />High probability & fresh</p>
             </CardContent>
           </Card>
 
@@ -109,7 +109,7 @@ const PipelineHealthDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{concernCount}</div>
-              <p className="text-xs text-yellow-600 flex items-center mt-1"><Clock className="h-3 w-3 mr-1" />Moderate risk</p>
+              <p className="text-xs text-yellow-600 flex items-center mt-1 dark:text-yellow-400"><Clock className="h-3 w-3 mr-1" />Moderate risk</p>
             </CardContent>
           </Card>
 
@@ -120,7 +120,7 @@ const PipelineHealthDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{criticalCount}</div>
-              <p className="text-xs text-red-600 flex items-center mt-1"><ArrowDownRight className="h-3 w-3 mr-1" />Immediate action needed</p>
+              <p className="text-xs text-red-600 flex items-center mt-1 dark:text-red-400"><ArrowDownRight className="h-3 w-3 mr-1" />Immediate action needed</p>
             </CardContent>
           </Card>
         </div>

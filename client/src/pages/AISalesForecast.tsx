@@ -78,7 +78,7 @@ const AISalesForecast: React.FC = () => {
     <PageLayout
       title="AI Sales Forecast"
       description="AI-powered revenue predictions and deal closure probability analysis"
-      actions={forecast && <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</span>}
+      actions={forecast && <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</span>}
     >
       <div className="space-y-8">
         {error && (
@@ -268,7 +268,7 @@ const AISalesForecast: React.FC = () => {
                     <li key={i}>• {r}</li>
                   ))}
                   {recommendations.filter((_: string, i: number) => i % 2 === 0).length === 0 && (
-                    <li className="text-gray-500">Run AI analysis to get personalized recommendations</li>
+                    <li className="text-gray-500 dark:text-gray-300">Run AI analysis to get personalized recommendations</li>
                   )}
                 </ul>
               </div>
@@ -279,7 +279,7 @@ const AISalesForecast: React.FC = () => {
                     <li key={i}>• {r}</li>
                   ))}
                   {recommendations.filter((_: string, i: number) => i % 2 === 1).length === 0 && (
-                    <li className="text-gray-500">Run AI analysis to identify risks</li>
+                    <li className="text-gray-500 dark:text-gray-300">Run AI analysis to identify risks</li>
                   )}
                 </ul>
               </div>
