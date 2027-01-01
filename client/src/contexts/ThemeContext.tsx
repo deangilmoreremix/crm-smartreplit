@@ -26,14 +26,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return false;
     }
 
-    // TEMPORARY FIX: Force light mode startup - clear any existing dark mode in localStorage
-    localStorage.removeItem('theme');
-    localStorage.removeItem('darkMode');
-    localStorage.setItem('theme', 'light');
-    localStorage.setItem('darkMode', 'false');
-
-    // Always start in light mode
-    return false;
+    // Restore the last choice made with the toggle (saved by the effect below); default to light.
+    try {
+      return localStorage.getItem('theme') === 'dark';
+    } catch {
+      return false;
+    }
   });
 
   // Add a state to track theme transitions

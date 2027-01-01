@@ -103,3 +103,8 @@ Pages with real data, hover/focus/disabled states in dark, the embedded remote a
 - **Type check:** unchanged (4 baseline errors). **Tests:** 25 test files cover the touched components; 21 pass (65 tests). The 4 failing files (`AISalesForecast`, `KPICards`, `MetricsCards`, `RecentActivity`; 5 tests) fail identically on the untouched tree.
 
 **What "clean" does and does not mean:** zero automated contrast/label violations on empty-state pages. It does not mean the dark theme is designed: colours come from fixed mappings, not per-page design; modals and other portal content were not scanned; gradient backgrounds are unmeasurable; nothing was checked with real data, at 768 px, or for hover/focus states. The forced-light startup in `ThemeContext` and whether to keep the toggle visible are still product decisions.
+
+## Applied: forced-light startup removed
+`ThemeContext` no longer deletes the saved theme and forces light on every load (the "TEMPORARY FIX" block). It now reads the last choice (`localStorage['theme']`) and defaults to light when nothing is saved; the existing effect already saved the choice on each toggle. Because the old code wrote `light` on every load, every existing browser holds `light`, so nobody is switched to dark by this change.
+
+**Verified in Chromium (dev login, built app):** fresh load is light; after the toggle it is dark; a reload stays dark; navigating to another route stays dark; toggling back and reloading returns to light. No unit test covers `ThemeContext` itself. `initializeTheme` (the separate preset service) is not called anywhere, so it cannot conflict. The OS dark setting is deliberately not used as the default.
