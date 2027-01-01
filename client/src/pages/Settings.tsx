@@ -394,7 +394,7 @@ const Settings: React.FC = () => {
               {openaiKeys.map((key) => (
                 <div
                   key={key.id}
-                  className={`border rounded-lg p-4 ${key.isActive ? 'border-gray-200' : 'border-gray-200 opacity-60'}`}
+                  className={`border rounded-lg p-4 ${key.isActive ? 'border-gray-200 dark:border-gray-700' : 'border-gray-200 opacity-60 dark:border-gray-700'}`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">

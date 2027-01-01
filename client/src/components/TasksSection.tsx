@@ -58,10 +58,10 @@ const TasksSection = () => {
     <div className="mb-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Your Days Tasks
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             {tasks?.length || 0} active tasks
           </p>
         </div>
@@ -70,7 +70,7 @@ const TasksSection = () => {
           className={`flex items-center space-x-2 px-3 py-1 rounded-lg text-sm ${
             isDark
               ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-              : 'bg-green-100 text-green-700 hover:bg-green-200'
+              : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-950/50 dark:text-green-300'
           } transition-colors`}
         >
           <Plus size={14} />

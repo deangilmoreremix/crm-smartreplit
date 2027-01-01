@@ -598,8 +598,8 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                         <span
                           className={`${
                             subtask.status === 'completed'
-                              ? 'line-through text-gray-500'
-                              : 'text-gray-900'
+                              ? 'line-through text-gray-500 dark:text-gray-300'
+                              : 'text-gray-900 dark:text-white'
                           }`}
                         >
                           {subtask.title}

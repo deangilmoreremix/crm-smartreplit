@@ -481,7 +481,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
                 className="sr-only"
               />
               <div
-                className={`relative h-6 w-11 ${isAutocompleteEnabled ? 'bg-emerald-500' : 'bg-gray-200'} rounded-full transition-colors`}
+                className={`relative h-6 w-11 ${isAutocompleteEnabled ? 'bg-emerald-500' : 'bg-gray-200 dark:bg-gray-700'} rounded-full transition-colors`}
               >
                 <div
                   className={`absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transform transition-transform ${isAutocompleteEnabled ? 'translate-x-5' : ''}`}
@@ -543,7 +543,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
               disabled={!partialData.trim() || isAnalyzing}
               className={`inline-flex items-center px-4 py-2 rounded-md text-sm ${
                 !partialData.trim() || isAnalyzing
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed dark:text-gray-300'
                   : 'bg-emerald-600 text-white hover:bg-emerald-700'
               }`}
             >

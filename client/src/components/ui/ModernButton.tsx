@@ -27,9 +27,9 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
       case 'glass':
         return 'bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30';
       case 'outline':
-        return 'bg-transparent border border-gray-300 text-gray-700 hover:bg-gray-50';
+        return 'bg-transparent border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800';
       case 'ghost':
-        return 'bg-transparent text-gray-700 hover:bg-gray-100';
+        return 'bg-transparent text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800';
       case 'primary':
       default:
         return 'bg-blue-600 text-white hover:bg-blue-700';

@@ -24,7 +24,7 @@ const TaskAssignees: React.FC<{
   if (!validAssignees.length) {
     return (
       <div
-        className={`w-5 h-5 rounded-full ${isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-200 text-gray-500'} flex items-center justify-center text-xs`}
+        className={`w-5 h-5 rounded-full ${isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-300'} flex items-center justify-center text-xs`}
       >
         0
       </div>
@@ -62,7 +62,7 @@ const TaskAssignees: React.FC<{
       })}
       {remainingCount > 0 && (
         <div
-          className={`relative z-10 w-7 h-7 rounded-full ${isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'} flex items-center justify-center text-xs font-medium shadow-sm`}
+          className={`relative z-10 w-7 h-7 rounded-full ${isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'} flex items-center justify-center text-xs font-medium shadow-sm`}
         >
           +{remainingCount}
         </div>
@@ -91,10 +91,10 @@ const CalendarDay: React.FC<{
             : hasAssignees
               ? isDark
                 ? 'bg-gray-700'
-                : 'bg-gray-100'
+                : 'bg-gray-100 dark:bg-gray-800'
               : isDark
-                ? 'text-gray-400'
-                : 'text-gray-600'
+                ? 'text-gray-300'
+                : 'text-gray-600 dark:text-gray-300'
         }
         w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium mb-1
         ${hasAssignees ? (isDark ? 'ring-2 ring-blue-400/30' : 'ring-2 ring-blue-200') : ''}
@@ -191,34 +191,34 @@ const TasksAndFunnel: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
       {/* Tasks Schedule */}
-      <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6`}>
+      <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6`}>
         <div className="flex items-center justify-between mb-6">
-          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Tasks Schedule
           </h3>
           <div className="flex space-x-2">
             <button
-              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Add contact">
+              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="Add contact">
               <UserPlus className="w-5 h-5" />
             </button>
             <button
-              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
+              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="More options">
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <button
-              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
+              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="Open">
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
 
         <div className="mb-4">
-          <h4 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
+          <h4 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-2`}>
             {monthName}
           </h4>
           <div className="grid grid-cols-7 gap-1 text-center text-sm mb-2">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-              <div key={i} className={`font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+              <div key={i} className={`font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 {day}
               </div>
             ))}
@@ -240,20 +240,20 @@ const TasksAndFunnel: React.FC = () => {
           {taskData.map((task, index) => (
             <div
               key={index}
-              className={`flex items-center justify-between ${isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-gray-50 hover:bg-gray-100'} p-3 rounded-lg transition-colors`}
+              className={`flex items-center justify-between ${isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-950'} p-3 rounded-lg transition-colors`}
             >
               <div className="flex items-center space-x-3">
-                <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-700'}`}>
+                <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-700 dark:text-gray-200'}`}>
                   {task.day}
                 </div>
                 <TaskAssignees assigneeIds={task.assigneeIds} onClick={handleAssigneeClick} />
               </div>
               <div className="flex items-center space-x-2">
-                <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                   {task.tasks} tasks
                 </span>
                 <button
-                  className={`p-1 ${isDark ? 'text-gray-300 hover:text-gray-200 hover:bg-white/10' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'} rounded transition-colors`} aria-label="Add">
+                  className={`p-1 ${isDark ? 'text-gray-300 hover:text-gray-200 hover:bg-white/10' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200 dark:text-gray-300'} rounded transition-colors`} aria-label="Add">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
@@ -263,17 +263,17 @@ const TasksAndFunnel: React.FC = () => {
 
         {/* Selected Day Details */}
         {selectedDay && (
-          <div className={`mt-4 p-4 ${isDark ? 'bg-blue-500/10' : 'bg-blue-50'} rounded-lg`}>
+          <div className={`mt-4 p-4 ${isDark ? 'bg-blue-500/10' : 'bg-blue-50 dark:bg-blue-950/40'} rounded-lg`}>
             <div className="flex items-center justify-between mb-2">
               <h5 className={`font-semibold ${isDark ? 'text-blue-300' : 'text-blue-800'}`}>
                 {monthName} {selectedDay}
               </h5>
               <button
-                className={`p-1 ${isDark ? 'text-blue-300 hover:bg-blue-500/20' : 'text-blue-600 hover:bg-blue-100'} rounded`} aria-label="Add">
+                className={`p-1 ${isDark ? 'text-blue-300 hover:bg-blue-500/20' : 'text-blue-600 hover:bg-blue-100 dark:text-blue-400'} rounded`} aria-label="Add">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
-            <p className={`text-sm ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+            <p className={`text-sm ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
               {calendarData[selectedDay - 1].assigneeIds.length > 0
                 ? `${calendarData[selectedDay - 1].assigneeIds.length} assignees with scheduled tasks`
                 : 'No tasks scheduled for this day'}
@@ -292,18 +292,18 @@ const TasksAndFunnel: React.FC = () => {
       </div>
 
       {/* Stage Funnel */}
-      <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6`}>
+      <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6`}>
         <div className="flex items-center justify-between mb-6">
-          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Stage Funnel
           </h3>
           <div className="flex space-x-2">
             <button
-              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
+              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="More options">
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <button
-              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
+              className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="Open">
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -314,17 +314,17 @@ const TasksAndFunnel: React.FC = () => {
             <div key={index} className="space-y-2">
               <div className="flex items-center justify-between">
                 <span
-                  className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                  className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
                 >
                   {stage.stage}
                 </span>
                 <span
-                  className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   {stage.value}
                 </span>
               </div>
-              <div className={`w-full ${isDark ? 'bg-gray-700' : 'bg-gray-200'} rounded-full h-2`}>
+              <div className={`w-full ${isDark ? 'bg-gray-700' : 'bg-gray-200 dark:bg-gray-700'} rounded-full h-2`}>
                 <div
                   className={`${stage.color} ${isDark ? 'opacity-80' : 'opacity-100'} h-2 rounded-full transition-all duration-300`}
                   style={{ width: `${(4 - index) * 25}%` }}
@@ -334,19 +334,19 @@ const TasksAndFunnel: React.FC = () => {
           ))}
         </div>
 
-        <div className={`mt-6 p-4 ${isDark ? 'bg-white/5' : 'bg-gray-50'} rounded-lg`}>
+        <div className={`mt-6 p-4 ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'} rounded-lg`}>
           <div className="flex items-center justify-between">
-            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
               Weighted
             </span>
-            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
               Total
             </span>
           </div>
         </div>
 
         {/* Added Team Overview */}
-        <div className={`mt-4 p-4 ${isDark ? 'bg-blue-500/10' : 'bg-blue-50'} rounded-lg`}>
+        <div className={`mt-4 p-4 ${isDark ? 'bg-blue-500/10' : 'bg-blue-50 dark:bg-blue-950/40'} rounded-lg`}>
           <div className="flex items-center justify-between mb-3">
             <h4
               className={`font-semibold ${isDark ? 'text-blue-300' : 'text-blue-900'} flex items-center`}
@@ -355,7 +355,7 @@ const TasksAndFunnel: React.FC = () => {
               Team Assignments
             </h4>
             <button
-              className={`p-1 rounded ${isDark ? 'hover:bg-blue-500/20 text-blue-300' : 'hover:bg-blue-100 text-blue-700'}`} aria-label="Add contact">
+              className={`p-1 rounded ${isDark ? 'hover:bg-blue-500/20 text-blue-300' : 'hover:bg-blue-100 text-blue-700 dark:text-blue-300'}`} aria-label="Add contact">
               <UserPlus className="w-4 h-4" />
             </button>
           </div>
@@ -389,7 +389,7 @@ const TasksAndFunnel: React.FC = () => {
                       </span>
                     </div>
                     <span
-                      className={`text-xs ${isDark ? 'text-blue-300 bg-blue-500/30' : 'text-blue-700 bg-blue-100'} px-2 py-1 rounded`}
+                      className={`text-xs ${isDark ? 'text-blue-300 bg-blue-500/30' : 'text-blue-700 bg-blue-100 dark:text-blue-300 dark:bg-blue-950/50'} px-2 py-1 rounded`}
                     >
                       {taskCount} days
                     </span>

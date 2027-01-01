@@ -295,7 +295,7 @@ const AIAssistantChat: React.FC<AIAssistantChatProps> = ({ assistantId: propAssi
                 className={`max-w-[80%] p-4 rounded-2xl ${
                   message.role === 'user'
                     ? 'bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-md'
-                    : 'bg-white text-gray-800 border border-indigo-100 shadow-md'
+                    : 'bg-white text-gray-800 border border-indigo-100 shadow-md dark:bg-gray-900 dark:text-gray-100'
                 }`}
               >
                 <div className="flex items-center mb-2">

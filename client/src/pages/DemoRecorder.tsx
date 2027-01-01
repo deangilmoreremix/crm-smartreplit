@@ -71,24 +71,24 @@ const DemoRecorder: React.FC = () => {
   };
 
   return (
-    <div className={`p-6 max-w-6xl mx-auto min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`p-6 max-w-6xl mx-auto min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'}`}>
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-2">
           <Video className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-          <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Demo Recorder
           </h1>
         </div>
-        <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+        <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
           Record and generate GIFs/videos of your application features for demos
         </p>
       </div>
 
       {/* Recording Controls */}
       <div
-        className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border rounded-lg p-6 mb-6`}
+        className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} border rounded-lg p-6 mb-6`}
       >
-        <h2 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h2 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Recording Session
         </h2>
 
@@ -96,7 +96,7 @@ const DemoRecorder: React.FC = () => {
           <div className="space-y-4">
             <div>
               <label
-                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
               >
                 Session Name
               </label>
@@ -105,21 +105,21 @@ const DemoRecorder: React.FC = () => {
                 value={sessionName}
                 onChange={(e) => setSessionName(e.target.value)}
                 placeholder="e.g., User Login Flow"
-                className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'}`}
+                className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'}`}
                 data-testid="input-session-name"
               />
             </div>
 
             <div>
               <label
-                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
               >
                 Output Format
               </label>
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value as 'gif' | 'mp4' | 'webm')}
-                className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'}`}
+                className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'}`}
                 data-testid="select-format"
               >
                 <option value="webm">WebM Video</option>
@@ -140,13 +140,13 @@ const DemoRecorder: React.FC = () => {
         ) : (
           <div className="space-y-4">
             <div
-              className={`p-4 rounded-lg ${isDark ? 'bg-green-900/20 border-green-800' : 'bg-green-50 border-green-200'} border`}
+              className={`p-4 rounded-lg ${isDark ? 'bg-green-900/20 border-green-800' : 'bg-green-50 border-green-200 dark:bg-green-950/40 dark:border-green-900'} border`}
             >
-              <p className={`text-sm ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`}>
                 {isRecording ? '🔴 Recording in progress...' : '⏸️ Recording paused'}
               </p>
               {recordingSession && (
-                <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-xs mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                   Session: {recordingSession.name} | Frames: {recordingSession.frames.length}
                 </p>
               )}
@@ -199,9 +199,9 @@ const DemoRecorder: React.FC = () => {
 
       {/* Feature Management */}
       <div
-        className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border rounded-lg p-6 mb-6`}
+        className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} border rounded-lg p-6 mb-6`}
       >
-        <h2 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h2 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Registered Features
         </h2>
 
@@ -212,14 +212,14 @@ const DemoRecorder: React.FC = () => {
               value={newFeatureName}
               onChange={(e) => setNewFeatureName(e.target.value)}
               placeholder="Feature name"
-              className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'}`}
+              className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'}`}
               data-testid="input-feature-name"
             />
             <textarea
               value={newFeatureDescription}
               onChange={(e) => setNewFeatureDescription(e.target.value)}
               placeholder="Feature description"
-              className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'}`}
+              className={`w-full px-4 py-2 border rounded-lg ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'}`}
               rows={2}
               data-testid="textarea-feature-description"
             />
@@ -238,15 +238,15 @@ const DemoRecorder: React.FC = () => {
               {features.map((feature) => (
                 <div
                   key={feature.id}
-                  className={`p-4 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}
+                  className={`p-4 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-700'}`}
                   data-testid={`card-feature-${feature.id}`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {feature.name}
                       </h3>
-                      <p className={`text-sm mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <p className={`text-sm mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                         {feature.description}
                       </p>
                       <div className="flex items-center space-x-2 mt-2">
@@ -270,7 +270,7 @@ const DemoRecorder: React.FC = () => {
           )}
 
           {features.length === 0 && (
-            <p className={`text-center py-8 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-center py-8 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               No features registered yet. Add one above.
             </p>
           )}
@@ -279,9 +279,9 @@ const DemoRecorder: React.FC = () => {
 
       {/* Info Box */}
       <div
-        className={`${isDark ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-200'} border rounded-lg p-4`}
+        className={`${isDark ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'} border rounded-lg p-4`}
       >
-        <h3 className={`font-medium mb-2 ${isDark ? 'text-blue-400' : 'text-blue-900'}`}>
+        <h3 className={`font-medium mb-2 ${isDark ? 'text-blue-300' : 'text-blue-900'}`}>
           💡 How to use
         </h3>
         <ul className={`text-sm space-y-1 ${isDark ? 'text-blue-300' : 'text-blue-800'}`}>

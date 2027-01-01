@@ -269,7 +269,7 @@ const GTMPromptHub: React.FC = () => {
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'overview'
                 ? 'border-indigo-500 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-300'
             }`}
           >
             Overview
@@ -279,7 +279,7 @@ const GTMPromptHub: React.FC = () => {
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'performance'
                 ? 'border-indigo-500 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-300'
             }`}
           >
             Performance
@@ -289,7 +289,7 @@ const GTMPromptHub: React.FC = () => {
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'ab-tests'
                 ? 'border-indigo-500 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-300'
             }`}
           >
             A/B Tests
@@ -312,7 +312,7 @@ const GTMPromptHub: React.FC = () => {
               <p className="mt-2 text-3xl font-semibold text-gray-900 dark:text-white">
                 {dashboardData.overview.avgPerformanceScore.toFixed(1)}%
               </p>
-              <p className={`mt-1 text-sm ${dashboardData.recentActivity.scoreTrend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`mt-1 text-sm ${dashboardData.recentActivity.scoreTrend >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                 {dashboardData.recentActivity.scoreTrend >= 0 ? '+' : ''}{dashboardData.recentActivity.scoreTrend.toFixed(1)}% trend
               </p>
             </div>
@@ -543,9 +543,9 @@ const GTMPromptHub: React.FC = () => {
                     <div>
                       <h4 className="font-medium text-gray-900 dark:text-white">{test.name}</h4>
                       <span className={`inline-block mt-1 px-2 py-1 text-xs rounded-full ${
-                        test.status === 'active' ? 'bg-green-100 text-green-800' :
-                        test.status === 'completed' ? 'bg-blue-100 text-blue-800' :
-                        'bg-gray-100 text-gray-800'
+                        test.status === 'active' ? 'bg-green-100 text-green-800 dark:bg-green-950/50' :
+                        test.status === 'completed' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50' :
+                        'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
                       }`}>
                         {test.status}
                       </span>

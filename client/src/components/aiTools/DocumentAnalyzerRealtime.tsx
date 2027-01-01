@@ -216,7 +216,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
             className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition ${
               isDragActive
                 ? 'border-indigo-400 bg-indigo-50'
-                : 'border-gray-300 hover:border-indigo-300 hover:bg-indigo-50'
+                : 'border-gray-300 hover:border-indigo-300 hover:bg-indigo-50 dark:border-gray-600'
             }`}
           >
             <input {...getInputProps()} />
@@ -299,8 +299,8 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                         onClick={copyToClipboard}
                         className={`p-2 rounded-md text-sm flex items-center transition-colors ${
                           isCopying
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
                         }`}
                       >
                         {isCopying ? (
@@ -378,10 +378,10 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                           analysisResult.riskLevel === 'low'
-                            ? 'bg-green-100 text-green-800'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                             : analysisResult.riskLevel === 'medium'
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-red-100 text-red-800'
+                              ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                              : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                         }`}
                       >
                         {analysisResult.riskLevel.charAt(0).toUpperCase() +

@@ -381,7 +381,7 @@ export default function LeadAutomationDashboard() {
     {notice && (
       <div
         role="status"
-        className={`mt-4 p-3 rounded-lg text-sm ${notice.kind === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}
+        className={`mt-4 p-3 rounded-lg text-sm ${notice.kind === 'success' ? 'bg-green-50 text-green-800 dark:bg-green-950/40' : 'bg-red-50 text-red-800 dark:bg-red-950/40'}`}
       >
         {notice.text}
       </div>
@@ -493,12 +493,12 @@ export default function LeadAutomationDashboard() {
                         <div
                           className={`p-2 rounded-full ${
                             lead.status === 'qualified'
-                              ? 'bg-green-100'
+                              ? 'bg-green-100 dark:bg-green-950/50'
                               : lead.status === 'nurturing'
-                                ? 'bg-purple-100'
+                                ? 'bg-purple-100 dark:bg-purple-950/50'
                                 : lead.status === 'new'
-                                  ? 'bg-blue-100'
-                                  : 'bg-yellow-100'
+                                  ? 'bg-blue-100 dark:bg-blue-950/50'
+                                  : 'bg-yellow-100 dark:bg-yellow-950/50'
                           }`}
                         >
                           <Users className="h-4 w-4" />

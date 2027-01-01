@@ -202,11 +202,11 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
           {steps.map((step, index) => (
             <React.Fragment key={index}>
               <div
-                className={`flex items-center ${currentStep >= index ? 'text-blue-600' : 'text-gray-500'}`}
+                className={`flex items-center ${currentStep >= index ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-300'}`}
               >
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                    currentStep >= index ? 'bg-blue-100 text-blue-600' : 'bg-gray-200 text-gray-600'
+                    currentStep >= index ? 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
                   }`}
                 >
                   {currentStep > index ? <Check size={16} /> : index + 1}
@@ -215,7 +215,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
               </div>
               {index < steps.length - 1 && (
                 <div
-                  className={`flex-1 h-0.5 mx-4 ${currentStep > index ? 'bg-blue-200' : 'bg-gray-200'}`}
+                  className={`flex-1 h-0.5 mx-4 ${currentStep > index ? 'bg-blue-200' : 'bg-gray-200 dark:bg-gray-700'}`}
                 />
               )}
             </React.Fragment>
@@ -381,12 +381,12 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
 
                 {testResult && (
                   <div
-                    className={`p-3 rounded-lg ${testResult.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
+                    className={`p-3 rounded-lg ${testResult.success ? 'bg-green-50 border border-green-200 dark:bg-green-950/40 dark:border-green-900' : 'bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-900'}`}
                   >
                     <div className="flex items-center">
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center mr-2 ${
-                          testResult.success ? 'bg-green-100' : 'bg-red-100'
+                          testResult.success ? 'bg-green-100 dark:bg-green-950/50' : 'bg-red-100 dark:bg-red-950/50'
                         }`}
                       >
                         {testResult.success ? (

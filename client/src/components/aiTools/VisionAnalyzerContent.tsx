@@ -148,10 +148,10 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
               {...getRootProps()}
               className={`border-2 border-dashed rounded-lg p-8 cursor-pointer transition ${
                 isDragActive
-                  ? 'border-purple-400 bg-purple-50'
+                  ? 'border-purple-400 bg-purple-50 dark:bg-purple-950/40'
                   : imageUrl
-                    ? 'border-green-300 bg-green-50'
-                    : 'border-gray-300 hover:border-purple-300 hover:bg-purple-50'
+                    ? 'border-green-300 bg-green-50 dark:bg-green-950/40'
+                    : 'border-gray-300 hover:border-purple-300 hover:bg-purple-50 dark:border-gray-600'
               }`}
             >
               <input {...getInputProps()} />

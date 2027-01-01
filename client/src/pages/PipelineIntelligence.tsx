@@ -55,44 +55,44 @@ const PipelineIntelligence: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Total Pipeline Value</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Total Pipeline Value</CardTitle>
             <DollarSign className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(totalValue)}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{formatCurrency(totalValue)}</div>
             <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><TrendingUp className="h-3 w-3 mr-1" />{activeDeals.length} active deals</p>
           </CardContent>
         </Card>
 
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Avg Deal Size</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Avg Deal Size</CardTitle>
             <Briefcase className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(avgDealSize)}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{formatCurrency(avgDealSize)}</div>
             <p className="text-xs text-blue-600 flex items-center mt-1 dark:text-blue-400"><ArrowUpRight className="h-3 w-3 mr-1" />Per deal average</p>
           </CardContent>
         </Card>
 
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Health Score</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Health Score</CardTitle>
             <Activity className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{healthScore || Math.round((wonDeals.length / Math.max(dealsArray.length, 1)) * 100)}%</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{healthScore || Math.round((wonDeals.length / Math.max(dealsArray.length, 1)) * 100)}%</div>
             <p className="text-xs text-purple-600 flex items-center mt-1 dark:text-purple-400"><Star className="h-3 w-3 mr-1" />Pipeline health</p>
           </CardContent>
         </Card>
 
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Won Deals</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Won Deals</CardTitle>
             <Target className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{wonDeals.length}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{wonDeals.length}</div>
             <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><ArrowUpRight className="h-3 w-3 mr-1" />{formatCurrency(wonDeals.reduce((s, d) => s + d.value, 0))}</p>
           </CardContent>
         </Card>
@@ -100,16 +100,16 @@ const PipelineIntelligence: React.FC = () => {
 
       {/* AI Recommendations */}
       {recommendations.length > 0 && (
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-l-4 border-purple-500`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} border-l-4 border-purple-500`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <Sparkles className="h-5 w-5 mr-2 text-purple-500" /> AI Pipeline Recommendations
             </CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
               {recommendations.map((rec: string, i: number) => (
-                <li key={i} className={`flex items-start text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                <li key={i} className={`flex items-start text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                   <span className="mr-2">•</span>{rec}
                 </li>
               ))}
@@ -122,15 +122,15 @@ const PipelineIntelligence: React.FC = () => {
       {bottlenlenecks.length > 0 && (
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <ArrowDownRight className="h-5 w-5 mr-2 text-orange-500" /> Identified Bottlenecks
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               {bottlenlenecks.map((b: string, i: number) => (
-                <div key={i} className={`p-3 rounded-lg ${isDark ? 'bg-orange-900/20 border border-orange-800' : 'bg-orange-50 border border-orange-200'}`}>
-                  <p className={`text-sm ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>{b}</p>
+                <div key={i} className={`p-3 rounded-lg ${isDark ? 'bg-orange-900/20 border border-orange-800' : 'bg-orange-50 border border-orange-200 dark:bg-orange-950/40'}`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-200' : 'text-gray-700 dark:text-gray-200'}`}>{b}</p>
                 </div>
               ))}
             </div>
@@ -141,7 +141,7 @@ const PipelineIntelligence: React.FC = () => {
       {/* Pipeline by Stage */}
       <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
         <CardHeader>
-          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             <BarChart3 className="h-5 w-5 mr-2 text-blue-500" /> Pipeline by Stage
           </CardTitle>
         </CardHeader>
@@ -150,9 +150,9 @@ const PipelineIntelligence: React.FC = () => {
             {Array.from(new Set(dealsArray.map(d => d.stage.id))).map(stage => {
               const stageDeals = dealsArray.filter(d => d.stage.id === stage);
               return (
-                <div key={stage} className={`p-4 rounded-lg ${isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200'}`}>
-                  <p className={`text-sm font-medium capitalize ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{stage.replace(/-/g, ' ')}</p>
-                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{stageDeals.length}</p>
+                <div key={stage} className={`p-4 rounded-lg ${isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'}`}>
+                  <p className={`text-sm font-medium capitalize ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>{stage.replace(/-/g, ' ')}</p>
+                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{stageDeals.length}</p>
                   <p className="text-xs text-blue-500">{formatCurrency(stageDeals.reduce((s, d) => s + d.value, 0))}</p>
                 </div>
               );
@@ -164,18 +164,18 @@ const PipelineIntelligence: React.FC = () => {
       {/* Key Contacts */}
       <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
         <CardHeader>
-          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             <Users className="h-5 w-5 mr-2 text-purple-500" /> Key Pipeline Contacts
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {topContacts.map(contact => (
-              <div key={contact.id} className={`flex items-center space-x-3 p-4 rounded-lg ${isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-50 hover:bg-gray-100'} transition-colors cursor-pointer`}>
+              <div key={contact.id} className={`flex items-center space-x-3 p-4 rounded-lg ${isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-950'} transition-colors cursor-pointer`}>
                 <Avatar src={contact.avatarSrc} size="md" fallback={getInitials(`${contact.firstName} ${contact.lastName}`)} />
                 <div className="flex-1 min-w-0">
-                  <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{`${contact.firstName} ${contact.lastName}`}</p>
-                  <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{contact.company || 'No company'}</p>
+                  <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{`${contact.firstName} ${contact.lastName}`}</p>
+                  <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{contact.company || 'No company'}</p>
                 </div>
               </div>
             ))}

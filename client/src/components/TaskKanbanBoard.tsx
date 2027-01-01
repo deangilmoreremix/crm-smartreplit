@@ -77,7 +77,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index, onClick }) => {
           {...provided.dragHandleProps}
           className={`mb-3 cursor-pointer transition-all duration-200 hover:shadow-md ${
             snapshot.isDragging ? 'shadow-lg rotate-2' : ''
-          } ${isOverdue ? 'border-red-300 bg-red-50' : ''}`}
+          } ${isOverdue ? 'border-red-300 bg-red-50 dark:bg-red-950/40' : ''}`}
           onClick={onClick}
         >
           <CardContent className="p-4">
@@ -159,7 +159,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index, onClick }) => {
               {task.dueDate && (
                 <div
                   className={`flex items-center space-x-1 ${
-                    isOverdue ? 'text-red-600' : isDueToday ? 'text-orange-600' : 'text-gray-500'
+                    isOverdue ? 'text-red-600 dark:text-red-400' : isDueToday ? 'text-orange-600 dark:text-orange-400' : 'text-gray-500 dark:text-gray-300'
                   }`}
                 >
                   {isOverdue && <AlertCircle className="h-3 w-3" />}

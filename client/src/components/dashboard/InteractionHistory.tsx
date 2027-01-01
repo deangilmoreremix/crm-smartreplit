@@ -52,25 +52,25 @@ const InteractionHistory: React.FC = () => {
   };
 
   return (
-    <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6 mb-6`}>
+    <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6 mb-6`}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Interaction History
         </h2>
         <div className="flex items-center space-x-2">
           <button
-            className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="More options">
+            className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="More options">
             <MoreHorizontal className="w-5 h-5" />
           </button>
           <button
-            className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors`} aria-label="Open">
+            className={`p-2 ${isDark ? 'text-gray-300 hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300'} rounded-lg transition-colors`} aria-label="Open">
             <ArrowRight className="w-5 h-5" />
           </button>
         </div>
       </div>
 
       {interactions.length === 0 && (
-        <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+        <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
           No deals yet. Deal activity will appear here.
         </p>
       )}

@@ -121,13 +121,13 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               {title}
             </h1>
             {(smartGreeting || isLoadingAI) && (
               <div
                 className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs ${
-                  isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600'
+                  isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                 }`}
               >
                 <Sparkles size={12} />
@@ -138,13 +138,13 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {/* GPT-5 Smart Greeting */}
           {smartGreeting ? (
-            <div className={`flex items-start gap-2 ${isDark ? 'text-blue-300' : 'text-blue-600'}`}>
+            <div className={`flex items-start gap-2 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
               <Brain size={16} className="mt-0.5 flex-shrink-0" />
               <p className="text-sm font-medium">{smartGreeting}</p>
             </div>
           ) : isLoadingAI ? (
             <div
-              className={`flex items-center gap-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+              className={`flex items-center gap-2 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
             >
               <div className="animate-spin">
                 <Zap size={14} />
@@ -152,7 +152,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <p className="text-sm">Generating personalized insights...</p>
             </div>
           ) : (
-            <p className={`mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{subtitle}</p>
+            <p className={`mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>{subtitle}</p>
           )}
         </div>
 
@@ -175,7 +175,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 isDark
                   ? 'bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30'
-                  : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200'
+                  : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900'
               }`}
               data-testid="button-clear-demo-data"
             >
@@ -184,7 +184,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             </button>
           )}
           <div
-            className={`${isDark ? 'text-gray-300' : 'text-gray-600'} text-sm flex items-center`}
+            className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm flex items-center`}
           >
             <Calendar size={16} className="mr-2" />
             {formattedDate}
@@ -206,19 +206,19 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <div className="flex items-center">
             <div
               className={`p-3 rounded-lg ${
-                isDark ? 'bg-blue-500/20' : 'bg-blue-100'
+                isDark ? 'bg-blue-500/20' : 'bg-blue-100 dark:bg-blue-950/50'
               } mr-3 relative`}
             >
-              <BarChart3 className={`h-6 w-6 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+              <BarChart3 className={`h-6 w-6 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
               <Sparkles
                 className={`absolute -top-1 -right-1 h-3 w-3 ${isDark ? 'text-yellow-400' : 'text-yellow-500'}`}
               />
             </div>
             <div>
-              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Pipeline Value (GPT-5 Analyzed)
               </div>
-              <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 ${deals.reduce((sum: number, deal: Deal) => sum + deal.value, 0).toLocaleString()}
               </div>
             </div>
@@ -227,19 +227,19 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <div className="flex items-center">
             <div
               className={`p-3 rounded-lg ${
-                isDark ? 'bg-purple-500/20' : 'bg-purple-100'
+                isDark ? 'bg-purple-500/20' : 'bg-purple-100 dark:bg-purple-950/50'
               } mr-3 relative`}
             >
-              <TrendingUp className={`h-6 w-6 ${isDark ? 'text-purple-300' : 'text-purple-600'}`} />
+              <TrendingUp className={`h-6 w-6 ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`} />
               <Brain
                 className={`absolute -top-1 -right-1 h-3 w-3 ${isDark ? 'text-blue-300' : 'text-blue-500'}`}
               />
             </div>
             <div>
-              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 AI Win Probability
               </div>
-              <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {deals.length > 0
                   ? Math.round(
                       (deals.filter((d: Deal) => d.stage.id === 'closed-won').length /
@@ -253,14 +253,14 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </div>
 
           <div className="flex items-center">
-            <div className={`p-3 rounded-lg ${isDark ? 'bg-green-500/20' : 'bg-green-100'} mr-3`}>
-              <User className={`h-6 w-6 ${isDark ? 'text-green-400' : 'text-green-600'}`} />
+            <div className={`p-3 rounded-lg ${isDark ? 'bg-green-500/20' : 'bg-green-100 dark:bg-green-950/50'} mr-3`}>
+              <User className={`h-6 w-6 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`} />
             </div>
             <div>
-              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 New Customers
               </div>
-              <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {Object.keys(contacts).length || 34}
               </div>
             </div>
@@ -269,11 +269,11 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <div
             onClick={() => navigate('/analytics-dashboard')}
             className={`px-4 py-2 rounded-lg ${
-              isDark ? 'bg-white/10 hover:bg-white/20' : 'bg-white hover:bg-gray-50'
+              isDark ? 'bg-white/10 hover:bg-white/20' : 'bg-white hover:bg-gray-50 dark:bg-gray-900'
             } flex items-center space-x-2 cursor-pointer transition-colors`}
           >
             <Search size={16} className={isDark ? 'text-gray-300' : 'text-gray-600'} />
-            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Search analytics...
             </span>
           </div>

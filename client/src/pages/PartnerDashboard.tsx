@@ -132,7 +132,7 @@ export default function PartnerDashboard() {
 
   return (
     <div
-      className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-white'} p-6 space-y-6`}
+      className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-white dark:bg-gray-900'} p-6 space-y-6`}
       data-testid="partner-dashboard"
     >
       {/* Header */}

@@ -178,8 +178,8 @@ const PhoneSystem: React.FC = () => {
                 onClick={() => setActiveTab(tab as any)}
                 className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm capitalize ${
                   activeTab === tab
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-300'
                 }`}
               >
                 {tab}
@@ -317,7 +317,7 @@ const PhoneSystem: React.FC = () => {
                 <div className="flex items-center space-x-4">
                   <div
                     className={`p-2 rounded-full ${
-                      log.direction === 'inbound' ? 'bg-green-100' : 'bg-blue-100'
+                      log.direction === 'inbound' ? 'bg-green-100 dark:bg-green-950/50' : 'bg-blue-100 dark:bg-blue-950/50'
                     }`}
                   >
                     <Phone
@@ -341,10 +341,10 @@ const PhoneSystem: React.FC = () => {
                   <div
                     className={`inline-flex px-2 py-1 text-xs rounded-full ${
                       log.status === 'completed'
-                        ? 'bg-green-100 text-green-800'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                         : log.status === 'missed'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-yellow-100 text-yellow-800'
+                          ? 'bg-red-100 text-red-800 dark:bg-red-950/50'
+                          : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
                     }`}
                   >
                     {log.status}

@@ -282,8 +282,8 @@ const AgentWorkflowChat: React.FC = () => {
                     message.role === 'user'
                       ? 'bg-gradient-to-br from-purple-600 to-blue-600 text-white'
                       : message.role === 'system'
-                        ? 'bg-green-50 text-green-800 border border-green-200'
-                        : 'bg-gray-100 text-gray-800'
+                        ? 'bg-green-50 text-green-800 border border-green-200 dark:bg-green-950/40 dark:border-green-900'
+                        : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
                   }`}
                 >
                   <div className="flex items-center mb-2">

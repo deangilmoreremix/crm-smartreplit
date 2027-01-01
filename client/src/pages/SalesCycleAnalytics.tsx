@@ -117,10 +117,10 @@ const SalesCycleAnalytics: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Sales Cycle Analytics
             </h1>
-            <p className={`mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Analyze your sales cycle performance and identify optimization opportunities
             </p>
           </div>
@@ -135,18 +135,18 @@ const SalesCycleAnalytics: React.FC = () => {
         {/* Cycle Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Avg Cycle Time
               </CardTitle>
               <Timer className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {Math.round(avgCycleTime)} days
               </div>
               <p className="text-xs text-blue-600 flex items-center mt-1 dark:text-blue-400">
@@ -157,18 +157,18 @@ const SalesCycleAnalytics: React.FC = () => {
           </Card>
 
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Active Deal Age
               </CardTitle>
               <Calendar className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {Math.round(avgActiveAge)} days
               </div>
               <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400">
@@ -179,18 +179,18 @@ const SalesCycleAnalytics: React.FC = () => {
           </Card>
 
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Deals in Motion
               </CardTitle>
               <Activity className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {activeDeals.length}
               </div>
               <p className="text-xs text-purple-600 flex items-center mt-1 dark:text-purple-400">
@@ -201,18 +201,18 @@ const SalesCycleAnalytics: React.FC = () => {
           </Card>
 
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Sales Velocity
               </CardTitle>
               <Target className="h-4 w-4 text-orange-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {salesVelocity !== null
                   ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(salesVelocity)}/day`
                   : '—'}
@@ -226,9 +226,9 @@ const SalesCycleAnalytics: React.FC = () => {
         </div>
 
         {/* Cycle Stage Analysis */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <BarChart3 className="h-5 w-5 mr-2 text-blue-500" />
               Sales Cycle Stage Analysis
             </CardTitle>
@@ -252,20 +252,20 @@ const SalesCycleAnalytics: React.FC = () => {
                   <div
                     key={stage}
                     className={`p-4 rounded-lg ${
-                      isDark ? 'bg-gray-700' : 'bg-gray-50'
-                    } border ${isDark ? 'border-gray-600' : 'border-gray-200'}`}
+                      isDark ? 'bg-gray-700' : 'bg-gray-50 dark:bg-gray-950'
+                    } border ${isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'}`}
                   >
                     <div
-                      className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}
+                      className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}
                     >
                       {stage}
                     </div>
                     <div
-                      className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}
+                      className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-1`}
                     >
                       {stageDeals.length} deals
                     </div>
-                    <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+                    <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       Avg in stage: {avgStageTime}
                     </div>
                   </div>
@@ -276,9 +276,9 @@ const SalesCycleAnalytics: React.FC = () => {
         </Card>
 
         {/* Top Performing Contacts */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <Users className="h-5 w-5 mr-2 text-green-500" />
               Fastest Cycle Contacts
             </CardTitle>
@@ -286,25 +286,25 @@ const SalesCycleAnalytics: React.FC = () => {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {topContacts.length === 0 && (
-                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>No contacts with closed deals yet.</p>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>No contacts with closed deals yet.</p>
               )}
               {topContacts.map(({ contact, avg }) => (
                 <div
                   key={contact.id}
                   className={`flex items-center space-x-3 p-4 rounded-lg ${
-                    isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-50 hover:bg-gray-100'
+                    isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-950'
                   } transition-colors cursor-pointer`}
                 >
                   <Avatar src={contact.avatarSrc} size="md" fallback={getInitials(contact.name)} />
                   <div className="flex-1 min-w-0">
                     <p
                       className={`font-medium text-sm truncate ${
-                        isDark ? 'text-white' : 'text-gray-900'
+                        isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                       }`}
                     >
                       {contact.name}
                     </p>
-                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       {contact.company || 'No company'}
                     </p>
                     <div className="flex items-center mt-1">
@@ -320,9 +320,9 @@ const SalesCycleAnalytics: React.FC = () => {
         </Card>
 
         {/* Active Deals Timeline */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <Clock className="h-5 w-5 mr-2 text-purple-500" />
               Active Deals Timeline
             </CardTitle>
@@ -338,12 +338,12 @@ const SalesCycleAnalytics: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <p
                       className={`font-medium text-sm truncate ${
-                        isDark ? 'text-white' : 'text-gray-900'
+                        isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                       }`}
                     >
                       {deal.title}
                     </p>
-                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       {getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}
                     </p>
                   </div>
@@ -352,15 +352,15 @@ const SalesCycleAnalytics: React.FC = () => {
                       variant="outline"
                       className={`text-xs ${
                         daysActive < 30
-                          ? 'bg-green-50 text-green-700 border-green-200'
+                          ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900'
                           : daysActive < 60
-                            ? 'bg-yellow-50 text-yellow-700 border-yellow-200'
-                            : 'bg-red-50 text-red-700 border-red-200'
+                            ? 'bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-900'
+                            : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900'
                       }`}
                     >
                       {daysActive} days active
                     </Badge>
-                    <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       {deal.stage.name}
                     </span>
                   </div>

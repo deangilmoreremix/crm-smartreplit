@@ -476,8 +476,8 @@ export default function AdvancedFeaturesDashboard() {
                 <div
                   className={`text-2xl font-bold mb-1 ${
                     compliance.status === 'compliant' || compliance.status === 'certified'
-                      ? 'text-green-600'
-                      : 'text-orange-600'
+                      ? 'text-green-600 dark:text-green-400'
+                      : 'text-orange-600 dark:text-orange-400'
                   }`}
                 >
                   {compliance.score}%
@@ -587,7 +587,7 @@ export default function AdvancedFeaturesDashboard() {
                   <div
                     key={feature.id}
                     className={`p-4 border rounded-lg cursor-pointer transition-all hover:border-blue-300 ${
-                      selectedFeature === feature.id ? 'border-blue-500 bg-blue-50' : ''
+                      selectedFeature === feature.id ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' : ''
                     }`}
                     onClick={() =>
                       setSelectedFeature(selectedFeature === feature.id ? null : feature.id)

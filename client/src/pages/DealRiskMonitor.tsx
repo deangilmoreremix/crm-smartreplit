@@ -82,44 +82,44 @@ const DealRiskMonitor: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>High Risk Deals</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>High Risk Deals</CardTitle>
             <AlertTriangle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{displayHighRisk.length}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{displayHighRisk.length}</div>
             <p className="text-xs text-red-600 flex items-center mt-1 dark:text-red-400"><TrendingDown className="h-3 w-3 mr-1" />Immediate attention needed</p>
           </CardContent>
         </Card>
 
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>At Risk Value</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>At Risk Value</CardTitle>
             <DollarSign className="h-4 w-4 text-orange-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(totalAtRiskValue || displayHighRisk.reduce((s: number, d: any) => s + (d.value || 0), 0))}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{formatCurrency(totalAtRiskValue || displayHighRisk.reduce((s: number, d: any) => s + (d.value || 0), 0))}</div>
             <p className="text-xs text-orange-600 flex items-center mt-1 dark:text-orange-400"><AlertTriangle className="h-3 w-3 mr-1" />Revenue at risk</p>
           </CardContent>
         </Card>
 
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Medium Risk</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Medium Risk</CardTitle>
             <Clock className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{displayMediumRisk.length}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{displayMediumRisk.length}</div>
             <p className="text-xs text-yellow-600 flex items-center mt-1 dark:text-yellow-400"><Clock className="h-3 w-3 mr-1" />Monitor closely</p>
           </CardContent>
         </Card>
 
         <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Low Risk</CardTitle>
+            <CardTitle className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Low Risk</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{displayLowRisk.length}</div>
+            <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{displayLowRisk.length}</div>
             <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400"><CheckCircle className="h-3 w-3 mr-1" />On track</p>
           </CardContent>
         </Card>
@@ -127,11 +127,11 @@ const DealRiskMonitor: React.FC = () => {
 
       {/* AI Risk Summary */}
       {summary && (
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-l-4 border-purple-500`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} border-l-4 border-purple-500`}>
           <CardContent className="pt-6">
             <div className="flex items-start">
               <Sparkles className="h-5 w-5 text-purple-500 mr-3 mt-0.5 flex-shrink-0" />
-              <p className={`text-sm ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>{summary}</p>
+              <p className={`text-sm ${isDark ? 'text-gray-200' : 'text-gray-700 dark:text-gray-200'}`}>{summary}</p>
             </div>
           </CardContent>
         </Card>
@@ -140,13 +140,13 @@ const DealRiskMonitor: React.FC = () => {
       {/* High Risk Deals */}
       <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
         <CardHeader>
-          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             <AlertTriangle className="h-5 w-5 mr-2 text-red-500" /> High Risk Deals - Immediate Action Required
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {displayHighRisk.length === 0 ? (
-            <div className={`text-center py-8 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <div className={`text-center py-8 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
               <CheckCircle className="h-12 w-12 mx-auto mb-4 text-green-500" />
               <p>No high-risk deals found. Great job!</p>
             </div>
@@ -157,11 +157,11 @@ const DealRiskMonitor: React.FC = () => {
               const recommendedAction = deal.recommendedAction || deal.recommended_action || 'Review and follow up immediately';
 
               return (
-                <div key={deal.id || deal.dealId} className={`flex items-center space-x-3 p-4 rounded-lg border ${isDark ? 'bg-red-900/20 border-red-800' : 'bg-red-50 border-red-200'}`}>
+                <div key={deal.id || deal.dealId} className={`flex items-center space-x-3 p-4 rounded-lg border ${isDark ? 'bg-red-900/20 border-red-800' : 'bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-900'}`}>
                   <Avatar size="md" fallback={getContactInfo(deal.contactId).initials} />
                   <div className="flex-1 min-w-0">
-                    <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{deal.title}</p>
-                    <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}</p>
+                    <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{deal.title}</p>
+                    <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <Badge variant="outline" className="text-xs bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900">{deal.probability}% probability</Badge>
                       <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300">{daysSinceUpdate} days inactive</Badge>
@@ -170,14 +170,14 @@ const DealRiskMonitor: React.FC = () => {
                       ))}
                     </div>
                     {recommendedAction && (
-                      <p className={`text-xs mt-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-xs mt-2 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         <span className="font-medium">Action:</span> {recommendedAction}
                       </p>
                     )}
                   </div>
                   <div className="flex flex-col items-end">
                     <XCircle className="h-5 w-5 text-red-500 mb-1" />
-                    <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>High Risk</span>
+                    <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>High Risk</span>
                   </div>
                 </div>
               );
@@ -189,7 +189,7 @@ const DealRiskMonitor: React.FC = () => {
       {/* All Deals Risk Analysis */}
       <Card className={isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}>
         <CardHeader>
-          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             <Activity className="h-5 w-5 mr-2 text-blue-500" /> Complete Risk Analysis
           </CardTitle>
         </CardHeader>
@@ -200,14 +200,14 @@ const DealRiskMonitor: React.FC = () => {
               <div key={deal.id} className="flex items-center space-x-3">
                 <Avatar size="sm" fallback={getContactInfo(deal.contactId).initials} />
                 <div className="flex-1 min-w-0">
-                  <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{deal.title}</p>
-                  <p className={`text-sm truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}</p>
+                  <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{deal.title}</p>
+                  <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}</p>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Badge variant="outline" className={`text-xs ${riskLevel === 'high' ? 'bg-red-50 text-red-700 border-red-200' : riskLevel === 'medium' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 'bg-green-50 text-green-700 border-green-200'}`}>
+                  <Badge variant="outline" className={`text-xs ${riskLevel === 'high' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900' : riskLevel === 'medium' ? 'bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-900' : 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900'}`}>
                     {riskLevel} risk
                   </Badge>
-                  <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{deal.probability}%</span>
+                  <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{deal.probability}%</span>
                 </div>
               </div>
             );

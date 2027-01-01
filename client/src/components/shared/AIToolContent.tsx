@@ -120,8 +120,8 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   onClick={handleCopyToClipboard}
                   className={`inline-flex items-center px-3 py-1.5 rounded-md transition-all ${
                     copySuccess
-                      ? 'bg-green-100 text-green-700 ring-1 ring-green-200'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200 ring-1 ring-gray-200'
+                      ? 'bg-green-100 text-green-700 ring-1 ring-green-200 dark:bg-green-950/50 dark:text-green-300'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200 ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-200'
                   }`}
                   title="Copy to clipboard"
                 >
@@ -147,7 +147,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   onClick={handleSave}
                   className={`inline-flex items-center px-3 py-1.5 rounded-md transition-all ${
                     saveSuccess
-                      ? 'bg-green-100 text-green-700 ring-1 ring-green-200'
+                      ? 'bg-green-100 text-green-700 ring-1 ring-green-200 dark:bg-green-950/50 dark:text-green-300'
                       : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 ring-1 ring-indigo-200'
                   }`}
                   title="Save as text file"

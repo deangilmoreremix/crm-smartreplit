@@ -319,12 +319,12 @@ export default function InvoicingDashboard() {
                         <div
                           className={`p-2 rounded-full ${
                             invoice.status === 'paid'
-                              ? 'bg-green-100'
+                              ? 'bg-green-100 dark:bg-green-950/50'
                               : invoice.status === 'sent'
-                                ? 'bg-blue-100'
+                                ? 'bg-blue-100 dark:bg-blue-950/50'
                                 : invoice.status === 'overdue'
-                                  ? 'bg-red-100'
-                                  : 'bg-yellow-100'
+                                  ? 'bg-red-100 dark:bg-red-950/50'
+                                  : 'bg-yellow-100 dark:bg-yellow-950/50'
                           }`}
                         >
                           <FileText className="h-4 w-4" />

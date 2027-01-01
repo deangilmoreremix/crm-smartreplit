@@ -339,7 +339,7 @@ const AdminDashboard: React.FC = () => {
   // Loading skeleton component
   const StatSkeleton = () => (
     <div
-      className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-2xl p-6 animate-pulse`}
+      className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-2xl p-6 animate-pulse`}
     >
       <div className="flex items-center justify-between">
         <div className="flex-1">
@@ -369,10 +369,10 @@ const AdminDashboard: React.FC = () => {
             <div className="flex items-center space-x-3">
               <Shield className="w-8 h-8 text-red-600 dark:text-red-400" />
               <div>
-                <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   Admin Dashboard
                 </h1>
-                <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                   Welcome back, {user?.email}
                 </p>
               </div>
@@ -390,7 +390,7 @@ const AdminDashboard: React.FC = () => {
             <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50">
               ADMIN ACCESS
             </span>
-            <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               System Administrator
             </span>
             {error && (
@@ -431,30 +431,30 @@ const AdminDashboard: React.FC = () => {
                 return (
                   <div
                     key={index}
-                    className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-2xl p-6 transition-all duration-200 hover:scale-[1.02]`}
+                    className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-2xl p-6 transition-all duration-200 hover:scale-[1.02]`}
                     data-testid={`stat-card-${stat.title.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <div className="flex items-center justify-between">
                       <div>
                         <p
-                          className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
+                          className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
                         >
                           {stat.title}
                         </p>
                         <p
-                          className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                          className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                         >
                           {stat.value}
                         </p>
                         <p
                           className={`text-sm ${
                             stat.change.startsWith('+') && stat.change !== '+0.0%'
-                              ? 'text-green-600'
+                              ? 'text-green-600 dark:text-green-400'
                               : stat.change.startsWith('-')
-                                ? 'text-red-600'
+                                ? 'text-red-600 dark:text-red-400'
                                 : stat.change === 'N/A'
-                                  ? 'text-gray-500'
-                                  : 'text-gray-600'
+                                  ? 'text-gray-500 dark:text-gray-300'
+                                  : 'text-gray-600 dark:text-gray-300'
                           }`}
                         >
                           {stat.change === 'N/A'
@@ -465,14 +465,14 @@ const AdminDashboard: React.FC = () => {
                       <Icon
                         className={`w-8 h-8 ${
                           stat.color === 'blue'
-                            ? 'text-blue-600'
+                            ? 'text-blue-600 dark:text-blue-400'
                             : stat.color === 'green'
-                              ? 'text-green-600'
+                              ? 'text-green-600 dark:text-green-400'
                               : stat.color === 'yellow'
-                                ? 'text-yellow-600'
+                                ? 'text-yellow-600 dark:text-yellow-400'
                                 : stat.color === 'red'
-                                  ? 'text-red-600'
-                                  : 'text-gray-600'
+                                  ? 'text-red-600 dark:text-red-400'
+                                  : 'text-gray-600 dark:text-gray-300'
                         }`}
                       />
                     </div>

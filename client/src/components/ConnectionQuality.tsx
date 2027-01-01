@@ -147,11 +147,11 @@ const ConnectionQuality: React.FC = () => {
           className={`absolute top-10 left-0 w-72 ${
             isDark ? 'bg-gray-900/95' : 'bg-white/95'
           } backdrop-blur-xl border ${
-            isDark ? 'border-white/20' : 'border-gray-200'
+            isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'
           } rounded-xl shadow-xl p-4 z-50`}
         >
           <div className="flex items-center justify-between mb-3">
-            <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Connection Quality
             </h3>
             <span
@@ -162,36 +162,36 @@ const ConnectionQuality: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50'}`}>
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>
+            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50 dark:bg-gray-950'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>
                 Bitrate
               </p>
-              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {stats.bitrate} kbps
               </p>
             </div>
 
-            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50'}`}>
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>
+            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50 dark:bg-gray-950'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>
                 Latency
               </p>
-              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {stats.rtt} ms
               </p>
             </div>
 
-            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50'}`}>
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>
+            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50 dark:bg-gray-950'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>
                 Packet Loss
               </p>
-              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {stats.packetsLost}
               </p>
             </div>
 
-            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50'}`}>
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>Jitter</p>
-              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-800/50' : 'bg-gray-50 dark:bg-gray-950'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>Jitter</p>
+              <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {stats.jitter} ms
               </p>
             </div>
@@ -199,9 +199,9 @@ const ConnectionQuality: React.FC = () => {
 
           {/* Quality Tips */}
           <div
-            className={`mt-3 p-3 rounded-lg ${isDark ? 'bg-blue-500/10 border-blue-500/20' : 'bg-blue-50 border-blue-200'} border`}
+            className={`mt-3 p-3 rounded-lg ${isDark ? 'bg-blue-500/10 border-blue-500/20' : 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'} border`}
           >
-            <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+            <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
               {stats.quality === 'excellent' && '🎉 Excellent connection! All systems optimal.'}
               {stats.quality === 'good' && '👍 Good connection. Minor latency detected.'}
               {stats.quality === 'poor' && '⚠️ Poor connection. Consider checking your internet.'}

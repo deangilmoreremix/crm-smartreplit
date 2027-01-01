@@ -303,8 +303,8 @@ export default function RevenueSharingDashboard() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
                   activeTab === tab.id
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-300'
                 }`}
               >
                 <tab.icon className="h-4 w-4" />
@@ -468,12 +468,12 @@ export default function RevenueSharingDashboard() {
                             <span
                               className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                                 partner.tier === 'platinum'
-                                  ? 'bg-purple-100 text-purple-800'
+                                  ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/50'
                                   : partner.tier === 'gold'
-                                    ? 'bg-yellow-100 text-yellow-800'
+                                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
                                     : partner.tier === 'silver'
-                                      ? 'bg-gray-100 text-gray-800'
-                                      : 'bg-orange-100 text-orange-800'
+                                      ? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
+                                      : 'bg-orange-100 text-orange-800 dark:bg-orange-950/50'
                               }`}
                             >
                               {partner.tier}
@@ -486,10 +486,10 @@ export default function RevenueSharingDashboard() {
                             <span
                               className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                                 partner.status === 'active'
-                                  ? 'bg-green-100 text-green-800'
+                                  ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                                   : partner.status === 'pending'
-                                    ? 'bg-yellow-100 text-yellow-800'
-                                    : 'bg-red-100 text-red-800'
+                                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                                    : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                               }`}
                             >
                               {partner.status}

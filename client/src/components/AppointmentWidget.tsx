@@ -73,8 +73,8 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
         onClick={() => navigate('/appointments/new')}
         className={`absolute top-4 right-4 p-1 rounded-full ${
           isDark
-            ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400'
-            : 'bg-blue-100 hover:bg-blue-200 text-blue-600'
+            ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300'
+            : 'bg-blue-100 hover:bg-blue-200 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
         }`}
         title="New appointment"
       >
@@ -129,7 +129,7 @@ const AppointmentWidget: React.FC<AppointmentWidgetProps> = ({ limit = 5 }) => {
                             ? 'bg-blue-500/20 text-blue-400'
                             : appointment.type === 'presentation'
                               ? 'bg-purple-500/20 text-purple-400'
-                              : 'bg-gray-500/20 text-gray-400'
+                              : 'bg-gray-500/20 text-gray-400 dark:text-gray-300'
                       }`}
                     >
                       {appointment.type}

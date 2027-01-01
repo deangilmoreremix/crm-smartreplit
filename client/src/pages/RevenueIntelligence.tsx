@@ -221,16 +221,16 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg">
                 <DollarSign className="h-6 w-6 text-white" />
               </div>
-              <div className={`flex items-center ${isDark ? 'text-green-400' : 'text-green-700'}`}>
+              <div className={`flex items-center ${isDark ? 'text-green-400' : 'text-green-700 dark:text-green-300'}`}>
                 <ArrowUpRight className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">{growthLabel} YoY</span>
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(totalRevenue)}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Total Revenue
               </p>
             </div>
@@ -241,16 +241,16 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg">
                 <TrendingUp className="h-6 w-6 text-white" />
               </div>
-              <div className={`flex items-center ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
+              <div className={`flex items-center ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
                 <Brain className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Weighted</span>
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(projectedRevenue)}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Projected Revenue
               </p>
             </div>
@@ -261,16 +261,16 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg">
                 <Target className="h-6 w-6 text-white" />
               </div>
-              <div className={`flex items-center ${isDark ? 'text-purple-400' : 'text-purple-700'}`}>
+              <div className={`flex items-center ${isDark ? 'text-purple-300' : 'text-purple-700 dark:text-purple-300'}`}>
                 <ArrowUpRight className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">{wonDeals.length} won</span>
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(avgDealSize)}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Avg Deal Size
               </p>
             </div>
@@ -281,16 +281,16 @@ const RevenueIntelligence: React.FC = () => {
               <div className="p-3 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 shadow-lg">
                 <Zap className="h-6 w-6 text-white" />
               </div>
-              <div className={`flex items-center ${isDark ? 'text-orange-400' : 'text-orange-700'}`}>
+              <div className={`flex items-center ${isDark ? 'text-orange-400' : 'text-orange-700 dark:text-orange-300'}`}>
                 <Trophy className="h-4 w-4 mr-1" />
                 <span className="text-sm font-medium">Last 30 days</span>
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(last30Revenue)}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Won Revenue (30 days)
               </p>
             </div>
@@ -301,7 +301,7 @@ const RevenueIntelligence: React.FC = () => {
         <GlassCard className="p-8">
           <div className="flex items-center justify-between mb-6">
             <h2
-              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
             >
               <BarChart3 className="h-5 w-5 mr-2 text-blue-500" />
               Revenue Trend Analysis
@@ -314,50 +314,50 @@ const RevenueIntelligence: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div
-              className={`p-6 rounded-xl ${isDark ? 'bg-green-900/20 border border-green-800' : 'bg-green-50 border border-green-200'}`}
+              className={`p-6 rounded-xl ${isDark ? 'bg-green-900/20 border border-green-800' : 'bg-green-50 border border-green-200 dark:bg-green-950/40 dark:border-green-900'}`}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   This Quarter
                 </h3>
                 <TrendingUp className="h-5 w-5 text-green-500" />
               </div>
-              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
+              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-2`}>
                 {formatCurrency(quarterRevenue)}
               </p>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{quarterChange}</p>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>{quarterChange}</p>
             </div>
 
             <div
-              className={`p-6 rounded-xl ${isDark ? 'bg-blue-900/20 border border-blue-800' : 'bg-blue-50 border border-blue-200'}`}
+              className={`p-6 rounded-xl ${isDark ? 'bg-blue-900/20 border border-blue-800' : 'bg-blue-50 border border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'}`}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   Last Quarter
                 </h3>
                 <PieChart className="h-5 w-5 text-blue-500" />
               </div>
-              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
+              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-2`}>
                 {formatCurrency(prevQuarterRevenue)}
               </p>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Won revenue
               </p>
             </div>
 
             <div
-              className={`p-6 rounded-xl ${isDark ? 'bg-purple-900/20 border border-purple-800' : 'bg-purple-50 border border-purple-200'}`}
+              className={`p-6 rounded-xl ${isDark ? 'bg-purple-900/20 border border-purple-800' : 'bg-purple-50 border border-purple-200 dark:bg-purple-950/40'}`}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   Growth Rate
                 </h3>
                 <Target className="h-5 w-5 text-purple-500" />
               </div>
-              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
+              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-2`}>
                 {growthLabel}
               </p>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 {revenueGrowth === null ? 'Needs a year of won deals to compare' : 'Year over year (won revenue)'}
               </p>
             </div>
@@ -368,7 +368,7 @@ const RevenueIntelligence: React.FC = () => {
         <GlassCard className="p-8">
           <div className="flex items-center justify-between mb-6">
             <h2
-              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
             >
               <Users className="h-5 w-5 mr-2 text-green-500" />
               Top Revenue Contributors
@@ -385,23 +385,23 @@ const RevenueIntelligence: React.FC = () => {
                 className={`flex items-center justify-between p-4 rounded-xl ${
                   isDark
                     ? 'bg-white/5 hover:bg-white/10 border border-white/10'
-                    : 'bg-gray-50 hover:bg-gray-100 border border-gray-200'
+                    : 'bg-gray-50 hover:bg-gray-100 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                 } transition-all duration-200 cursor-pointer`}
               >
                 <div className="flex items-center space-x-3">
                   <Avatar size="sm" fallback={getContactInfo(deal.contactId).initials} />
                   <div>
-                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {deal.title}
                     </p>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       {getContactInfo(deal.contactId).name} • Closed{' '}
                       {Math.max(0, Math.floor((now - closeDate(deal).getTime()) / DAY))} days ago
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {formatCurrency(deal.value)}
                   </p>
                   <div className="flex items-center space-x-2">
@@ -420,7 +420,7 @@ const RevenueIntelligence: React.FC = () => {
           <GlassCard className="p-8">
             <div className="flex items-center justify-between mb-6">
               <h2
-                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
               >
                 <Brain className="h-5 w-5 mr-2 text-purple-500" />
                 AI Revenue Insights
@@ -430,7 +430,7 @@ const RevenueIntelligence: React.FC = () => {
             <div className="space-y-4">
               {insights.length === 0 && (
                 <div className="space-y-3">
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     {insightsError || 'Generate AI insights from your current revenue numbers.'}
                   </p>
                   <ModernButton variant="outline" size="sm" onClick={generateInsights} disabled={insightsLoading}>
@@ -445,11 +445,11 @@ const RevenueIntelligence: React.FC = () => {
                   className={`p-4 rounded-lg ${
                     isDark
                       ? 'bg-white/5 border border-white/10'
-                      : 'bg-gray-50 border border-gray-200'
+                      : 'bg-gray-50 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {item.insight}
                     </p>
                     <span
@@ -467,10 +467,10 @@ const RevenueIntelligence: React.FC = () => {
                   <span
                     className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                       item.type === 'positive'
-                        ? 'bg-green-100 text-green-800'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                         : item.type === 'opportunity'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-purple-100 text-purple-800'
+                          ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50'
+                          : 'bg-purple-100 text-purple-800 dark:bg-purple-950/50'
                     }`}
                   >
                     {item.type === 'positive'
@@ -487,7 +487,7 @@ const RevenueIntelligence: React.FC = () => {
           <GlassCard className="p-8">
             <div className="flex items-center justify-between mb-6">
               <h2
-                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
               >
                 <Target className="h-5 w-5 mr-2 text-orange-500" />
                 Revenue Optimization
@@ -497,10 +497,10 @@ const RevenueIntelligence: React.FC = () => {
             <div className="space-y-4">
               {currentMetrics.map((item, index) => (
                 <div key={index} className="flex items-center justify-between">
-                  <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {item.metric}
                   </span>
-                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{item.value}</span>
+                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>{item.value}</span>
                 </div>
               ))}
             </div>
@@ -511,7 +511,7 @@ const RevenueIntelligence: React.FC = () => {
         <GlassCard className="p-8">
           <div className="flex items-center justify-between mb-6">
             <h2
-              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
             >
               <PieChart className="h-5 w-5 mr-2 text-blue-500" />
               Revenue Forecast & Planning
@@ -520,19 +520,19 @@ const RevenueIntelligence: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {forecastPeriods.length === 0 && (
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>No open deals to forecast.</p>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>No open deals to forecast.</p>
             )}
             {forecastPeriods.map((item, index) => (
               <div
                 key={index}
                 className={`p-4 rounded-lg text-center ${
-                  isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200'
+                  isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                 }`}
               >
-                <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {formatCurrency(item.forecast)}
                 </p>
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>
                   {item.period}
                 </p>
                 <div className="flex justify-between text-xs">

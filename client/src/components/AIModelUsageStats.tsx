@@ -34,7 +34,7 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
     return (
       <div
         className={`p-6 rounded-xl border text-sm ${
-          isDark ? 'bg-white/5 border-white/10 text-gray-400' : 'bg-white border-gray-200 text-gray-500'
+          isDark ? 'bg-white/5 border-white/10 text-gray-300' : 'bg-white border-gray-200 text-gray-500 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300'
         } ${className}`}
       >
         No AI model usage recorded for this {timeframe} yet.
@@ -66,22 +66,22 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div
           className={`p-4 rounded-xl border ${
-            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'
+            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
           }`}
         >
           <div className="flex items-center space-x-3">
             <div
               className={`p-2 rounded-lg ${
-                isDark ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-600'
+                isDark ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-600 dark:bg-green-950/50 dark:text-green-400'
               }`}
             >
               <DollarSign size={16} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Total Cost ({timeframe})
               </p>
-              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(totalCost)}
               </p>
             </div>
@@ -90,22 +90,22 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
 
         <div
           className={`p-4 rounded-xl border ${
-            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'
+            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
           }`}
         >
           <div className="flex items-center space-x-3">
             <div
               className={`p-2 rounded-lg ${
-                isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-600'
+                isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
               }`}
             >
               <Zap size={16} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 API Requests
               </p>
-              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatNumber(totalRequests)}
               </p>
             </div>
@@ -114,20 +114,20 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
 
         <div
           className={`p-4 rounded-xl border ${
-            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'
+            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
           }`}
         >
           <div className="flex items-center space-x-3">
             <div
               className={`p-2 rounded-lg ${
-                isDark ? 'bg-purple-500/20 text-purple-400' : 'bg-purple-100 text-purple-600'
+                isDark ? 'bg-purple-500/20 text-purple-300' : 'bg-purple-100 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400'
               }`}
             >
               <BarChart3 size={16} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Tokens Used</p>
-              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Tokens Used</p>
+              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatNumber(totalTokens)}
               </p>
             </div>
@@ -136,22 +136,22 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
 
         <div
           className={`p-4 rounded-xl border ${
-            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'
+            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
           }`}
         >
           <div className="flex items-center space-x-3">
             <div
               className={`p-2 rounded-lg ${
-                isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-orange-100 text-orange-600'
+                isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-orange-100 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400'
               }`}
             >
               <Clock size={16} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Avg Response
               </p>
-              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {(
                   stats.reduce((sum, stat) => sum + stat.avgResponseTime, 0) / stats.length
                 ).toFixed(1)}
@@ -165,11 +165,11 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
       {/* Model Usage Breakdown */}
       <div
         className={`rounded-xl border ${
-          isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'
+          isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
         } overflow-hidden`}
       >
         <div className="p-4 border-b border-white/10">
-          <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Model Usage Breakdown
           </h3>
         </div>
@@ -190,30 +190,30 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
                       className={`p-2 rounded-lg ${
                         model.family === 'gemini'
                           ? isDark
-                            ? 'bg-blue-500/20 text-blue-400'
-                            : 'bg-blue-100 text-blue-600'
+                            ? 'bg-blue-500/20 text-blue-300'
+                            : 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                           : isDark
                             ? 'bg-orange-500/20 text-orange-400'
-                            : 'bg-orange-100 text-orange-600'
+                            : 'bg-orange-100 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400'
                       }`}
                     >
                       <BarChart3 size={16} />
                     </div>
                     <div>
-                      <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {model.name}
                       </h4>
-                      <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                         {model.family} • {model.version}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {formatCurrency(stat.cost)}
                     </p>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       {costPercent.toFixed(1)}% of total
                     </p>
                   </div>
@@ -221,22 +221,22 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
 
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
-                    <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>Requests</p>
-                    <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>Requests</p>
+                    <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {formatNumber(stat.requests)}
                     </p>
                   </div>
                   <div>
-                    <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>Tokens</p>
-                    <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>Tokens</p>
+                    <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {formatNumber(stat.tokensUsed)}
                     </p>
                   </div>
                   <div>
-                    <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-1`}>
+                    <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-1`}>
                       Avg Speed
                     </p>
-                    <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {stat.avgResponseTime.toFixed(1)}s
                     </p>
                   </div>
@@ -245,14 +245,14 @@ const AIModelUsageStats: React.FC<AIModelUsageStatsProps> = ({
                 {/* Usage Progress Bar */}
                 <div className="mt-3">
                   <div
-                    className={`w-full ${isDark ? 'bg-gray-700' : 'bg-gray-200'} rounded-full h-2`}
+                    className={`w-full ${isDark ? 'bg-gray-700' : 'bg-gray-200 dark:bg-gray-700'} rounded-full h-2`}
                   >
                     <div
                       className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${usagePercent}%` }}
                     />
                   </div>
-                  <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-xs mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     {usagePercent.toFixed(1)}% of total requests
                   </p>
                 </div>

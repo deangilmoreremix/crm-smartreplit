@@ -189,7 +189,7 @@ const GPT5DealIntelligence: React.FC = () => {
               <Target className={`h-5 w-5 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`} />
             </div>
             <div>
-              <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 GPT-5 Deal Intelligence
               </h3>
               <p className={`text-sm ${isDark ? 'text-indigo-300' : 'text-indigo-600'}`}>
@@ -218,7 +218,7 @@ const GPT5DealIntelligence: React.FC = () => {
             <div
               key={index}
               className={`p-4 rounded-lg border ${
-                isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white'
+                isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'
               }`}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -233,11 +233,11 @@ const GPT5DealIntelligence: React.FC = () => {
                         : 'bg-yellow-500'
                   }`}
                 />
-                <h4 className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h4 className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {insight.title}
                 </h4>
               </div>
-              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 {insight.description}
               </p>
             </div>
@@ -248,7 +248,7 @@ const GPT5DealIntelligence: React.FC = () => {
       {/* Deal Intelligence Cards */}
       <div className="space-y-4">
         <h4
-          className={`font-semibold flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+          className={`font-semibold flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
         >
           <Brain className="h-4 w-4" />
           Individual Deal Analysis
@@ -259,7 +259,7 @@ const GPT5DealIntelligence: React.FC = () => {
             <div
               key={intelligence.dealId}
               className={`p-4 rounded-lg border ${
-                isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white'
+                isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'
               } hover:shadow-lg transition-shadow cursor-pointer`}
               onClick={() =>
                 setSelectedDeal(selectedDeal === intelligence.dealId ? null : intelligence.dealId)
@@ -268,7 +268,7 @@ const GPT5DealIntelligence: React.FC = () => {
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h5 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <h5 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {intelligence.dealTitle}
                     </h5>
                     <div
@@ -289,8 +289,8 @@ const GPT5DealIntelligence: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1">
-                      <Clock className={`h-3 w-3 ${isDark ? 'text-gray-300' : 'text-gray-600'}`} />
-                      <span className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                      <Clock className={`h-3 w-3 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`} />
+                      <span className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                         {intelligence.timeToClose} days to close
                       </span>
                     </div>
@@ -299,7 +299,7 @@ const GPT5DealIntelligence: React.FC = () => {
                       <Zap
                         className={`h-3 w-3 ${isDark ? 'text-yellow-400' : 'text-yellow-500'}`}
                       />
-                      <span className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                      <span className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                         {Math.round(intelligence.confidence * 100)}% confidence
                       </span>
                     </div>
@@ -307,10 +307,10 @@ const GPT5DealIntelligence: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     Optimization Potential
                   </div>
-                  <div className={`font-bold ${isDark ? 'text-green-400' : 'text-green-700'}`}>
+                  <div className={`font-bold ${isDark ? 'text-green-400' : 'text-green-700 dark:text-green-300'}`}>
                     +${intelligence.valueOptimization.toLocaleString()}
                   </div>
                 </div>
@@ -321,7 +321,7 @@ const GPT5DealIntelligence: React.FC = () => {
                 <div className="mt-4 pt-4 border-t border-white/10 space-y-4">
                   <div>
                     <h6
-                      className={`text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                      className={`text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
                     >
                       Key Factors
                     </h6>
@@ -329,7 +329,7 @@ const GPT5DealIntelligence: React.FC = () => {
                       {intelligence.keyFactors.map((factor, index) => (
                         <li
                           key={index}
-                          className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} flex items-center gap-2`}
+                          className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} flex items-center gap-2`}
                         >
                           <div
                             className={`w-1 h-1 rounded-full ${isDark ? 'bg-blue-400' : 'bg-blue-500'}`}
@@ -342,7 +342,7 @@ const GPT5DealIntelligence: React.FC = () => {
 
                   <div>
                     <h6
-                      className={`text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                      className={`text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
                     >
                       GPT-5 Recommendations
                     </h6>
@@ -350,7 +350,7 @@ const GPT5DealIntelligence: React.FC = () => {
                       {intelligence.recommendations.map((rec, index) => (
                         <li
                           key={index}
-                          className={`text-xs ${isDark ? 'text-green-300' : 'text-green-700'} flex items-center gap-2`}
+                          className={`text-xs ${isDark ? 'text-green-300' : 'text-green-700 dark:text-green-300'} flex items-center gap-2`}
                         >
                           <div
                             className={`w-1 h-1 rounded-full ${isDark ? 'bg-green-400' : 'bg-green-500'}`}
@@ -365,18 +365,18 @@ const GPT5DealIntelligence: React.FC = () => {
                     className={`p-3 rounded-lg ${
                       isDark
                         ? 'bg-blue-500/10 border border-blue-500/20'
-                        : 'bg-blue-50 border border-blue-200'
+                        : 'bg-blue-50 border border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <Brain className={`h-3 w-3 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+                      <Brain className={`h-3 w-3 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
                       <span
-                        className={`text-xs font-medium ${isDark ? 'text-blue-300' : 'text-blue-700'}`}
+                        className={`text-xs font-medium ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}
                       >
                         GPT-5 Analysis
                       </span>
                     </div>
-                    <p className={`text-xs ${isDark ? 'text-blue-200' : 'text-blue-600'}`}>
+                    <p className={`text-xs ${isDark ? 'text-blue-200' : 'text-blue-600 dark:text-blue-400'}`}>
                       {intelligence.expectedOutcome}
                     </p>
                   </div>
@@ -387,7 +387,7 @@ const GPT5DealIntelligence: React.FC = () => {
         </div>
 
         {dealIntelligence.length === 0 && !isAnalyzing && (
-          <div className={`text-center py-8 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+          <div className={`text-center py-8 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             <Target className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p>No active deals to analyze</p>
           </div>

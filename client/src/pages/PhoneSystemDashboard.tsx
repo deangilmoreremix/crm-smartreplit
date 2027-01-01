@@ -508,12 +508,12 @@ export default function PhoneSystemDashboard() {
                         <div
                           className={`p-2 rounded-full ${
                             call.status === 'completed'
-                              ? 'bg-green-100'
+                              ? 'bg-green-100 dark:bg-green-950/50'
                               : call.status === 'missed'
-                                ? 'bg-red-100'
+                                ? 'bg-red-100 dark:bg-red-950/50'
                                 : call.status === 'ongoing'
-                                  ? 'bg-blue-100'
-                                  : 'bg-yellow-100'
+                                  ? 'bg-blue-100 dark:bg-blue-950/50'
+                                  : 'bg-yellow-100 dark:bg-yellow-950/50'
                           }`}
                         >
                           <Phone className="h-4 w-4" />
@@ -1174,12 +1174,12 @@ export default function PhoneSystemDashboard() {
                 <div
                   className={`text-4xl font-bold mb-2 ${
                     callStatus === 'connected'
-                      ? 'text-green-600'
+                      ? 'text-green-600 dark:text-green-400'
                       : callStatus === 'connecting'
-                        ? 'text-yellow-600'
+                        ? 'text-yellow-600 dark:text-yellow-400'
                         : callStatus === 'ringing'
-                          ? 'text-blue-600'
-                          : 'text-gray-600'
+                          ? 'text-blue-600 dark:text-blue-400'
+                          : 'text-gray-600 dark:text-gray-300'
                   }`}
                 >
                   {callStatus === 'connected'
@@ -1194,12 +1194,12 @@ export default function PhoneSystemDashboard() {
                 <Badge
                   className={`mt-2 ${
                     callStatus === 'connected'
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                       : callStatus === 'connecting'
-                        ? 'bg-yellow-100 text-yellow-800'
+                        ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
                         : callStatus === 'ringing'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-gray-100 text-gray-800'
+                          ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50'
+                          : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
                   }`}
                 >
                   {callStatus}

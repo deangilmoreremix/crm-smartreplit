@@ -120,7 +120,7 @@ export default function EmailDashboard() {
           <div
             key={email.id}
             className={`p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors ${
-              selectedEmail?.id === email.id ? 'bg-blue-50 border-blue-200' : ''
+              selectedEmail?.id === email.id ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900' : ''
             } ${email.status === 'read' || email.status === 'replied' ? '' : 'font-medium'}`}
             onClick={() => handleEmailClick(email)}
           >

@@ -203,14 +203,14 @@ const GPT5AnalyticsPanel: React.FC = () => {
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-500/20' : 'bg-blue-100'}`}>
-              <Brain className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+            <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-500/20' : 'bg-blue-100 dark:bg-blue-950/50'}`}>
+              <Brain className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
             </div>
             <div>
-              <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 GPT-5 Advanced Analytics
               </h3>
-              <p className={`text-sm ${isDark ? 'text-blue-300' : 'text-blue-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
                 Expert-level business intelligence and forecasting
               </p>
             </div>
@@ -218,7 +218,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
 
           <div className="flex items-center gap-3">
             {lastAnalysis && (
-              <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Last updated: {lastAnalysis}
               </span>
             )}
@@ -237,7 +237,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
                 <div className="animate-spin">
                   <Zap className={`h-4 w-4 ${isDark ? 'text-yellow-400' : 'text-yellow-500'}`} />
                 </div>
-                <span className={`text-sm ${isDark ? 'text-yellow-400' : 'text-yellow-600'}`}>
+                <span className={`text-sm ${isDark ? 'text-yellow-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
                   Analyzing...
                 </span>
               </div>
@@ -248,62 +248,62 @@ const GPT5AnalyticsPanel: React.FC = () => {
 
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white'}`}>
+        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'}`}>
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded ${isDark ? 'bg-green-500/20' : 'bg-green-100'}`}>
-              <DollarSign className={`h-4 w-4 ${isDark ? 'text-green-400' : 'text-green-600'}`} />
+            <div className={`p-2 rounded ${isDark ? 'bg-green-500/20' : 'bg-green-100 dark:bg-green-950/50'}`}>
+              <DollarSign className={`h-4 w-4 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Pipeline Value
               </p>
-              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 ${metrics.totalValue.toLocaleString()}
               </p>
             </div>
           </div>
         </div>
 
-        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white'}`}>
+        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'}`}>
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded ${isDark ? 'bg-blue-500/20' : 'bg-blue-100'}`}>
-              <Target className={`h-4 w-4 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+            <div className={`p-2 rounded ${isDark ? 'bg-blue-500/20' : 'bg-blue-100 dark:bg-blue-950/50'}`}>
+              <Target className={`h-4 w-4 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Win Rate</p>
-              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Win Rate</p>
+              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {metrics.winRate.toFixed(1)}%
               </p>
             </div>
           </div>
         </div>
 
-        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white'}`}>
+        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'}`}>
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded ${isDark ? 'bg-purple-500/20' : 'bg-purple-100'}`}>
-              <BarChart3 className={`h-4 w-4 ${isDark ? 'text-purple-300' : 'text-purple-600'}`} />
+            <div className={`p-2 rounded ${isDark ? 'bg-purple-500/20' : 'bg-purple-100 dark:bg-purple-950/50'}`}>
+              <BarChart3 className={`h-4 w-4 ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Avg Deal Size
               </p>
-              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 ${metrics.avgDealSize.toLocaleString()}
               </p>
             </div>
           </div>
         </div>
 
-        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white'}`}>
+        <div className={`p-4 rounded-lg ${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'}`}>
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded ${isDark ? 'bg-orange-500/20' : 'bg-orange-100'}`}>
-              <Activity className={`h-4 w-4 ${isDark ? 'text-orange-400' : 'text-orange-600'}`} />
+            <div className={`p-2 rounded ${isDark ? 'bg-orange-500/20' : 'bg-orange-100 dark:bg-orange-950/50'}`}>
+              <Activity className={`h-4 w-4 ${isDark ? 'text-orange-400' : 'text-orange-600 dark:text-orange-400'}`} />
             </div>
             <div>
-              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Sales Velocity
               </p>
-              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {metrics.salesVelocity}/month
               </p>
             </div>
@@ -314,7 +314,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
       {analysisError && (
         <div
           role="alert"
-          className={`p-3 rounded-lg text-sm ${isDark ? 'bg-red-500/10 text-red-300' : 'bg-red-50 text-red-700'}`}
+          className={`p-3 rounded-lg text-sm ${isDark ? 'bg-red-500/10 text-red-300' : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'}`}
         >
           {analysisError}
         </div>
@@ -324,7 +324,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
       {analyticsInsights.length > 0 && (
         <div className="space-y-4">
           <h4
-            className={`font-semibold flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+            className={`font-semibold flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
           >
             <Brain className="h-4 w-4" />
             GPT-5 Strategic Insights
@@ -335,13 +335,13 @@ const GPT5AnalyticsPanel: React.FC = () => {
               <div
                 key={index}
                 className={`p-4 rounded-lg border ${
-                  isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white'
+                  isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h5 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <h5 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {insight.title}
                       </h5>
                       <div
@@ -349,28 +349,28 @@ const GPT5AnalyticsPanel: React.FC = () => {
                           insight.priority === 'high'
                             ? isDark
                               ? 'bg-red-500/20 text-red-300'
-                              : 'bg-red-100 text-red-600'
+                              : 'bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400'
                             : insight.priority === 'medium'
                               ? isDark
                                 ? 'bg-yellow-500/20 text-yellow-300'
-                                : 'bg-yellow-100 text-yellow-600'
+                                : 'bg-yellow-100 text-yellow-600 dark:bg-yellow-950/50 dark:text-yellow-400'
                               : isDark
                                 ? 'bg-green-500/20 text-green-300'
-                                : 'bg-green-100 text-green-600'
+                                : 'bg-green-100 text-green-600 dark:bg-green-950/50 dark:text-green-400'
                         }`}
                       >
                         {insight.priority} priority
                       </div>
                       <div
                         className={`px-2 py-1 rounded-full text-xs ${
-                          isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600'
+                          isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                         }`}
                       >
                         {Math.round(insight.confidence * 100)}% confidence
                       </div>
                     </div>
 
-                    <p className={`text-sm mb-3 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <p className={`text-sm mb-3 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       {insight.insight}
                     </p>
 
@@ -379,7 +379,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
                       insight.recommendations.length > 0 && (
                         <div className="space-y-2">
                           <p
-                            className={`text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'}`}
+                            className={`text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}
                           >
                             Recommendations:
                           </p>
@@ -387,7 +387,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
                             {insight.recommendations.map((rec, recIndex) => (
                               <li
                                 key={recIndex}
-                                className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} flex items-center gap-2`}
+                                className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} flex items-center gap-2`}
                               >
                                 <div
                                   className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-blue-400' : 'bg-blue-500'}`}
@@ -408,10 +408,10 @@ const GPT5AnalyticsPanel: React.FC = () => {
 
       {/* Business Intelligence Panel */}
       {businessIntelligence && (
-        <div className={`p-4 rounded-lg ${isDark ? 'bg-purple-500/10' : 'bg-purple-50'}`}>
+        <div className={`p-4 rounded-lg ${isDark ? 'bg-purple-500/10' : 'bg-purple-50 dark:bg-purple-950/40'}`}>
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className={`h-4 w-4 ${isDark ? 'text-purple-300' : 'text-purple-600'}`} />
-            <h4 className={`font-semibold ${isDark ? 'text-purple-300' : 'text-purple-700'}`}>
+            <TrendingUp className={`h-4 w-4 ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`} />
+            <h4 className={`font-semibold ${isDark ? 'text-purple-300' : 'text-purple-700 dark:text-purple-300'}`}>
               Strategic Business Intelligence
             </h4>
           </div>
@@ -426,7 +426,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
                   businessIntelligence.growthOpportunities.slice(0, 3).map((opp, index) => (
                     <li
                       key={index}
-                      className={`${isDark ? 'text-purple-100' : 'text-purple-700'} flex items-center gap-2`}
+                      className={`${isDark ? 'text-purple-100' : 'text-purple-700 dark:text-purple-300'} flex items-center gap-2`}
                     >
                       <div
                         className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-purple-300' : 'bg-purple-500'}`}
@@ -446,7 +446,7 @@ const GPT5AnalyticsPanel: React.FC = () => {
                   businessIntelligence.strategicRecommendations.slice(0, 3).map((rec, index) => (
                     <li
                       key={index}
-                      className={`${isDark ? 'text-purple-100' : 'text-purple-700'} flex items-center gap-2`}
+                      className={`${isDark ? 'text-purple-100' : 'text-purple-700 dark:text-purple-300'} flex items-center gap-2`}
                     >
                       <div
                         className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-purple-300' : 'bg-purple-500'}`}

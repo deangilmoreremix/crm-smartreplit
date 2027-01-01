@@ -55,7 +55,7 @@ export const DevBypassButton: React.FC = () => {
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
         isDevMode
           ? 'bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 border border-purple-500/30'
-          : 'bg-gray-500/20 text-gray-400 hover:bg-gray-500/30 border border-gray-500/30'
+          : 'bg-gray-500/20 text-gray-400 hover:bg-gray-500/30 border border-gray-500/30 dark:text-gray-300'
       }`}
       title={isDevMode ? 'Dev mode enabled - click to disable' : 'Click to enable dev mode'}
       data-testid="button-dev-bypass"

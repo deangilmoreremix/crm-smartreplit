@@ -429,33 +429,33 @@ export default function VideoEmailDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <GlassCard className="p-6">
                 <h3
-                  className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   <BarChart3 className="h-5 w-5" />
                   Performance Overview
                 </h3>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       Total Views
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {displayStats.totalViews.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       Average Completion
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {Math.round(displayStats.averageEngagement * 100)}%
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       Conversion Rate
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {displayStats.conversionRate === null ? '—' : `${Math.round(displayStats.conversionRate * 100)}%`}
                     </span>
                   </div>
@@ -464,13 +464,13 @@ export default function VideoEmailDashboard() {
 
               <GlassCard className="p-6">
                 <h3
-                  className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   <TrendingUp className="h-5 w-5" />
                   Top Performing Video
                 </h3>
                 <div className="space-y-3">
-                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {displayStats.topPerformingVideo || 'No videos yet'}
                   </h4>
                   <div className="space-y-2">
@@ -505,7 +505,7 @@ export default function VideoEmailDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <GlassCard className="p-6">
               <h3
-                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <Sparkles className="h-5 w-5" />
                 Script Generator
@@ -565,7 +565,7 @@ export default function VideoEmailDashboard() {
 
             <GlassCard className="p-6">
               <h3
-                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <Camera className="h-5 w-5" />
                 Content Optimizer
@@ -586,14 +586,14 @@ export default function VideoEmailDashboard() {
           {generatedScript && (
             <GlassCard className="p-6">
               <h3
-                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <FileText className="h-5 w-5" />
                 Generated Script
               </h3>
-              <div className={`${isDark ? 'bg-gray-800' : 'bg-gray-50'} p-4 rounded-lg`}>
+              <div className={`${isDark ? 'bg-gray-800' : 'bg-gray-50 dark:bg-gray-950'} p-4 rounded-lg`}>
                 <pre
-                  className={`whitespace-pre-wrap text-sm ${isDark ? 'text-gray-200' : 'text-gray-800'}`}
+                  className={`whitespace-pre-wrap text-sm ${isDark ? 'text-gray-200' : 'text-gray-800 dark:text-gray-100'}`}
                 >
                   {generatedScript}
                 </pre>
@@ -614,7 +614,7 @@ export default function VideoEmailDashboard() {
 
         <TabsContent value="settings" className="space-y-6">
           <GlassCard className="p-6">
-            <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Video Settings
             </h3>
             <div className="space-y-6">

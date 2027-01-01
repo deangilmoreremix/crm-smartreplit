@@ -357,7 +357,7 @@ export default function BusinessAnalyzerDashboard() {
                     </span>
                     <span
                       className={`text-sm font-medium ${
-                        metric.change > 0 ? 'text-green-600' : 'text-red-600'
+                        metric.change > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                       }`}
                     >
                       {metric.change > 0 ? '+' : ''}
@@ -504,12 +504,12 @@ export default function BusinessAnalyzerDashboard() {
                         <div
                           className={`p-2 rounded-full ${
                             report.type === 'performance'
-                              ? 'bg-blue-100'
+                              ? 'bg-blue-100 dark:bg-blue-950/50'
                               : report.type === 'forecast'
-                                ? 'bg-green-100'
+                                ? 'bg-green-100 dark:bg-green-950/50'
                                 : report.type === 'comparison'
-                                  ? 'bg-purple-100'
-                                  : 'bg-orange-100'
+                                  ? 'bg-purple-100 dark:bg-purple-950/50'
+                                  : 'bg-orange-100 dark:bg-orange-950/50'
                           }`}
                         >
                           <BarChart3 className="h-4 w-4" />
@@ -660,7 +660,7 @@ export default function BusinessAnalyzerDashboard() {
                     Change
                   </Label>
                   <div
-                    className={`font-medium ${selectedMetric.change > 0 ? 'text-green-600' : 'text-red-600'}`}
+                    className={`font-medium ${selectedMetric.change > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
                   >
                     {selectedMetric.change > 0 ? '+' : ''}
                     {selectedMetric.change}%

@@ -136,8 +136,8 @@ export const RoleMigrationPanel: React.FC<RoleMigrationPanelProps> = ({ onComple
               <div
                 className={`p-3 rounded-lg text-sm ${
                   migrationResult.startsWith('✅')
-                    ? 'bg-green-50 text-green-800 border border-green-200'
-                    : 'bg-red-50 text-red-800 border border-red-200'
+                    ? 'bg-green-50 text-green-800 border border-green-200 dark:bg-green-950/40 dark:border-green-900'
+                    : 'bg-red-50 text-red-800 border border-red-200 dark:bg-red-950/40 dark:border-red-900'
                 }`}
               >
                 {migrationResult}
@@ -186,8 +186,8 @@ export const RoleMigrationPanel: React.FC<RoleMigrationPanelProps> = ({ onComple
               <div
                 className={`p-3 rounded-lg text-sm ${
                   syncResult.startsWith('✅')
-                    ? 'bg-green-50 text-green-800 border border-green-200'
-                    : 'bg-red-50 text-red-800 border border-red-200'
+                    ? 'bg-green-50 text-green-800 border border-green-200 dark:bg-green-950/40 dark:border-green-900'
+                    : 'bg-red-50 text-red-800 border border-red-200 dark:bg-red-950/40 dark:border-red-900'
                 }`}
               >
                 {syncResult}

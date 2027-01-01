@@ -196,7 +196,7 @@ Readability Score: ${post.readability}/100
 
       {/* Configuration Form */}
       <motion.div
-        className={`p-4 sm:p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white'}`}
+        className={`p-4 sm:p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'}`}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.5 }}
@@ -242,7 +242,7 @@ Readability Score: ${post.readability}/100
               className={`w-full p-3 rounded-lg border ${
                 isDark
                   ? 'bg-gray-700 border-gray-600 text-white'
-                  : 'bg-white border-gray-300 text-gray-900'
+                  : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
               } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
             >
               {tones.map((tone) => (
@@ -264,7 +264,7 @@ Readability Score: ${post.readability}/100
               className={`w-full p-3 rounded-lg border ${
                 isDark
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
               } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
             />
           </div>
@@ -280,7 +280,7 @@ Readability Score: ${post.readability}/100
               className={`w-full p-3 rounded-lg border ${
                 isDark
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
               } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
             />
           </div>
@@ -297,7 +297,7 @@ Readability Score: ${post.readability}/100
             className={`w-full p-3 rounded-lg border ${
               isDark
                 ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
             } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
           />
         </div>
@@ -331,7 +331,7 @@ Readability Score: ${post.readability}/100
           {generatedPosts.map((post, index) => (
             <div
               key={index}
-              className={`p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white'}`}
+              className={`p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'}`}
             >
               {/* Post Header */}
               <div className="flex items-center justify-between mb-4">
@@ -403,7 +403,7 @@ Readability Score: ${post.readability}/100
               {/* Post Content */}
               <div
                 className={`p-4 rounded-lg border ${
-                  isDark ? 'border-gray-600 bg-gray-700' : 'border-gray-200 bg-gray-50'
+                  isDark ? 'border-gray-600 bg-gray-700' : 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950'
                 }`}
               >
                 <p className="whitespace-pre-wrap mb-4">{post.content}</p>
@@ -425,7 +425,7 @@ Readability Score: ${post.readability}/100
                 {post.callToAction && (
                   <div
                     className={`p-3 rounded border-l-4 border-blue-500 ${
-                      isDark ? 'bg-blue-900/20' : 'bg-blue-50'
+                      isDark ? 'bg-blue-900/20' : 'bg-blue-50 dark:bg-blue-950/40'
                     }`}
                   >
                     <div className="flex items-center mb-1">

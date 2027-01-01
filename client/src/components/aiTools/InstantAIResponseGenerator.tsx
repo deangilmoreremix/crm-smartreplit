@@ -125,17 +125,17 @@ const InstantAIResponseGenerator: React.FC = () => {
                 className={`text-sm p-2 rounded-md flex flex-col items-center justify-center h-24 transition-colors ${
                   selectedTemplate?.id === template.id
                     ? 'bg-teal-50 border-2 border-teal-500 text-teal-700'
-                    : 'border border-gray-200 bg-white hover:bg-gray-50'
+                    : 'border border-gray-200 bg-white hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900'
                 }`}
               >
                 <MessageSquare
                   size={18}
                   className={`mb-2 ${
-                    selectedTemplate?.id === template.id ? 'text-teal-600' : 'text-gray-400'
+                    selectedTemplate?.id === template.id ? 'text-teal-600' : 'text-gray-400 dark:text-gray-300'
                   }`}
                 />
                 <span
-                  className={`font-medium ${selectedTemplate?.id === template.id ? 'text-teal-700' : 'text-gray-700'}`}
+                  className={`font-medium ${selectedTemplate?.id === template.id ? 'text-teal-700' : 'text-gray-700 dark:text-gray-200'}`}
                 >
                   {template.title}
                 </span>
@@ -206,8 +206,8 @@ const InstantAIResponseGenerator: React.FC = () => {
                         onClick={copyToClipboard}
                         className={`text-xs px-2 py-1 rounded flex items-center transition-colors ${
                           isCopied
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
                         }`}
                       >
                         {isCopied ? (
@@ -243,7 +243,7 @@ const InstantAIResponseGenerator: React.FC = () => {
                   disabled={!selectedTemplate || !contactName || !topic || isGenerating}
                   className={`inline-flex items-center px-4 py-2 rounded-md text-sm font-medium ${
                     !selectedTemplate || !contactName || !topic || isGenerating
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed dark:text-gray-300'
                       : 'bg-teal-600 text-white hover:bg-teal-700'
                   }`}
                 >

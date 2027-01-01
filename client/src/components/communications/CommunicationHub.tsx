@@ -297,8 +297,8 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                 onClick={() => setViewMode('timeline')}
                 className={`px-3 py-2 text-sm font-medium ${
                   viewMode === 'timeline'
-                    ? 'bg-blue-50 text-blue-600 border-r border-blue-200'
-                    : 'text-gray-600 hover:bg-gray-50 border-r border-gray-300'
+                    ? 'bg-blue-50 text-blue-600 border-r border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900'
+                    : 'text-gray-600 hover:bg-gray-50 border-r border-gray-300 dark:text-gray-300 dark:border-gray-600'
                 }`}
               >
                 Timeline
@@ -307,8 +307,8 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                 onClick={() => setViewMode('grouped')}
                 className={`px-3 py-2 text-sm font-medium ${
                   viewMode === 'grouped'
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
+                    : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300'
                 }`}
               >
                 Grouped

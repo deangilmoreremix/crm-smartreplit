@@ -599,9 +599,9 @@ const Appointments: React.FC = () => {
                       onClick={() => !isTaken && handleTimeSlotClick(timeSlot)}
                       className={`border rounded-lg p-3 ${
                         isTaken
-                          ? 'bg-blue-50 border-blue-200'
+                          ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'
                           : selectedSlot && timeSlot === formatTime(selectedSlot)
-                            ? 'bg-green-50 border-green-200'
+                            ? 'bg-green-50 border-green-200 dark:bg-green-950/40 dark:border-green-900'
                             : 'hover:bg-gray-50 cursor-pointer'
                       }`}
                     >

@@ -182,8 +182,8 @@ const EmailComposerContent: React.FC = () => {
                   type="button"
                   className={`text-xs p-2 border rounded-md transition-colors ${
                     formData.emailPurpose === purpose && purpose !== 'Custom...'
-                      ? 'bg-blue-100 border-blue-300 text-blue-800'
-                      : 'border-gray-300 hover:bg-gray-50'
+                      ? 'bg-blue-100 border-blue-300 text-blue-800 dark:bg-blue-950/50'
+                      : 'border-gray-300 hover:bg-gray-50 dark:border-gray-600'
                   }`}
                   onClick={() => {
                     if (purpose !== 'Custom...') {
@@ -250,8 +250,8 @@ const EmailComposerContent: React.FC = () => {
               onClick={handleCopy}
               className={`inline-flex items-center px-3 py-1.5 rounded text-sm transition-colors ${
                 copied
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
               }`}
             >
               {copied ? (

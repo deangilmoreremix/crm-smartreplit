@@ -148,7 +148,7 @@ const VideoCallOverlay = () => {
     return (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hardware-accelerated">
         <div
-          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200'} rounded-3xl overflow-hidden shadow-2xl max-w-md w-full mx-4`}
+          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'} rounded-3xl overflow-hidden shadow-2xl max-w-md w-full mx-4`}
         >
           {/* Caller Info */}
           <div className="p-8 text-center">
@@ -163,14 +163,14 @@ const VideoCallOverlay = () => {
             </div>
 
             <h2
-              className={`text-2xl font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+              className={`text-2xl font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
             >
               {currentCall.recipient.name}
             </h2>
-            <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} mb-2`}>
+            <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}>
               {currentCall.recipient.email}
             </p>
-            <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
               Incoming {currentCall.type} call...
             </p>
 
@@ -210,7 +210,7 @@ const VideoCallOverlay = () => {
     <div className="contain-layout">
       <div className="fixed bottom-4 right-4 z-50">
         <div
-          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200'} rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
+          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'} rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
             isMinimized ? 'w-20 h-20' : 'w-96 h-72'
           }`}
         >
@@ -414,7 +414,7 @@ const VideoCallOverlay = () => {
 
                   {/* Center - Participant Info */}
                   <div className="flex-1 text-center">
-                    <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {currentCall.recipient.name}
                     </p>
                   </div>
@@ -435,7 +435,7 @@ const VideoCallOverlay = () => {
 
                     <button
                       onClick={() => setShowRecording(!showRecording)}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${isDark ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-600'}`}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${isDark ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}`}
                       title="Recording"
                     >
                       <MoreVertical size={16} />
@@ -467,17 +467,17 @@ const VideoCallOverlay = () => {
       {showRecording && (
         <div className="fixed right-4 bottom-80 w-96 max-h-96 overflow-y-auto">
           <div
-            className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-xl border ${isDark ? 'border-white/20' : 'border-gray-200'} rounded-2xl shadow-2xl`}
+            className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-xl border ${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl`}
           >
             <div
-              className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex items-center justify-between`}
+              className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between`}
             >
-              <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 Call Recording
               </h3>
               <button
                 onClick={() => setShowRecording(false)}
-                className={`text-gray-400 hover:${isDark ? 'text-white' : 'text-gray-600'} transition-colors`}
+                className={`text-gray-400 hover:${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'} transition-colors`}
               >
                 ×
               </button>

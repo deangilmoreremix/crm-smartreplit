@@ -128,22 +128,22 @@ const VideoCallPreviewWidget = React.memo(() => {
     return (
       <div className="fixed bottom-6 right-6 z-40">
         <div
-          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200'} rounded-2xl overflow-hidden shadow-2xl w-96 max-h-[80vh] flex flex-col`}
+          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'} rounded-2xl overflow-hidden shadow-2xl w-96 max-h-[80vh] flex flex-col`}
         >
           {/* Header */}
           <div
-            className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex items-center justify-between`}
+            className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between`}
           >
             <div className="flex items-center space-x-2">
               <Users className={isDark ? 'text-blue-400' : 'text-blue-600'} size={18} />
-              <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 New Group Call
               </h3>
             </div>
             <div className="flex items-center space-x-2">
               <span
                 className={`text-xs px-2 py-1 rounded-full ${
-                  isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700'
+                  isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
                 }`}
               >
                 {selectedContacts.length} selected
@@ -167,7 +167,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                   className={`w-full pl-9 pr-4 py-2 rounded-lg border ${
                     isDark
                       ? 'bg-gray-800 border-white/10 text-white placeholder:text-gray-500'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400'
+                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                   } focus:outline-none focus:ring-2 focus:ring-blue-500`}
                 />
                 <Users
@@ -192,7 +192,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                             ? 'bg-blue-500 border-blue-500'
                             : isDark
                               ? 'border-gray-600'
-                              : 'border-gray-300'
+                              : 'border-gray-300 dark:border-gray-600'
                         }`}
                       >
                         {selectedContacts.includes(contact.id) && (
@@ -208,10 +208,10 @@ const VideoCallPreviewWidget = React.memo(() => {
                       />
 
                       <div className="flex-1 min-w-0">
-                        <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                        <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                           {contact.name}
                         </h4>
-                        <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                           {contact.title || contact.position}{' '}
                           {contact.company ? `at ${contact.company}` : ''}
                         </p>
@@ -224,9 +224,9 @@ const VideoCallPreviewWidget = React.memo(() => {
               <div className="p-8 text-center">
                 <Users
                   size={32}
-                  className={`mx-auto mb-4 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}
+                  className={`mx-auto mb-4 ${isDark ? 'text-gray-600' : 'text-gray-400 dark:text-gray-300'}`}
                 />
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                   No contacts found
                 </p>
               </div>
@@ -234,14 +234,14 @@ const VideoCallPreviewWidget = React.memo(() => {
           </div>
 
           {/* Action Buttons */}
-          <div className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
+          <div className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'}`}>
             <div className="flex items-center justify-between">
               <button
                 onClick={() => setIsGroupCallSetup(false)}
                 className={`px-4 py-2 ${
                   isDark
                     ? 'bg-gray-800 hover:bg-gray-700 text-white'
-                    : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                    : 'bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-700 dark:text-gray-100'
                 } rounded-lg transition-colors`}
               >
                 Cancel
@@ -282,13 +282,13 @@ const VideoCallPreviewWidget = React.memo(() => {
     return (
       <div className="fixed bottom-6 right-6 z-40">
         <div
-          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200'} rounded-2xl overflow-hidden shadow-2xl w-80 max-h-96`}
+          className={`${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'} rounded-2xl overflow-hidden shadow-2xl w-80 max-h-96`}
         >
           {/* Header */}
           <div
-            className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex items-center justify-between`}
+            className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between`}
           >
-            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Start a Call
             </h3>
             <button
@@ -305,7 +305,7 @@ const VideoCallPreviewWidget = React.memo(() => {
               contactList.map((contact) => (
                 <div
                   key={contact.id}
-                  className={`p-4 border-b ${isDark ? 'border-white/5' : 'border-gray-100'} hover:${isDark ? 'bg-white/5' : 'bg-gray-50'} transition-colors last:border-b-0`}
+                  className={`p-4 border-b ${isDark ? 'border-white/5' : 'border-gray-100 dark:border-gray-800'} hover:${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'} transition-colors last:border-b-0`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
@@ -316,10 +316,10 @@ const VideoCallPreviewWidget = React.memo(() => {
                         fallback={getInitials(contact.name)}
                       />
                       <div>
-                        <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                        <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                           {contact.name}
                         </h4>
-                        <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                           {contact.title || contact.position}{' '}
                           {contact.company ? `at ${contact.company}` : ''}
                         </p>
@@ -332,7 +332,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                         className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                           isDark
                             ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
-                            : 'bg-green-100 hover:bg-green-200 text-green-600'
+                            : 'bg-green-100 hover:bg-green-200 text-green-600 dark:bg-green-950/50 dark:text-green-400'
                         }`}
                         title="Start video call"
                       >
@@ -343,8 +343,8 @@ const VideoCallPreviewWidget = React.memo(() => {
                         onClick={() => handleStartCall(contact.id, 'audio')}
                         className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                           isDark
-                            ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400'
-                            : 'bg-blue-100 hover:bg-blue-200 text-blue-600'
+                            ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300'
+                            : 'bg-blue-100 hover:bg-blue-200 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                         }`}
                         title="Start audio call"
                       >
@@ -358,9 +358,9 @@ const VideoCallPreviewWidget = React.memo(() => {
               <div className="p-8 text-center">
                 <Users
                   size={32}
-                  className={`mx-auto mb-4 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}
+                  className={`mx-auto mb-4 ${isDark ? 'text-gray-600' : 'text-gray-400 dark:text-gray-300'}`}
                 />
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                   No contacts found
                 </p>
               </div>
@@ -369,7 +369,7 @@ const VideoCallPreviewWidget = React.memo(() => {
 
           {/* Quick Actions */}
           <div
-            className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200'} bg-gradient-to-r ${isDark ? 'from-gray-800/50 to-gray-700/50' : 'from-gray-50 to-gray-100'}`}
+            className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} bg-gradient-to-r ${isDark ? 'from-gray-800/50 to-gray-700/50' : 'from-gray-50 to-gray-100'}`}
           >
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -377,7 +377,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                   setIsGroupCallSetup(true);
                   setIsExpanded(false);
                 }}
-                className={`flex items-center justify-center space-x-2 p-3 rounded-lg ${isDark ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-400' : 'bg-purple-100 hover:bg-purple-200 text-purple-700'} transition-colors`}
+                className={`flex items-center justify-center space-x-2 p-3 rounded-lg ${isDark ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-300' : 'bg-purple-100 hover:bg-purple-200 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300'} transition-colors`}
               >
                 <Users size={16} />
                 <span className="text-sm font-medium">Group Call</span>
@@ -399,7 +399,7 @@ const VideoCallPreviewWidget = React.memo(() => {
     <div className="fixed bottom-6 right-6 z-40 hardware-accelerated contain-layout">
       <div
         className={`backdrop-blur-2xl border rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
-          isDark ? 'bg-gray-900/95 border-white/20' : 'bg-white/95 border-gray-200'
+          isDark ? 'bg-gray-900/95 border-white/20' : 'bg-white/95 border-gray-200 dark:border-gray-700'
         } ${isMinimized ? 'w-20 h-20' : 'w-96 h-72'}`}
       >
         {isMinimized ? (
@@ -524,7 +524,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                         className={`absolute top-full right-0 mt-2 w-48 rounded-lg shadow-lg overflow-hidden z-10 ${
                           isDark
                             ? 'bg-gray-800 border border-white/10'
-                            : 'bg-white border border-gray-200'
+                            : 'bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                         }`}
                       >
                         <div className="py-1">
@@ -532,7 +532,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                             className={`w-full text-left px-4 py-2 text-sm ${
                               isDark
                                 ? 'hover:bg-white/5 text-white'
-                                : 'hover:bg-gray-50 text-gray-700'
+                                : 'hover:bg-gray-50 text-gray-700 dark:text-gray-200'
                             } flex items-center space-x-2`}
                           >
                             <Settings size={14} className="text-gray-400 dark:text-gray-300" />
@@ -542,7 +542,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                             className={`w-full text-left px-4 py-2 text-sm ${
                               isDark
                                 ? 'hover:bg-white/5 text-white'
-                                : 'hover:bg-gray-50 text-gray-700'
+                                : 'hover:bg-gray-50 text-gray-700 dark:text-gray-200'
                             } flex items-center space-x-2`}
                           >
                             <Volume2 size={14} className="text-gray-400 dark:text-gray-300" />
@@ -552,7 +552,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                             className={`w-full text-left px-4 py-2 text-sm ${
                               isDark
                                 ? 'hover:bg-white/5 text-white'
-                                : 'hover:bg-gray-50 text-gray-700'
+                                : 'hover:bg-gray-50 text-gray-700 dark:text-gray-200'
                             } flex items-center space-x-2`}
                           >
                             <Zap size={14} className="text-gray-400 dark:text-gray-300" />
@@ -622,10 +622,10 @@ const VideoCallPreviewWidget = React.memo(() => {
 
                 {/* Center - Participant Info */}
                 <div className="flex-1 text-center">
-                  <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     Call Preview
                   </p>
-                  <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                     Ready to connect
                   </p>
                 </div>
@@ -633,7 +633,7 @@ const VideoCallPreviewWidget = React.memo(() => {
                 {/* Right Controls */}
                 <div className="flex items-center space-x-3">
                   <button
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${isDark ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-600'}`}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${isDark ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}`}
                     title="Chat"
                   >
                     <MessageSquare size={16} />
@@ -645,8 +645,8 @@ const VideoCallPreviewWidget = React.memo(() => {
                     }}
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                       isDark
-                        ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-400'
-                        : 'bg-purple-100 hover:bg-purple-200 text-purple-600'
+                        ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-300'
+                        : 'bg-purple-100 hover:bg-purple-200 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400'
                     }`}
                     title="Group call"
                   >

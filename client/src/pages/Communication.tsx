@@ -74,7 +74,7 @@ export default function Communication() {
   const CallsList = () => (
     <GlassCard className="p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className={`text-lg font-semibold flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-lg font-semibold flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           <Phone className="w-5 h-5" />
           Recent Calls
         </h3>
@@ -84,8 +84,8 @@ export default function Communication() {
         </Button>
       </div>
       {recentCalls.length === 0 ? (
-        <div className={`text-center py-8 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-          <Phone className={`w-8 h-8 mx-auto mb-2 ${isDark ? 'text-gray-500' : 'opacity-50'}`} />
+        <div className={`text-center py-8 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
+          <Phone className={`w-8 h-8 mx-auto mb-2 ${isDark ? 'text-gray-300' : 'opacity-50'}`} />
           <p>No calls logged yet</p>
         </div>
       ) : (
@@ -94,26 +94,26 @@ export default function Communication() {
             <div key={call.id} className={`flex items-start gap-3 p-3 rounded-lg ${isDark ? 'border border-gray-700' : 'border'}`}>
               <div
                 className={`p-2 rounded-full ${
-                  call.direction === 'outbound' ? (isDark ? 'bg-blue-900/50' : 'bg-blue-100') : (isDark ? 'bg-green-900/50' : 'bg-green-100')
+                  call.direction === 'outbound' ? (isDark ? 'bg-blue-900/50' : 'bg-blue-100 dark:bg-blue-950/50') : (isDark ? 'bg-green-900/50' : 'bg-green-100 dark:bg-green-950/50')
                 }`}
               >
                 <Phone
                   className={`w-4 h-4 ${
-                    call.direction === 'outbound' ? (isDark ? 'text-blue-400' : 'text-blue-600') : (isDark ? 'text-green-400' : 'text-green-600')
+                    call.direction === 'outbound' ? (isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400') : (isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400')
                   }`}
                 />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>{call.phoneNumber}</span>
+                  <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{call.phoneNumber}</span>
                   <Badge className={getStatusColor(call.status)}>{call.status}</Badge>
                   <Badge variant="outline">{call.direction}</Badge>
                 </div>
-                <p className={`text-sm mb-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-sm mb-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                   Duration: {Math.floor(call.duration / 60)}m {call.duration % 60}s
                 </p>
-                {call.notes && <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{call.notes}</p>}
-                <div className={`flex items-center gap-2 mt-2 text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+                {call.notes && <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>{call.notes}</p>}
+                <div className={`flex items-center gap-2 mt-2 text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                   <span>{formatDate(call.timestamp)}</span>
                   {call.outcome && (
                     <Badge variant="outline" className="text-xs">
@@ -131,7 +131,7 @@ export default function Communication() {
 
   const CommunicationLog = () => (
     <GlassCard className="p-6">
-      <h3 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+      <h3 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
         <MessageSquare className="w-5 h-5" />
         Communication Timeline
       </h3>
@@ -146,7 +146,7 @@ export default function Communication() {
               <div key={comm.id} className="flex items-start gap-3 p-3 border rounded-lg">
                 <div
                   className={`p-2 rounded-full ${
-                    comm.direction === 'outbound' ? 'bg-blue-100' : 'bg-green-100'
+                    comm.direction === 'outbound' ? 'bg-blue-100 dark:bg-blue-950/50' : 'bg-green-100 dark:bg-green-950/50'
                   }`}
                 >
                   {getCommTypeIcon(comm.type)}
@@ -184,21 +184,21 @@ export default function Communication() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <GlassCard className="p-4">
           <div className="flex flex-row items-center justify-between mb-2">
-            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Total Communications</h3>
-            <MessageSquare className={`h-4 w-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
+            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Total Communications</h3>
+            <MessageSquare className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-400 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             {emails.length + callLogs.length + communicationLogs.length}
           </div>
-          <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>Across all channels</p>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>Across all channels</p>
         </GlassCard>
 
         <GlassCard className="p-4">
           <div className="flex flex-row items-center justify-between mb-2">
-            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>This Week</h3>
-            <TrendingUp className={`h-4 w-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
+            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>This Week</h3>
+            <TrendingUp className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-400 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             {
               communicationLogs.filter((c) => {
                 const weekAgo = new Date();
@@ -207,25 +207,25 @@ export default function Communication() {
               }).length
             }
           </div>
-          <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>Communications this week</p>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>Communications this week</p>
         </GlassCard>
 
         <GlassCard className="p-4">
           <div className="flex flex-row items-center justify-between mb-2">
-            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Response Rate</h3>
-            <CheckCircle className={`h-4 w-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
+            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Response Rate</h3>
+            <CheckCircle className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-400 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{(analytics.replyRate * 100).toFixed(1)}%</div>
-          <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>Email response rate</p>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{(analytics.replyRate * 100).toFixed(1)}%</div>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>Email response rate</p>
         </GlassCard>
 
         <GlassCard className="p-4">
           <div className="flex flex-row items-center justify-between mb-2">
-            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Avg Response Time</h3>
-            <Clock className={`h-4 w-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
+            <h3 className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Avg Response Time</h3>
+            <Clock className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-400 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>2.3h</div>
-          <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>Average response time</p>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>2.3h</div>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>Average response time</p>
         </GlassCard>
       </div>
 
@@ -297,9 +297,9 @@ export default function Communication() {
 
           <TabsContent value="meetings">
             <GlassCard className="p-6">
-              <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Meetings</h3>
-              <div className={`text-center py-8 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                <Calendar className={`w-8 h-8 mx-auto mb-2 ${isDark ? 'text-gray-500' : 'opacity-50'}`} />
+              <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Meetings</h3>
+              <div className={`text-center py-8 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
+                <Calendar className={`w-8 h-8 mx-auto mb-2 ${isDark ? 'text-gray-300' : 'opacity-50'}`} />
                 <p>Meeting management coming soon</p>
               </div>
             </GlassCard>

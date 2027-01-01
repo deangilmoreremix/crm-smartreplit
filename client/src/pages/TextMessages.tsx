@@ -356,7 +356,7 @@ const TextMessages: React.FC = () => {
                 key={contact.id}
                 onClick={() => selectContact(contact.id)}
                 className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 ${
-                  selectedContactId === contact.id ? 'bg-blue-50 border-blue-200' : ''
+                  selectedContactId === contact.id ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900' : ''
                 } dark:border-gray-800`}
               >
                 <div className="flex items-center justify-between">
@@ -429,7 +429,7 @@ const TextMessages: React.FC = () => {
                       className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
                         message.sender === 'user'
                           ? 'bg-blue-600 text-white'
-                          : 'bg-gray-200 text-gray-900'
+                          : 'bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-white'
                       }`}
                     >
                       <p className="text-sm">{message.content}</p>

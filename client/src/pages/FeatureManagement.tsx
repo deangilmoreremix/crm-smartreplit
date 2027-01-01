@@ -367,11 +367,11 @@ export default function FeatureManagement() {
             <>
             {isLoading ? (
               <GlassCard className="p-8">
-                <div className={`text-center ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Loading features...</div>
+                <div className={`text-center ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>Loading features...</div>
               </GlassCard>
             ) : filteredFeatures.length === 0 ? (
               <GlassCard className="p-8">
-                <div className={`text-center ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No features found</div>
+                <div className={`text-center ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>No features found</div>
               </GlassCard>
             ) : (
               <div className="grid gap-4">
@@ -384,16 +384,16 @@ export default function FeatureManagement() {
                       <div className="flex flex-row items-center justify-between">
                         <div className="flex items-center space-x-3">
                           <div
-                            className={`p-2 rounded-lg ${feature.isEnabled ? (isDark ? 'bg-green-900/50' : 'bg-green-100') : (isDark ? 'bg-gray-700' : 'bg-gray-100')}`}
+                            className={`p-2 rounded-lg ${feature.isEnabled ? (isDark ? 'bg-green-900/50' : 'bg-green-100 dark:bg-green-950/50') : (isDark ? 'bg-gray-700' : 'bg-gray-100 dark:bg-gray-800')}`}
                           >
                             <Icon
-                              className={`h-5 w-5 ${feature.isEnabled ? (isDark ? 'text-green-400' : 'text-green-600') : (isDark ? 'text-gray-400' : 'text-gray-400')}`}
+                              className={`h-5 w-5 ${feature.isEnabled ? (isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400') : (isDark ? 'text-gray-300' : 'text-gray-400 dark:text-gray-300')}`}
                             />
                           </div>
                           <div>
-                            <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{feature.name}</h3>
+                            <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{feature.name}</h3>
                             <div className="flex items-center gap-2 mt-1">
-                              <code className={`text-xs px-2 py-1 rounded ${isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'}`}>
+                              <code className={`text-xs px-2 py-1 rounded ${isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'}`}>
                                 {feature.featureKey}
                               </code>
                               <Badge variant={feature.isEnabled ? 'default' : 'secondary'}>
@@ -428,7 +428,7 @@ export default function FeatureManagement() {
                       </div>
                       {feature.description && (
                         <div className="mt-2">
-                          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{feature.description}</p>
+                          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>{feature.description}</p>
                         </div>
                       )}
                     </GlassCard>
@@ -446,8 +446,8 @@ export default function FeatureManagement() {
           const { isDark } = useTheme();
           return (
         <GlassCard className="mt-8 p-6">
-          <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Product Tier Templates</h3>
-          <p className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Product Tier Templates</h3>
+          <p className={`text-sm mb-4 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             Configure which features are included in each product tier
           </p>
           <TierFeatureConfig features={features} />

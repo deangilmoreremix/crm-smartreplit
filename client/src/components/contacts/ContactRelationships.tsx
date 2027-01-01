@@ -55,10 +55,10 @@ export const ContactRelationships: React.FC = () => {
             <Building2 className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Contact Relationships
             </h2>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Contacts grouped by shared company. Use this to discover internal relationships and
               prioritize multi-stakeholder outreach.
             </p>
@@ -70,11 +70,11 @@ export const ContactRelationships: React.FC = () => {
       </div>
 
       {groups.length === 0 ? (
-        <div className={`rounded-xl border p-6 flex items-center gap-3 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm`}>
+        <div className={`rounded-xl border p-6 flex items-center gap-3 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} shadow-sm`}>
           <Building2 className="h-5 w-5 text-gray-500 dark:text-gray-300" />
           <div>
-            <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>No relationships found</p>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>No relationships found</p>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Add company values to your contacts to see relationship groupings.
             </p>
           </div>
@@ -82,10 +82,10 @@ export const ContactRelationships: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {groups.map((group) => (
-            <div key={group.company} className={`rounded-xl border p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm`}>
+            <div key={group.company} className={`rounded-xl border p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} shadow-sm`}>
               <div className="flex items-center gap-2 mb-4">
                 <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {group.company}
                 </h3>
               </div>
@@ -93,21 +93,21 @@ export const ContactRelationships: React.FC = () => {
                 {group.contacts.map((contact) => (
                   <div
                     key={contact.id}
-                    className={`rounded-lg border p-3 ${isDark ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-200'}`}
+                    className={`rounded-lg border p-3 ${isDark ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-700'}`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <User className="h-3.5 w-3.5 text-gray-500 dark:text-gray-300" />
-                        <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>{contact.name}</span>
+                        <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{contact.name}</span>
                       </div>
                       <Badge variant="outline" className="text-xs capitalize">
                         {contact.status}
                       </Badge>
                     </div>
                     {contact.position && (
-                      <div className={`text-xs mt-1 ml-5 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{contact.position}</div>
+                      <div className={`text-xs mt-1 ml-5 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>{contact.position}</div>
                     )}
-                    <div className={`flex items-center gap-3 text-xs mt-1 ml-5 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <div className={`flex items-center gap-3 text-xs mt-1 ml-5 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       {contact.email && (
                         <span className="flex items-center gap-1">
                           <Mail className="h-3 w-3" />

@@ -80,14 +80,14 @@ const RecentActivity: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
       {/* Upcoming Deals Section */}
-      <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6`}>
+      <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6`}>
         <div className="flex items-center justify-between mb-6">
-          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Upcoming Deals
           </h3>
           <Link
             to="/deals"
-            className={`flex items-center space-x-1 text-sm ${isDark ? 'text-blue-300 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
+            className={`flex items-center space-x-1 text-sm ${isDark ? 'text-blue-300 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700 dark:text-blue-400'}`}
           >
             <span>View All</span>
             <ArrowRight size={14} />
@@ -96,7 +96,7 @@ const RecentActivity: React.FC = () => {
 
         <div className="space-y-4">
           {upcomingDeals.length === 0 && (
-            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               No open deals yet.
             </p>
           )}
@@ -120,20 +120,20 @@ const RecentActivity: React.FC = () => {
                   )}
                   <div>
                     <h4
-                      className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'} text-sm`}
+                      className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} text-sm`}
                     >
                       {deal.title}
                     </h4>
-                    <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       {contact ? contact.name : 'Unknown Contact'}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'} text-sm`}>
+                  <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} text-sm`}>
                     {formatCurrency(deal.value)}
                   </p>
-                  <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     {deal.probability}% •{' '}
                     {due ? new Date(due).toLocaleDateString() : 'No close date'}
                   </p>
@@ -145,17 +145,17 @@ const RecentActivity: React.FC = () => {
       </div>
 
       {/* Recent Activity Feed */}
-      <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6`}>
+      <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6`}>
         <div className="flex items-center justify-between mb-6">
-          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Recent Activity
           </h3>
           <div className="flex items-center space-x-2">
-            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               {completedTasks} completed
             </span>
-            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>•</span>
-            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>•</span>
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               {pendingTasks} pending
             </span>
           </div>
@@ -163,7 +163,7 @@ const RecentActivity: React.FC = () => {
 
         <div className="space-y-4">
           {recentActivities.length === 0 && (
-            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               No recent activity yet.
             </p>
           )}
@@ -180,13 +180,13 @@ const RecentActivity: React.FC = () => {
                   <Icon className={`w-4 h-4 ${isDark ? activity.color : activity.color}`} />
                 </div>
                 <div className="flex-1">
-                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'} text-sm`}>
+                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} text-sm`}>
                     {activity.title}
                   </h4>
-                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     {activity.description}
                   </p>
-                  <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'} mt-1`}>
+                  <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mt-1`}>
                     {timeAgo(activity.time)}
                   </p>
                 </div>

@@ -392,7 +392,7 @@ const AssistantsDashboard: React.FC = () => {
                       {conversationHistory.slice(0, 10).map((message, index) => (
                         <div
                           key={index}
-                          className={`p-2 rounded ${message.role === 'user' ? 'bg-blue-50 ml-8' : 'bg-gray-50 mr-8'}`}
+                          className={`p-2 rounded ${message.role === 'user' ? 'bg-blue-50 ml-8 dark:bg-blue-950/40' : 'bg-gray-50 mr-8 dark:bg-gray-950'}`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-xs font-medium text-gray-600 capitalize dark:text-gray-300">

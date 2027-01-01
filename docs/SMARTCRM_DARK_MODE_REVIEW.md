@@ -88,3 +88,18 @@ Pages with real data, hover/focus/disabled states in dark, the embedded remote a
 **Still not dark-clean (39 nodes, 8 routes):** `/admin` and `/dashboard` (small grey labels and status chips on dark cards, 3.4 to 4.5:1, generated from data components I did not find by string), `/communication-hub` (inactive tab text), `/business-analysis` (red `0%`), `/revenue-sharing` (blue tab text), and `/live-deal-analysis`, `/revenue-intelligence`, `/win-rate-intelligence` (one dark-grey button each).
 
 **Limits:** automated contrast only; the dark theme was not reviewed by eye on routes outside the 12-route montage, with real data, at 390 px, or for hover/focus states and dialogs (modals render in portals and were not scanned). Gradient backgrounds (the purple body, auth pages) are not measurable by axe. Colour pairs were chosen by rule, not designed per page; some cards may look flatter than a hand-tuned dark theme. The forced-light startup in `ThemeContext` and the decision to keep or hide the toggle are still open.
+
+## Applied: last 8 routes, and the toggle-on theme is now axe-clean
+**Change (147 files, class names only):** a second scripted pass added `dark:` counterparts inside quoted class strings of conditional (`cond ? 'a' : 'b'`) `className` template literals, skipping the `isDark ? '...'` branch (already dark). Hand fixes: `ModernButton` outline/ghost variants (their variant strings live outside `className`), the `TaskCard` icon-chip dark colours (`-400` to `-300`).
+
+**Measured (58 authenticated routes, axe WCAG 2.x A/AA):**
+| Toggle | Width | Clean routes | Violations |
+|---|---|---|---|
+| on | 1440 px | **58 / 58** | 0 (from 451 nodes on 37 routes, before the dark pass) |
+| on | 390 px | **58 / 58** | 0 |
+| off | 1440 px | 58 / 58 | 0 (unchanged) |
+
+- **Toggle off is unchanged:** 25 routes are pixel-identical (0.0%) between the previous build and this one.
+- **Type check:** unchanged (4 baseline errors). **Tests:** 25 test files cover the touched components; 21 pass (65 tests). The 4 failing files (`AISalesForecast`, `KPICards`, `MetricsCards`, `RecentActivity`; 5 tests) fail identically on the untouched tree.
+
+**What "clean" does and does not mean:** zero automated contrast/label violations on empty-state pages. It does not mean the dark theme is designed: colours come from fixed mappings, not per-page design; modals and other portal content were not scanned; gradient backgrounds are unmeasurable; nothing was checked with real data, at 768 px, or for hover/focus states. The forced-light startup in `ThemeContext` and whether to keep the toggle visible are still product decisions.

@@ -138,10 +138,10 @@ const FileUpload: React.FC<FileUploadProps> = ({
         {...getRootProps()}
         className={`border-2 border-dashed rounded-lg p-8 cursor-pointer transition ${
           isDragActive
-            ? 'border-blue-400 bg-blue-50'
+            ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/40'
             : uploadedFiles.length > 0
-              ? 'border-green-300 bg-green-50'
-              : 'border-gray-300 hover:border-blue-300 hover:bg-blue-50'
+              ? 'border-green-300 bg-green-50 dark:bg-green-950/40'
+              : 'border-gray-300 hover:border-blue-300 hover:bg-blue-50 dark:border-gray-600'
         }`}
       >
         <input {...getInputProps()} />

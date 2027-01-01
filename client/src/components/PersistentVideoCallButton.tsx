@@ -47,14 +47,14 @@ const PersistentVideoCallButton: React.FC = () => {
           className={`absolute bottom-20 right-0 w-80 ${
             isDark ? 'bg-gray-900/95' : 'bg-white/95'
           } backdrop-blur-xl border ${
-            isDark ? 'border-white/20' : 'border-gray-200'
+            isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'
           } rounded-2xl shadow-2xl overflow-hidden mb-4 transform transition-all duration-300`}
         >
           {/* Header */}
           <div
-            className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex items-center justify-between`}
+            className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between`}
           >
-            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Start a Call
             </h3>
             <button
@@ -70,7 +70,7 @@ const PersistentVideoCallButton: React.FC = () => {
             {contactList.map((contact) => (
               <div
                 key={contact.id}
-                className={`p-4 border-b ${isDark ? 'border-white/5' : 'border-gray-100'} hover:${isDark ? 'bg-white/5' : 'bg-gray-50'} transition-colors last:border-b-0`}
+                className={`p-4 border-b ${isDark ? 'border-white/5' : 'border-gray-100 dark:border-gray-800'} hover:${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'} transition-colors last:border-b-0`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
@@ -81,10 +81,10 @@ const PersistentVideoCallButton: React.FC = () => {
                       fallback={getInitials(contact.name)}
                     />
                     <div>
-                      <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {contact.name}
                       </h4>
-                      <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                         {contact.title || contact.position} at {contact.company}
                       </p>
                     </div>
@@ -96,7 +96,7 @@ const PersistentVideoCallButton: React.FC = () => {
                       className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                         isDark
                           ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
-                          : 'bg-green-100 hover:bg-green-200 text-green-600'
+                          : 'bg-green-100 hover:bg-green-200 text-green-600 dark:bg-green-950/50 dark:text-green-400'
                       }`}
                       title="Start video call"
                     >
@@ -107,8 +107,8 @@ const PersistentVideoCallButton: React.FC = () => {
                       onClick={() => handleStartCall(contact.id, 'audio')}
                       className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                         isDark
-                          ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400'
-                          : 'bg-blue-100 hover:bg-blue-200 text-blue-600'
+                          ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300'
+                          : 'bg-blue-100 hover:bg-blue-200 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                       }`}
                       title="Start audio call"
                     >
@@ -122,11 +122,11 @@ const PersistentVideoCallButton: React.FC = () => {
 
           {/* Quick Actions */}
           <div
-            className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200'} bg-gradient-to-r ${isDark ? 'from-gray-800/50 to-gray-700/50' : 'from-gray-50 to-gray-100'}`}
+            className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} bg-gradient-to-r ${isDark ? 'from-gray-800/50 to-gray-700/50' : 'from-gray-50 to-gray-100'}`}
           >
             <div className="grid grid-cols-2 gap-3">
               <button
-                className={`flex items-center justify-center space-x-2 p-3 rounded-lg ${isDark ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-400' : 'bg-purple-100 hover:bg-purple-200 text-purple-700'} transition-colors`}
+                className={`flex items-center justify-center space-x-2 p-3 rounded-lg ${isDark ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-300' : 'bg-purple-100 hover:bg-purple-200 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300'} transition-colors`}
               >
                 <Users size={16} />
                 <span className="text-sm font-medium">Group Call</span>

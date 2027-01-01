@@ -233,7 +233,7 @@ const RealTimeEmailComposer: React.FC = () => {
               />
               <Hash
                 size={16}
-                className={`absolute right-3 ${subject.length > 5 ? 'text-green-500' : 'text-gray-400'}`}
+                className={`absolute right-3 ${subject.length > 5 ? 'text-green-500' : 'text-gray-400 dark:text-gray-300'}`}
                 title={subject.length > 5 ? 'Good subject length' : 'Subject line too short'}
               />
             </div>
@@ -339,7 +339,7 @@ const RealTimeEmailComposer: React.FC = () => {
           <button
             onClick={copyToClipboard}
             className={`inline-flex items-center px-3 py-1.5 rounded text-sm transition-colors ${
-              copied ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              copied ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
             }`}
           >
             {copied ? (

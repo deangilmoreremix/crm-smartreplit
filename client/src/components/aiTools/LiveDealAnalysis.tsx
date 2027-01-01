@@ -168,16 +168,16 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
             <span
               className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 deal.stage === 'qualification'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50'
                   : deal.stage === 'proposal'
                     ? 'bg-indigo-100 text-indigo-800'
                     : deal.stage === 'negotiation'
-                      ? 'bg-purple-100 text-purple-800'
+                      ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/50'
                       : deal.stage === 'closed-won'
-                        ? 'bg-green-100 text-green-800'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                         : deal.stage === 'closed-lost'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-gray-100 text-gray-800'
+                          ? 'bg-red-100 text-red-800 dark:bg-red-950/50'
+                          : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
               }`}
             >
               {String(deal.stage || '').charAt(0).toUpperCase() + String(deal.stage || '').slice(1)}
@@ -187,10 +187,10 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
             <span
               className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 deal.priority === 'high'
-                  ? 'bg-red-100 text-red-800'
+                  ? 'bg-red-100 text-red-800 dark:bg-red-950/50'
                   : deal.priority === 'medium'
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : 'bg-green-100 text-green-800'
+                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                    : 'bg-green-100 text-green-800 dark:bg-green-950/50'
               }`}
             >
               {(deal.priority || 'medium').charAt(0).toUpperCase() + (deal.priority || 'medium').slice(1)} Priority
@@ -253,10 +253,10 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                     <div
                       className={`text-sm font-semibold ${
                         analysisResults.winProbability > 70
-                          ? 'text-green-600'
+                          ? 'text-green-600 dark:text-green-400'
                           : analysisResults.winProbability > 40
-                            ? 'text-yellow-600'
-                            : 'text-red-600'
+                            ? 'text-yellow-600 dark:text-yellow-400'
+                            : 'text-red-600 dark:text-red-400'
                       } flex items-center`}
                     >
                       {analysisResults.winProbability}%
@@ -287,10 +287,10 @@ const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ deal: dealProp, onA
                     <div
                       className={`text-sm font-semibold ${
                         analysisResults.riskLevel === 'low'
-                          ? 'text-green-600'
+                          ? 'text-green-600 dark:text-green-400'
                           : analysisResults.riskLevel === 'medium'
-                            ? 'text-yellow-600'
-                            : 'text-red-600'
+                            ? 'text-yellow-600 dark:text-yellow-400'
+                            : 'text-red-600 dark:text-red-400'
                       } flex items-center`}
                     >
                       {analysisResults.riskLevel.charAt(0).toUpperCase() +

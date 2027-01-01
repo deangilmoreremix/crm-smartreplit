@@ -483,7 +483,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Palette className="h-5 w-5 mr-2 text-blue-500" />
                       Color Scheme
@@ -514,7 +514,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <ImageIcon className="h-5 w-5 mr-2 text-purple-500" />
                       Visual Assets
@@ -601,7 +601,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Type className="h-5 w-5 mr-2 text-orange-500" />
                       Typography
@@ -635,7 +635,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Building2 className="h-5 w-5 mr-2 text-green-500" />
                       Company Information
@@ -684,7 +684,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Type className="h-5 w-5 mr-2 text-orange-500" />
                       Content Customization
@@ -718,7 +718,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center justify-between ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center justify-between ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <div className="flex items-center">
                         <Link className="h-5 w-5 mr-2 text-indigo-500" />
@@ -770,7 +770,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <FileText className="h-5 w-5 mr-2 text-teal-500" />
                       Custom CSS
@@ -803,7 +803,7 @@ const WhiteLabelCustomization: React.FC = () => {
                 <GlassCard>
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Upload className="h-5 w-5 mr-2 text-teal-500" />
                       Import Configuration

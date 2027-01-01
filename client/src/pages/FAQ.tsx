@@ -385,8 +385,8 @@ const FAQ: React.FC = () => {
                 }}
                 className={`w-full flex items-center p-3 rounded-lg text-left transition-colors ${
                   !activeCategory && !searchQuery
-                    ? 'bg-blue-50 text-blue-700 border border-blue-100'
-                    : 'hover:bg-gray-50 text-gray-700'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-300'
+                    : 'hover:bg-gray-50 text-gray-700 dark:text-gray-200'
                 }`}
               >
                 <div className="w-5 h-5 text-blue-600 mr-3 dark:text-blue-400">🔍</div>
@@ -400,8 +400,8 @@ const FAQ: React.FC = () => {
                   onClick={() => selectCategory(category.id)}
                   className={`w-full flex items-center p-3 rounded-lg text-left transition-colors ${
                     activeCategory === category.id
-                      ? 'bg-blue-50 text-blue-700 border border-blue-100'
-                      : 'hover:bg-gray-50 text-gray-700'
+                      ? 'bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-300'
+                      : 'hover:bg-gray-50 text-gray-700 dark:text-gray-200'
                   }`}
                 >
                   <div className="mr-3">{category.icon}</div>

@@ -86,7 +86,7 @@ const DealAnalytics: React.FC = () => {
           {remainingCount > 0 && (
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold border-2 border-white dark:border-gray-900 ${
-                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'
+                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
               }`}
             >
               +{remainingCount}
@@ -380,7 +380,7 @@ const DealAnalytics: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-y-2">
-        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Deal Analytics
         </h2>
 
@@ -407,10 +407,10 @@ const DealAnalytics: React.FC = () => {
         {kpiMetrics.map((metric, index) => (
           <div
             key={index}
-            className={`relative overflow-hidden ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-xl p-4`}
+            className={`relative overflow-hidden ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-xl p-4`}
           >
             <div className="flex items-center justify-between mb-2">
-              <metric.icon className={`h-8 w-8 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+              <metric.icon className={`h-8 w-8 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
               {metric.change !== null && (
                 <div
                   title="Last 30 days vs the previous 30 days"
@@ -426,13 +426,13 @@ const DealAnalytics: React.FC = () => {
               )}
             </div>
             <div className="space-y-1">
-              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {metric.value}
               </p>
-              <p className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 {metric.title}
               </p>
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 {metric.description}
               </p>
 
@@ -448,7 +448,7 @@ const DealAnalytics: React.FC = () => {
       {/* Summary Cards with Gradients */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div
-          className={`${isDark ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 border-blue-500/30' : 'bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200'} border rounded-lg p-4`}
+          className={`${isDark ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 border-blue-500/30' : 'bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 dark:border-blue-900'} border rounded-lg p-4`}
         >
           <div className="flex justify-between items-start">
             <div>
@@ -456,13 +456,13 @@ const DealAnalytics: React.FC = () => {
                 Active Pipeline
               </p>
               <p
-                className={`text-xl font-semibold mt-1 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-xl font-semibold mt-1 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 ${Math.round(valuesByStatus.active / 1000)}k
               </p>
             </div>
             <div className={`p-2 rounded-full ${isDark ? 'bg-blue-500/30' : 'bg-blue-200/50'}`}>
-              <Activity className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-700'}`} />
+              <Activity className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`} />
             </div>
           </div>
 
@@ -473,7 +473,7 @@ const DealAnalytics: React.FC = () => {
         </div>
 
         <div
-          className={`${isDark ? 'bg-gradient-to-r from-green-500/20 to-green-600/20 border-green-500/30' : 'bg-gradient-to-r from-green-50 to-green-100 border-green-200'} border rounded-lg p-4`}
+          className={`${isDark ? 'bg-gradient-to-r from-green-500/20 to-green-600/20 border-green-500/30' : 'bg-gradient-to-r from-green-50 to-green-100 border-green-200 dark:border-green-900'} border rounded-lg p-4`}
         >
           <div className="flex justify-between items-start">
             <div>
@@ -481,13 +481,13 @@ const DealAnalytics: React.FC = () => {
                 Won Deals (YTD)
               </p>
               <p
-                className={`text-xl font-semibold mt-1 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-xl font-semibold mt-1 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 ${Math.round(valuesByStatus.won / 1000)}k
               </p>
             </div>
             <div className={`p-2 rounded-full ${isDark ? 'bg-green-500/30' : 'bg-green-200/50'}`}>
-              <TrendingUp className={`h-5 w-5 ${isDark ? 'text-green-300' : 'text-green-700'}`} />
+              <TrendingUp className={`h-5 w-5 ${isDark ? 'text-green-300' : 'text-green-700 dark:text-green-300'}`} />
             </div>
           </div>
 
@@ -498,7 +498,7 @@ const DealAnalytics: React.FC = () => {
         </div>
 
         <div
-          className={`${isDark ? 'bg-gradient-to-r from-red-500/20 to-red-600/20 border-red-500/30' : 'bg-gradient-to-r from-red-50 to-red-100 border-red-200'} border rounded-lg p-4`}
+          className={`${isDark ? 'bg-gradient-to-r from-red-500/20 to-red-600/20 border-red-500/30' : 'bg-gradient-to-r from-red-50 to-red-100 border-red-200 dark:border-red-900'} border rounded-lg p-4`}
         >
           <div className="flex justify-between items-start">
             <div>
@@ -506,13 +506,13 @@ const DealAnalytics: React.FC = () => {
                 Lost Deals (YTD)
               </p>
               <p
-                className={`text-xl font-semibold mt-1 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-xl font-semibold mt-1 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 ${Math.round(valuesByStatus.lost / 1000)}k
               </p>
             </div>
             <div className={`p-2 rounded-full ${isDark ? 'bg-red-500/30' : 'bg-red-200/50'}`}>
-              <ZapOff className={`h-5 w-5 ${isDark ? 'text-red-300' : 'text-red-700'}`} />
+              <ZapOff className={`h-5 w-5 ${isDark ? 'text-red-300' : 'text-red-700 dark:text-red-300'}`} />
             </div>
           </div>
 
@@ -527,14 +527,14 @@ const DealAnalytics: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Revenue Performance Trend */}
         <div
-          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-xl shadow-sm`}
+          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-xl shadow-sm`}
         >
           <div className="p-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
-            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Revenue Performance Trend
             </h3>
             <div
-              className={`text-xs px-2 py-1 rounded-full ${isDark ? 'bg-white/10 text-gray-300' : 'bg-gray-100 text-gray-600'}`}
+              className={`text-xs px-2 py-1 rounded-full ${isDark ? 'bg-white/10 text-gray-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}
             >
               {selectedPeriod} view
             </div>
@@ -601,10 +601,10 @@ const DealAnalytics: React.FC = () => {
 
         {/* Pipeline Distribution */}
         <div
-          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-xl shadow-sm`}
+          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-xl shadow-sm`}
         >
           <div className="p-4 border-b border-gray-200 dark:border-white/10">
-            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Pipeline Distribution
             </h3>
           </div>
@@ -640,10 +640,10 @@ const DealAnalytics: React.FC = () => {
 
         {/* Stage Performance */}
         <div
-          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-xl shadow-sm`}
+          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-xl shadow-sm`}
         >
           <div className="p-4 border-b border-gray-200 dark:border-white/10">
-            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Stage Performance
             </h3>
           </div>
@@ -652,22 +652,22 @@ const DealAnalytics: React.FC = () => {
               {pipelineStageData.map((stage, index) => (
                 <div
                   key={index}
-                  className={`flex items-center justify-between p-3 ${isDark ? 'bg-white/5' : 'bg-gray-50'} rounded-lg`}
+                  className={`flex items-center justify-between p-3 ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'} rounded-lg`}
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className="w-4 h-4 rounded-full"
                       style={{ backgroundColor: stage.color }}
                     />
-                    <span className={`font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       {stage.name}
                     </span>
                   </div>
                   <div className="text-right">
-                    <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       ${(stage.value / 1000).toFixed(1)}k
                     </p>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       {stage.deals} deals
                     </p>
                   </div>
@@ -683,7 +683,7 @@ const DealAnalytics: React.FC = () => {
                 <p className={`text-xs ${isDark ? 'text-indigo-300' : 'text-indigo-600'} mb-1`}>
                   Qual → Proposal
                 </p>
-                <p className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <p className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {conversionRates.qualToProposal}%
                 </p>
               </div>
@@ -693,7 +693,7 @@ const DealAnalytics: React.FC = () => {
                 <p className={`text-xs ${isDark ? 'text-indigo-300' : 'text-indigo-600'} mb-1`}>
                   Prop → Negotiation
                 </p>
-                <p className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <p className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {conversionRates.proposalToNegotiation}%
                 </p>
               </div>
@@ -703,7 +703,7 @@ const DealAnalytics: React.FC = () => {
                 <p className={`text-xs ${isDark ? 'text-indigo-300' : 'text-indigo-600'} mb-1`}>
                   Neg → Won
                 </p>
-                <p className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <p className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {conversionRates.negotiationToWon}%
                 </p>
               </div>
@@ -713,10 +713,10 @@ const DealAnalytics: React.FC = () => {
 
         {/* Deal Distribution Bar Chart */}
         <div
-          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-xl shadow-sm`}
+          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-xl shadow-sm`}
         >
           <div className="p-4 border-b border-gray-200 dark:border-white/10">
-            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Deal Distribution by Stage
             </h3>
           </div>
@@ -754,39 +754,39 @@ const DealAnalytics: React.FC = () => {
             {/* Quick Stats Summary */}
             <div className="mt-4 flex justify-around">
               <div className="text-center">
-                <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'} mb-1`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mb-1`}>
                   Top Deal
                 </p>
                 <div className="flex items-center justify-center">
                   <DollarSign size={16} className={isDark ? 'text-green-400' : 'text-green-600'} />
                   <span
-                    className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                   >
                     $95k
                   </span>
                 </div>
               </div>
               <div className="text-center">
-                <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'} mb-1`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mb-1`}>
                   Avg Time to Close
                 </p>
                 <div className="flex items-center justify-center">
                   <Calendar size={16} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
                   <span
-                    className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                   >
                     32 days
                   </span>
                 </div>
               </div>
               <div className="text-center">
-                <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'} mb-1`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mb-1`}>
                   Win Rate
                 </p>
                 <div className="flex items-center justify-center">
                   <ArrowUp size={16} className={isDark ? 'text-green-400' : 'text-green-600'} />
                   <span
-                    className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                   >
                     24%
                   </span>
@@ -800,10 +800,10 @@ const DealAnalytics: React.FC = () => {
       {/* Monthly Pipeline Value */}
       {monthlyData.length > 0 && (
         <div
-          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-xl shadow-sm`}
+          className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-xl shadow-sm`}
         >
           <div className="p-4 border-b border-gray-200 dark:border-white/10">
-            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Pipeline Value by Month
             </h3>
           </div>

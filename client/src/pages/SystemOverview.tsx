@@ -162,45 +162,45 @@ export default function SystemOverview() {
         {/* System Health Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <GlassCard className="p-4">
-            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
               <Activity className="w-4 h-4" />
               System Health
             </h3>
-            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-green-400' : 'text-green-600'}`}>{systemMetrics.uptime}%</div>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Uptime</p>
+            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`}>{systemMetrics.uptime}%</div>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Uptime</p>
           </GlassCard>
 
           <GlassCard className="p-4">
-            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
               <Zap className="w-4 h-4" />
               Performance
             </h3>
-            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
+            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
               {systemMetrics.performance}%
             </div>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Score</p>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Score</p>
           </GlassCard>
 
           <GlassCard className="p-4">
-            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
               <Shield className="w-4 h-4" />
               Security
             </h3>
-            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-purple-400' : 'text-purple-600'}`}>
+            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`}>
               {systemMetrics.security}%
             </div>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Score</p>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Score</p>
           </GlassCard>
 
           <GlassCard className="p-4">
-            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+            <h3 className={`text-base flex items-center gap-2 mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
               <Users className="w-4 h-4" />
               User Satisfaction
             </h3>
-            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>
+            <div className={`text-2xl font-bold mb-1 ${isDark ? 'text-orange-400' : 'text-orange-600 dark:text-orange-400'}`}>
               {systemMetrics.userSatisfaction}%
             </div>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Rating</p>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Rating</p>
           </GlassCard>
         </div>
 
@@ -220,7 +220,7 @@ export default function SystemOverview() {
                   <div
                     key={phase.id}
                     className={`p-4 border rounded-lg cursor-pointer transition-all hover:border-green-300 ${
-                      selectedPhase === phase.id ? 'border-green-500 bg-green-50' : ''
+                      selectedPhase === phase.id ? 'border-green-500 bg-green-50 dark:bg-green-950/40' : ''
                     }`}
                     onClick={() => setSelectedPhase(selectedPhase === phase.id ? null : phase.id)}
                   >
@@ -273,7 +273,7 @@ export default function SystemOverview() {
         {/* Feature Highlights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           <GlassCard className="p-6">
-            <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>🚀 Key Achievements</h3>
+            <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>🚀 Key Achievements</h3>
             <div className="space-y-4">
               {[
                 {
@@ -311,14 +311,14 @@ export default function SystemOverview() {
                 return (
                   <div
                     key={achievement.title}
-                    className={`flex items-start gap-3 p-3 rounded-lg ${isDark ? 'bg-green-900/30' : 'bg-green-50'}`}
+                    className={`flex items-start gap-3 p-3 rounded-lg ${isDark ? 'bg-green-900/30' : 'bg-green-50 dark:bg-green-950/40'}`}
                   >
-                    <div className={`p-2 rounded-lg ${isDark ? 'bg-green-900/50' : 'bg-green-100'}`}>
-                      <IconComponent className={`w-4 h-4 ${isDark ? 'text-green-400' : 'text-green-600'}`} />
+                    <div className={`p-2 rounded-lg ${isDark ? 'bg-green-900/50' : 'bg-green-100 dark:bg-green-950/50'}`}>
+                      <IconComponent className={`w-4 h-4 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`} />
                     </div>
                     <div>
                       <h4 className={`font-medium ${isDark ? 'text-green-400' : 'text-green-900'}`}>{achievement.title}</h4>
-                      <p className={`text-sm ${isDark ? 'text-green-400/80' : 'text-green-700'}`}>{achievement.description}</p>
+                      <p className={`text-sm ${isDark ? 'text-green-400/80' : 'text-green-700 dark:text-green-300'}`}>{achievement.description}</p>
                     </div>
                   </div>
                 );
@@ -329,7 +329,7 @@ export default function SystemOverview() {
 
         {/* Advanced Features Demo */}
         <GlassCard className="p-6">
-          <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>🎯 Advanced Features Overview</h3>
+          <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>🎯 Advanced Features Overview</h3>
           <AdvancedFeaturesDashboard />
         </GlassCard>
 

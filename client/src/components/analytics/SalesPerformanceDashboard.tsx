@@ -174,7 +174,7 @@ const SalesPerformanceDashboard: React.FC = () => {
 
         {/* Use the same Performance Overview as main dashboard */}
         <div className="mb-8">
-          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
             Performance Overview
           </h2>
           <MetricsCards />
@@ -182,16 +182,16 @@ const SalesPerformanceDashboard: React.FC = () => {
 
         {/* Top Contacts Section with Avatars - Same as Dashboard */}
         <div className="mb-8">
-          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
             Top Performing Contacts
           </h2>
           <Card
             className={`${
-              isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+              isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
             } mb-8`}
           >
             <CardHeader>
-              <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 <Star className="h-5 w-5 mr-2 text-yellow-500" />
                 High-Value Business Relationships
               </CardTitle>
@@ -207,7 +207,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                     <div
                       key={contact.id}
                       className={`flex items-center space-x-3 p-4 rounded-lg ${
-                        isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-50 hover:bg-gray-100'
+                        isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-50 hover:bg-gray-100 dark:bg-gray-950'
                       } transition-colors cursor-pointer`}
                     >
                       <Avatar
@@ -219,7 +219,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                       <div className="flex-1 min-w-0">
                         <p
                           className={`font-medium truncate ${
-                            isDark ? 'text-white' : 'text-gray-900'
+                            isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                           }`}
                         >
                           {contact.name}
@@ -228,13 +228,13 @@ const SalesPerformanceDashboard: React.FC = () => {
                           <Building2 className="h-3 w-3 text-gray-400 dark:text-gray-300" />
                           <p
                             className={`text-sm truncate ${
-                              isDark ? 'text-gray-300' : 'text-gray-600'
+                              isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'
                             }`}
                           >
                             {contact.company}
                           </p>
                         </div>
-                        <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'} mt-1`}>
+                        <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mt-1`}>
                           {contact.position}
                         </p>
                       </div>
@@ -246,7 +246,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                               ? '$25,000'
                               : '$10,000'}
                         </p>
-                        <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                           Est. Value
                         </p>
                       </div>
@@ -257,7 +257,7 @@ const SalesPerformanceDashboard: React.FC = () => {
               {/* Contact Avatars Summary Row */}
               <div
                 className={`mt-6 pt-4 border-t ${
-                  isDark ? 'border-gray-600' : 'border-gray-200'
+                  isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'
                 } flex items-center justify-between`}
               >
                 <div className="flex items-center space-x-3">
@@ -278,14 +278,14 @@ const SalesPerformanceDashboard: React.FC = () => {
                         className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-medium border-2 ${
                           isDark
                             ? 'bg-gray-600 text-gray-200 border-gray-800'
-                            : 'bg-gray-200 text-gray-600 border-white'
+                            : 'bg-gray-200 text-gray-600 border-white dark:bg-gray-700 dark:text-gray-300'
                         }`}
                       >
                         +{Object.keys(contacts).length - 5}
                       </div>
                     )}
                   </div>
-                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     {Object.keys(contacts).length} active contacts
                   </span>
                 </div>
@@ -301,7 +301,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                       }, 0)
                     )}
                   </p>
-                  <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                     Total Portfolio Value
                   </p>
                 </div>
@@ -312,14 +312,14 @@ const SalesPerformanceDashboard: React.FC = () => {
 
         {/* Analytics Charts Section with same styling as dashboard */}
         <div className="mb-8">
-          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
             Analytics Charts
           </h2>
 
           <Tabs defaultValue="revenue" className="w-full">
             <TabsList
               className={`grid w-full grid-cols-4 ${
-                isDark ? 'bg-gray-800 border-gray-700' : 'bg-gray-100 border-gray-200'
+                isDark ? 'bg-gray-800 border-gray-700' : 'bg-gray-100 border-gray-200 dark:bg-gray-800 dark:border-gray-700'
               }`}
             >
               <TabsTrigger
@@ -361,12 +361,12 @@ const SalesPerformanceDashboard: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   } col-span-2`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <BarChart3 className="h-5 w-5 mr-2 text-blue-500" />
                       Monthly Revenue Trend
@@ -420,12 +420,12 @@ const SalesPerformanceDashboard: React.FC = () => {
                 {/* High Revenue Deals with Avatars */}
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   }`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <DollarSign className="h-5 w-5 mr-2 text-green-500" />
                       High-Value Deals
@@ -449,14 +449,14 @@ const SalesPerformanceDashboard: React.FC = () => {
                           <div className="flex-1 min-w-0">
                             <p
                               className={`font-medium text-sm truncate ${
-                                isDark ? 'text-white' : 'text-gray-900'
+                                isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                               }`}
                             >
                               {contact.name}
                             </p>
                             <p
                               className={`text-xs truncate ${
-                                isDark ? 'text-gray-400' : 'text-gray-500'
+                                isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'
                               }`}
                             >
                               {deal.title}
@@ -474,7 +474,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                     {/* Avatar Summary */}
                     <div
                       className={`pt-3 border-t ${
-                        isDark ? 'border-gray-600' : 'border-gray-200'
+                        isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'
                       } flex items-center justify-between`}
                     >
                       <div className="flex -space-x-1">
@@ -495,7 +495,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                             );
                           })}
                       </div>
-                      <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         {Object.keys(deals).length} total deals
                       </span>
                     </div>
@@ -510,12 +510,12 @@ const SalesPerformanceDashboard: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   }`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Target className="h-5 w-5 mr-2 text-green-500" />
                       Deal Stage Distribution
@@ -556,12 +556,12 @@ const SalesPerformanceDashboard: React.FC = () => {
 
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   }`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Activity className="h-5 w-5 mr-2 text-purple-500" />
                       Deal Progression
@@ -606,12 +606,12 @@ const SalesPerformanceDashboard: React.FC = () => {
                 {/* Active Deals with Avatars */}
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   }`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Users className="h-5 w-5 mr-2 text-blue-500" />
                       Active Deal Contacts
@@ -635,7 +635,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                           <div className="flex-1 min-w-0">
                             <p
                               className={`font-medium text-sm truncate ${
-                                isDark ? 'text-white' : 'text-gray-900'
+                                isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                               }`}
                             >
                               {contact.name}
@@ -668,7 +668,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                     {/* Pipeline Summary */}
                     <div
                       className={`pt-3 border-t ${
-                        isDark ? 'border-gray-600' : 'border-gray-200'
+                        isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'
                       } flex items-center justify-between`}
                     >
                       <div className="flex -space-x-1">
@@ -687,7 +687,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                           );
                         })}
                       </div>
-                      <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         Active pipeline
                       </span>
                     </div>
@@ -701,12 +701,12 @@ const SalesPerformanceDashboard: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   } col-span-2`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Users className="h-5 w-5 mr-2 text-orange-500" />
                       Contact Growth Trend
@@ -757,12 +757,12 @@ const SalesPerformanceDashboard: React.FC = () => {
                 {/* Recent Contacts with Avatars */}
                 <Card
                   className={`${
-                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
                   }`}
                 >
                   <CardHeader>
                     <CardTitle
-                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       <Activity className="h-5 w-5 mr-2 text-orange-500" />
                       Recent Contacts
@@ -783,14 +783,14 @@ const SalesPerformanceDashboard: React.FC = () => {
                         <div className="flex-1 min-w-0">
                           <p
                             className={`font-medium text-sm truncate ${
-                              isDark ? 'text-white' : 'text-gray-900'
+                              isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                             }`}
                           >
                             {contact.name}
                           </p>
                           <p
                             className={`text-xs truncate ${
-                              isDark ? 'text-gray-400' : 'text-gray-500'
+                              isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'
                             }`}
                           >
                             {contact.company}
@@ -819,7 +819,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                     {/* Contact Growth Summary */}
                     <div
                       className={`pt-3 border-t ${
-                        isDark ? 'border-gray-600' : 'border-gray-200'
+                        isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'
                       } flex items-center justify-between`}
                     >
                       <div className="flex -space-x-1">
@@ -834,7 +834,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                           />
                         ))}
                       </div>
-                      <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         +{metrics.totalContacts} contacts
                       </span>
                     </div>
@@ -851,7 +851,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                   className={`${
                     isDark
                       ? 'bg-gradient-to-br from-green-900/20 to-emerald-900/20 border-green-800'
-                      : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200'
+                      : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 dark:border-green-900'
                   }`}
                 >
                   <CardHeader className="pb-2">
@@ -877,7 +877,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                         </div>
                         <p
                           className={`text-xs mt-1 flex items-center ${
-                            isDark ? 'text-green-300' : 'text-green-600'
+                            isDark ? 'text-green-300' : 'text-green-600 dark:text-green-400'
                           }`}
                         >
                           <TrendingUp className="inline h-3 w-3 mr-1" />
@@ -910,7 +910,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                   className={`${
                     isDark
                       ? 'bg-gradient-to-br from-blue-900/20 to-indigo-900/20 border-blue-800'
-                      : 'bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200'
+                      : 'bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200 dark:border-blue-900'
                   }`}
                 >
                   <CardHeader className="pb-2">
@@ -934,7 +934,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                         </div>
                         <p
                           className={`text-xs mt-1 flex items-center ${
-                            isDark ? 'text-blue-300' : 'text-blue-600'
+                            isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'
                           }`}
                         >
                           <Target className="inline h-3 w-3 mr-1" />
@@ -967,11 +967,11 @@ const SalesPerformanceDashboard: React.FC = () => {
 
               {/* Top Performers with Avatars */}
               <Card
-                className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+                className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
               >
                 <CardHeader>
                   <CardTitle
-                    className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                   >
                     <Star className="h-5 w-5 mr-2 text-yellow-500" />
                     Performance Leaders
@@ -1010,14 +1010,14 @@ const SalesPerformanceDashboard: React.FC = () => {
                             <div className="flex-1 min-w-0">
                               <p
                                 className={`font-medium truncate ${
-                                  isDark ? 'text-white' : 'text-gray-900'
+                                  isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                                 }`}
                               >
                                 {contact.name}
                               </p>
                               <p
                                 className={`text-sm truncate ${
-                                  isDark ? 'text-gray-300' : 'text-gray-600'
+                                  isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'
                                 }`}
                               >
                                 {contact.company}
@@ -1040,7 +1040,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                   {/* Performance Summary */}
                   <div
                     className={`mt-6 pt-4 border-t ${
-                      isDark ? 'border-gray-600' : 'border-gray-200'
+                      isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'
                     } flex items-center justify-between`}
                   >
                     <div className="flex items-center space-x-3">
@@ -1058,13 +1058,13 @@ const SalesPerformanceDashboard: React.FC = () => {
                             />
                           ))}
                       </div>
-                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                         Top performers across all metrics
                       </span>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-purple-600 text-lg dark:text-purple-400">+12.5%</p>
-                      <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         Growth Rate
                       </p>
                     </div>

@@ -223,18 +223,18 @@ const AutomationsSection = () => {
 
   return (
     <div
-      className={`${isDark ? 'bg-gray-800' : 'bg-white'} rounded-xl shadow-sm p-6 mb-8`}
+      className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} rounded-xl shadow-sm p-6 mb-8`}
       data-testid="section-automations"
     >
       <div className="flex items-center justify-between mb-6">
         <h2
-          className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+          className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
           data-testid="heading-automations"
         >
           Automations
         </h2>
         <span
-          className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+          className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
           data-testid="text-tagline"
         >
           Set it and forget it
@@ -254,7 +254,7 @@ const AutomationsSection = () => {
                   : 'bg-blue-600 text-white'
                 : isDark
                   ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
             }`}
             data-testid={`automation-tab-${tab.id}`}
           >

@@ -61,7 +61,7 @@ const DashboardLayoutControls: React.FC = () => {
           className={`p-3 rounded-xl ${
             isDark
               ? 'bg-gray-800/90 hover:bg-gray-700/90 border-white/10'
-              : 'bg-white/90 hover:bg-gray-50/90 border-gray-200'
+              : 'bg-white/90 hover:bg-gray-50/90 border-gray-200 dark:border-gray-700'
           } backdrop-blur-xl border shadow-lg transition-all duration-200 ${
             isOpen ? 'scale-105' : ''
           }`}
@@ -69,7 +69,7 @@ const DashboardLayoutControls: React.FC = () => {
         >
           <Settings
             size={20}
-            className={`${isDark ? 'text-white' : 'text-gray-700'} transition-transform duration-200 ${
+            className={`${isDark ? 'text-white' : 'text-gray-700 dark:text-gray-200'} transition-transform duration-200 ${
               isOpen ? 'rotate-90' : ''
             }`}
           />
@@ -79,7 +79,7 @@ const DashboardLayoutControls: React.FC = () => {
         {isOpen && (
           <div
             className={`absolute top-16 right-0 w-72 sm:w-80 ${
-              isDark ? 'bg-gray-800/95 border-white/10' : 'bg-white/95 border-gray-200'
+              isDark ? 'bg-gray-800/95 border-white/10' : 'bg-white/95 border-gray-200 dark:border-gray-700'
             } backdrop-blur-xl border rounded-xl shadow-xl p-4 transition-all duration-200 transform ${
               isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
             }`}
@@ -88,7 +88,7 @@ const DashboardLayoutControls: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
                 <Palette size={18} className={isDark ? 'text-purple-400' : 'text-purple-600'} />
-                <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   Layout Settings
                 </h3>
               </div>
@@ -106,8 +106,8 @@ const DashboardLayoutControls: React.FC = () => {
                 onClick={() => setShowPreview(!showPreview)}
                 className={`w-full flex items-center justify-between p-3 rounded-lg ${
                   isDark
-                    ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400'
-                    : 'bg-blue-50 hover:bg-blue-100 text-blue-700'
+                    ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300'
+                    : 'bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
                 } transition-colors`}
               >
                 <div className="flex items-center space-x-2">
@@ -130,7 +130,7 @@ const DashboardLayoutControls: React.FC = () => {
                 className={`w-full flex items-center justify-center space-x-2 p-3 rounded-lg ${
                   isDark
                     ? 'bg-orange-500/20 hover:bg-orange-500/30 text-orange-400'
-                    : 'bg-orange-50 hover:bg-orange-100 text-orange-700'
+                    : 'bg-orange-50 hover:bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300'
                 } transition-colors`}
               >
                 <RotateCcw size={16} />
@@ -141,7 +141,7 @@ const DashboardLayoutControls: React.FC = () => {
             {/* Section Visibility Controls */}
             <div className="border-t border-gray-200 dark:border-white/10 pt-4">
               <h4
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-3`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-3`}
               >
                 Section Visibility
               </h4>
@@ -166,11 +166,11 @@ const DashboardLayoutControls: React.FC = () => {
                         ></div>
                         <div>
                           <p
-                            className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             {config.title}
                           </p>
-                          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                             {config.description}
                           </p>
                         </div>
@@ -197,7 +197,7 @@ const DashboardLayoutControls: React.FC = () => {
             {showPreview && (
               <div className="border-t border-gray-200 dark:border-white/10 pt-4 mt-4">
                 <h4
-                  className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-3`}
+                  className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-3`}
                 >
                   Current Order
                 </h4>
@@ -210,18 +210,18 @@ const DashboardLayoutControls: React.FC = () => {
                       <div
                         key={sectionId}
                         className={`flex items-center space-x-3 p-2 rounded-md ${
-                          isDark ? 'bg-white/5' : 'bg-gray-50'
+                          isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'
                         }`}
                       >
                         <span
-                          className={`text-xs font-mono ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                          className={`text-xs font-mono ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}
                         >
                           {index + 1}
                         </span>
                         <div
                           className={`w-2 h-2 rounded-full bg-gradient-to-r ${config.color}`}
                         ></div>
-                        <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                        <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                           {config.title}
                         </span>
                       </div>
@@ -233,9 +233,9 @@ const DashboardLayoutControls: React.FC = () => {
 
             {/* Tips */}
             <div
-              className={`mt-4 p-3 rounded-lg ${isDark ? 'bg-blue-500/10 border-blue-500/20' : 'bg-blue-50 border-blue-200'} border`}
+              className={`mt-4 p-3 rounded-lg ${isDark ? 'bg-blue-500/10 border-blue-500/20' : 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'} border`}
             >
-              <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+              <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
                 💡 <strong>Tip:</strong> Hover over any section and drag the handle (⋮⋮) to reorder.
                 Changes are saved automatically.
               </p>

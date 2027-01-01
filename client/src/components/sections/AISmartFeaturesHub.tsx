@@ -30,10 +30,10 @@ const AISmartFeaturesHub: React.FC = () => {
           <Brain className="h-6 w-6 text-white" />
         </div>
         <div>
-          <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             AI Smart Features Hub
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             AI-powered insights and productivity tools
           </p>
         </div>
@@ -52,11 +52,11 @@ const AISmartFeaturesHub: React.FC = () => {
               className={`flex shrink-0 items-center space-x-2 whitespace-nowrap px-4 py-2 ${
                 isActive
                   ? isDark
-                    ? 'border-b-2 border-purple-500 text-purple-400'
-                    : 'border-b-2 border-purple-600 text-purple-600'
+                    ? 'border-b-2 border-purple-500 text-purple-300'
+                    : 'border-b-2 border-purple-600 text-purple-600 dark:text-purple-400'
                   : isDark
-                    ? 'text-gray-400 hover:text-gray-300'
-                    : 'text-gray-500 hover:text-gray-700'
+                    ? 'text-gray-300 hover:text-gray-300'
+                    : 'text-gray-500 hover:text-gray-700 dark:text-gray-300'
               }`}
             >
               <Icon size={16} />
@@ -72,7 +72,7 @@ const AISmartFeaturesHub: React.FC = () => {
 
         {activeTab === 'controls' && (
           <div
-            className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100'} backdrop-blur-xl border rounded-2xl p-6`}
+            className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100 dark:bg-gray-900 dark:border-gray-800'} backdrop-blur-xl border rounded-2xl p-6`}
           >
             <SmartAIControls />
           </div>
@@ -80,7 +80,7 @@ const AISmartFeaturesHub: React.FC = () => {
 
         {activeTab === 'performance' && (
           <div
-            className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100'} backdrop-blur-xl border rounded-2xl p-6`}
+            className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100 dark:bg-gray-900 dark:border-gray-800'} backdrop-blur-xl border rounded-2xl p-6`}
           >
             <AIModelUsageStats />
           </div>
@@ -89,13 +89,13 @@ const AISmartFeaturesHub: React.FC = () => {
         {activeTab === 'tools' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div
-              className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100'} backdrop-blur-xl border rounded-2xl overflow-hidden`}
+              className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100 dark:bg-gray-900 dark:border-gray-800'} backdrop-blur-xl border rounded-2xl overflow-hidden`}
             >
               <div
-                className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex justify-between items-center`}
+                className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex justify-between items-center`}
               >
                 <h3
-                  className={`font-semibold flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`font-semibold flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   <Zap size={18} className="text-purple-600 mr-2 dark:text-purple-400" />
                   <button
@@ -109,8 +109,8 @@ const AISmartFeaturesHub: React.FC = () => {
                   onClick={() => openTool('live-deal-analysis')}
                   className={`text-xs px-2 py-1 rounded ${
                     isDark
-                      ? 'bg-purple-500/20 text-purple-400 hover:bg-purple-500/30'
-                      : 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+                      ? 'bg-purple-500/20 text-purple-300 hover:bg-purple-500/30'
+                      : 'bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-950/50 dark:text-purple-300'
                   }`}
                 >
                   Open Tool
@@ -122,13 +122,13 @@ const AISmartFeaturesHub: React.FC = () => {
             </div>
 
             <div
-              className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100'} backdrop-blur-xl border rounded-2xl overflow-hidden`}
+              className={`${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100 dark:bg-gray-900 dark:border-gray-800'} backdrop-blur-xl border rounded-2xl overflow-hidden`}
             >
               <div
-                className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex justify-between items-center`}
+                className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex justify-between items-center`}
               >
                 <h3
-                  className={`font-semibold flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`font-semibold flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   <Search size={18} className="text-blue-600 mr-2 dark:text-blue-400" />
                   <button
@@ -142,8 +142,8 @@ const AISmartFeaturesHub: React.FC = () => {
                   onClick={() => openTool('semantic-search')}
                   className={`text-xs px-2 py-1 rounded ${
                     isDark
-                      ? 'bg-blue-500/20 text-blue-400 hover:bg-blue-500/30'
-                      : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                      ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
+                      : 'bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-950/50 dark:text-blue-300'
                   }`}
                 >
                   Open Tool

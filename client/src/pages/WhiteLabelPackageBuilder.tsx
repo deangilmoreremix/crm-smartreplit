@@ -402,7 +402,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
               <div className="lg:col-span-2 space-y-6">
                 <GlassCard className="p-6">
                   <h2
-                    className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+                    className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}
                   >
                     Quick Start Templates
                   </h2>
@@ -419,7 +419,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                       >
                         {template.popular && <Badge className="mb-2 bg-blue-600">Popular</Badge>}
                         <h3 className="font-semibold text-foreground mb-2">{template.name}</h3>
-                        <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-3`}>
+                        <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-3`}>
                           {template.description}
                         </p>
                         <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
@@ -432,7 +432,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
 
                 <GlassCard className="p-6">
                   <h2
-                    className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+                    className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}
                   >
                     Select Features
                   </h2>
@@ -452,19 +452,19 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                             className={`p-2 rounded-lg ${selectedFeatures.includes(feature.id) ? 'bg-blue-100 dark:bg-blue-800' : 'bg-gray-100 dark:bg-gray-700'}`}
                           >
                             <feature.icon
-                              className={`h-5 w-5 ${selectedFeatures.includes(feature.id) ? 'text-blue-600' : 'text-gray-600'}`}
+                              className={`h-5 w-5 ${selectedFeatures.includes(feature.id) ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-300'}`}
                             />
                           </div>
                           <div>
                             <h3 className="font-medium text-foreground">{feature.name}</h3>
-                            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                               {feature.description}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
                           <span
-                            className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             ${feature.basePrice}/mo
                           </span>
@@ -489,7 +489,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
               <div className="space-y-6">
                 <GlassCard className="p-6 sticky top-4">
                   <h2
-                    className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+                    className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}
                   >
                     Package Summary
                   </h2>
@@ -610,10 +610,10 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                             <Badge
                               className={`${
                                 user.status === 'active'
-                                  ? 'bg-green-100 text-green-800'
+                                  ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                                   : user.status === 'pending'
-                                    ? 'bg-yellow-100 text-yellow-800'
-                                    : 'bg-red-100 text-red-800'
+                                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                                    : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                               }`}
                             >
                               {user.status}
@@ -651,7 +651,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
           <TabsContent value="roles" className="space-y-6 mt-6">
             <GlassCard className="p-6">
               <h2
-                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}
+                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}
               >
                 User Roles & Permissions
               </h2>
@@ -659,17 +659,17 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                 {userRoles.map((role) => (
                   <div
                     key={role.id}
-                    className={`border-2 rounded-lg p-4 ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                    className={`border-2 rounded-lg p-4 ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
                   >
                     <div className="flex justify-between items-start mb-3">
-                      <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {role.name}
                       </h3>
                       <Button variant="outline" size="sm">
                         <Edit className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-3`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-3`}>
                       {role.description}
                     </p>
                     <div>
@@ -692,14 +692,14 @@ const WhiteLabelPackageBuilder: React.FC = () => {
           <TabsContent value="preview" className="space-y-6 mt-6">
             <GlassCard className="p-6">
               <h2
-                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}
+                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}
               >
                 Package Preview
               </h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div>
                   <h3
-                    className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+                    className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}
                   >
                     Package Details
                   </h3>
@@ -726,7 +726,7 @@ const WhiteLabelPackageBuilder: React.FC = () => {
                 </div>
                 <div>
                   <h3
-                    className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}
+                    className={`text-lg font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}
                   >
                     Feature Breakdown
                   </h3>

@@ -79,15 +79,15 @@ const AdminNavigation: React.FC = () => {
 
   return (
     <div
-      className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-2xl p-6 mb-6`}
+      className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-2xl p-6 mb-6`}
     >
       <div className="flex items-center space-x-3 mb-6">
         <Shield className="w-6 h-6 text-red-600 dark:text-red-400" />
         <div>
-          <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Admin Panel
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             System administration tools
           </p>
         </div>
@@ -106,28 +106,28 @@ const AdminNavigation: React.FC = () => {
                 isActive
                   ? isDark
                     ? 'bg-red-500/20 border-red-400/30 shadow-lg'
-                    : 'bg-red-50 border-red-200 shadow-lg'
+                    : 'bg-red-50 border-red-200 shadow-lg dark:bg-red-950/40 dark:border-red-900'
                   : isDark
                     ? 'bg-white/5 border-white/10 hover:bg-white/10'
-                    : 'bg-gray-50/80 border-gray-200 hover:bg-gray-100/80'
+                    : 'bg-gray-50/80 border-gray-200 hover:bg-gray-100/80 dark:border-gray-700'
               }`}
               data-testid={item.testId}
             >
               <div className="flex items-start space-x-3">
                 <Icon
                   className={`w-5 h-5 mt-0.5 ${
-                    isActive ? 'text-red-600' : isDark ? 'text-gray-400' : 'text-gray-600'
+                    isActive ? 'text-red-600 dark:text-red-400' : isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'
                   }`}
                 />
                 <div>
                   <h3
                     className={`font-medium ${
-                      isActive ? 'text-red-600' : isDark ? 'text-white' : 'text-gray-900'
+                      isActive ? 'text-red-600 dark:text-red-400' : isDark ? 'text-white' : 'text-gray-900 dark:text-white'
                     }`}
                   >
                     {item.title}
                   </h3>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     {item.description}
                   </p>
                 </div>

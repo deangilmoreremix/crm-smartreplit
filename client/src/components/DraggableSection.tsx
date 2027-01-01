@@ -134,7 +134,7 @@ const DraggableSection: React.FC<DraggableSectionProps> = ({ sectionId, children
           className={`absolute left-2 top-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-grab active:cursor-grabbing`}
         >
           <div
-            className={`p-2 rounded-lg ${isDark ? 'bg-gray-800/80 border-white/10' : 'bg-white/80 border-gray-200'} backdrop-blur-sm border shadow-lg`}
+            className={`p-2 rounded-lg ${isDark ? 'bg-gray-800/80 border-white/10' : 'bg-white/80 border-gray-200 dark:border-gray-700'} backdrop-blur-sm border shadow-lg`}
           >
             <GripVertical size={16} className={isDark ? 'text-gray-400' : 'text-gray-500'} />
           </div>
@@ -146,7 +146,7 @@ const DraggableSection: React.FC<DraggableSectionProps> = ({ sectionId, children
         >
           <button
             onClick={handleRemoveSection}
-            className={`p-2 rounded-lg ${isDark ? 'bg-gray-800/80 border-white/10 hover:bg-red-500/20' : 'bg-white/80 border-gray-200 hover:bg-red-50'} backdrop-blur-sm border shadow-lg transition-colors`}
+            className={`p-2 rounded-lg ${isDark ? 'bg-gray-800/80 border-white/10 hover:bg-red-500/20' : 'bg-white/80 border-gray-200 hover:bg-red-50 dark:border-gray-700'} backdrop-blur-sm border shadow-lg transition-colors`}
             title="Hide Section"
           >
             <EyeOff
@@ -164,9 +164,9 @@ const DraggableSection: React.FC<DraggableSectionProps> = ({ sectionId, children
             className={`absolute inset-0 ${isDark ? 'bg-gray-900/50' : 'bg-white/50'} backdrop-blur-sm rounded-2xl z-10 flex items-center justify-center`}
           >
             <div
-              className={`p-4 rounded-xl ${isDark ? 'bg-gray-800 border-white/20' : 'bg-white border-gray-300'} border shadow-xl`}
+              className={`p-4 rounded-xl ${isDark ? 'bg-gray-800 border-white/20' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'} border shadow-xl`}
             >
-              <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 Moving "{sectionConfig?.title}"
               </p>
             </div>

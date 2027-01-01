@@ -142,10 +142,10 @@ const Dashboard: React.FC = React.memo(() => {
       <main className="w-full h-full flex items-center justify-center px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
+          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-2`}>
             Loading Dashboard
           </h2>
-          <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             Initializing your CRM...
           </p>
         </div>
@@ -400,7 +400,7 @@ const Dashboard: React.FC = React.memo(() => {
 
   return (
     <main
-      className={`w-full h-full overflow-y-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}
+      className={`w-full h-full overflow-y-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'}`}
     >
       {/* Dashboard Header - Always visible */}
       <div className="mb-8">

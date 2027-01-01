@@ -36,7 +36,7 @@ export const CommunicationDashboard: React.FC<CommunicationDashboardProps> = ({
 
       {/* Standardized Container */}
       <main
-        className={`w-full h-full overflow-y-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}
+        className={`w-full h-full overflow-y-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'}`}
       >
         <div className="max-w-7xl mx-auto space-y-8">{children}</div>
       </main>

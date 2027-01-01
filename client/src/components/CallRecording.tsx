@@ -68,10 +68,10 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
       {/* Recording Controls */}
       {isInCall && (
         <div
-          className={`p-4 rounded-xl border ${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'}`}
+          className={`p-4 rounded-xl border ${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
         >
           <div className="flex items-center justify-between mb-3">
-            <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Call Recording
             </h3>
             {isRecording && (
@@ -91,8 +91,8 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
                   disabled={!localStream}
                   className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
                     isDark
-                      ? 'bg-red-500/20 hover:bg-red-500/30 text-red-400 disabled:opacity-50'
-                      : 'bg-red-100 hover:bg-red-200 text-red-700 disabled:opacity-50'
+                      ? 'bg-red-500/20 hover:bg-red-500/30 text-red-300 disabled:opacity-50'
+                      : 'bg-red-100 hover:bg-red-200 text-red-700 disabled:opacity-50 dark:bg-red-950/50 dark:text-red-300'
                   }`}
                 >
                   <Circle size={16} />
@@ -104,7 +104,7 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
                   className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
                     isDark
                       ? 'bg-gray-700 hover:bg-gray-600 text-white'
-                      : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                      : 'bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-700 dark:text-gray-100'
                   }`}
                 >
                   <Square size={16} />
@@ -114,8 +114,8 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
             </div>
 
             {/* Recording Info */}
-            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-700/50' : 'bg-gray-50'}`}>
-              <h4 className={`text-sm font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <div className={`p-3 rounded-lg ${isDark ? 'bg-gray-700/50' : 'bg-gray-50 dark:bg-gray-950'}`}>
+              <h4 className={`text-sm font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 What's being recorded:
               </h4>
               <div className="grid grid-cols-3 gap-2 text-xs">
@@ -149,9 +149,9 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
 
             {/* Recording Notes */}
             <div
-              className={`p-3 rounded-lg border ${isDark ? 'bg-blue-500/10 border-blue-500/20' : 'bg-blue-50 border-blue-200'}`}
+              className={`p-3 rounded-lg border ${isDark ? 'bg-blue-500/10 border-blue-500/20' : 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'}`}
             >
-              <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+              <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
                 📹 <strong>High Quality Recording:</strong> Recording includes both video and audio
                 from all participants. Files are automatically downloaded when recording stops.
               </p>
@@ -159,9 +159,9 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
 
             {isRecording && (
               <div
-                className={`p-3 rounded-lg border ${isDark ? 'bg-red-500/10 border-red-500/20' : 'bg-red-50 border-red-200'}`}
+                className={`p-3 rounded-lg border ${isDark ? 'bg-red-500/10 border-red-500/20' : 'bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-900'}`}
               >
-                <p className={`text-xs ${isDark ? 'text-red-300' : 'text-red-700'}`}>
+                <p className={`text-xs ${isDark ? 'text-red-300' : 'text-red-700 dark:text-red-300'}`}>
                   🔴 <strong>Recording in progress:</strong> All participants have been notified.
                   Recording will automatically save when stopped.
                 </p>
@@ -173,9 +173,9 @@ const CallRecording: React.FC<CallRecordingProps> = ({ isInCall, localStream, re
 
       {/* Recording Tips */}
       <div
-        className={`p-4 rounded-xl border ${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'}`}
+        className={`p-4 rounded-xl border ${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
       >
-        <h3 className={`font-medium mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`font-medium mb-3 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Recording Tips
         </h3>
 

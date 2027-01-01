@@ -220,8 +220,8 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                   onClick={() => setSelectedOperation(op.id)}
                   className={`p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 ${
                     selectedOperation === op.id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300 bg-white'
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40'
+                      : 'border-gray-200 hover:border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-900'
                   }`}
                 >
                   <div className="flex items-center space-x-3 mb-2">
@@ -272,8 +272,8 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
                   onClick={() => setUrgency(option.value as any)}
                   className={`flex-1 p-3 rounded-lg border text-center transition-colors ${
                     urgency === option.value
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-300 hover:border-gray-400'
+                      ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                      : 'border-gray-300 hover:border-gray-400 dark:border-gray-600'
                   }`}
                 >
                   <div className="font-medium">{option.label}</div>

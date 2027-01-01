@@ -124,14 +124,14 @@ const KPICards: React.FC = () => {
           {extraCount > 0 && (
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shadow-sm ${
-                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'
+                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
               }`}
             >
               +{extraCount}
             </div>
           )}
         </div>
-        <span className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <span className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           {deals.length}
         </span>
       </div>
@@ -151,7 +151,7 @@ const KPICards: React.FC = () => {
           renderAvatarStack(activeDealsWithContacts)
         ) : (
           <h3
-            className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+            className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
           >
             {metrics.totalActiveDeals}
           </h3>
@@ -166,7 +166,7 @@ const KPICards: React.FC = () => {
       feature: 'pipeline-section',
       renderContent: () => (
         <h3
-          className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+          className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
         >
           {formatCurrency(metrics.totalValue)}
         </h3>
@@ -184,7 +184,7 @@ const KPICards: React.FC = () => {
           renderAvatarStack(wonDealsWithContacts)
         ) : (
           <h3
-            className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+            className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
           >
             {metrics.wonDeals}
           </h3>
@@ -199,7 +199,7 @@ const KPICards: React.FC = () => {
       feature: 'analytics-section',
       renderContent: () => (
         <h3
-          className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+          className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
         >
           {formatCurrency(metrics.avgDealSize)}
         </h3>
@@ -213,7 +213,7 @@ const KPICards: React.FC = () => {
         <div
           key={index}
           onClick={() => navigateToFeature(kpi.feature)}
-          className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6 hover:${isDark ? 'bg-white/10' : 'bg-gray-50'} transition-all duration-300 group`}
+          className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6 hover:${isDark ? 'bg-white/10' : 'bg-gray-50 dark:bg-gray-950'} transition-all duration-300 group`}
         >
           <div className="flex items-center justify-between mb-4">
             <div className={`p-3 rounded-xl bg-gradient-to-r ${kpi.color} shadow-lg`}>
@@ -235,7 +235,7 @@ const KPICards: React.FC = () => {
           </div>
           <div className="space-y-3">
             {kpi.renderContent && <div>{kpi.renderContent()}</div>}
-            <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'} text-sm`}>{kpi.title}</p>
+            <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>{kpi.title}</p>
           </div>
         </div>
       ))}

@@ -91,66 +91,66 @@ export default function AIIntegration() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <GlassCard className="p-6">
           <div className="flex flex-row items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Connected
             </span>
-            <Bot className={`h-4 w-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} />
+            <Bot className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             {integrationCategories.reduce(
               (sum, cat) => sum + cat.integrations.filter((i) => i.status === 'connected').length,
               0
             )}
           </div>
-          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
             Active integrations
           </p>
         </GlassCard>
 
         <GlassCard className="p-6">
           <div className="flex flex-row items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Available
             </span>
-            <Zap className={`h-4 w-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} />
+            <Zap className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             {integrationCategories.reduce(
               (sum, cat) => sum + cat.integrations.filter((i) => i.status === 'available').length,
               0
             )}
           </div>
-          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
             Ready to connect
           </p>
         </GlassCard>
 
         <GlassCard className="p-6">
           <div className="flex flex-row items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Categories
             </span>
-            <Database className={`h-4 w-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} />
+            <Database className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             {integrationCategories.length}
           </div>
-          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
             Integration types
           </p>
         </GlassCard>
 
         <GlassCard className="p-6">
           <div className="flex flex-row items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Total Available
             </span>
-            <Globe className={`h-4 w-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} />
+            <Globe className={`h-4 w-4 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`} />
           </div>
-          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             {integrationCategories.reduce((sum, cat) => sum + cat.integrations.length, 0)}
           </div>
-          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
             All integrations
           </p>
         </GlassCard>
@@ -164,18 +164,18 @@ export default function AIIntegration() {
             <GlassCard key={category.name} className="p-6">
               <div className="mb-4">
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-900/50' : 'bg-blue-100'}`}>
+                  <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-900/50' : 'bg-blue-100 dark:bg-blue-950/50'}`}>
                     <IconComponent
-                      className={`w-5 h-5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+                      className={`w-5 h-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}
                     />
                   </div>
                   <div>
                     <h3
-                      className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       {category.name}
                     </h3>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       {category.description}
                     </p>
                   </div>
@@ -199,23 +199,23 @@ export default function AIIntegration() {
                     }
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {integration.name}
                       </h4>
                       <div
                         className={`px-2 py-1 rounded-full text-xs font-medium ${
                           integration.status === 'connected'
-                            ? 'bg-green-100 text-green-800'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                             : integration.status === 'enabled'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-gray-100 text-gray-800'
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50'
+                              : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
                         }`}
                       >
                         {integration.status}
                       </div>
                     </div>
                     <p
-                      className={`text-xs capitalize mb-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
+                      className={`text-xs capitalize mb-3 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
                     >
                       {integration.type.replace('-', ' ')}
                     </p>
@@ -244,19 +244,19 @@ export default function AIIntegration() {
     <div className="space-y-6">
       {/* AI Configuration */}
       <GlassCard className="p-6">
-        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           AI Model Configuration
         </h3>
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label
-                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
               >
                 Primary AI Model
               </label>
               <select
-                className={`w-full p-2 border rounded-lg ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}
+                className={`w-full p-2 border rounded-lg ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900 dark:bg-gray-900 dark:text-white'}`}
               >
                 <option>GPT-4 (OpenAI)</option>
                 <option>Claude-3 (Anthropic)</option>
@@ -265,12 +265,12 @@ export default function AIIntegration() {
             </div>
             <div>
               <label
-                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
               >
                 Fallback Model
               </label>
               <select
-                className={`w-full p-2 border rounded-lg ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}
+                className={`w-full p-2 border rounded-lg ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900 dark:bg-gray-900 dark:text-white'}`}
               >
                 <option>GPT-3.5 Turbo</option>
                 <option>Claude-2</option>
@@ -280,13 +280,13 @@ export default function AIIntegration() {
           </div>
           <div>
             <label
-              className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+              className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
             >
               AI Response Temperature
             </label>
             <input type="range" min="0" max="1" step="0.1" defaultValue="0.7" className="w-full" />
             <div
-              className={`flex justify-between text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+              className={`flex justify-between text-xs mt-1 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}
             >
               <span>Conservative (0.0)</span>
               <span>Balanced (0.5)</span>
@@ -298,7 +298,7 @@ export default function AIIntegration() {
 
       {/* Automation Settings */}
       <GlassCard className="p-6">
-        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Automation Settings
         </h3>
         <div className="space-y-4">
@@ -348,7 +348,7 @@ export default function AIIntegration() {
 
       {/* API Keys Management */}
       <GlassCard className="p-6">
-        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           API Keys & Security
         </h3>
         <div>
@@ -372,8 +372,8 @@ export default function AIIntegration() {
                   <div
                     className={`px-2 py-1 rounded-full text-xs font-medium ${
                       api.status === 'configured'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
+                        : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                     }`}
                   >
                     {api.status === 'configured' ? 'Configured' : 'Not Configured'}
@@ -390,31 +390,31 @@ export default function AIIntegration() {
 
       {/* Usage & Billing */}
       <GlassCard className="p-6">
-        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Usage & Billing
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className={`text-center p-4 border rounded-lg ${isDark ? 'border-gray-700' : ''}`}>
-            <h4 className={`font-medium text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h4 className={`font-medium text-lg ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               $127.45
             </h4>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               This month's spend
             </p>
           </div>
           <div className={`text-center p-4 border rounded-lg ${isDark ? 'border-gray-700' : ''}`}>
-            <h4 className={`font-medium text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h4 className={`font-medium text-lg ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               15,234
             </h4>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               API calls made
             </p>
           </div>
           <div className={`text-center p-4 border rounded-lg ${isDark ? 'border-gray-700' : ''}`}>
-            <h4 className={`font-medium text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h4 className={`font-medium text-lg ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               2.1M
             </h4>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Tokens used</p>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Tokens used</p>
           </div>
         </div>
       </GlassCard>

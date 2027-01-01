@@ -92,7 +92,7 @@ const ChartsSection: React.FC = () => {
           {remainingCount > 0 && (
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
-                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'
+                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
               }`}
             >
               +{remainingCount}
@@ -155,10 +155,10 @@ const ChartsSection: React.FC = () => {
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#83a6ed'];
 
   return (
-    <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6 mb-6`}>
+    <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6 mb-6`}>
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between mb-6">
-        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           Sales Analytics
         </h2>
 
@@ -174,7 +174,7 @@ const ChartsSection: React.FC = () => {
                     : 'bg-blue-600 text-white'
                   : isDark
                     ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
               }`}
             >
               <LineChart size={16} className="mr-1.5" />
@@ -190,7 +190,7 @@ const ChartsSection: React.FC = () => {
                     : 'bg-blue-600 text-white'
                   : isDark
                     ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
               }`}
             >
               <BarChart3 size={16} className="mr-1.5" />
@@ -206,7 +206,7 @@ const ChartsSection: React.FC = () => {
                     : 'bg-blue-600 text-white'
                   : isDark
                     ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
               }`}
             >
               <PieChartIcon size={16} className="mr-1.5" />
@@ -223,11 +223,11 @@ const ChartsSection: React.FC = () => {
                 className={`px-3 py-1.5 text-sm ${
                   timeframe === period
                     ? isDark
-                      ? 'text-blue-400 border-b-2 border-blue-400'
-                      : 'text-blue-600 border-b-2 border-blue-600'
+                      ? 'text-blue-300 border-b-2 border-blue-400'
+                      : 'text-blue-600 border-b-2 border-blue-600 dark:text-blue-400'
                     : isDark
-                      ? 'text-gray-400 hover:text-gray-300'
-                      : 'text-gray-600 hover:text-gray-700'
+                      ? 'text-gray-300 hover:text-gray-300'
+                      : 'text-gray-600 hover:text-gray-700 dark:text-gray-300'
                 }`}
               >
                 {period.charAt(0).toUpperCase() + period.slice(1)}
@@ -373,28 +373,28 @@ const ChartsSection: React.FC = () => {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-4 gap-4 mt-6">
-        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
+        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'}`}>
           <div className="flex items-center">
             <TrendingUp
-              className={`w-4 h-4 mr-2 ${isDark ? 'text-green-400' : 'text-green-600'}`}
+              className={`w-4 h-4 mr-2 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`}
             />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 Conversion Rate
               </div>
-              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>23.5%</div>
+              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>23.5%</div>
             </div>
           </div>
         </div>
 
-        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
+        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'}`}>
           <div className="flex items-center">
-            <TrendingUp className={`w-4 h-4 mr-2 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+            <TrendingUp className={`w-4 h-4 mr-2 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 Avg Deal Size
               </div>
-              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 $12,500
               </div>
             </div>
@@ -403,32 +403,32 @@ const ChartsSection: React.FC = () => {
           {dealsForAvgSizeContacts.length > 0 && renderAvatarStack(dealsForAvgSizeContacts)}
         </div>
 
-        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
+        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'}`}>
           <div className="flex items-center">
             <TrendingUp
-              className={`w-4 h-4 mr-2 ${isDark ? 'text-purple-300' : 'text-purple-600'}`}
+              className={`w-4 h-4 mr-2 ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`}
             />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 Sales Cycle
               </div>
-              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 32 days
               </div>
             </div>
           </div>
         </div>
 
-        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}>
+        <div className={`p-3 rounded-lg ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'}`}>
           <div className="flex items-center">
             <TrendingUp
-              className={`w-4 h-4 mr-2 ${isDark ? 'text-orange-400' : 'text-orange-600'}`}
+              className={`w-4 h-4 mr-2 ${isDark ? 'text-orange-400' : 'text-orange-600 dark:text-orange-400'}`}
             />
             <div>
-              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+              <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 Win Rate
               </div>
-              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>64%</div>
+              <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>64%</div>
             </div>
           </div>
           {/* Add avatar stack for won deals */}

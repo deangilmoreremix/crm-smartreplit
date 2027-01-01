@@ -184,7 +184,7 @@ const SalesForecastContent: React.FC = () => {
           <button
             onClick={handleSave}
             className={`inline-flex items-center px-3 py-1.5 rounded text-sm transition-colors ${
-              saved ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              saved ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
             }`}
           >
             {saved ? <Check size={14} className="mr-1" /> : <Save size={14} className="mr-1" />}
@@ -193,7 +193,7 @@ const SalesForecastContent: React.FC = () => {
           <button
             onClick={handleCopy}
             className={`inline-flex items-center px-3 py-1.5 rounded text-sm transition-colors ${
-              copied ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              copied ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
             }`}
           >
             {copied ? <Check size={14} className="mr-1" /> : <Copy size={14} className="mr-1" />}

@@ -51,21 +51,21 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 flex items-center justify-center overflow-y-auto">
       <div
-        className={`relative w-full max-w-4xl mx-auto ${isDark ? 'bg-gray-900' : 'bg-white'} rounded-2xl shadow-xl transition-all duration-300 transform`}
+        className={`relative w-full max-w-4xl mx-auto ${isDark ? 'bg-gray-900' : 'bg-white dark:bg-gray-900'} rounded-2xl shadow-xl transition-all duration-300 transform`}
       >
         {/* Header */}
         <div
-          className={`p-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-200'} flex items-center justify-between`}
+          className={`p-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between`}
         >
           <div className="flex items-center space-x-3">
-            <div className={`p-2 rounded-full ${isDark ? 'bg-green-500/20' : 'bg-green-100'}`}>
-              <BarChart3 className={`h-6 w-6 ${isDark ? 'text-green-400' : 'text-green-600'}`} />
+            <div className={`p-2 rounded-full ${isDark ? 'bg-green-500/20' : 'bg-green-100 dark:bg-green-950/50'}`}>
+              <BarChart3 className={`h-6 w-6 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`} />
             </div>
             <div>
-              <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 Pipeline Dashboard
               </h2>
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 {Object.keys(deals).length} Deals • {formatCurrency(totalPipelineValue)}
               </p>
             </div>
@@ -74,7 +74,7 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
           {/* View Switcher */}
           <div className="flex items-center space-x-2">
             <div
-              className={`p-1 rounded-lg border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+              className={`p-1 rounded-lg border ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
             >
               <button
                 onClick={() => setActiveView('pipeline')}
@@ -82,10 +82,10 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
                   activeView === 'pipeline'
                     ? isDark
                       ? 'bg-green-500/20 text-green-400'
-                      : 'bg-green-100 text-green-600'
+                      : 'bg-green-100 text-green-600 dark:bg-green-950/50 dark:text-green-400'
                     : isDark
-                      ? 'text-gray-400 hover:text-white'
-                      : 'text-gray-500 hover:text-gray-700'
+                      ? 'text-gray-300 hover:text-white'
+                      : 'text-gray-500 hover:text-gray-700 dark:text-gray-300'
                 }`}
               >
                 Pipeline
@@ -95,11 +95,11 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
                 className={`px-3 py-1 rounded-md text-sm ${
                   activeView === 'analysis'
                     ? isDark
-                      ? 'bg-blue-500/20 text-blue-400'
-                      : 'bg-blue-100 text-blue-600'
+                      ? 'bg-blue-500/20 text-blue-300'
+                      : 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                     : isDark
-                      ? 'text-gray-400 hover:text-white'
-                      : 'text-gray-500 hover:text-gray-700'
+                      ? 'text-gray-300 hover:text-white'
+                      : 'text-gray-500 hover:text-gray-700 dark:text-gray-300'
                 }`}
               >
                 Analysis
@@ -108,7 +108,7 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
 
             <button
               onClick={onClose}
-              className={`p-2 rounded-lg ${isDark ? 'hover:bg-gray-800 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`} aria-label="Close">
+              className={`p-2 rounded-lg ${isDark ? 'hover:bg-gray-800 text-gray-300' : 'hover:bg-gray-100 text-gray-500 dark:text-gray-300'}`} aria-label="Close">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -121,64 +121,64 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
               {/* Summary Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div
-                  className={`p-4 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-gray-50'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                  className={`p-4 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-gray-50 dark:bg-gray-950'} border ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
                 >
                   <div className="flex items-center space-x-2 mb-2">
                     <DollarSign
-                      className={`h-5 w-5 ${isDark ? 'text-green-400' : 'text-green-600'}`}
+                      className={`h-5 w-5 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`}
                     />
                     <h3
-                      className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       Pipeline Value
                     </h3>
                   </div>
-                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {formatCurrency(totalPipelineValue)}
                   </p>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} mt-1`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mt-1`}>
                     {Object.keys(deals).length} total deals
                   </p>
                 </div>
 
                 <div
-                  className={`p-4 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-gray-50'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                  className={`p-4 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-gray-50 dark:bg-gray-950'} border ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
                 >
                   <div className="flex items-center space-x-2 mb-2">
                     <BarChart3
-                      className={`h-5 w-5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+                      className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}
                     />
                     <h3
-                      className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       Avg Deal Size
                     </h3>
                   </div>
-                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {formatCurrency(totalPipelineValue / Math.max(1, Object.keys(deals).length))}
                   </p>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} mt-1`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mt-1`}>
                     Based on active deals
                   </p>
                 </div>
 
                 <div
-                  className={`p-4 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-gray-50'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                  className={`p-4 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-gray-50 dark:bg-gray-950'} border ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
                 >
                   <div className="flex items-center space-x-2 mb-2">
                     <ArrowRight
-                      className={`h-5 w-5 ${isDark ? 'text-purple-400' : 'text-purple-600'}`}
+                      className={`h-5 w-5 ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`}
                     />
                     <h3
-                      className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       Deal Velocity
                     </h3>
                   </div>
-                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     28 days
                   </p>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} mt-1`}>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} mt-1`}>
                     Average time to close
                   </p>
                 </div>
@@ -186,10 +186,10 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
 
               {/* Pipeline Visualization */}
               <div
-                className={`p-6 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-white'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                className={`p-6 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} border ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
               >
                 <h3
-                  className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   Pipeline Stages
                 </h3>
@@ -200,17 +200,17 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
                         <div className="flex items-center space-x-2">
                           <div className={`w-3 h-3 rounded-full ${stage.color}`}></div>
                           <span
-                            className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             {stage.name}
                           </span>
                         </div>
                         <div className="flex items-center space-x-3">
-                          <span className={`${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                          <span className={`${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                             {stage.count} deals
                           </span>
                           <span
-                            className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             {formatCurrency(stage.value)}
                           </span>
@@ -220,7 +220,7 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
                       {/* Progress bar */}
                       {stage.id !== 'closed-won' && stage.id !== 'closed-lost' && (
                         <div
-                          className={`w-full h-2 ${isDark ? 'bg-gray-700' : 'bg-gray-200'} rounded-full overflow-hidden`}
+                          className={`w-full h-2 ${isDark ? 'bg-gray-700' : 'bg-gray-200 dark:bg-gray-700'} rounded-full overflow-hidden`}
                         >
                           <div
                             className={`h-full ${stage.color} rounded-full transition-all duration-500`}
@@ -236,7 +236,7 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
               {/* Actions */}
               <div className="flex justify-end space-x-3 mt-6">
                 <button
-                  className={`px-4 py-2 rounded-lg border ${isDark ? 'border-gray-700 hover:bg-gray-800 text-white' : 'border-gray-300 hover:bg-gray-100 text-gray-700'}`}
+                  className={`px-4 py-2 rounded-lg border ${isDark ? 'border-gray-700 hover:bg-gray-800 text-white' : 'border-gray-300 hover:bg-gray-100 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}
                   onClick={onClose}
                 >
                   Close
@@ -253,19 +253,19 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
             <div className="space-y-6">
               {/* Analysis Content (placeholder) */}
               <div
-                className={`p-6 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-white'} border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                className={`p-6 rounded-xl ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} border ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
               >
                 <h3
-                  className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   Pipeline Analysis
                 </h3>
                 <div className="space-y-4">
                   {/* Visualization Placeholder */}
                   <div
-                    className={`w-full h-60 ${isDark ? 'bg-gray-700' : 'bg-gray-100'} rounded-lg flex items-center justify-center`}
+                    className={`w-full h-60 ${isDark ? 'bg-gray-700' : 'bg-gray-100 dark:bg-gray-800'} rounded-lg flex items-center justify-center`}
                   >
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       Pipeline analysis visualization
                     </p>
                   </div>
@@ -273,15 +273,15 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
                   {/* Analytics Insights */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     <div
-                      className={`p-4 rounded-lg border ${isDark ? 'border-gray-700 bg-gray-800/50' : 'border-gray-200 bg-gray-50'}`}
+                      className={`p-4 rounded-lg border ${isDark ? 'border-gray-700 bg-gray-800/50' : 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950'}`}
                     >
                       <h4
-                        className={`text-sm font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                        className={`text-sm font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                       >
                         Conversion Rates
                       </h4>
                       <ul
-                        className={`space-y-2 text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                        className={`space-y-2 text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
                       >
                         <li className="flex justify-between">
                           <span>Qualification → Proposal</span>
@@ -299,15 +299,15 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
                     </div>
 
                     <div
-                      className={`p-4 rounded-lg border ${isDark ? 'border-gray-700 bg-gray-800/50' : 'border-gray-200 bg-gray-50'}`}
+                      className={`p-4 rounded-lg border ${isDark ? 'border-gray-700 bg-gray-800/50' : 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950'}`}
                     >
                       <h4
-                        className={`text-sm font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                        className={`text-sm font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                       >
                         Insights
                       </h4>
                       <ul
-                        className={`space-y-2 text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                        className={`space-y-2 text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
                       >
                         <li className="flex items-start space-x-2">
                           <span>•</span>
@@ -330,7 +330,7 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
               {/* Actions */}
               <div className="flex justify-end space-x-3 mt-6">
                 <button
-                  className={`px-4 py-2 rounded-lg border ${isDark ? 'border-gray-700 hover:bg-gray-800 text-white' : 'border-gray-300 hover:bg-gray-100 text-gray-700'}`}
+                  className={`px-4 py-2 rounded-lg border ${isDark ? 'border-gray-700 hover:bg-gray-800 text-white' : 'border-gray-300 hover:bg-gray-100 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}
                   onClick={onClose}
                 >
                   Close

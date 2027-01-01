@@ -146,7 +146,7 @@ const AIInsightsPanel = () => {
           {remainingCount > 0 && (
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold border-2 border-white dark:border-gray-900 ${
-                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'
+                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
               }`}
             >
               +{remainingCount}
@@ -201,17 +201,17 @@ const AIInsightsPanel = () => {
   };
 
   return (
-    <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6 mb-8`}>
+    <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6 mb-8`}>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl">
             <Brain className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               AI Pipeline Intelligence
             </h2>
-            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               {aiInsights
                 ? 'AI insights generated from your pipeline'
                 : apiKeysConfigured
@@ -237,14 +237,14 @@ const AIInsightsPanel = () => {
       </div>
 
       {error && (
-        <div role="alert" className={`p-4 mb-4 rounded-lg ${isDark ? 'bg-red-500/10' : 'bg-red-50'}`}>
+        <div role="alert" className={`p-4 mb-4 rounded-lg ${isDark ? 'bg-red-500/10' : 'bg-red-50 dark:bg-red-950/40'}`}>
           <div className="flex items-start">
             <Info className={`h-5 w-5 mt-0.5 ${isDark ? 'text-red-300' : 'text-red-500'}`} />
             <div className="ml-3">
               <h3 className={`text-sm font-medium ${isDark ? 'text-red-300' : 'text-red-800'}`}>
                 AI Service Unavailable
               </h3>
-              <p className={`mt-1 text-sm ${isDark ? 'text-red-300' : 'text-red-700'}`}>
+              <p className={`mt-1 text-sm ${isDark ? 'text-red-300' : 'text-red-700 dark:text-red-300'}`}>
                 {error}
               </p>
             </div>
@@ -257,8 +257,8 @@ const AIInsightsPanel = () => {
           <div
             key={index}
             className={`${
-              isDark ? 'bg-white/5' : 'bg-white'
-            } rounded-xl p-4 hover:${isDark ? 'bg-white/10' : 'bg-gray-50'} transition-all group cursor-pointer`}
+              isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'
+            } rounded-xl p-4 hover:${isDark ? 'bg-white/10' : 'bg-gray-50 dark:bg-gray-950'} transition-all group cursor-pointer`}
             onClick={() => {
               // Open the corresponding AI tool based on insight type
               const toolMap: Record<string, string> = {
@@ -277,11 +277,11 @@ const AIInsightsPanel = () => {
               </div>
               <div className="flex-1">
                 <h3
-                  className={`font-medium ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+                  className={`font-medium ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
                 >
                   {insight.title}
                 </h3>
-                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} mt-1`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mt-1`}>
                   {insight.description}
                 </p>
 

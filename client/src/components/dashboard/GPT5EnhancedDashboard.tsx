@@ -26,7 +26,7 @@ const GPT5EnhancedDashboard: React.FC = () => {
         {/* GPT-5 Analytics Panel */}
         <section
           className={`p-6 rounded-xl border ${
-            isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white'
+            isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'
           }`}
         >
           <GPT5AnalyticsPanel />
@@ -35,7 +35,7 @@ const GPT5EnhancedDashboard: React.FC = () => {
         {/* GPT-5 Deal Intelligence */}
         <section
           className={`p-6 rounded-xl border ${
-            isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white'
+            isDark ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'
           }`}
         >
           <GPT5DealIntelligence />
@@ -47,13 +47,13 @@ const GPT5EnhancedDashboard: React.FC = () => {
         className={`p-4 rounded-xl border text-center ${
           isDark
             ? 'border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-purple-500/10'
-            : 'border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50'
+            : 'border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 dark:border-blue-900'
         }`}
       >
-        <h3 className={`font-semibold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+        <h3 className={`font-semibold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
           GPT-5 Enhanced Features Active
         </h3>
-        <p className={`text-sm ${isDark ? 'text-blue-200' : 'text-blue-600'}`}>
+        <p className={`text-sm ${isDark ? 'text-blue-200' : 'text-blue-600 dark:text-blue-400'}`}>
           ✓ Expert-level business analysis (94.6% AIME accuracy)
           <br />
           ✓ Advanced multimodal understanding (84.2% MMMU performance)

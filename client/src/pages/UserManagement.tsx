@@ -638,14 +638,14 @@ export default function UserManagement() {
   if (!isAdmin) {
     return (
       <div
-        className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} flex items-center justify-center`}
+        className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'} flex items-center justify-center`}
       >
         <div className="text-center">
           <Shield className="h-16 w-16 text-red-500 mx-auto mb-4" />
-          <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} mb-2`}>
+          <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-2`}>
             Access Denied
           </h1>
-          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             You don't have permission to manage users.
           </p>
         </div>
@@ -656,29 +656,29 @@ export default function UserManagement() {
   if (isLoading) {
     return (
       <div
-        className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} flex items-center justify-center`}
+        className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'} flex items-center justify-center`}
       >
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Loading users...</p>
+          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Loading users...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'}`}>
       {/* Header */}
-      <div className={`${isDark ? 'bg-gray-800' : 'bg-white'} shadow-sm border-b`}>
+      <div className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} shadow-sm border-b`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
               <Users className="h-8 w-8 text-blue-600 mr-3 dark:text-blue-400" />
               <div>
-                <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   User Management
                 </h1>
-                <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                   Manage users and their permissions
                 </p>
               </div>
@@ -716,7 +716,7 @@ export default function UserManagement() {
               </button>
               <button
                 onClick={() => setShowMigrationPanel(!showMigrationPanel)}
-                className={`px-4 py-2 ${isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'} text-current rounded-lg transition-colors flex items-center gap-2`}
+                className={`px-4 py-2 ${isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700'} text-current rounded-lg transition-colors flex items-center gap-2`}
                 data-testid="button-toggle-migration"
               >
                 <Settings className="h-4 w-4" />
@@ -759,7 +759,7 @@ export default function UserManagement() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className={`w-full pl-10 pr-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+                  isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                 }`}
               />
             </div>
@@ -767,7 +767,7 @@ export default function UserManagement() {
               value={advancedFilters.role}
               onChange={(e) => setAdvancedFilters((prev) => ({ ...prev, role: e.target.value }))}
               className={`px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
               }`}
             >
               <option value="all">All Roles</option>
@@ -781,7 +781,7 @@ export default function UserManagement() {
                 setAdvancedFilters((prev) => ({ ...prev, productTier: e.target.value }))
               }
               className={`px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
               }`}
             >
               <option value="all">All Tiers</option>
@@ -797,7 +797,7 @@ export default function UserManagement() {
               value={advancedFilters.status}
               onChange={(e) => setAdvancedFilters((prev) => ({ ...prev, status: e.target.value }))}
               className={`px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
               }`}
             >
               <option value="all">All Status</option>
@@ -815,7 +815,7 @@ export default function UserManagement() {
                 setAdvancedFilters((prev) => ({ ...prev, dateRange: e.target.value }))
               }
               className={`px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
               }`}
             >
               <option value="all">All Dates</option>
@@ -829,7 +829,7 @@ export default function UserManagement() {
                 setAdvancedFilters((prev) => ({ ...prev, lastActive: e.target.value }))
               }
               className={`px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
               }`}
             >
               <option value="all">All Activity</option>
@@ -854,45 +854,45 @@ export default function UserManagement() {
         </div>
 
         {/* Users Table */}
-        <div className={`${isDark ? 'bg-gray-800' : 'bg-white'} rounded-lg shadow overflow-hidden`}>
+        <div className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} rounded-lg shadow overflow-hidden`}>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className={`${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
+              <thead className={`${isDark ? 'bg-gray-700' : 'bg-gray-50 dark:bg-gray-950'}`}>
                 <tr>
                   <th
-                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}
+                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} uppercase tracking-wider`}
                   >
                     User
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}
+                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} uppercase tracking-wider`}
                   >
                     Role
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}
+                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} uppercase tracking-wider`}
                   >
                     Product Tier
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}
+                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} uppercase tracking-wider`}
                   >
                     Status
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}
+                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} uppercase tracking-wider`}
                   >
                     Last Active
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500'} uppercase tracking-wider`}
+                    className={`px-6 py-3 text-left text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} uppercase tracking-wider`}
                   >
                     Actions
                   </th>
                 </tr>
               </thead>
               <tbody
-                className={`${isDark ? 'bg-gray-800' : 'bg-white'} divide-y divide-gray-200 dark:divide-gray-700`}
+                className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} divide-y divide-gray-200 dark:divide-gray-700`}
               >
                 {filteredUsers.map((user) => (
                   <tr key={user.id}>
@@ -905,12 +905,12 @@ export default function UserManagement() {
                         </div>
                         <div className="ml-4">
                           <div
-                            className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             {user.firstName} {user.lastName}
                           </div>
                           <div
-                            className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} flex items-center gap-1`}
+                            className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'} flex items-center gap-1`}
                           >
                             <Mail className="h-3 w-3" />
                             {user.email}
@@ -922,12 +922,12 @@ export default function UserManagement() {
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                           user.role === 'super_admin'
-                            ? 'bg-red-100 text-red-800'
+                            ? 'bg-red-100 text-red-800 dark:bg-red-950/50'
                             : user.role === 'wl_user'
-                              ? 'bg-purple-100 text-purple-800'
+                              ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/50'
                               : user.role === 'regular_user'
-                                ? 'bg-blue-100 text-blue-800'
-                                : 'bg-gray-100 text-gray-800'
+                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50'
+                                : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
                         }`}
                       >
                         {user.role.replace('_', ' ')}
@@ -939,18 +939,18 @@ export default function UserManagement() {
                         onChange={(e) => updateUserProductTier(user.id, e.target.value)}
                         className={`px-2 py-1 text-xs font-semibold rounded-md border ${
                           user.productTier === 'super_admin'
-                            ? 'bg-red-50 text-red-800 border-red-200'
+                            ? 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:border-red-900'
                             : user.productTier === 'whitelabel'
                               ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
                               : user.productTier === 'smartcrm_bundle'
-                                ? 'bg-green-50 text-green-800 border-green-200'
+                                ? 'bg-green-50 text-green-800 border-green-200 dark:bg-green-950/40 dark:border-green-900'
                                 : user.productTier === 'ai_communication'
-                                  ? 'bg-yellow-50 text-yellow-800 border-yellow-200'
+                                  ? 'bg-yellow-50 text-yellow-800 border-yellow-200 dark:bg-yellow-950/40 dark:border-yellow-900'
                                   : user.productTier === 'ai_boost_unlimited'
-                                    ? 'bg-purple-50 text-purple-800 border-purple-200'
+                                    ? 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/40'
                                     : user.productTier === 'sales_maximizer'
-                                      ? 'bg-orange-50 text-orange-800 border-orange-200'
-                                      : 'bg-blue-50 text-blue-800 border-blue-200'
+                                      ? 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/40'
+                                      : 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'
                         }`}
                         data-testid={`select-product-tier-${user.id}`}
                       >
@@ -967,17 +967,17 @@ export default function UserManagement() {
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                           user.status === 'active'
-                            ? 'bg-green-100 text-green-800'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                             : user.status === 'inactive'
-                              ? 'bg-gray-100 text-gray-800'
-                              : 'bg-red-100 text-red-800'
+                              ? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
+                              : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                         }`}
                       >
                         {user.status}
                       </span>
                     </td>
                     <td
-                      className={`px-6 py-4 whitespace-nowrap text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                      className={`px-6 py-4 whitespace-nowrap text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}
                     >
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
@@ -1062,9 +1062,9 @@ export default function UserManagement() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className={`${isDark ? 'bg-gray-800' : 'bg-white'} p-6 rounded-lg shadow`}
+              className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} p-6 rounded-lg shadow`}
             >
-              <h3 className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <h3 className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 {stat.label}
               </h3>
               <p className={`text-2xl font-bold text-${stat.color}-600`}>{stat.value}</p>
@@ -1076,15 +1076,15 @@ export default function UserManagement() {
       {/* Invite User Modal */}
       {showInviteModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className={`${isDark ? 'bg-gray-800' : 'bg-white'} rounded-lg p-6 w-full max-w-2xl`}>
-            <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}>
+          <div className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} rounded-lg p-6 w-full max-w-2xl`}>
+            <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}>
               Invite New User
             </h3>
 
             {/* User Templates */}
             <div className="mb-6">
               <h4
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-3`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-3`}
               >
                 Quick Templates
               </h4>
@@ -1096,15 +1096,15 @@ export default function UserManagement() {
                     className={`p-3 border rounded-lg text-left hover:bg-blue-50 hover:border-blue-300 transition-colors ${
                       isDark
                         ? 'border-gray-600 bg-gray-700 hover:bg-gray-600'
-                        : 'border-gray-300 bg-gray-50'
+                        : 'border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-950'
                     }`}
                   >
                     <div
-                      className={`font-medium capitalize ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`font-medium capitalize ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       {key}
                     </div>
-                    <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                       {template.description}
                     </div>
                   </button>
@@ -1115,7 +1115,7 @@ export default function UserManagement() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label
-                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                 >
                   Email Address *
                 </label>
@@ -1124,14 +1124,14 @@ export default function UserManagement() {
                   value={inviteData.email}
                   onChange={(e) => setInviteData({ ...inviteData, email: e.target.value })}
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                   }`}
                   placeholder="user@company.com"
                 />
               </div>
               <div>
                 <label
-                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                 >
                   Role *
                 </label>
@@ -1139,7 +1139,7 @@ export default function UserManagement() {
                   value={inviteData.role}
                   onChange={(e) => setInviteData({ ...inviteData, role: e.target.value })}
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                   }`}
                 >
                   {availableRoles.map((role) => (
@@ -1151,7 +1151,7 @@ export default function UserManagement() {
               </div>
               <div>
                 <label
-                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                 >
                   First Name
                 </label>
@@ -1160,13 +1160,13 @@ export default function UserManagement() {
                   value={inviteData.firstName}
                   onChange={(e) => setInviteData({ ...inviteData, firstName: e.target.value })}
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                   }`}
                 />
               </div>
               <div>
                 <label
-                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                  className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                 >
                   Last Name
                 </label>
@@ -1175,7 +1175,7 @@ export default function UserManagement() {
                   value={inviteData.lastName}
                   onChange={(e) => setInviteData({ ...inviteData, lastName: e.target.value })}
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                   }`}
                 />
               </div>
@@ -1187,7 +1187,7 @@ export default function UserManagement() {
                 className={`px-4 py-2 border rounded-md hover:bg-gray-50 ${
                   isDark
                     ? 'text-gray-300 border-gray-600 hover:bg-gray-700'
-                    : 'text-gray-600 border-gray-300'
+                    : 'text-gray-600 border-gray-300 dark:text-gray-300 dark:border-gray-600'
                 }`}
               >
                 Cancel
@@ -1208,16 +1208,16 @@ export default function UserManagement() {
       {editingUser && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div
-            className={`${isDark ? 'bg-gray-800' : 'bg-white'} rounded-lg p-6 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden`}
+            className={`${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} rounded-lg p-6 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden`}
           >
-            <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-4`}>
+            <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-4`}>
               Edit User: {editingUser.email}
             </h3>
             <div className="overflow-y-auto flex-1 pr-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div>
                   <label
-                    className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                    className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                   >
                     Role
                   </label>
@@ -1225,7 +1225,7 @@ export default function UserManagement() {
                     defaultValue={editingUser.role}
                     onChange={(e) => updateUserRole(editingUser.id, e.target.value)}
                     className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                      isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                     }`}
                     data-testid="select-user-role"
                   >
@@ -1238,7 +1238,7 @@ export default function UserManagement() {
                 </div>
                 <div>
                   <label
-                    className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                    className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                   >
                     Status
                   </label>
@@ -1246,7 +1246,7 @@ export default function UserManagement() {
                     defaultValue={editingUser.status}
                     onChange={(e) => updateUserStatus(editingUser.id, e.target.value)}
                     className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                      isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                     }`}
                     data-testid="select-user-status"
                   >
@@ -1257,7 +1257,7 @@ export default function UserManagement() {
                 </div>
                 <div>
                   <label
-                    className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'} mb-2`}
+                    className={`block text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'} mb-2`}
                   >
                     Product Tier
                   </label>
@@ -1265,7 +1265,7 @@ export default function UserManagement() {
                     defaultValue={editingUser.productTier || 'smartcrm'}
                     onChange={(e) => updateUserProductTier(editingUser.id, e.target.value)}
                     className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                      isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 dark:bg-gray-900 dark:border-gray-600'
                     }`}
                     data-testid="select-product-tier"
                   >
@@ -1282,17 +1282,17 @@ export default function UserManagement() {
 
               {/* Feature Management Coming Soon */}
               <div
-                className={`border-t ${isDark ? 'border-gray-700' : 'border-gray-200'} pt-4 mb-6`}
+                className={`border-t ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'} pt-4 mb-6`}
               >
                 <div className="flex items-center gap-2 mb-4">
-                  <Lock className={`h-5 w-5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+                  <Lock className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
                   <h4
-                    className={`text-md font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    className={`text-md font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                   >
                     Feature Access Control
                   </h4>
                 </div>
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                   Individual feature management coming soon. Features are automatically inherited
                   based on the user's product tier.
                 </p>
@@ -1304,7 +1304,7 @@ export default function UserManagement() {
                 className={`px-4 py-2 border rounded-md hover:bg-gray-50 ${
                   isDark
                     ? 'text-gray-300 border-gray-600 hover:bg-gray-700'
-                    : 'text-gray-600 border-gray-300'
+                    : 'text-gray-600 border-gray-300 dark:text-gray-300 dark:border-gray-600'
                 }`}
                 data-testid="button-close-edit-user"
               >

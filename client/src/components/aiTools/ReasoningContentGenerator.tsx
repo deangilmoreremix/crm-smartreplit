@@ -389,8 +389,8 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
                 onClick={handleSave}
                 className={`flex items-center px-3 py-1 text-sm rounded transition-colors ${
                   saved
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                    ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300'
+                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
                 }`}
               >
                 {saved ? <Check className="h-4 w-4 mr-1" /> : <Save className="h-4 w-4 mr-1" />}

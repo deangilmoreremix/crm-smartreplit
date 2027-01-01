@@ -91,10 +91,10 @@ persuasiveness and clarity.`,
   };
 
   return (
-    <div className={`p-8 rounded-lg shadow-md ${isDark ? 'bg-gray-800' : 'bg-white'}`}>
+    <div className={`p-8 rounded-lg shadow-md ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'}`}>
       <div className="flex items-center mb-6">
-        <Mail className={`h-8 w-8 mr-3 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
-        <h2 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-800'}`}>
+        <Mail className={`h-8 w-8 mr-3 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
+        <h2 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-800 dark:text-gray-100'}`}>
           AI Email Generator
         </h2>
       </div>
@@ -102,7 +102,7 @@ persuasiveness and clarity.`,
       <div className="mb-6">
         <label
           htmlFor="email-input"
-          className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+          className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
         >
           Enter your prompt or topic:
         </label>
@@ -112,7 +112,7 @@ persuasiveness and clarity.`,
           className={`w-full p-3 border rounded-lg focus:outline-none ${
             isDark
               ? 'bg-gray-700 border-gray-600 text-white focus:border-blue-500'
-              : 'border-gray-300 text-gray-900 focus:border-blue-500'
+              : 'border-gray-300 text-gray-900 focus:border-blue-500 dark:border-gray-600 dark:text-white'
           }`}
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -153,12 +153,12 @@ persuasiveness and clarity.`,
       )}
 
       {result && (
-        <div className={`mt-8 p-6 rounded-lg ${isDark ? 'bg-gray-700' : 'bg-gray-100'}`}>
-          <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-800'}`}>
+        <div className={`mt-8 p-6 rounded-lg ${isDark ? 'bg-gray-700' : 'bg-gray-100 dark:bg-gray-800'}`}>
+          <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-800 dark:text-gray-100'}`}>
             Generated Email:
           </h3>
           <div
-            className={`p-4 rounded-lg mb-4 ${isDark ? 'bg-gray-800' : 'bg-white'} overflow-auto`}
+            className={`p-4 rounded-lg mb-4 ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'} overflow-auto`}
           >
             <pre className="whitespace-pre-wrap font-sans">{result.email}</pre>
           </div>
@@ -175,13 +175,13 @@ persuasiveness and clarity.`,
           </div>
 
           <div className="mt-6 border-t pt-6">
-            <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-800'}`}>
+            <h3 className={`text-xl font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-800 dark:text-gray-100'}`}>
               Reasoning & Analysis:
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {result.reasoning && (
                 <div>
-                  <h4 className={`font-bold mb-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
+                  <h4 className={`font-bold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
                     Reasoning:
                   </h4>
                   <ul className="list-disc list-inside space-y-2">
@@ -196,7 +196,7 @@ persuasiveness and clarity.`,
               )}
               {result.improvements && (
                 <div>
-                  <h4 className={`font-bold mb-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
+                  <h4 className={`font-bold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
                     Improvements:
                   </h4>
                   <ul className="list-disc list-inside space-y-2">
@@ -210,7 +210,7 @@ persuasiveness and clarity.`,
               )}
               {result.analytics && (
                 <div>
-                  <h4 className={`font-bold mb-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
+                  <h4 className={`font-bold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
                     Analytics:
                   </h4>
                   <ul className="list-disc list-inside space-y-2">

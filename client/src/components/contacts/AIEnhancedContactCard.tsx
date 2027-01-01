@@ -262,7 +262,7 @@ Contact: ${JSON.stringify({
             disabled={analyzing}
             className={`p-2 rounded-lg transition-all duration-200 relative ${
               contact.aiScore
-                ? 'bg-purple-100 text-purple-600 hover:bg-purple-200'
+                ? 'bg-purple-100 text-purple-600 hover:bg-purple-200 dark:bg-purple-950/50 dark:text-purple-400'
                 : 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600 shadow-lg'
             }`}
             title={contact.aiScore ? 'Re-analyze with AI' : 'Analyze with AI'}

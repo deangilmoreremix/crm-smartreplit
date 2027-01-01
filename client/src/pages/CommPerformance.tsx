@@ -164,10 +164,10 @@ const CommPerformance: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Communication Performance
             </h1>
-            <p className={`mt-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Communication ROI analysis and performance optimization insights
             </p>
           </div>
@@ -182,18 +182,18 @@ const CommPerformance: React.FC = () => {
         {/* ROI Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Total Investment
               </CardTitle>
               <DollarSign className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(totalInvestment)}
               </div>
               <p className="text-xs text-blue-600 flex items-center mt-1 dark:text-blue-400">
@@ -204,18 +204,18 @@ const CommPerformance: React.FC = () => {
           </Card>
 
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Generated Revenue
               </CardTitle>
               <Target className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {formatCurrency(generatedRevenue)}
               </div>
               <p className="text-xs text-green-600 flex items-center mt-1 dark:text-green-400">
@@ -226,18 +226,18 @@ const CommPerformance: React.FC = () => {
           </Card>
 
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Overall ROI
               </CardTitle>
               <BarChart3 className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {roi}%
               </div>
               <p className="text-xs text-purple-600 flex items-center mt-1 dark:text-purple-400">
@@ -248,18 +248,18 @@ const CommPerformance: React.FC = () => {
           </Card>
 
           <Card
-            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle
-                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 Conversion Rate
               </CardTitle>
               <PieChart className="h-4 w-4 text-orange-500" />
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {conversionRate}%
               </div>
               <p className="text-xs text-orange-600 flex items-center mt-1 dark:text-orange-400">
@@ -271,9 +271,9 @@ const CommPerformance: React.FC = () => {
         </div>
 
         {/* Channel Performance Analysis */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <BarChart3 className="h-5 w-5 mr-2 text-blue-500" />
               Communication Channel ROI Analysis
             </CardTitle>
@@ -286,7 +286,7 @@ const CommPerformance: React.FC = () => {
                   <div
                     key={index}
                     className={`p-4 rounded-lg border ${
-                      isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'
+                      isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -296,11 +296,11 @@ const CommPerformance: React.FC = () => {
                         />
                         <div>
                           <h4
-                            className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             {metric.channel}
                           </h4>
-                          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                             {metric.conversions} conversions • Avg deal:{' '}
                             {formatCurrency(metric.avgDealSize)}
                           </p>
@@ -310,20 +310,20 @@ const CommPerformance: React.FC = () => {
                         <div className={`text-lg font-bold ${getRoiColor(metric.roi)}`}>
                           {metric.roi}% ROI
                         </div>
-                        <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                           {formatCurrency(metric.revenue)} revenue
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center space-x-4 text-sm">
-                      <div className={`${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                      <div className={`${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                         Investment: {formatCurrency(metric.investment)}
                       </div>
-                      <div className={`${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                      <div className={`${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                         Revenue: {formatCurrency(metric.revenue)}
                       </div>
-                      <div className={`${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                      <div className={`${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                         Profit: {formatCurrency(metric.revenue - metric.investment)}
                       </div>
                     </div>
@@ -335,9 +335,9 @@ const CommPerformance: React.FC = () => {
         </Card>
 
         {/* Monthly ROI Trends */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <TrendingUp className="h-5 w-5 mr-2 text-green-500" />
               Monthly ROI Performance Trends
             </CardTitle>
@@ -348,19 +348,19 @@ const CommPerformance: React.FC = () => {
                 <div
                   key={trend.month}
                   className={`p-4 rounded-lg text-center ${
-                    isDark ? 'bg-gray-700' : 'bg-gray-50'
-                  } border ${isDark ? 'border-gray-600' : 'border-gray-200'}`}
+                    isDark ? 'bg-gray-700' : 'bg-gray-50 dark:bg-gray-950'
+                  } border ${isDark ? 'border-gray-600' : 'border-gray-200 dark:border-gray-700'}`}
                 >
                   <div
-                    className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}
+                    className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}
                   >
                     {trend.month}
                   </div>
                   <div className={`text-lg font-bold mb-1 ${getRoiColor(trend.roi)}`}>
                     {trend.roi}%
                   </div>
-                  <div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>ROI</div>
-                  <div className={`text-xs mt-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>ROI</div>
+                  <div className={`text-xs mt-2 ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                     {formatCurrency(trend.revenue)}
                   </div>
                 </div>
@@ -370,9 +370,9 @@ const CommPerformance: React.FC = () => {
         </Card>
 
         {/* Top Performing Contacts */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <Users className="h-5 w-5 mr-2 text-purple-500" />
               Top Performing Contacts by Communication ROI
             </CardTitle>
@@ -386,11 +386,11 @@ const CommPerformance: React.FC = () => {
                     <Avatar size="sm" fallback={getInitials(item.contact)} />
                     <div>
                       <p
-                        className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}
+                        className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                       >
                         {item.contact}
                       </p>
-                      <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         {item.communications} communications
                       </p>
                     </div>
@@ -399,11 +399,11 @@ const CommPerformance: React.FC = () => {
                   <div className="flex items-center space-x-4">
                     <div className="text-right">
                       <div
-                        className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                        className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                       >
                         {formatCurrency(item.revenue)}
                       </div>
-                      <div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <div className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         Revenue
                       </div>
                     </div>
@@ -414,10 +414,10 @@ const CommPerformance: React.FC = () => {
                         variant="outline"
                         className={`text-xs ${
                           item.roi >= 1500
-                            ? 'bg-green-50 text-green-700 border-green-200'
+                            ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900'
                             : item.roi >= 1000
-                              ? 'bg-blue-50 text-blue-700 border-blue-200'
-                              : 'bg-orange-50 text-orange-700 border-orange-200'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900'
+                              : 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300'
                         }`}
                       >
                         {item.roi}% ROI
@@ -431,24 +431,24 @@ const CommPerformance: React.FC = () => {
         </Card>
 
         {/* Performance Insights */}
-        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <Card className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CardHeader>
-            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <CardTitle className={`flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <Activity className="h-5 w-5 mr-2 text-orange-500" />
               Performance Optimization Insights
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div
-              className={`p-4 rounded-lg ${isDark ? 'bg-green-900/20 border border-green-800' : 'bg-green-50 border border-green-200'}`}
+              className={`p-4 rounded-lg ${isDark ? 'bg-green-900/20 border border-green-800' : 'bg-green-50 border border-green-200 dark:bg-green-950/40 dark:border-green-900'}`}
             >
               <div className="flex items-start space-x-3">
                 <TrendingUp className="h-5 w-5 text-green-500 mt-0.5" />
                 <div>
-                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     Outstanding Overall Performance
                   </h4>
-                  <p className={`text-sm mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     Your communication ROI of {roi}% significantly exceeds industry average of 400%.
                     Continue current strategies.
                   </p>
@@ -457,15 +457,15 @@ const CommPerformance: React.FC = () => {
             </div>
 
             <div
-              className={`p-4 rounded-lg ${isDark ? 'bg-blue-900/20 border border-blue-800' : 'bg-blue-50 border border-blue-200'}`}
+              className={`p-4 rounded-lg ${isDark ? 'bg-blue-900/20 border border-blue-800' : 'bg-blue-50 border border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'}`}
             >
               <div className="flex items-start space-x-3">
                 <Target className="h-5 w-5 text-blue-500 mt-0.5" />
                 <div>
-                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     Email Marketing Excellence
                   </h4>
-                  <p className={`text-sm mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     Email campaigns show highest ROI at 1306%. Scale this channel for maximum
                     impact.
                   </p>
@@ -474,15 +474,15 @@ const CommPerformance: React.FC = () => {
             </div>
 
             <div
-              className={`p-4 rounded-lg ${isDark ? 'bg-orange-900/20 border border-orange-800' : 'bg-orange-50 border border-orange-200'}`}
+              className={`p-4 rounded-lg ${isDark ? 'bg-orange-900/20 border border-orange-800' : 'bg-orange-50 border border-orange-200 dark:bg-orange-950/40'}`}
             >
               <div className="flex items-start space-x-3">
                 <ArrowUpRight className="h-5 w-5 text-orange-500 mt-0.5" />
                 <div>
-                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     Social Media Optimization Opportunity
                   </h4>
-                  <p className={`text-sm mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm mt-1 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     Social media ROI of 233% has room for improvement. Consider A/B testing content
                     strategies.
                   </p>

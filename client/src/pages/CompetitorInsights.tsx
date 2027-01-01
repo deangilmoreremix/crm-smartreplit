@@ -182,10 +182,10 @@ const CompetitorInsights: React.FC = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {ourWinRate !== null ? `${ourWinRate}%` : '—'}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Our Win Rate
               </p>
             </div>
@@ -202,10 +202,10 @@ const CompetitorInsights: React.FC = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {competitiveDeals.length}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Competitive Deals
               </p>
             </div>
@@ -222,10 +222,10 @@ const CompetitorInsights: React.FC = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 {competitors.length}
               </h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Competitors Profiled
               </p>
             </div>
@@ -242,8 +242,8 @@ const CompetitorInsights: React.FC = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{highThreatDeals}</h3>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'} text-sm`}>
+              <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{highThreatDeals}</h3>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>
                 Competitive Deals Under 40%
               </p>
             </div>
@@ -254,7 +254,7 @@ const CompetitorInsights: React.FC = () => {
         <GlassCard className="p-8">
           <div className="flex items-center justify-between mb-6">
             <h2
-              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
             >
               <BarChart3 className="h-5 w-5 mr-2 text-blue-500" />
               Competitive Landscape Analysis
@@ -271,12 +271,12 @@ const CompetitorInsights: React.FC = () => {
             onChange={(e) => setCompetitorNames(e.target.value)}
             placeholder="Competitor names, comma separated (e.g. Salesforce, HubSpot)"
             className={`w-full mb-4 px-3 py-2 rounded-lg border text-sm ${
-              isDark ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-gray-200 text-gray-900'
+              isDark ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-gray-200 text-gray-900 dark:bg-gray-900 dark:border-gray-700 dark:text-white'
             }`}
           />
           {researchError && <p className="text-sm text-red-500 mb-4">{researchError}</p>}
           {competitors.length === 0 && !researchError && (
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
               Enter competitor names and run research to see live web findings.
             </p>
           )}
@@ -286,19 +286,19 @@ const CompetitorInsights: React.FC = () => {
               <div
                 key={index}
                 className={`p-6 rounded-xl ${
-                  isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200'
+                  isDark ? 'bg-white/5 border border-white/10' : 'bg-gray-50 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                 } hover:shadow-lg transition-all duration-200`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
                     <div
                       className={`w-12 h-12 rounded-lg ${
-                        isDark ? 'bg-blue-500/20' : 'bg-blue-100'
+                        isDark ? 'bg-blue-500/20' : 'bg-blue-100 dark:bg-blue-950/50'
                       } flex items-center justify-center`}
                     >
                       <span
                         className={`text-lg font-bold ${
-                          isDark ? 'text-blue-400' : 'text-blue-600'
+                          isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'
                         }`}
                       >
                         {competitor.name.charAt(0)}
@@ -306,32 +306,32 @@ const CompetitorInsights: React.FC = () => {
                     </div>
                     <div>
                       <h3
-                        className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                        className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                       >
                         {competitor.name}
                       </h3>
-                      <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         {competitor.marketPosition}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-6">
                     <div className="text-right max-w-xs">
-                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{competitor.pricing}</p>
-                      <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>{competitor.pricing}</p>
+                      <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         Strengths: {competitor.strengths.join(', ') || '—'}
                       </p>
-                      <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                         Weaknesses: {competitor.weaknesses.join(', ') || '—'}
                       </p>
                     </div>
                     <span
                       className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
                         competitor.threat === 'High'
-                          ? 'bg-red-100 text-red-800'
+                          ? 'bg-red-100 text-red-800 dark:bg-red-950/50'
                           : competitor.threat === 'Medium'
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-green-100 text-green-800'
+                            ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                            : 'bg-green-100 text-green-800 dark:bg-green-950/50'
                       }`}
                     >
                       {competitor.threat} Threat
@@ -348,7 +348,7 @@ const CompetitorInsights: React.FC = () => {
         <GlassCard className="p-8">
           <div className="flex items-center justify-between mb-6">
             <h2
-              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+              className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
             >
               <Eye className="h-5 w-5 mr-2 text-green-500" />
               Active Competitive Deals
@@ -360,7 +360,7 @@ const CompetitorInsights: React.FC = () => {
 
           <div className="space-y-4">
             {competitiveDeals.length === 0 && (
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 No open deals are marked as competitive. Tag a deal "competitive" or set its competitor field.
               </p>
             )}
@@ -370,33 +370,33 @@ const CompetitorInsights: React.FC = () => {
                 className={`flex items-center justify-between p-4 rounded-xl ${
                   isDark
                     ? 'bg-white/5 hover:bg-white/10 border border-white/10'
-                    : 'bg-gray-50 hover:bg-gray-100 border border-gray-200'
+                    : 'bg-gray-50 hover:bg-gray-100 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                 } transition-all duration-200 cursor-pointer`}
               >
                 <div className="flex items-center space-x-3">
                   <Avatar size="sm" fallback={getContactInfo(deal.contactId).initials} />
                   <div>
-                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {deal.title}
                     </p>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                       {getContactInfo(deal.contactId).name} • vs.{' '}
                       {dealCompetitor(deal)}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {formatCurrency(deal.value)}
                   </p>
                   <div className="flex items-center space-x-2">
                     <span
                       className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                         deal.probability > 60
-                          ? 'bg-green-100 text-green-800'
+                          ? 'bg-green-100 text-green-800 dark:bg-green-950/50'
                           : deal.probability >= 40
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-red-100 text-red-800'
+                            ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                            : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                       }`}
                     >
                       {deal.probability}% probability
@@ -413,7 +413,7 @@ const CompetitorInsights: React.FC = () => {
           <GlassCard className="p-8">
             <div className="flex items-center justify-between mb-6">
               <h2
-                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
               >
                 <Award className="h-5 w-5 mr-2 text-yellow-500" />
                 Loss Reasons
@@ -422,12 +422,12 @@ const CompetitorInsights: React.FC = () => {
 
             <div className="space-y-4">
               {lossReasons.length === 0 && (
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No lost deals yet.</p>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>No lost deals yet.</p>
               )}
               {lossReasons.map((item, index) => (
                 <div key={index} className="flex items-center justify-between">
                   <div className="flex-1">
-                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {item.reason}
                     </p>
                     <div
@@ -440,10 +440,10 @@ const CompetitorInsights: React.FC = () => {
                     </div>
                   </div>
                   <div className="ml-4 text-right">
-                    <p className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {item.count}
                     </p>
-                    <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>lost</p>
+                    <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>lost</p>
                   </div>
                 </div>
               ))}
@@ -453,7 +453,7 @@ const CompetitorInsights: React.FC = () => {
           <GlassCard className="p-8">
             <div className="flex items-center justify-between mb-6">
               <h2
-                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}
+                className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} flex items-center`}
               >
                 <Target className="h-5 w-5 mr-2 text-purple-500" />
                 Competitive Strategies
@@ -462,7 +462,7 @@ const CompetitorInsights: React.FC = () => {
 
             <div className="space-y-4">
               {strategies.length === 0 && (
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                   Run competitor research to get strategy suggestions.
                 </p>
               )}
@@ -472,17 +472,17 @@ const CompetitorInsights: React.FC = () => {
                   className={`p-4 rounded-lg ${
                     isDark
                       ? 'bg-white/5 border border-white/10'
-                      : 'bg-gray-50 border border-gray-200'
+                      : 'bg-gray-50 border border-gray-200 dark:bg-gray-950 dark:border-gray-700'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <h3
-                      className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      className={`font-medium text-sm ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                     >
                       {item.strategy}
                     </h3>
                   </div>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{item.rationale}</p>
+                  <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>{item.rationale}</p>
                 </div>
               ))}
             </div>

@@ -9,7 +9,7 @@ const DemoDashboard: React.FC = () => {
   const { isDark } = useTheme();
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'}`}>
       {/* Include navbar for full experience */}
       <Navbar />
 
@@ -19,7 +19,7 @@ const DemoDashboard: React.FC = () => {
           className={`px-3 py-1 rounded-full text-xs font-medium ${
             isDark
               ? 'bg-blue-900/20 text-blue-300 border border-blue-500/30'
-              : 'bg-blue-50 text-blue-700 border border-blue-200'
+              : 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900'
           }`}
         >
           Demo Mode

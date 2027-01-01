@@ -65,7 +65,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
         className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ${
           isDark
             ? 'bg-white/5 border-white/10 hover:border-white/20 text-white'
-            : 'bg-white border-gray-200 hover:border-gray-300 text-gray-900'
+            : 'bg-white border-gray-200 hover:border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-700 dark:text-white'
         }`}
       >
         <div className="flex items-center space-x-3">
@@ -73,18 +73,18 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
             className={`p-2 rounded-lg ${
               currentModel?.family === 'gemini'
                 ? isDark
-                  ? 'bg-blue-500/20 text-blue-400'
-                  : 'bg-blue-100 text-blue-600'
+                  ? 'bg-blue-500/20 text-blue-300'
+                  : 'bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
                 : isDark
                   ? 'bg-orange-500/20 text-orange-400'
-                  : 'bg-orange-100 text-orange-600'
+                  : 'bg-orange-100 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400'
             }`}
           >
             <Brain size={16} />
           </div>
           <div className="text-left">
             <p className="font-medium">{currentModel?.name || 'Select Model'}</p>
-            <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               {currentModel?.family} • {currentModel?.version}
             </p>
           </div>
@@ -93,7 +93,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
         <div className="flex items-center space-x-2">
           {showPricing && currentModel && (
             <div className="text-right">
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 {formatPrice(currentModel.pricing.input)}/1M tokens
               </p>
             </div>
@@ -111,11 +111,11 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
           className={`absolute top-full left-0 right-0 mt-2 ${
             isDark ? 'bg-gray-900/95' : 'bg-white/95'
           } backdrop-blur-xl border ${
-            isDark ? 'border-white/20' : 'border-gray-200'
+            isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'
           } rounded-xl shadow-2xl z-50 max-h-96 overflow-hidden`}
         >
           {/* Category Tabs */}
-          <div className={`p-3 border-b ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
+          <div className={`p-3 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'}`}>
             <div className="flex space-x-2">
               {Object.entries(MODEL_CATEGORIES).map(([key, value]) => (
                 <button
@@ -124,11 +124,11 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                   className={`px-3 py-1 text-xs rounded-lg transition-colors ${
                     selectedCategory === value
                       ? isDark
-                        ? 'bg-blue-500/20 text-blue-400'
-                        : 'bg-blue-100 text-blue-700'
+                        ? 'bg-blue-500/20 text-blue-300'
+                        : 'bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
                       : isDark
-                        ? 'text-gray-400 hover:text-white'
-                        : 'text-gray-600 hover:text-gray-900'
+                        ? 'text-gray-300 hover:text-white'
+                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
                   }`}
                 >
                   {key.charAt(0) + key.slice(1).toLowerCase().replace('_', ' ')}
@@ -151,12 +151,12 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                     setIsOpen(false);
                   }}
                   className={`w-full p-3 text-left transition-colors border-b last:border-b-0 ${
-                    isDark ? 'border-white/5' : 'border-gray-100'
+                    isDark ? 'border-white/5' : 'border-gray-100 dark:border-gray-800'
                   } ${
                     isSelected
                       ? isDark
                         ? 'bg-blue-500/10'
-                        : 'bg-blue-50'
+                        : 'bg-blue-50 dark:bg-blue-950/40'
                       : isDark
                         ? 'hover:bg-white/5'
                         : 'hover:bg-gray-50'
@@ -165,7 +165,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-1">
-                        <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                        <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                           {model.name}
                         </h4>
                         {isSelected && <CheckCircle size={14} className="text-green-400" />}
@@ -178,7 +178,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                         )}
                       </div>
 
-                      <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'} mb-2`}>
+                      <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}>
                         {model.description}
                       </p>
 
@@ -188,7 +188,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                             <span
                               key={capability}
                               className={`px-2 py-0.5 rounded text-xs ${
-                                isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
+                                isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
                               }`}
                             >
                               {capability}
@@ -196,7 +196,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                           ))}
                           {model.capabilities.length > 3 && (
                             <span
-                              className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                              className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}
                             >
                               +{model.capabilities.length - 3} more
                             </span>
@@ -231,12 +231,12 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
           {/* Footer */}
           {useCase && (
             <div
-              className={`p-3 border-t ${isDark ? 'border-white/10 bg-blue-500/5' : 'border-gray-200 bg-blue-50'}`}
+              className={`p-3 border-t ${isDark ? 'border-white/10 bg-blue-500/5' : 'border-gray-200 bg-blue-50 dark:border-gray-700 dark:bg-blue-950/40'}`}
             >
               <div className="flex items-start space-x-2">
                 <Info
                   size={14}
-                  className={`mt-0.5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+                  className={`mt-0.5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}
                 />
                 <div>
                   <p
@@ -244,7 +244,7 @@ const AIModelSelector: React.FC<AIModelSelectorProps> = ({
                   >
                     Optimized for {useCase.replace(/_/g, ' ').toLowerCase()}
                   </p>
-                  <p className={`text-xs ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
+                  <p className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
                     Recommended models are highlighted above
                   </p>
                 </div>

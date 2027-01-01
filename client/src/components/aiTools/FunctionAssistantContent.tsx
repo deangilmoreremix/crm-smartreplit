@@ -322,8 +322,8 @@ const FunctionAssistantContent: React.FC = () => {
                     message.role === 'user'
                       ? 'bg-indigo-600 text-white'
                       : message.role === 'function'
-                        ? 'bg-amber-50 text-gray-800 border border-amber-200'
-                        : 'bg-white border border-gray-200 text-gray-800'
+                        ? 'bg-amber-50 text-gray-800 border border-amber-200 dark:text-gray-100'
+                        : 'bg-white border border-gray-200 text-gray-800 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100'
                   }`}
                 >
                   <div className="flex items-center mb-1">

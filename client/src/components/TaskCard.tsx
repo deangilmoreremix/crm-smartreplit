@@ -52,11 +52,11 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
       case 'meeting':
         return isDark ? 'text-green-400' : 'text-green-800';
       case 'call':
-        return isDark ? 'text-blue-400' : 'text-blue-700';
+        return isDark ? 'text-blue-300' : 'text-blue-700';
       case 'proposal':
-        return isDark ? 'text-purple-400' : 'text-purple-700';
+        return isDark ? 'text-purple-300' : 'text-purple-700';
       default:
-        return isDark ? 'text-gray-400' : 'text-gray-600';
+        return isDark ? 'text-gray-300' : 'text-gray-600';
     }
   };
 
@@ -134,7 +134,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
 
   return (
     <div
-      className={`${isDark ? 'bg-gray-800/50' : 'bg-white'} backdrop-blur-xl border rounded-2xl p-6 hover:${isDark ? 'bg-gray-800/70' : 'bg-gray-50'} transition-all duration-300 group ${getCardClass(task.isHighlighted)} ${task.completed ? 'opacity-70' : ''} relative`}
+      className={`${isDark ? 'bg-gray-800/50' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl border rounded-2xl p-6 hover:${isDark ? 'bg-gray-800/70' : 'bg-gray-50 dark:bg-gray-950'} transition-all duration-300 group ${getCardClass(task.isHighlighted)} ${task.completed ? 'opacity-70' : ''} relative`}
       onClick={() => (window.location.href = `/tasks/${task.id}`)}
     >
       {task.completed && (
@@ -152,10 +152,10 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
             status="online"
           />
           <div>
-            <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               {task.assignee?.name || `Team Member ${index + 1}`}
             </h3>
-            <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               {task.assignee?.role || 'Sales Representative'}
             </p>
           </div>
@@ -164,7 +164,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
           aria-label="Task options"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          className={`${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-400 hover:text-gray-600'} transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 relative`}
+          className={`${isDark ? 'text-gray-300 hover:text-white' : 'text-gray-400 hover:text-gray-600 dark:text-gray-300'} transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 relative`}
           onClick={(e) => {
             e.stopPropagation();
             setMenuOpen(!menuOpen);
@@ -175,12 +175,12 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
           {menuOpen && (
             <div
               className={`absolute right-0 mt-1 w-36 ${
-                isDark ? 'bg-gray-800 border-white/10' : 'bg-white border-gray-200'
+                isDark ? 'bg-gray-800 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
               } border rounded-lg shadow-lg z-10 py-1`}
             >
               <button
                 className={`w-full text-left px-3 py-2 text-sm ${
-                  isDark ? 'hover:bg-white/5 text-white' : 'hover:bg-gray-100 text-gray-700'
+                  isDark ? 'hover:bg-white/5 text-white' : 'hover:bg-gray-100 text-gray-700 dark:text-gray-200'
                 } flex items-center space-x-2`}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -196,7 +196,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
 
               <button
                 className={`w-full text-left px-3 py-2 text-sm ${
-                  isDark ? 'hover:bg-white/5 text-white' : 'hover:bg-gray-100 text-gray-700'
+                  isDark ? 'hover:bg-white/5 text-white' : 'hover:bg-gray-100 text-gray-700 dark:text-gray-200'
                 } flex items-center space-x-2`}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -214,18 +214,18 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
       <div className="space-y-4">
         <div className="flex items-center space-x-3">
           <div
-            className={`p-2 rounded-lg ${isDark ? 'bg-white/10' : 'bg-gray-100'} ${getIconColor(task.type)}`}
+            className={`p-2 rounded-lg ${isDark ? 'bg-white/10' : 'bg-gray-100 dark:bg-gray-800'} ${getIconColor(task.type)}`}
           >
             <TypeIcon className="h-5 w-5" />
           </div>
           <div>
             <h4
-              className={`font-medium ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+              className={`font-medium ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
             >
               {task.title}
             </h4>
             {task.subtitle && (
-              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 {task.subtitle}
               </p>
             )}
@@ -235,7 +235,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <span
-              className={`px-3 py-1 rounded-full text-xs ${isDark ? 'bg-white/10' : 'bg-gray-100'} ${getIconColor(task.type)}`}
+              className={`px-3 py-1 rounded-full text-xs ${isDark ? 'bg-white/10' : 'bg-gray-100 dark:bg-gray-800'} ${getIconColor(task.type)}`}
             >
               {task.status}
             </span>
@@ -245,14 +245,14 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
                   task.priority === 'high'
                     ? isDark
                       ? 'bg-red-500/20 text-red-300'
-                      : 'bg-red-100 text-red-800'
+                      : 'bg-red-100 text-red-800 dark:bg-red-950/50'
                     : task.priority === 'medium'
                       ? isDark
                         ? 'bg-yellow-500/20 text-yellow-400'
-                        : 'bg-yellow-100 text-yellow-800'
+                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
                       : isDark
                         ? 'bg-green-500/20 text-green-400'
-                        : 'bg-green-100 text-green-800'
+                        : 'bg-green-100 text-green-800 dark:bg-green-950/50'
                 }`}
               >
                 {task.priority}
@@ -261,16 +261,16 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
           </div>
           <div className="flex space-x-2">
             <button
-              className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100'} rounded-lg transition-colors`} aria-label="Email">
+              className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100 dark:bg-gray-800'} rounded-lg transition-colors`} aria-label="Email">
               <Mail
-                className={`h-4 w-4 ${isDark ? 'text-gray-400 hover:text-green-400' : 'text-gray-500 hover:text-green-600'}`}
+                className={`h-4 w-4 ${isDark ? 'text-gray-300 hover:text-green-400' : 'text-gray-500 hover:text-green-600 dark:text-gray-300'}`}
               />
             </button>
             {task.type === 'meeting' && (
               <button
-                className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100'} rounded-lg transition-colors`} aria-label="Schedule">
+                className={`p-2 ${isDark ? 'bg-white/10 hover:bg-green-400/20' : 'bg-gray-100 hover:bg-green-100 dark:bg-gray-800'} rounded-lg transition-colors`} aria-label="Schedule">
                 <Calendar
-                  className={`h-4 w-4 ${isDark ? 'text-gray-400 hover:text-green-400' : 'text-gray-500 hover:text-green-600'}`}
+                  className={`h-4 w-4 ${isDark ? 'text-gray-300 hover:text-green-400' : 'text-gray-500 hover:text-green-600 dark:text-gray-300'}`}
                 />
               </button>
             )}

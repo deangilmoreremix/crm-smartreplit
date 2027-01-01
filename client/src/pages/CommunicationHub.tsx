@@ -307,8 +307,8 @@ const CommunicationHub: React.FC = () => {
                     }}
                     className={`flex items-center px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                       activeTab === tab.key
-                        ? 'text-blue-600 border-blue-600 bg-blue-50'
-                        : 'text-gray-600 border-transparent hover:text-gray-900 hover:bg-gray-50'
+                        ? 'text-blue-600 border-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-950/40'
+                        : 'text-gray-600 border-transparent hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300'
                     }`}
                     data-testid={`tab-${tab.key}`}
                   >
@@ -370,7 +370,7 @@ const CommunicationHub: React.FC = () => {
                           onClick={() => setSelectedContact(contact)}
                           className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 ${
                             selectedContact?.id === contact.id
-                              ? 'bg-blue-50 border-r-2 border-blue-500'
+                              ? 'bg-blue-50 border-r-2 border-blue-500 dark:bg-blue-950/40'
                               : ''
                           } dark:border-gray-800`}
                           data-testid={`contact-${contact.id}`}
@@ -477,7 +477,7 @@ const CommunicationHub: React.FC = () => {
                           className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
                             message.direction === 'outbound'
                               ? 'bg-blue-600 text-white'
-                              : 'bg-white border border-gray-200 text-gray-900'
+                              : 'bg-white border border-gray-200 text-gray-900 dark:bg-gray-900 dark:border-gray-700 dark:text-white'
                           }`}
                         >
                           <div className="flex items-center mb-1">

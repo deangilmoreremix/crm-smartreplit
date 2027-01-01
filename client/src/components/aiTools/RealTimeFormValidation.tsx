@@ -236,7 +236,7 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
                       ? field.validation.valid
                         ? 'border-green-300 focus:border-green-500 focus:ring-green-500'
                         : 'border-red-300 focus:border-red-500 focus:ring-red-500'
-                      : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
+                      : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600'
                   }`}
                 />
               ) : (
@@ -252,7 +252,7 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
                       ? field.validation.valid
                         ? 'border-green-300 focus:border-green-500 focus:ring-green-500'
                         : 'border-red-300 focus:border-red-500 focus:ring-red-500'
-                      : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
+                      : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600'
                   }`}
                 />
               )}

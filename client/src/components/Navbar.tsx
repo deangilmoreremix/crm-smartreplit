@@ -122,7 +122,7 @@ const DropdownPortal: React.FC<{
   return createPortal(
     <div
       ref={dropdownRef}
-      className={`fixed z-[9999] ${isDark ? 'bg-gray-900/95 border-white/10' : 'bg-white/95 border-gray-200'} backdrop-blur-2xl border rounded-2xl shadow-2xl min-w-[280px] max-w-[400px] ${className}`}
+      className={`fixed z-[9999] ${isDark ? 'bg-gray-900/95 border-white/10' : 'bg-white/95 border-gray-200 dark:border-gray-700'} backdrop-blur-2xl border rounded-2xl shadow-2xl min-w-[280px] max-w-[400px] ${className}`}
       style={{
         top: anchor.top,
         left: Math.max(8, anchor.left - 140), // Center dropdown under button with padding
@@ -568,7 +568,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
             <div className="flex items-center justify-between px-4 lg:px-6 py-1.5">
               {/* Logo */}
               <div className="flex items-center flex-none shrink-0">
-                <h1 className={`text-base font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h1 className={`text-base font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {config.companyName || 'SmartCRM'}
                 </h1>
               </div>
@@ -649,7 +649,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                           {/* AI Tools Dropdown */}
                           {tab.id === 'ai-tools' && activeDropdown === 'ai-tools' && (
                             <div
-                              className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
+                              className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
                             >
                               <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                                 {Object.values(aiToolCategories)
@@ -659,7 +659,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                       key={tool.id}
                                       onClick={() => handleAIToolClick(tool.id)}
                                       data-testid={`ai-tool-${tool.id}`}
-                                      className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                      className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                     >
                                       {tool.icon ? (
                                         <tool.icon
@@ -680,14 +680,14 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                 <button
                                   onClick={() => handleNavigation('/ai-tools', 'ai-tools')}
                                   data-testid="button-view-all-ai-tools"
-                                  className={`w-full py-2 px-4 rounded-xl border-2 border-dashed transition-all duration-200 ${isDark ? 'border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white' : 'border-gray-300 hover:border-gray-400 text-gray-600 hover:text-gray-900'}`}
+                                  className={`w-full py-2 px-4 rounded-xl border-2 border-dashed transition-all duration-200 ${isDark ? 'border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white' : 'border-gray-300 hover:border-gray-400 text-gray-600 hover:text-gray-900 dark:border-gray-600 dark:text-gray-300'}`}
                                 >
                                   View All AI Tools
                                 </button>
                                 <button
                                   onClick={() => handleNavigation('/gtm-prompt-hub', 'ai-tools')}
                                   data-testid="button-gtm-prompt-hub"
-                                  className={`w-full py-2 px-4 rounded-xl transition-all duration-200 ${isDark ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-blue-200 border border-blue-500/30' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-800 border border-blue-200'}`}
+                                  className={`w-full py-2 px-4 rounded-xl transition-all duration-200 ${isDark ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-blue-200 border border-blue-500/30' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-800 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900'}`}
                                 >
                                   GTM Prompt Analytics
                                 </button>
@@ -799,7 +799,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                         {/* Other dropdown panels (sales/tasks/communication/content/apps) — keep your existing code */}
                         {menu.id === 'sales' && activeDropdown === 'sales' && (
                           <div
-                            className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
+                            className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
                           >
                             <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                               {salesTools.map((tool, index) => (
@@ -826,7 +826,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                     closeDropdown();
                                     setIsMobileMenuOpen(false);
                                   }}
-                                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                 >
                                   <tool.icon
                                     size={16}
@@ -841,7 +841,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                         {menu.id === 'communications' && activeDropdown === 'communications' && (
                           <div
-                            className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
+                            className={`absolute top-full mt-2 right-0 w-64 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
                           >
                             <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                               {communicationTools.map((tool, index) => (
@@ -869,7 +869,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                     closeDropdown();
                                     setIsMobileMenuOpen(false);
                                   }}
-                                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                 >
                                   <tool.icon
                                     size={16}
@@ -888,13 +888,13 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                             onClick={() => setActiveDropdown(null)}
                           >
                             <div
-                              className={`absolute inset-4 ${isDark ? 'bg-gray-900/98' : 'bg-white/98'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl overflow-hidden`}
+                              className={`absolute inset-4 ${isDark ? 'bg-gray-900/98' : 'bg-white/98'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl overflow-hidden`}
                               onClick={(e) => e.stopPropagation()}
                             >
                               <div className="h-full flex flex-col">
                                 <div className="flex items-center justify-between p-4 border-b border-gray-200/30">
                                   <h3
-                                    className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                                    className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                                   >
                                     Business Intelligence Dashboard - Full Screen
                                   </h3>
@@ -903,7 +903,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                       onClick={() =>
                                         window.open('https://ai-analytics.smartcrm.vip', '_blank')
                                       }
-                                      className={`p-2 rounded-md ${isDark ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
+                                      className={`p-2 rounded-md ${isDark ? 'hover:bg-white/10 text-gray-300' : 'hover:bg-gray-100 text-gray-600 dark:text-gray-300'}`}
                                       title="Open in new tab"
                                     >
                                       <ExternalLink
@@ -913,7 +913,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                     </button>
                                     <button
                                       onClick={() => setActiveDropdown(null)}
-                                      className={`p-2 rounded-md ${isDark ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}
+                                      className={`p-2 rounded-md ${isDark ? 'hover:bg-white/10 text-gray-300' : 'hover:bg-gray-100 text-gray-600 dark:text-gray-300'}`}
                                       title="Close"
                                     >
                                       <X size={16} className="block overflow-visible shrink-0" />
@@ -948,7 +948,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                         {menu.id === 'wl' && activeDropdown === 'wl' && (
                           <div
-                            className={`absolute top-full mt-2 right-0 w-80 ${isDark ? 'bg-gray-900/98' : 'bg-white/98'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-visible`}
+                            className={`absolute top-full mt-2 right-0 w-80 ${isDark ? 'bg-gray-900/98' : 'bg-white/98'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl z-[9999] overflow-visible`}
                           >
                             <div className="p-3 max-h-[80vh] overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                               {wlApps.map((app, index) =>
@@ -958,7 +958,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                     href={app.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                    className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                   >
                                     <div className="flex items-center space-x-3">
                                       <app.icon
@@ -980,7 +980,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                       closeDropdown();
                                       setIsMobileMenuOpen(false);
                                     }}
-                                    className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                    className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                   >
                                     <app.icon
                                       size={16}
@@ -996,7 +996,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
 
                         {menu.id === 'apps' && activeDropdown === 'apps' && (
                           <div
-                            className={`absolute top-full mt-2 right-0 w-72 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
+                            className={`absolute top-full mt-2 right-0 w-72 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
                           >
                             <div className="p-3 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                               {connectedApps.map((app, index) =>
@@ -1006,7 +1006,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                       href={app.url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                      className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                     >
                                       <div className="flex items-center space-x-3">
                                         <app.icon
@@ -1024,7 +1024,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                                     <button
                                       key={index}
                                       onClick={() => handleNavigation(app.url, 'white-label')}
-                                      className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                                      className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                                     >
                                       {app.name === 'OpenClaw AI Chat' ? (
                                         <OpenClawNavbarIndicator
@@ -1059,7 +1059,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   }}
                   data-testid="button-mobile-menu-toggle"
                   aria-label="Toggle mobile menu"
-                  className={`p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-white/10 text-white' : 'hover:bg-gray-100 text-gray-600'}`}
+                  className={`p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-white/10 text-white' : 'hover:bg-gray-100 text-gray-600 dark:text-gray-300'}`}
                 >
                   {isMobileMenuOpen ? (
                     <X size={24} className="block overflow-visible shrink-0" />
@@ -1074,7 +1074,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 onClick={toggleTheme}
                 data-testid="button-mobile-theme-toggle"
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className={`p-2 rounded-lg transition-colors lg:hidden ${isDark ? 'hover:bg-white/10 text-white' : 'hover:bg-gray-100 text-gray-600'}`}
+                className={`p-2 rounded-lg transition-colors lg:hidden ${isDark ? 'hover:bg-white/10 text-white' : 'hover:bg-gray-100 text-gray-600 dark:text-gray-300'}`}
               >
                 {isDark ? (
                   <Sun size={20} className="block overflow-visible shrink-0" />
@@ -1097,43 +1097,43 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                     position === 'left' ? (
                       <ChevronRight
                         size={16}
-                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                       />
                     ) : position === 'right' ? (
                       <ChevronLeft
                         size={16}
-                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                       />
                     ) : position === 'bottom' ? (
                       <ChevronUp
                         size={16}
-                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                       />
                     ) : (
                       <ChevronDown
                         size={16}
-                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                        className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                       />
                     )
                   ) : position === 'left' ? (
                     <ChevronLeft
                       size={16}
-                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                     />
                   ) : position === 'right' ? (
                     <ChevronRight
                       size={16}
-                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                     />
                   ) : position === 'bottom' ? (
                     <ChevronDown
                       size={16}
-                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                     />
                   ) : (
                     <ChevronUp
                       size={16}
-                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                     />
                   )}
                 </button>
@@ -1145,7 +1145,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 >
                   <Search
                     size={16}
-                    className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                    className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                   />
                 </button>
                 <NotificationCenter />
@@ -1175,18 +1175,18 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   >
                     <User
                       size={16}
-                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600'}`}
+                      className={`block overflow-visible shrink-0 ${isDark ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
                     />
                   </button>
 
                   {activeDropdown === 'user' && (
                     <div
-                      className={`absolute top-full mt-2 right-0 w-48 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
+                      className={`absolute top-full mt-2 right-0 w-48 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl z-[9999] overflow-hidden`}
                     >
                       <div className="p-3">
                         <div className="px-3 py-2 border-b border-gray-200/30">
                           <p
-                            className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                           >
                             {user?.email}
                           </p>
@@ -1194,7 +1194,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                         <button
                           onClick={handleSignOut}
                           data-testid="button-sign-out"
-                          className={`w-full text-left px-3 py-2 text-sm rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                         >
                           Sign Out
                         </button>
@@ -1209,14 +1209,14 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
           {/* Mobile menu */}
           {isMobileMenuOpen && (
             <div
-              className={`lg:hidden mt-4 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200'} rounded-2xl shadow-2xl overflow-hidden animate-fade-in`}
+              className={`lg:hidden mt-4 ${isDark ? 'bg-gray-900/95' : 'bg-white/95'} backdrop-blur-2xl border ${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'} rounded-2xl shadow-2xl overflow-hidden animate-fade-in`}
             >
               <div className="p-4 space-y-3">
                 {mainTabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={tab.action}
-                    className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                    className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                   >
                     <tab.icon size={20} className="block overflow-visible shrink-0" />
                     <span className="font-medium">{tab.label}</span>
@@ -1224,12 +1224,12 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   </button>
                 ))}
 
-                <hr className={`${isDark ? 'border-white/20' : 'border-gray-200'}`} />
+                <hr className={`${isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'}`} />
 
                 <div className="flex items-center justify-between">
                   <button
                     onClick={toggleTheme}
-                    className={`flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                    className={`flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                   >
                     {isDark ? (
                       <Sun size={20} className="block overflow-visible shrink-0" />
@@ -1263,7 +1263,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 setIsMobileMenuOpen(false);
               }}
               data-testid={`analytics-option-${option.name.toLowerCase().replace(/\s+/g, '-')}`}
-              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
             >
               <option.icon size={16} className="block overflow-visible shrink-0 text-blue-500" />
               <span className="text-sm font-medium">{option.name}</span>
@@ -1290,7 +1290,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   closeDropdown();
                 }}
                 data-testid={`ai-tool-${tool.id}`}
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
               >
                 {tool.icon ? (
                   <tool.icon size={16} className="block overflow-visible shrink-0 text-pink-500" />
@@ -1333,7 +1333,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 closeDropdown();
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
             >
               <tool.icon size={16} className="block overflow-visible shrink-0 text-green-500" />
               <span className="text-sm font-medium">{tool.name}</span>
@@ -1373,7 +1373,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 closeDropdown();
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+              className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
             >
               <tool.icon size={16} className="block overflow-visible shrink-0 text-blue-500" />
               <span className="text-sm font-medium">{tool.name}</span>
@@ -1397,7 +1397,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                 href={app.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
               >
                 <app.icon size={16} className="block overflow-visible shrink-0 text-indigo-500" />
                 <span className="text-sm font-medium">{app.name}</span>
@@ -1411,7 +1411,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   closeDropdown();
                   setIsMobileMenuOpen(false);
                 }}
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
               >
                 <app.icon size={16} className="block overflow-visible shrink-0 text-indigo-500" />
                 <span className="text-sm font-medium">{app.name}</span>
@@ -1440,7 +1440,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                     closeDropdown();
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                  className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                   data-testid={`external-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   <div className="flex items-center space-x-3">
@@ -1460,7 +1460,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                     closeDropdown();
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                  className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
                   data-testid={`internal-app-${app.name.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   <app.icon size={16} className="block overflow-visible shrink-0 text-purple-500" />
@@ -1488,7 +1488,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   closeDropdown();
                   setIsMobileMenuOpen(false);
                 }}
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
               >
                 <tool.icon size={16} className="block overflow-visible shrink-0 text-amber-500" />
                 <span className="text-sm font-medium">{tool.name}</span>
@@ -1514,7 +1514,7 @@ const Navbar: React.FC<NavbarProps> = React.memo(({ onOpenPipelineModal }) => {
                   closeDropdown();
                   setIsMobileMenuOpen(false);
                 }}
-                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900'}`}
+                className={`w-full text-left flex items-center space-x-3 p-3 rounded-xl transition-all duration-200 ${isDark ? 'hover:bg-white/5 text-gray-300 hover:text-white' : 'hover:bg-gray-50 text-gray-600 hover:text-gray-900 dark:text-gray-300'}`}
               >
                 <tool.icon size={16} className="block overflow-visible shrink-0 text-amber-500" />
                 <span className="text-sm font-medium">{tool.name}</span>

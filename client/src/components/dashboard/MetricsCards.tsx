@@ -78,7 +78,7 @@ const MetricsCards: React.FC = () => {
         <div
           key={index}
           onClick={() => navigateToFeature(kpi.feature)}
-          className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6 shadow-sm hover:${isDark ? 'bg-white/10' : 'bg-gray-50'} transition-all duration-300 group`}
+          className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6 shadow-sm hover:${isDark ? 'bg-white/10' : 'bg-gray-50 dark:bg-gray-950'} transition-all duration-300 group`}
         >
           <div className="flex items-center justify-between mb-4">
             <div className={`p-3 rounded-xl bg-gradient-to-r ${kpi.color} shadow-lg`}>
@@ -100,11 +100,11 @@ const MetricsCards: React.FC = () => {
           </div>
           <div className="space-y-1">
             <h3
-              className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600'} transition-colors`}
+              className={`text-2xl font-bold ${isDark ? 'text-white group-hover:text-green-400' : 'text-gray-900 group-hover:text-green-600 dark:text-white'} transition-colors`}
             >
               {kpi.value}
             </h3>
-            <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'} text-sm`}>{kpi.title}</p>
+            <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} text-sm`}>{kpi.title}</p>
           </div>
         </div>
       ))}

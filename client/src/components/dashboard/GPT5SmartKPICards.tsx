@@ -172,7 +172,7 @@ const GPT5SmartKPICards: React.FC = () => {
         {[1, 2, 3, 4].map((n) => (
           <div
             key={n}
-            className={`p-4 rounded-xl animate-pulse ${isDark ? 'bg-white/5' : 'bg-gray-50'}`}
+            className={`p-4 rounded-xl animate-pulse ${isDark ? 'bg-white/5' : 'bg-gray-50 dark:bg-gray-950'}`}
           >
             <div className="flex items-center justify-between">
               <div className="space-y-2">
@@ -192,16 +192,16 @@ const GPT5SmartKPICards: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-500/20' : 'bg-blue-100'}`}>
-            <Brain className={`h-4 w-4 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+          <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-500/20' : 'bg-blue-100 dark:bg-blue-950/50'}`}>
+            <Brain className={`h-4 w-4 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
           </div>
           <div>
-            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               GPT-5 Smart KPI Analysis
             </h3>
             <div className="flex items-center gap-2">
               <Sparkles className={`h-3 w-3 ${isDark ? 'text-yellow-400' : 'text-yellow-500'}`} />
-              <span className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-600'}`}>
+              <span className={`text-xs ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
                 Expert-level insights
               </span>
             </div>
@@ -213,14 +213,14 @@ const GPT5SmartKPICards: React.FC = () => {
             <div className="animate-spin">
               <Zap className={`h-4 w-4 ${isDark ? 'text-yellow-400' : 'text-yellow-500'}`} />
             </div>
-            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Analyzing...
             </span>
           </div>
         )}
 
         {lastUpdate && (
-          <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-400'}`}>
+          <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-400 dark:text-gray-300'}`}>
             Updated: {lastUpdate}
           </span>
         )}
@@ -232,21 +232,21 @@ const GPT5SmartKPICards: React.FC = () => {
           <div
             key={index}
             className={`group p-4 rounded-xl transition-all duration-200 hover:shadow-lg ${
-              isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-white hover:shadow-xl'
+              isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-white hover:shadow-xl dark:bg-gray-900'
             }`}
           >
             <div className="flex items-start justify-between mb-3">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <span
-                    className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                    className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}
                   >
                     {metric.title}
                   </span>
                   {metric.confidence && (
                     <div
                       className={`px-1.5 py-0.5 rounded text-xs ${
-                        isDark ? 'bg-green-500/20 text-green-300' : 'bg-green-100 text-green-600'
+                        isDark ? 'bg-green-500/20 text-green-300' : 'bg-green-100 text-green-600 dark:bg-green-950/50 dark:text-green-400'
                       }`}
                     >
                       {Math.round(metric.confidence * 100)}%
@@ -255,7 +255,7 @@ const GPT5SmartKPICards: React.FC = () => {
                 </div>
 
                 <div
-                  className={`text-xl font-bold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                  className={`text-xl font-bold mb-1 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                 >
                   {metric.value}
                 </div>
@@ -281,10 +281,10 @@ const GPT5SmartKPICards: React.FC = () => {
                 className={`p-2 rounded-lg ${
                   isDark
                     ? 'bg-blue-500/20 group-hover:bg-blue-500/30'
-                    : 'bg-blue-100 group-hover:bg-blue-200'
+                    : 'bg-blue-100 group-hover:bg-blue-200 dark:bg-blue-950/50'
                 } transition-colors relative`}
               >
-                <metric.icon className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
+                <metric.icon className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
                 {metric.aiInsight && (
                   <Sparkles
                     className={`absolute -top-1 -right-1 h-3 w-3 ${
@@ -295,7 +295,7 @@ const GPT5SmartKPICards: React.FC = () => {
               </div>
             </div>
 
-            <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}>
+            <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}>
               {metric.description}
             </p>
 
@@ -309,18 +309,18 @@ const GPT5SmartKPICards: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-1 mb-1">
-                  <Brain className={`h-3 w-3 ${isDark ? 'text-blue-300' : 'text-blue-600'}`} />
-                  <span className={`font-medium ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+                  <Brain className={`h-3 w-3 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
+                  <span className={`font-medium ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>
                     AI Insight
                   </span>
                 </div>
-                <p className={`${isDark ? 'text-blue-200' : 'text-blue-600'}`}>
+                <p className={`${isDark ? 'text-blue-200' : 'text-blue-600 dark:text-blue-400'}`}>
                   {metric.aiInsight}
                 </p>
 
                 {metric.prediction && (
                   <div className={`mt-1 pt-1 ${isDark ? '' : ''}`}>
-                    <p className={`${isDark ? 'text-purple-200' : 'text-purple-600'} font-medium`}>
+                    <p className={`${isDark ? 'text-purple-200' : 'text-purple-600 dark:text-purple-400'} font-medium`}>
                       {metric.prediction}
                     </p>
                   </div>

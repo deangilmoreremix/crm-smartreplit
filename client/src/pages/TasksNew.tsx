@@ -138,33 +138,33 @@ export const Tasks: React.FC = () => {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
             <GlassCard className="p-4 text-center">
-              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{metrics.totalTasks}</div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Total Tasks</div>
+              <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{metrics.totalTasks}</div>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Total Tasks</div>
             </GlassCard>
 
             <GlassCard className="p-4 text-center">
-              <div className={`text-2xl font-bold ${isDark ? 'text-green-400' : 'text-green-600'}`}>{metrics.completedTasks}</div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Completed</div>
+              <div className={`text-2xl font-bold ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`}>{metrics.completedTasks}</div>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Completed</div>
             </GlassCard>
 
             <GlassCard className="p-4 text-center">
-              <div className={`text-2xl font-bold ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>{metrics.pendingTasks}</div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Pending</div>
+              <div className={`text-2xl font-bold ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>{metrics.pendingTasks}</div>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Pending</div>
             </GlassCard>
 
             <GlassCard className="p-4 text-center">
-              <div className={`text-2xl font-bold ${isDark ? 'text-red-400' : 'text-red-600'}`}>{metrics.overdueTasks}</div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Overdue</div>
+              <div className={`text-2xl font-bold ${isDark ? 'text-red-300' : 'text-red-600 dark:text-red-400'}`}>{metrics.overdueTasks}</div>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Overdue</div>
             </GlassCard>
 
             <GlassCard className="p-4 text-center">
-              <div className={`text-2xl font-bold ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>{tasksDueToday.length}</div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Due Today</div>
+              <div className={`text-2xl font-bold ${isDark ? 'text-orange-400' : 'text-orange-600 dark:text-orange-400'}`}>{tasksDueToday.length}</div>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Due Today</div>
             </GlassCard>
 
             <GlassCard className="p-4 text-center">
-              <div className={`text-2xl font-bold ${isDark ? 'text-purple-400' : 'text-purple-600'}`}>{tasksDueThisWeek.length}</div>
-              <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>This Week</div>
+              <div className={`text-2xl font-bold ${isDark ? 'text-purple-300' : 'text-purple-600 dark:text-purple-400'}`}>{tasksDueThisWeek.length}</div>
+              <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>This Week</div>
             </GlassCard>
           </div>
 
@@ -256,11 +256,11 @@ export const Tasks: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* Completion Rate */}
                 <GlassCard className="p-4">
-                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Completion Rate</h3>
-                  <div className={`text-3xl font-bold mb-2 ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Completion Rate</h3>
+                  <div className={`text-3xl font-bold mb-2 ${isDark ? 'text-green-400' : 'text-green-600 dark:text-green-400'}`}>
                     {metrics.completionRate.toFixed(1)}%
                   </div>
-                  <div className={`w-full rounded-full h-2 ${isDark ? 'bg-gray-700' : 'bg-gray-200'}`}>
+                  <div className={`w-full rounded-full h-2 ${isDark ? 'bg-gray-700' : 'bg-gray-200 dark:bg-gray-700'}`}>
                     <div
                       className="bg-green-500 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${metrics.completionRate}%` }}
@@ -270,22 +270,22 @@ export const Tasks: React.FC = () => {
 
                 {/* Productivity Score */}
                 <GlassCard className="p-4">
-                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Productivity Score</h3>
-                  <div className={`text-3xl font-bold mb-2 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
+                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Productivity Score</h3>
+                  <div className={`text-3xl font-bold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}>
                     {metrics.productivityScore.toFixed(0)}
                   </div>
-                  <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <div className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                     Based on completion rate and daily goals
                   </div>
                 </GlassCard>
 
                 {/* Tasks by Priority */}
                 <GlassCard className="p-4">
-                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Tasks by Priority</h3>
+                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Tasks by Priority</h3>
                   <div className="space-y-2">
                     {Object.entries(metrics.tasksByPriority).map(([priority, count]) => (
                       <div key={priority} className="flex items-center justify-between">
-                        <span className={`capitalize text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{priority}</span>
+                        <span className={`capitalize text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>{priority}</span>
                         <Badge variant="secondary">{count}</Badge>
                       </div>
                     ))}
@@ -294,11 +294,11 @@ export const Tasks: React.FC = () => {
 
                 {/* Tasks by Type */}
                 <GlassCard className="p-4">
-                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Tasks by Type</h3>
+                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Tasks by Type</h3>
                   <div className="space-y-2">
                     {Object.entries(metrics.tasksByType).map(([type, count]) => (
                       <div key={type} className="flex items-center justify-between">
-                        <span className={`capitalize text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{type.replace('-', ' ')}</span>
+                        <span className={`capitalize text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>{type.replace('-', ' ')}</span>
                         <Badge variant="secondary">{count}</Badge>
                       </div>
                     ))}
@@ -307,11 +307,11 @@ export const Tasks: React.FC = () => {
 
                 {/* Tasks by Status */}
                 <GlassCard className="p-4">
-                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Tasks by Status</h3>
+                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>Tasks by Status</h3>
                   <div className="space-y-2">
                     {Object.entries(metrics.tasksByStatus).map(([status, count]) => (
                       <div key={status} className="flex items-center justify-between">
-                        <span className={`capitalize text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{status.replace('-', ' ')}</span>
+                        <span className={`capitalize text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>{status.replace('-', ' ')}</span>
                         <Badge variant="secondary">{count}</Badge>
                       </div>
                     ))}
@@ -320,19 +320,19 @@ export const Tasks: React.FC = () => {
 
                 {/* Weekly Progress */}
                 <GlassCard className="p-4">
-                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>This Week</h3>
+                  <h3 className={`text-lg font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>This Week</h3>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Completed</span>
-                      <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{metrics.tasksCompletedThisWeek}</span>
+                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Completed</span>
+                      <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{metrics.tasksCompletedThisWeek}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Due this week</span>
-                      <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{tasksDueThisWeek.length}</span>
+                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Due this week</span>
+                      <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{tasksDueThisWeek.length}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Completion rate</span>
-                      <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Completion rate</span>
+                      <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {tasksDueThisWeek.length > 0
                           ? `${((metrics.tasksCompletedThisWeek / tasksDueThisWeek.length) * 100).toFixed(0)}%`
                           : 'N/A'}

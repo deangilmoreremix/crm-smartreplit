@@ -43,18 +43,18 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div
         className={`${
-          isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+          isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
         } rounded-2xl border shadow-2xl max-w-md w-full p-6`}
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Clear Demo Data
           </h2>
           <button
             onClick={onClose}
             className={`p-1 rounded-lg ${
-              isDark ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-600'
+              isDark ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600 dark:text-gray-300'
             }`}
             data-testid="button-close-modal" aria-label="Close">
             <X className="h-5 w-5" />
@@ -66,7 +66,7 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
             {/* Warning */}
             <div
               className={`mb-4 p-3 rounded-lg ${
-                isDark ? 'bg-yellow-900/20 border-yellow-800' : 'bg-yellow-50 border-yellow-200'
+                isDark ? 'bg-yellow-900/20 border-yellow-800' : 'bg-yellow-50 border-yellow-200 dark:bg-yellow-950/40 dark:border-yellow-900'
               } border flex items-start space-x-2`}
             >
               <AlertTriangle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
@@ -76,7 +76,7 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
                 >
                   This will remove all demo content from your dashboard
                 </p>
-                <p className={`text-xs mt-1 ${isDark ? 'text-yellow-500' : 'text-yellow-700'}`}>
+                <p className={`text-xs mt-1 ${isDark ? 'text-yellow-500' : 'text-yellow-700 dark:text-yellow-300'}`}>
                   You can restore it anytime from Settings
                 </p>
               </div>
@@ -85,7 +85,7 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
             {/* Demo Content List */}
             <div className="mb-6">
               <p
-                className={`text-sm font-medium mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                className={`text-sm font-medium mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
               >
                 The following demo content will be hidden:
               </p>
@@ -94,7 +94,7 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
                   <li
                     key={index}
                     className={`flex items-center space-x-2 text-sm ${
-                      isDark ? 'text-gray-400' : 'text-gray-600'
+                      isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'
                     }`}
                   >
                     <div
@@ -116,7 +116,7 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition-all ${
                   isDark
                     ? 'bg-gray-700 hover:bg-gray-600 text-gray-200'
-                    : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                    : 'bg-gray-200 hover:bg-gray-300 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
                 data-testid="button-cancel"
               >
@@ -157,10 +157,10 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
         ) : (
           <div className="text-center py-8">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-            <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <p className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Demo data cleared!
             </p>
-            <p className={`text-sm mt-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Your dashboard will now show empty states
             </p>
           </div>

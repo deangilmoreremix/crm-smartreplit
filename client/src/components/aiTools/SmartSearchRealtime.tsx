@@ -436,8 +436,8 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
               onClick={() => setFilters({ ...filters, type: 'all' })}
               className={`px-3 py-1.5 text-sm rounded-md ${
                 filters.type === 'all'
-                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                  : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900'
+                  : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
               }`}
             >
               All
@@ -446,8 +446,8 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
               onClick={() => setFilters({ ...filters, type: 'contacts' })}
               className={`px-3 py-1.5 text-sm rounded-md flex items-center ${
                 filters.type === 'contacts'
-                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                  : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900'
+                  : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
               }`}
             >
               <User size={14} className="mr-1" />
@@ -457,8 +457,8 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
               onClick={() => setFilters({ ...filters, type: 'deals' })}
               className={`px-3 py-1.5 text-sm rounded-md flex items-center ${
                 filters.type === 'deals'
-                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                  : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900'
+                  : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
               }`}
             >
               <Briefcase size={14} className="mr-1" />
@@ -471,7 +471,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
             disabled={!searchQuery.trim() || isSearching}
             className={`flex items-center px-4 py-2 rounded-md ${
               !searchQuery.trim() || isSearching
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed dark:text-gray-300'
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
           >
@@ -620,10 +620,10 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                         <span
                           className={`ml-2 px-2 py-0.5 rounded-full ${
                             (result.item as Deal).priority === 'high'
-                              ? 'bg-red-100 text-red-800'
+                              ? 'bg-red-100 text-red-800 dark:bg-red-950/50'
                               : (result.item as Deal).priority === 'medium'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-green-100 text-green-800'
+                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50'
+                                : 'bg-green-100 text-green-800 dark:bg-green-950/50'
                           }`}
                         >
                           {(result.item as Deal).priority} priority

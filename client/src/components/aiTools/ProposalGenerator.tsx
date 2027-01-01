@@ -140,7 +140,7 @@ export default function ProposalGenerator() {
 
   return (
     <motion.div
-      className={`max-w-6xl mx-auto p-4 sm:p-6 ${isDark ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}
+      className={`max-w-6xl mx-auto p-4 sm:p-6 ${isDark ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white'}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
@@ -166,7 +166,7 @@ export default function ProposalGenerator() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
         {/* Input Form */}
         <motion.div
-          className={`p-4 sm:p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white'}`}
+          className={`p-4 sm:p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'}`}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2, duration: 0.5 }}
@@ -188,7 +188,7 @@ export default function ProposalGenerator() {
                 className={`w-full p-3 rounded-lg border ${
                   isDark
                     ? 'bg-gray-700 border-gray-600 text-white'
-                    : 'bg-white border-gray-300 text-gray-900'
+                    : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                 } focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation`}
                 placeholder="Enter client name"
               />
@@ -207,7 +207,7 @@ export default function ProposalGenerator() {
                 className={`w-full p-3 rounded-lg border ${
                   isDark
                     ? 'bg-gray-700 border-gray-600 text-white'
-                    : 'bg-white border-gray-300 text-gray-900'
+                    : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                 } focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation`}
                 placeholder="Enter company name"
               />
@@ -226,7 +226,7 @@ export default function ProposalGenerator() {
                 className={`w-full p-3 rounded-lg border ${
                   isDark
                     ? 'bg-gray-700 border-gray-600 text-white'
-                    : 'bg-white border-gray-300 text-gray-900'
+                    : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                 } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
                 placeholder="Describe the project in detail"
               />
@@ -247,7 +247,7 @@ export default function ProposalGenerator() {
                   className={`w-full p-3 rounded-lg border ${
                     isDark
                       ? 'bg-gray-700 border-gray-600 text-white'
-                      : 'bg-white border-gray-300 text-gray-900'
+                      : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                   } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
                   placeholder="Enter budget"
                 />
@@ -262,7 +262,7 @@ export default function ProposalGenerator() {
                   className={`w-full p-3 rounded-lg border ${
                     isDark
                       ? 'bg-gray-700 border-gray-600 text-white'
-                      : 'bg-white border-gray-300 text-gray-900'
+                      : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                   } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
                   placeholder="e.g., 3 months"
                 />
@@ -281,7 +281,7 @@ export default function ProposalGenerator() {
                     className={`flex-1 p-3 rounded-lg border ${
                       isDark
                         ? 'bg-gray-700 border-gray-600 text-white'
-                        : 'bg-white border-gray-300 text-gray-900'
+                        : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                     } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
                     placeholder="Enter requirement"
                   />
@@ -313,7 +313,7 @@ export default function ProposalGenerator() {
                     className={`flex-1 p-3 rounded-lg border ${
                       isDark
                         ? 'bg-gray-700 border-gray-600 text-white'
-                        : 'bg-white border-gray-300 text-gray-900'
+                        : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                     } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
                     placeholder="Enter deliverable"
                   />
@@ -371,7 +371,7 @@ export default function ProposalGenerator() {
 
         {/* Generated Proposal */}
         <motion.div
-          className={`p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white'}`}
+          className={`p-6 rounded-xl shadow-lg ${isDark ? 'bg-gray-800' : 'bg-white dark:bg-gray-900'}`}
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3, duration: 0.5 }}
@@ -401,7 +401,7 @@ export default function ProposalGenerator() {
           {generatedProposal ? (
             <div
               className={`p-4 rounded-lg border ${
-                isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'
+                isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-700'
               } max-h-96 overflow-y-auto`}
             >
               <pre className="whitespace-pre-wrap text-sm">{generatedProposal}</pre>
@@ -409,7 +409,7 @@ export default function ProposalGenerator() {
           ) : (
             <div
               className={`p-8 text-center rounded-lg border-2 border-dashed ${
-                isDark ? 'border-gray-600 text-gray-400' : 'border-gray-300 text-gray-500'
+                isDark ? 'border-gray-600 text-gray-300' : 'border-gray-300 text-gray-500 dark:border-gray-600 dark:text-gray-300'
               }`}
             >
               <FileText className="w-16 h-16 mx-auto mb-4 opacity-50" />

@@ -22,7 +22,7 @@ const ExecutiveOverviewSection: React.FC = () => {
 
       {/* Quick Actions */}
       <div className="mb-8">
-        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
           Quick Actions
         </h2>
         <QuickActions />
@@ -35,7 +35,7 @@ const ExecutiveOverviewSection: React.FC = () => {
 
       {/* Optional: MetricsCards as a secondary metrics display */}
       <div className="mb-8">
-        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
           Performance Overview
         </h2>
         <MetricsCards />
@@ -43,7 +43,7 @@ const ExecutiveOverviewSection: React.FC = () => {
 
       {/* AI Goals Card */}
       <div className="mb-8">
-        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+        <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
           AI Goals Tracking
         </h2>
         <AIGoalsCard />

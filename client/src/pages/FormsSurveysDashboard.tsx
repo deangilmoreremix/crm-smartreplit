@@ -373,10 +373,10 @@ export default function FormsSurveysDashboard() {
                         <div
                           className={`p-2 rounded-full ${
                             form.status === 'published'
-                              ? 'bg-green-100'
+                              ? 'bg-green-100 dark:bg-green-950/50'
                               : form.status === 'draft'
-                                ? 'bg-yellow-100'
-                                : 'bg-gray-100'
+                                ? 'bg-yellow-100 dark:bg-yellow-950/50'
+                                : 'bg-gray-100 dark:bg-gray-800'
                           }`}
                         >
                           <FileText className="h-4 w-4" />

@@ -102,7 +102,7 @@ const CallButton: React.FC<CallButtonProps> = ({ contact, variant = 'icon', size
           className={`${sizeClasses[size]} rounded-full flex items-center justify-center transition-colors ${
             isDark
               ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400 disabled:opacity-50'
-              : 'bg-green-100 hover:bg-green-200 text-green-600 disabled:opacity-50'
+              : 'bg-green-100 hover:bg-green-200 text-green-600 disabled:opacity-50 dark:bg-green-950/50 dark:text-green-400'
           }`}
           title="Start video call"
         >
@@ -118,8 +118,8 @@ const CallButton: React.FC<CallButtonProps> = ({ contact, variant = 'icon', size
           disabled={isLoading || callStatus !== 'idle'}
           className={`${sizeClasses[size]} rounded-full flex items-center justify-center transition-colors ${
             isDark
-              ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 disabled:opacity-50'
-              : 'bg-blue-100 hover:bg-blue-200 text-blue-600 disabled:opacity-50'
+              ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 disabled:opacity-50'
+              : 'bg-blue-100 hover:bg-blue-200 text-blue-600 disabled:opacity-50 dark:bg-blue-950/50 dark:text-blue-400'
           }`}
           title="Start audio call"
         >
@@ -141,7 +141,7 @@ const CallButton: React.FC<CallButtonProps> = ({ contact, variant = 'icon', size
         className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
           isDark
             ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400 disabled:opacity-50'
-            : 'bg-green-100 hover:bg-green-200 text-green-600 disabled:opacity-50'
+            : 'bg-green-100 hover:bg-green-200 text-green-600 disabled:opacity-50 dark:bg-green-950/50 dark:text-green-400'
         }`}
       >
         <Video size={16} />
@@ -153,8 +153,8 @@ const CallButton: React.FC<CallButtonProps> = ({ contact, variant = 'icon', size
         disabled={isLoading || callStatus !== 'idle'}
         className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
           isDark
-            ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 disabled:opacity-50'
-            : 'bg-blue-100 hover:bg-blue-200 text-blue-600 disabled:opacity-50'
+            ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 disabled:opacity-50'
+            : 'bg-blue-100 hover:bg-blue-200 text-blue-600 disabled:opacity-50 dark:bg-blue-950/50 dark:text-blue-400'
         }`}
       >
         <Phone size={16} />

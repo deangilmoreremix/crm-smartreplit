@@ -29,10 +29,10 @@ const CustomerLeadManagement: React.FC = () => {
             <Users className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Customer & Lead Management
             </h2>
-            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Manage and nurture your prospect relationships
             </p>
           </div>
@@ -41,8 +41,8 @@ const CustomerLeadManagement: React.FC = () => {
         <button
           className={`flex items-center space-x-2 px-4 py-2 ${
             isDark
-              ? 'bg-blue-500/20 text-blue-400 hover:bg-blue-500/30'
-              : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+              ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
+              : 'bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-950/50 dark:text-blue-300'
           } rounded-lg transition-colors`}
         >
           <UserPlus size={16} />

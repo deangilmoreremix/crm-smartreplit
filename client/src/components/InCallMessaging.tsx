@@ -112,16 +112,16 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
       className={`fixed right-4 top-20 w-80 h-96 ${
         isDark ? 'bg-gray-900/95' : 'bg-white/95'
       } backdrop-blur-xl border ${
-        isDark ? 'border-white/20' : 'border-gray-200'
+        isDark ? 'border-white/20' : 'border-gray-200 dark:border-gray-700'
       } rounded-2xl shadow-2xl overflow-hidden z-50 flex flex-col`}
     >
       {/* Header */}
       <div
-        className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'} flex items-center justify-between`}
+        className={`p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between`}
       >
         <div className="flex items-center space-x-2">
           <MessageSquare size={18} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
-          <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h3 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             Chat with {remoteParticipantName}
           </h3>
         </div>
@@ -137,9 +137,9 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
       {/* Connection Status */}
       {!isConnected && (
         <div
-          className={`p-3 border-b ${isDark ? 'border-white/10 bg-yellow-500/20' : 'border-gray-200 bg-yellow-50'}`}
+          className={`p-3 border-b ${isDark ? 'border-white/10 bg-yellow-500/20' : 'border-gray-200 bg-yellow-50 dark:border-gray-700 dark:bg-yellow-950/40'}`}
         >
-          <p className={`text-xs ${isDark ? 'text-yellow-300' : 'text-yellow-700'}`}>
+          <p className={`text-xs ${isDark ? 'text-yellow-300' : 'text-yellow-700 dark:text-yellow-300'}`}>
             Setting up messaging connection...
           </p>
         </div>
@@ -151,9 +151,9 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
           <div className="text-center py-8">
             <MessageSquare
               size={32}
-              className={`mx-auto mb-2 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}
+              className={`mx-auto mb-2 ${isDark ? 'text-gray-600' : 'text-gray-400 dark:text-gray-300'}`}
             />
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               No messages yet. Start the conversation!
             </p>
           </div>
@@ -169,7 +169,7 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
                     ? 'bg-blue-500 text-white'
                     : isDark
                       ? 'bg-gray-700 text-white'
-                      : 'bg-gray-200 text-gray-900'
+                      : 'bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-white'
                 } rounded-lg px-3 py-2`}
               >
                 <p className="text-sm">{message.content}</p>
@@ -178,8 +178,8 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
                     message.sender === 'user'
                       ? 'text-blue-100'
                       : isDark
-                        ? 'text-gray-400'
-                        : 'text-gray-500'
+                        ? 'text-gray-300'
+                        : 'text-gray-500 dark:text-gray-300'
                   }`}
                 >
                   {message.timestamp.toLocaleTimeString([], {
@@ -195,7 +195,7 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
       </div>
 
       {/* Input */}
-      <div className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
+      <div className={`p-4 border-t ${isDark ? 'border-white/10' : 'border-gray-200 dark:border-gray-700'}`}>
         <div className="flex space-x-2">
           <input
             type="text"
@@ -207,7 +207,7 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
             className={`flex-1 px-3 py-2 rounded-lg border text-sm ${
               isDark
                 ? 'bg-gray-800 border-white/10 text-white placeholder-gray-400'
-                : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
             } focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50`}
           />
           <button
@@ -220,7 +220,7 @@ const InCallMessaging: React.FC<InCallMessagingProps> = ({
 
         {/* Quick Reactions */}
         <div className="flex items-center space-x-2 mt-2">
-          <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Quick:</span>
+          <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Quick:</span>
           {['👍', '👎', '😄', '🎉'].map((emoji) => (
             <button
               key={emoji}

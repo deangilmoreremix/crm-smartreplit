@@ -193,8 +193,8 @@ const VoiceToneOptimizerContent: React.FC = () => {
               onClick={handleCopy}
               className={`inline-flex items-center px-3 py-1.5 rounded text-sm transition-colors ${
                 copied
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200'
               }`}
             >
               {copied ? (

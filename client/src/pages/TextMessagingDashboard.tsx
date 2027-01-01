@@ -271,7 +271,7 @@ export default function TextMessagingDashboard() {
         <TabsContent value="messages" className="space-y-6">
           {/* Message List */}
           <GlassCard className="p-6">
-            <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               <MessageSquare className="h-5 w-5 inline mr-2" />
               Recent Messages
             </h3>
@@ -327,7 +327,7 @@ export default function TextMessagingDashboard() {
               <GlassCard key={provider.id} className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3
-                    className={`flex items-center gap-2 text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    className={`flex items-center gap-2 text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
                   >
                     <Phone className="h-5 w-5" />
                     {provider.name}
@@ -338,19 +338,19 @@ export default function TextMessagingDashboard() {
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
                       <span className="text-gray-600 dark:text-gray-400">Cost/Message:</span>
-                      <div className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <div className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         ${provider.costPerMessage.toFixed(4)}
                       </div>
                     </div>
                     <div>
                       <span className="text-gray-600 dark:text-gray-400">Delivery Rate:</span>
-                      <div className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <div className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {Math.round(provider.deliveryRate * 100)}%
                       </div>
                     </div>
                     <div>
                       <span className="text-gray-600 dark:text-gray-400">Response Time:</span>
-                      <div className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      <div className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                         {provider.responseTime}s
                       </div>
                     </div>
@@ -386,7 +386,7 @@ export default function TextMessagingDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <GlassCard className="p-6">
               <h3
-                className={`flex items-center gap-2 text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`flex items-center gap-2 text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <BarChart3 className="h-5 w-5" />
                 Performance Metrics
@@ -394,15 +394,15 @@ export default function TextMessagingDashboard() {
               <div className="space-y-4">
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Total Messages Sent
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {displayStats.totalMessages}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Messages Delivered
                     </span>
                     <span className="font-semibold text-green-600 dark:text-green-400">
@@ -410,18 +410,18 @@ export default function TextMessagingDashboard() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Total Cost
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       ${displayStats.totalCost.toFixed(2)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Active Providers
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       {displayStats.activeProviders}
                     </span>
                   </div>
@@ -431,7 +431,7 @@ export default function TextMessagingDashboard() {
 
             <GlassCard className="p-6">
               <h3
-                className={`flex items-center gap-2 text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`flex items-center gap-2 text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <TrendingUp className="h-5 w-5" />
                 Cost Analysis
@@ -439,26 +439,26 @@ export default function TextMessagingDashboard() {
               <div className="space-y-4">
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Average Cost/Message
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       ${displayStats.costPerMessage.toFixed(4)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Monthly Budget Used
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       $8.75
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>
                       Projected Monthly Cost
                     </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                       $12.50
                     </span>
                   </div>
@@ -472,7 +472,7 @@ export default function TextMessagingDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <GlassCard className="p-6">
               <h3
-                className={`flex items-center gap-2 text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`flex items-center gap-2 text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <Sparkles className="h-5 w-5" />
                 Smart Reply Generator
@@ -517,7 +517,7 @@ export default function TextMessagingDashboard() {
 
             <GlassCard className="p-6">
               <h3
-                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 <Target className="h-5 w-5" />
                 Message Optimizer
@@ -557,7 +557,7 @@ export default function TextMessagingDashboard() {
 
           <GlassCard className="p-6">
             <h3
-              className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+              className={`text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
             >
               <CheckCircle className="h-5 w-5" />
               AI-Generated Suggestions
@@ -566,13 +566,13 @@ export default function TextMessagingDashboard() {
               {gpt5Suggestions.map((suggestion, index) => (
                 <div
                   key={index}
-                  className={`flex items-start gap-3 p-3 rounded-lg ${isDark ? 'bg-blue-900/30' : 'bg-blue-50'}`}
+                  className={`flex items-start gap-3 p-3 rounded-lg ${isDark ? 'bg-blue-900/30' : 'bg-blue-50 dark:bg-blue-950/40'}`}
                 >
                   <CheckCircle
-                    className={`h-5 w-5 mt-0.5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+                    className={`h-5 w-5 mt-0.5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`}
                   />
                   <div className="flex-1">
-                    <p className={`text-sm ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
+                    <p className={`text-sm ${isDark ? 'text-gray-200' : 'text-gray-700 dark:text-gray-200'}`}>
                       {suggestion}
                     </p>
                     <Button
@@ -592,7 +592,7 @@ export default function TextMessagingDashboard() {
 
         <TabsContent value="settings" className="space-y-6">
           <GlassCard className="p-6">
-            <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Messaging Settings
             </h3>
             <div className="space-y-6">

@@ -349,7 +349,7 @@ export const ContactsModal: React.FC<ContactsModalProps> = ({ isOpen, onClose })
                           setIsFilterDropdownOpen(false);
                         }}
                         className={`w-full text-left px-3 py-2 hover:bg-gray-50 first:rounded-t-lg last:rounded-b-lg ${
-                          activeFilter === option.value ? 'bg-blue-50 text-blue-600' : ''
+                          activeFilter === option.value ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400' : ''
                         }`}
                       >
                         {option.label}
@@ -381,7 +381,7 @@ export const ContactsModal: React.FC<ContactsModalProps> = ({ isOpen, onClose })
                           setIsStatusDropdownOpen(false);
                         }}
                         className={`w-full text-left px-3 py-2 hover:bg-gray-50 first:rounded-t-lg last:rounded-b-lg ${
-                          statusFilter === option.value ? 'bg-blue-50 text-blue-600' : ''
+                          statusFilter === option.value ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400' : ''
                         }`}
                       >
                         {option.label}

@@ -94,10 +94,10 @@ const AdminSettings: React.FC = () => {
           <div className="flex items-center space-x-3">
             <Settings className="w-8 h-8 text-purple-600 dark:text-purple-400" />
             <div>
-              <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 Admin Settings
               </h1>
-              <p className={`${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
                 Configure system-wide settings and preferences
               </p>
             </div>
@@ -119,11 +119,11 @@ const AdminSettings: React.FC = () => {
           return (
             <div
               key={section.title}
-              className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'} backdrop-blur-xl border rounded-2xl p-6`}
+              className={`${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} backdrop-blur-xl border rounded-2xl p-6`}
             >
               <div className="flex items-center space-x-3 mb-6">
                 <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                   {section.title}
                 </h2>
               </div>
@@ -132,7 +132,7 @@ const AdminSettings: React.FC = () => {
                   <div key={setting.id} className="flex items-center justify-between">
                     <label
                       htmlFor={setting.id}
-                      className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                      className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}
                     >
                       {setting.label}
                     </label>
@@ -156,7 +156,7 @@ const AdminSettings: React.FC = () => {
                         className={`px-3 py-2 rounded-lg border ${
                           isDark
                             ? 'bg-gray-700 border-gray-600 text-white'
-                            : 'bg-white border-gray-300 text-gray-900'
+                            : 'bg-white border-gray-300 text-gray-900 dark:bg-gray-900 dark:border-gray-600 dark:text-white'
                         } focus:ring-2 focus:ring-blue-500`}
                         data-testid={`input-${setting.id}`}
                       />

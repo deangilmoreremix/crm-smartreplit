@@ -284,13 +284,13 @@ const CreditPurchasePage: React.FC = () => {
           return (
             <div className="mt-16 max-w-3xl mx-auto">
               <h3
-                className={`text-2xl font-bold text-center mb-8 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                className={`text-2xl font-bold text-center mb-8 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}
               >
                 Frequently Asked Questions
               </h3>
               <div className="space-y-4">
                 <GlassCard className="p-6">
-                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     What can I use AI credits for?
                   </h4>
                   <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
@@ -301,7 +301,7 @@ const CreditPurchasePage: React.FC = () => {
                 </GlassCard>
 
                 <GlassCard className="p-6">
-                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     Do credits expire?
                   </h4>
                   <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
@@ -310,7 +310,7 @@ const CreditPurchasePage: React.FC = () => {
                 </GlassCard>
 
                 <GlassCard className="p-6">
-                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <h4 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     Can I share credits with my team?
                   </h4>
                   <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>

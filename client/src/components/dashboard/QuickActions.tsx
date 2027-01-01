@@ -62,7 +62,7 @@ const QuickActions = () => {
           {remainingCount > 0 && (
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shadow-sm ${
-                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'
+                isDark ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
               }`}
             >
               +{remainingCount}
@@ -163,7 +163,7 @@ const QuickActions = () => {
 
   return (
     <div className="mb-8">
-      <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'} mb-6`}>
+      <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-6`}>
         Quick Actions
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

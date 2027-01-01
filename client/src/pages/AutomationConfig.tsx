@@ -76,38 +76,38 @@ const AutomationConfig = () => {
   };
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-950'}`}>
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-6">
           <button
             onClick={() => navigate('/dashboard')}
             className={`flex items-center gap-2 mb-4 ${
-              isDark ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
+              isDark ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
             } transition-colors`}
             data-testid="button-back"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Dashboard
           </button>
-          <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`} data-testid="heading-automation-title">
+          <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`} data-testid="heading-automation-title">
             {automation.title}
           </h1>
-          <p className={`mt-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`} data-testid="text-automation-description">
+          <p className={`mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`} data-testid="text-automation-description">
             {automation.description}
           </p>
         </div>
 
         {/* Configuration Card */}
-        <Card className={`p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white'}`}>
+        <Card className={`p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white dark:bg-gray-900'}`}>
           <div className="space-y-6">
             {/* Enable/Disable */}
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`} data-testid="label-enable">
+                <Label className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`} data-testid="label-enable">
                   Enable Automation
                 </Label>
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`} data-testid="text-enable-help">
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`} data-testid="text-enable-help">
                   Turn this automation on or off
                 </p>
               </div>
@@ -118,11 +118,11 @@ const AutomationConfig = () => {
               />
             </div>
 
-            <div className={`border-t ${isDark ? 'border-gray-700' : 'border-gray-200'}`} />
+            <div className={`border-t ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`} />
 
             {/* Schedule */}
             <div className="space-y-4">
-              <Label className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`} data-testid="label-schedule">
+              <Label className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`} data-testid="label-schedule">
                 <Clock className="h-4 w-4 inline mr-2" />
                 Schedule
               </Label>
@@ -156,11 +156,11 @@ const AutomationConfig = () => {
               </div>
             </div>
 
-            <div className={`border-t ${isDark ? 'border-gray-700' : 'border-gray-200'}`} />
+            <div className={`border-t ${isDark ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`} />
 
             {/* Advanced Settings */}
             <div className="space-y-4">
-              <Label className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`} data-testid="label-advanced">
+              <Label className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`} data-testid="label-advanced">
                 <Settings className="h-4 w-4 inline mr-2" />
                 Advanced Settings
               </Label>
@@ -220,10 +220,10 @@ const AutomationConfig = () => {
         </Card>
 
         {/* Info Card */}
-        <Card className={`mt-6 p-6 ${isDark ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-200'}`} data-testid="card-info">
+        <Card className={`mt-6 p-6 ${isDark ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900'}`} data-testid="card-info">
           <div className="flex gap-3">
             <div className="flex-shrink-0">
-              <Calendar className={`h-5 w-5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+              <Calendar className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
             </div>
             <div>
               <h3 className={`font-semibold ${isDark ? 'text-blue-300' : 'text-blue-900'}`} data-testid="heading-how-it-works">

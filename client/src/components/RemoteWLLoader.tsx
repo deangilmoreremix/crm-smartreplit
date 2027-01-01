@@ -80,7 +80,7 @@ const RemoteWLLoader: React.FC = () => {
 
   return (
     <div
-      className={`w-full h-full transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-white'}`}
+      className={`w-full h-full transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-white dark:bg-gray-900'}`}
     >
       <iframe
         ref={iframeRef}

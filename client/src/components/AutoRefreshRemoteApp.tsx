@@ -112,10 +112,10 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
     <div className="flex flex-col h-full">
       {/* Control Header */}
       <div
-        className={`flex items-center justify-between p-3 border-b ${isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}
+        className={`flex items-center justify-between p-3 border-b ${isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950'}`}
       >
         <div className="flex items-center space-x-4">
-          <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{title}</h3>
+          <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{title}</h3>
 
           {/* Auto-refresh controls */}
           <div className="flex items-center space-x-2">
@@ -136,7 +136,7 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
             <select
               value={refreshInterval}
               onChange={(e) => updateRefreshInterval(Number(e.target.value))}
-              className={`px-2 py-1 rounded text-xs ${isDark ? 'bg-gray-700 text-white border-gray-600' : 'bg-white text-gray-900 border-gray-300'}`}
+              className={`px-2 py-1 rounded text-xs ${isDark ? 'bg-gray-700 text-white border-gray-600' : 'bg-white text-gray-900 border-gray-300 dark:bg-gray-900 dark:text-white dark:border-gray-600'}`}
               disabled={isAutoRefreshEnabled}
             >
               <option value={30}>30s</option>
@@ -150,7 +150,7 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
             {/* Countdown display */}
             {isAutoRefreshEnabled && (
               <div
-                className={`flex items-center space-x-1 px-2 py-1 rounded text-xs ${isDark ? 'bg-blue-900 text-blue-200' : 'bg-blue-100 text-blue-800'}`}
+                className={`flex items-center space-x-1 px-2 py-1 rounded text-xs ${isDark ? 'bg-blue-900 text-blue-200' : 'bg-blue-100 text-blue-800 dark:bg-blue-950/50'}`}
               >
                 <Clock size={12} />
                 <span>{formatTime(timeUntilRefresh)}</span>
@@ -159,7 +159,7 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
           </div>
 
           {/* Last refreshed indicator */}
-          <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <span className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             Last: {formatLastRefreshed()}
           </span>
         </div>
@@ -168,7 +168,7 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
         <div className="flex items-center space-x-2">
           <button
             onClick={refreshApp}
-            className={`p-2 rounded-md transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-200 text-gray-600'}`}
+            className={`p-2 rounded-md transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-200 text-gray-600 dark:text-gray-300'}`}
             title="Refresh now"
           >
             <RefreshCw size={16} />
@@ -176,7 +176,7 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
 
           <button
             onClick={() => window.open(src, '_blank')}
-            className={`p-2 rounded-md transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-200 text-gray-600'}`}
+            className={`p-2 rounded-md transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-200 text-gray-600 dark:text-gray-300'}`}
             title="Open in new tab"
           >
             <ExternalLink size={16} />
@@ -185,7 +185,7 @@ const AutoRefreshRemoteApp: React.FC<AutoRefreshRemoteAppProps> = ({
           {onClose && (
             <button
               onClick={onClose}
-              className={`p-2 rounded-md transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-200 text-gray-600'}`}
+              className={`p-2 rounded-md transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-200 text-gray-600 dark:text-gray-300'}`}
               title="Close"
             >
               <X size={16} />

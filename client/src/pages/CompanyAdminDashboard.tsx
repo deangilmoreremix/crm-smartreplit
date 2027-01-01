@@ -183,13 +183,13 @@ const CompanyAdminDashboard: React.FC = () => {
 
           <TabsContent value="users" className="space-y-6">
             <GlassCard className="p-6">
-              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 <Users className="h-5 w-5 mr-2" />
                 Team Members ({companyUsers.length}/{currentCompany.max_users})
               </h3>
               <div className="space-y-4">
                 {/* Invite User Form */}
-                <div className={`flex gap-4 p-4 border rounded-lg ${isDark ? 'bg-blue-900/30' : 'bg-blue-50'}`}>
+                <div className={`flex gap-4 p-4 border rounded-lg ${isDark ? 'bg-blue-900/30' : 'bg-blue-50 dark:bg-blue-950/40'}`}>
                   <Input
                     placeholder="user@company.com"
                     value={inviteEmail}
@@ -200,7 +200,7 @@ const CompanyAdminDashboard: React.FC = () => {
                   <select
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value)}
-                    className={`px-3 py-2 border rounded ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}
+                    className={`px-3 py-2 border rounded ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900 dark:bg-gray-900 dark:text-white'}`}
                   >
                     <option value="user">User</option>
                     <option value="manager">Manager</option>
@@ -227,15 +227,15 @@ const CompanyAdminDashboard: React.FC = () => {
                             className="w-10 h-10 rounded-full"
                           />
                         ) : (
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isDark ? 'bg-blue-800' : 'bg-blue-100'}`}>
-                            <Users className={`h-5 w-5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isDark ? 'bg-blue-800' : 'bg-blue-100 dark:bg-blue-950/50'}`}>
+                            <Users className={`h-5 w-5 ${isDark ? 'text-blue-300' : 'text-blue-600 dark:text-blue-400'}`} />
                           </div>
                         )}
                         <div>
-                          <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                          <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                             {user.profiles?.first_name} {user.profiles?.last_name}
                           </p>
-                          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{user.profiles?.email}</p>
+                          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{user.profiles?.email}</p>
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -256,13 +256,13 @@ const CompanyAdminDashboard: React.FC = () => {
 
           <TabsContent value="branding" className="space-y-6">
             <GlassCard className="p-6">
-              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 <Palette className="h-5 w-5 mr-2" />
                 Company Branding
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Company Name</label>
+                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Company Name</label>
                   <Input
                     value={whitelabelConfig.companyName}
                     onChange={(e) => updateConfig({ companyName: e.target.value })}
@@ -270,7 +270,7 @@ const CompanyAdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Logo URL</label>
+                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Logo URL</label>
                   <Input
                     value={whitelabelConfig.logoUrl || ''}
                     onChange={(e) => updateConfig({ logoUrl: e.target.value })}
@@ -280,7 +280,7 @@ const CompanyAdminDashboard: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Primary Color</label>
+                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Primary Color</label>
                     <div className="flex gap-2">
                       <Input
                         type="color"
@@ -296,7 +296,7 @@ const CompanyAdminDashboard: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Secondary Color</label>
+                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Secondary Color</label>
                     <div className="flex gap-2">
                       <Input
                         type="color"
@@ -317,7 +317,7 @@ const CompanyAdminDashboard: React.FC = () => {
 
           <TabsContent value="settings" className="space-y-6">
             <GlassCard className="p-6">
-              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 <Settings className="h-5 w-5 mr-2" />
                 Company Settings
               </h3>
@@ -375,13 +375,13 @@ const CompanyAdminDashboard: React.FC = () => {
 
           <TabsContent value="whitelabel" className="space-y-6">
             <GlassCard className="p-6">
-              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-lg font-semibold mb-4 flex items-center ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                 <Palette className="h-5 w-5 mr-2" />
                 Advanced White Label Configuration
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Hero Title</label>
+                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Hero Title</label>
                   <Input
                     value={whitelabelConfig.heroTitle}
                     onChange={(e) => updateConfig({ heroTitle: e.target.value })}
@@ -390,7 +390,7 @@ const CompanyAdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Hero Subtitle</label>
+                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Hero Subtitle</label>
                   <Input
                     value={whitelabelConfig.heroSubtitle}
                     onChange={(e) => updateConfig({ heroSubtitle: e.target.value })}
@@ -399,12 +399,12 @@ const CompanyAdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Custom CSS</label>
+                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700 dark:text-gray-200'}`}>Custom CSS</label>
                   <textarea
                     value={whitelabelConfig.customCss || ''}
                     onChange={(e) => updateConfig({ customCss: e.target.value })}
                     placeholder="/* Custom CSS styles */"
-                    className={`w-full px-3 py-2 border rounded h-32 ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}
+                    className={`w-full px-3 py-2 border rounded h-32 ${isDark ? 'bg-gray-800 text-white' : 'bg-white text-gray-900 dark:bg-gray-900 dark:text-white'}`}
                   />
                 </div>
               </div>

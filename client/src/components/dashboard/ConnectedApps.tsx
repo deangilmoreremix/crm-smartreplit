@@ -112,25 +112,25 @@ const ConnectedApps: React.FC = () => {
   ];
 
   return (
-    <div className={`${isDark ? 'bg-white/5' : 'bg-white'} backdrop-blur-xl rounded-2xl p-6 mb-6`}>
+    <div className={`${isDark ? 'bg-white/5' : 'bg-white dark:bg-gray-900'} backdrop-blur-xl rounded-2xl p-6 mb-6`}>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <div
-            className={`p-2 rounded-lg ${isDark ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300' : 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-600'} mr-3`}
+            className={`p-2 rounded-lg ${isDark ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300' : 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-600 dark:text-purple-400'} mr-3`}
           >
             <Grid3X3 size={20} />
           </div>
           <div>
-            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Connected Apps
             </h3>
-            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
               Access your entire business toolkit
             </p>
           </div>
         </div>
         <button
-          className={`text-sm ${isDark ? 'text-purple-300 hover:text-purple-300' : 'text-purple-600 hover:text-purple-700'} font-medium flex items-center`}
+          className={`text-sm ${isDark ? 'text-purple-300 hover:text-purple-300' : 'text-purple-600 hover:text-purple-700 dark:text-purple-400'} font-medium flex items-center`}
         >
           View All <ExternalLink size={14} className="ml-1" />
         </button>
@@ -155,16 +155,16 @@ const ConnectedApps: React.FC = () => {
                   </div>
                   <ExternalLink
                     size={14}
-                    className={`${isDark ? 'text-gray-300 group-hover:text-purple-400' : 'text-gray-400 group-hover:text-purple-600'} transition-colors`}
+                    className={`${isDark ? 'text-gray-300 group-hover:text-purple-400' : 'text-gray-400 group-hover:text-purple-600 dark:text-gray-300'} transition-colors`}
                   />
                 </div>
-                <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}>
+                <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-1`}>
                   {app.name}
                 </h4>
-                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}>
                   {app.team}
                 </p>
-                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+                <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                   {app.description}
                 </p>
               </a>
@@ -182,13 +182,13 @@ const ConnectedApps: React.FC = () => {
                   <app.icon size={20} />
                 </div>
               </div>
-              <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'} mb-1`}>
+              <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'} mb-1`}>
                 {app.name}
               </h4>
-              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'} mb-2`}>
+              <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'} mb-2`}>
                 {app.team}
               </p>
-              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500'}`}>
+              <p className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>
                 {app.description}
               </p>
             </button>

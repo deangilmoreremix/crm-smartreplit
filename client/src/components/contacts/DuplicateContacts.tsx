@@ -24,7 +24,7 @@ const reasonLabel: Record<string, string> = {
 };
 
 const ContactPreview: React.FC<{ contact: any; label: string }> = ({ contact, label }) => (
-  <div className={`p-3 rounded-lg border ${label === 'Primary' ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
+  <div className={`p-3 rounded-lg border ${label === 'Primary' ? 'bg-green-50 border-green-200 dark:bg-green-950/40 dark:border-green-900' : 'bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-700'}`}>
     <div className="flex items-center justify-between mb-2">
       <div className="flex items-center gap-2">
         <Users className="h-4 w-4 text-gray-500 dark:text-gray-300" />
@@ -103,10 +103,10 @@ export const DuplicateContacts: React.FC = () => {
             <Users className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h2 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
               Duplicate Contacts
             </h2>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               Review and merge potential duplicates to keep your CRM clean.
             </p>
           </div>
@@ -124,29 +124,29 @@ export const DuplicateContacts: React.FC = () => {
       </div>
 
       {error && (
-        <div className={`rounded-lg border p-4 text-sm ${isDark ? 'bg-red-900/20 border-red-800 text-red-300' : 'bg-red-50 border-red-200 text-red-800'}`}>
+        <div className={`rounded-lg border p-4 text-sm ${isDark ? 'bg-red-900/20 border-red-800 text-red-300' : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-900'}`}>
           {error}
         </div>
       )}
 
       {mergeError && (
-        <div className={`rounded-lg border p-4 text-sm ${isDark ? 'bg-red-900/20 border-red-800 text-red-300' : 'bg-red-50 border-red-200 text-red-800'}`}>
+        <div className={`rounded-lg border p-4 text-sm ${isDark ? 'bg-red-900/20 border-red-800 text-red-300' : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-900'}`}>
           {mergeError}
         </div>
       )}
 
       {loading && (
-        <div className={`rounded-xl border p-6 text-sm ${isDark ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-white border-gray-200 text-gray-700'}`}>
+        <div className={`rounded-xl border p-6 text-sm ${isDark ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-white border-gray-200 text-gray-700 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-200'}`}>
           Scanning contacts for duplicates...
         </div>
       )}
 
       {!loading && duplicates.length === 0 && (
-        <div className={`rounded-xl border p-6 flex items-center gap-3 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-xl border p-6 flex items-center gap-3 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'}`}>
           <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
           <div>
-            <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>No duplicates found</p>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Your contact list looks clean.</p>
+            <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>No duplicates found</p>
+            <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Your contact list looks clean.</p>
           </div>
         </div>
       )}
@@ -157,11 +157,11 @@ export const DuplicateContacts: React.FC = () => {
           const isMerging = mergingId === mergeKey;
 
           return (
-            <div key={mergeKey} className={`rounded-xl border p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm`}>
+            <div key={mergeKey} className={`rounded-xl border p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} shadow-sm`}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {reasonLabel[group.reason] || 'Potential duplicate'}
                   </span>
                 </div>

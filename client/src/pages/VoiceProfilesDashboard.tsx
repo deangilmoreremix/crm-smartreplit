@@ -730,7 +730,7 @@ export default function VoiceProfilesDashboard() {
                       }`}
                     >
                       <Mic
-                        className={`h-8 w-8 ${isRecording ? 'text-red-600' : 'text-gray-600'}`}
+                        className={`h-8 w-8 ${isRecording ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'}`}
                       />
                     </div>
                     <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">

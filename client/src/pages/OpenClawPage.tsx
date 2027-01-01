@@ -179,7 +179,7 @@ const ChatMessageComponent: React.FC<{ message: ChatMessage }> = ({ message }) =
             )}
           </>
         )}
-        <p className={`text-xs mt-1 ${isUser ? 'text-blue-200' : 'text-gray-400'}`}>
+        <p className={`text-xs mt-1 ${isUser ? 'text-blue-200' : 'text-gray-400 dark:text-gray-300'}`}>
           {message.timestamp.toLocaleTimeString()}
         </p>
       </div>

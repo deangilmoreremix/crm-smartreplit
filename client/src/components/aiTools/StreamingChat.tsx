@@ -213,7 +213,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
                       className={`px-3 py-1.5 text-sm rounded-md ${
                         typingSpeed === 'normal'
                           ? 'bg-indigo-100 text-indigo-700 border border-indigo-200'
-                          : 'bg-gray-100 text-gray-700 border border-gray-200'
+                          : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
                       }`}
                     >
                       Normal
@@ -223,7 +223,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
                       className={`px-3 py-1.5 text-sm rounded-md ${
                         typingSpeed === 'faster'
                           ? 'bg-indigo-100 text-indigo-700 border border-indigo-200'
-                          : 'bg-gray-100 text-gray-700 border border-gray-200'
+                          : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
                       }`}
                     >
                       Faster
@@ -233,7 +233,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
                       className={`px-3 py-1.5 text-sm rounded-md ${
                         typingSpeed === 'instant'
                           ? 'bg-indigo-100 text-indigo-700 border border-indigo-200'
-                          : 'bg-gray-100 text-gray-700 border border-gray-200'
+                          : 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
                       }`}
                     >
                       Instant
@@ -258,7 +258,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
                 className={`max-w-[80%] relative group ${
                   message.role === 'user'
                     ? 'bg-indigo-600 text-white rounded-t-lg rounded-bl-lg'
-                    : 'bg-white text-gray-800 rounded-t-lg rounded-br-lg border border-gray-200 shadow-sm'
+                    : 'bg-white text-gray-800 rounded-t-lg rounded-br-lg border border-gray-200 shadow-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700'
                 } px-4 py-3`}
               >
                 <div className="flex items-center mb-1">

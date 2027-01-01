@@ -24,15 +24,15 @@ const LeadsSection: React.FC<LeadsSectionProps> = ({ onContactClick }) => {
     <div className="mb-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h2 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
             New Leads
           </h2>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             {newLeads.length} active leads
           </p>
         </div>
         <div className="flex items-center space-x-3">
-          <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
             {
               newLeads.filter((lead) => lead.interestLevel === 'hot' || lead.status === 'hot')
                 .length
@@ -41,7 +41,7 @@ const LeadsSection: React.FC<LeadsSectionProps> = ({ onContactClick }) => {
           </span>
           <button
             onClick={() => navigate('/contacts/new')}
-            className={`px-4 py-2 ${isDark ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-green-100 text-green-700 border-green-200'} border rounded-lg hover:${isDark ? 'bg-green-500/30' : 'bg-green-200'} transition-colors flex items-center`}
+            className={`px-4 py-2 ${isDark ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-green-100 text-green-700 border-green-200 dark:bg-green-950/50 dark:text-green-300 dark:border-green-900'} border rounded-lg hover:${isDark ? 'bg-green-500/30' : 'bg-green-200'} transition-colors flex items-center`}
           >
             <Plus size={16} className="mr-1" />
             Add Lead

@@ -494,12 +494,12 @@ export default function AIAutomationDashboard() {
                           <div
                             className={`p-2 rounded-lg ${
                               type === 'opportunity'
-                                ? 'bg-green-100'
+                                ? 'bg-green-100 dark:bg-green-950/50'
                                 : type === 'risk'
-                                  ? 'bg-red-100'
+                                  ? 'bg-red-100 dark:bg-red-950/50'
                                   : type === 'prediction'
-                                    ? 'bg-blue-100'
-                                    : 'bg-purple-100'
+                                    ? 'bg-blue-100 dark:bg-blue-950/50'
+                                    : 'bg-purple-100 dark:bg-purple-950/50'
                             }`}
                           >
                             {type === 'opportunity' && (
