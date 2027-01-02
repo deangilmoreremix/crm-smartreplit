@@ -230,7 +230,7 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
                 <span className={`ml-2 text-sm ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 max-sm:sr-only dark:text-gray-300'}`}>
                   {stepName}
                 </span>
-                {index < 3 && <div className="w-6 sm:w-12 h-0.5 bg-gray-300 mx-2 sm:mx-4" />}
+                {index < 3 && <div className="w-4 sm:w-12 h-0.5 bg-gray-300 mx-1 sm:mx-4" />}
               </div>
             );
           })}

@@ -356,7 +356,7 @@ const CommunicationHub: React.FC = () => {
                           placeholder="Search contacts..."
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
+                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
                           data-testid="input-search-contacts"
                         />
                       </div>
@@ -442,7 +442,7 @@ const CommunicationHub: React.FC = () => {
                       <select
                         value={messageType}
                         onChange={(e) => setMessageType(e.target.value as any)}
-                        className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
+                        className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:border-gray-600"
                         data-testid="select-message-type"
                       >
                         <option value="sms">SMS</option>
@@ -513,7 +513,7 @@ const CommunicationHub: React.FC = () => {
                         }}
                         placeholder={`Type a ${messageType} message...`}
                         rows={3}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none resize-none dark:border-gray-600"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none dark:border-gray-600"
                         data-testid="textarea-new-message"
                       />
                     </div>

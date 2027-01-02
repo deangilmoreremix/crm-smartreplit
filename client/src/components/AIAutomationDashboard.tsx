@@ -64,12 +64,12 @@ export default function AIAutomationDashboard() {
     <div className="min-h-screen bg-gray-50 p-6 dark:bg-gray-950">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">AI Automation & Integration</h1>
             <p className="text-gray-600 dark:text-gray-300">Intelligent automation and AI-powered insights</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="flex items-center gap-1">
               <Activity className="w-3 h-3" />
               {automationAnalytics.activeRules} active rules

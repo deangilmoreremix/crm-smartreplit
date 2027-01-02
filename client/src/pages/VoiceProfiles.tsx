@@ -212,7 +212,7 @@ const VoiceProfiles: React.FC = () => {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                   placeholder="Enter profile name"
                 />
               </div>
@@ -225,7 +225,7 @@ const VoiceProfiles: React.FC = () => {
                   id="voiceType"
                   value={formVoiceId}
                   onChange={(e) => setFormVoiceId(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 >
                   {VOICE_OPTIONS.map((option) => (
                     <option key={option.id} value={option.id}>

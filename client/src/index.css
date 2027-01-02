@@ -842,3 +842,12 @@ html.landing-window-scroll .landing-content {
 .dark [class*="text-primary-foreground"][class*="bg-amber-7"] {
   color: #ffffff;
 }
+
+/* Keyboard focus indicator for the Appointments calendar: react-calendar's buttons show none. */
+.react-calendar button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+.dark .react-calendar button:focus-visible {
+  outline-color: #93c5fd;
+}

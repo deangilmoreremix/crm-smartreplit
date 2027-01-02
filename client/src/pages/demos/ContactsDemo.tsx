@@ -148,12 +148,12 @@ const ContactsDemo: React.FC = () => {
       style={{ transitionDelay: `${index * 100}ms` }}
       onClick={() => setSelectedContact(selectedContact === contact.id ? null : contact.id)}
     >
-      <div className="flex items-start justify-between">
-        <div className="flex items-start space-x-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start space-x-4">
           <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
             {contact.avatar}
           </div>
-          <div className="flex-grow">
+          <div className="min-w-0 flex-grow">
             <div className="flex items-center space-x-2 mb-1">
               <h3 className="text-lg font-semibold text-gray-900">{contact.name}</h3>
               <span
@@ -163,7 +163,7 @@ const ContactsDemo: React.FC = () => {
               </span>
             </div>
             <p className="text-gray-600 mb-1">{contact.position}</p>
-            <div className="flex items-center space-x-4 text-sm text-gray-500">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
               <div className="flex items-center space-x-1">
                 <Building className="w-4 h-4" />
                 <span>{contact.company}</span>
@@ -268,7 +268,7 @@ const ContactsDemo: React.FC = () => {
               className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
-          <div className="flex space-x-2">
+          <div className="flex flex-wrap gap-2">
             <select
               aria-label="Filter contacts"
               value={selectedFilter}
@@ -355,7 +355,7 @@ const ContactsDemo: React.FC = () => {
               Import, manage, and engage with your contacts using AI-powered insights
             </p>
           </div>
-          <div className="flex space-x-4">
+          <div className="flex flex-wrap gap-4">
             <button className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center">
               Start Free Trial
               <ExternalLink className="w-4 h-4 ml-2" />

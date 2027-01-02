@@ -207,7 +207,7 @@ const PipelineDemo: React.FC = () => {
       <DemoVideo id="S04" />
       {/* Demo Header */}
       <div className="mb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Sales Pipeline Demo</h1>
             <p className="text-gray-600 mt-2">Visual deal tracking with AI-powered insights</p>
@@ -371,7 +371,7 @@ const PipelineDemo: React.FC = () => {
               management
             </p>
           </div>
-          <div className="flex space-x-4">
+          <div className="flex flex-wrap gap-4">
             <button className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center">
               Start Free Trial
               <ExternalLink className="w-4 h-4 ml-2" />
