@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, Suspense, lazy } from 'react';
 import AIToolModal from './shared/AIToolModal';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -28,54 +28,54 @@ import {
   FileJson,
   Hash,
 } from 'lucide-react';
-import StreamingChat from '../components/aiTools/StreamingChat';
-import RealTimeFormValidation from '../components/aiTools/RealTimeFormValidation';
-import LiveDealAnalysis from '../components/aiTools/LiveDealAnalysis';
-import InstantAIResponseGenerator from '../components/aiTools/InstantAIResponseGenerator';
-import DocumentAnalyzerRealtime from '../components/aiTools/DocumentAnalyzerRealtime';
-import RealTimeEmailComposer from '../components/aiTools/RealTimeEmailComposer';
-import SmartSearchRealtime from '../components/aiTools/SmartSearchRealtime';
-import AutoFormCompleter from '../components/aiTools/AutoFormCompleter';
+const StreamingChat = lazy(() => import('../components/aiTools/StreamingChat'));
+const RealTimeFormValidation = lazy(() => import('../components/aiTools/RealTimeFormValidation'));
+const LiveDealAnalysis = lazy(() => import('../components/aiTools/LiveDealAnalysis'));
+const InstantAIResponseGenerator = lazy(() => import('../components/aiTools/InstantAIResponseGenerator'));
+const DocumentAnalyzerRealtime = lazy(() => import('../components/aiTools/DocumentAnalyzerRealtime'));
+const RealTimeEmailComposer = lazy(() => import('../components/aiTools/RealTimeEmailComposer'));
+const SmartSearchRealtime = lazy(() => import('../components/aiTools/SmartSearchRealtime'));
+const AutoFormCompleter = lazy(() => import('../components/aiTools/AutoFormCompleter'));
 
 // Import AI tool components
-import EmailAnalysisContent from './aiTools/EmailAnalysisContent';
-import MeetingSummaryContent from './aiTools/MeetingSummaryContent';
-import CallScriptContent from './aiTools/CallScriptContent';
-import SubjectLineContent from './aiTools/SubjectLineContent';
-import CompetitorAnalysisContent from './aiTools/CompetitorAnalysisContent';
-import MarketTrendContent from './aiTools/MarketTrendContent';
-import SalesInsightsContent from './aiTools/SalesInsightsContent';
-import SalesForecastContent from './aiTools/SalesForecastContent';
-import EmailComposerContent from './aiTools/EmailComposerContent';
-import ObjectionHandlerContent from './aiTools/ObjectionHandlerContent';
-import CustomerPersonaContent from './aiTools/CustomerPersonaContent';
-import VoiceToneOptimizerContent from './aiTools/VoiceToneOptimizerContent';
-import EmailResponseContent from './aiTools/EmailResponseContent';
-import VisualContentGeneratorContent from './aiTools/VisualContentGeneratorContent';
-import MeetingAgendaContent from './aiTools/MeetingAgendaContent';
+const EmailAnalysisContent = lazy(() => import('./aiTools/EmailAnalysisContent'));
+const MeetingSummaryContent = lazy(() => import('./aiTools/MeetingSummaryContent'));
+const CallScriptContent = lazy(() => import('./aiTools/CallScriptContent'));
+const SubjectLineContent = lazy(() => import('./aiTools/SubjectLineContent'));
+const CompetitorAnalysisContent = lazy(() => import('./aiTools/CompetitorAnalysisContent'));
+const MarketTrendContent = lazy(() => import('./aiTools/MarketTrendContent'));
+const SalesInsightsContent = lazy(() => import('./aiTools/SalesInsightsContent'));
+const SalesForecastContent = lazy(() => import('./aiTools/SalesForecastContent'));
+const EmailComposerContent = lazy(() => import('./aiTools/EmailComposerContent'));
+const ObjectionHandlerContent = lazy(() => import('./aiTools/ObjectionHandlerContent'));
+const CustomerPersonaContent = lazy(() => import('./aiTools/CustomerPersonaContent'));
+const VoiceToneOptimizerContent = lazy(() => import('./aiTools/VoiceToneOptimizerContent'));
+const EmailResponseContent = lazy(() => import('./aiTools/EmailResponseContent'));
+const VisualContentGeneratorContent = lazy(() => import('./aiTools/VisualContentGeneratorContent'));
+const MeetingAgendaContent = lazy(() => import('./aiTools/MeetingAgendaContent'));
 
 // Feature Components
-import AIAssistantChat from './aiTools/AIAssistantChat';
-import VisionAnalyzerContent from './aiTools/VisionAnalyzerContent';
-import ImageGeneratorContent from './aiTools/ImageGeneratorContent';
-import SemanticSearchContent from './aiTools/SemanticSearchContent';
-import FunctionAssistantContent from './aiTools/FunctionAssistantContent';
+const AIAssistantChat = lazy(() => import('./aiTools/AIAssistantChat'));
+const VisionAnalyzerContent = lazy(() => import('./aiTools/VisionAnalyzerContent'));
+const ImageGeneratorContent = lazy(() => import('./aiTools/ImageGeneratorContent'));
+const SemanticSearchContent = lazy(() => import('./aiTools/SemanticSearchContent'));
+const FunctionAssistantContent = lazy(() => import('./aiTools/FunctionAssistantContent'));
 
 // Reasoning-based content generators
-import ReasoningEmailGenerator from './aiTools/ReasoningEmailGenerator';
-import ReasoningProposalGenerator from './aiTools/ReasoningProposalGenerator';
-import ReasoningScriptGenerator from './aiTools/ReasoningScriptGenerator';
-import ReasoningObjectionHandler from './aiTools/ReasoningObjectionHandler';
-import ReasoningSocialContent from './aiTools/ReasoningSocialContent';
+const ReasoningEmailGenerator = lazy(() => import('./aiTools/ReasoningEmailGenerator'));
+const ReasoningProposalGenerator = lazy(() => import('./aiTools/ReasoningProposalGenerator'));
+const ReasoningScriptGenerator = lazy(() => import('./aiTools/ReasoningScriptGenerator'));
+const ReasoningObjectionHandler = lazy(() => import('./aiTools/ReasoningObjectionHandler'));
+const ReasoningSocialContent = lazy(() => import('./aiTools/ReasoningSocialContent'));
 
 // Placeholder for AgentWorkflowChat - assuming it exists or will be created
-import AgentWorkflowChat from './aiTools/AgentWorkflowChat';
+const AgentWorkflowChat = lazy(() => import('./aiTools/AgentWorkflowChat'));
 // Placeholder for ReasoningContentGenerator - assuming it exists or will be created
-import ReasoningContentGenerator from './aiTools/ReasoningContentGenerator';
-import ImageGallery from './ImageGallery';
-import SpeechToTextContent from './aiTools/SpeechToTextContent';
-import ProposalGenerator from './aiTools/ProposalGenerator';
-import StructuredDataExtraction from './aiTools/StructuredDataExtraction';
+const ReasoningContentGenerator = lazy(() => import('./aiTools/ReasoningContentGenerator'));
+const ImageGallery = lazy(() => import('./ImageGallery'));
+const SpeechToTextContent = lazy(() => import('./aiTools/SpeechToTextContent'));
+const ProposalGenerator = lazy(() => import('./aiTools/ProposalGenerator'));
+const StructuredDataExtraction = lazy(() => import('./aiTools/StructuredDataExtraction'));
 
 export type AIToolType =
   | 'email-analysis'
@@ -493,7 +493,11 @@ export const AIToolsProvider: React.FC<AIToolsProviderProps> = ({ children }) =>
           title={toolInfo?.title || 'AI Tool'}
           icon={toolInfo?.icon}
         >
-          {toolInfo?.component}
+          <Suspense
+            fallback={<div className="p-6 text-center text-sm text-gray-500">Loading tool...</div>}
+          >
+            {toolInfo?.component}
+          </Suspense>
         </AIToolModal>
       )}
     </AIToolsContext.Provider>

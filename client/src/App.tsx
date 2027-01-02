@@ -48,9 +48,9 @@ import { ShortcutProvider } from './contexts/ShortcutContext';
 import GlobalShortcuts from './components/GlobalShortcuts';
 
 // Eager pages
-import Dashboard from './pages/Dashboard';
-import SystemOverview from './pages/SystemOverview';
-import AutomationConfig from './pages/AutomationConfig';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const SystemOverview = lazy(() => import('./pages/SystemOverview'));
+const AutomationConfig = lazy(() => import('./pages/AutomationConfig'));
 
 // Lazy pages
 const TasksNew = lazy(() => import('./pages/TasksNew'));
@@ -82,8 +82,8 @@ const DemoRecorder = lazy(() => import('./pages/DemoRecorder'));
 const PhoneSystem = lazy(() => import('./pages/PhoneSystem'));
 
 // Sales pages
-import WinRateIntelligence from './pages/WinRateIntelligence';
-import AISalesForecast from './pages/AISalesForecast';
+const WinRateIntelligence = lazy(() => import('./pages/WinRateIntelligence'));
+const AISalesForecast = lazy(() => import('./pages/AISalesForecast'));
 
 // BI Analytics pages
 const DealIntelligenceDashboard = lazy(
@@ -92,14 +92,14 @@ const DealIntelligenceDashboard = lazy(
 const ContactAnalyticsDashboard = lazy(
   () => import('./components/analytics/ContactAnalyticsDashboard')
 );
-import LiveDealAnalysis from './pages/LiveDealAnalysis';
-import CompetitorInsights from './pages/CompetitorInsights';
-import RevenueIntelligence from './pages/RevenueIntelligence';
-import PipelineIntelligence from './pages/PipelineIntelligence';
-import DealRiskMonitor from './pages/DealRiskMonitor';
-import SmartConversionInsights from './pages/SmartConversionInsights';
-import PipelineHealthDashboard from './pages/PipelineHealthDashboard';
-import SalesCycleAnalytics from './pages/SalesCycleAnalytics';
+const LiveDealAnalysis = lazy(() => import('./pages/LiveDealAnalysis'));
+const CompetitorInsights = lazy(() => import('./pages/CompetitorInsights'));
+const RevenueIntelligence = lazy(() => import('./pages/RevenueIntelligence'));
+const PipelineIntelligence = lazy(() => import('./pages/PipelineIntelligence'));
+const DealRiskMonitor = lazy(() => import('./pages/DealRiskMonitor'));
+const SmartConversionInsights = lazy(() => import('./pages/SmartConversionInsights'));
+const PipelineHealthDashboard = lazy(() => import('./pages/PipelineHealthDashboard'));
+const SalesCycleAnalytics = lazy(() => import('./pages/SalesCycleAnalytics'));
 
 // Communication pages - imported for future use
 // These imports are kept for potential future routes
@@ -161,23 +161,23 @@ const AnalyticsDemo = lazy(() => import('./pages/demos/AnalyticsDemo'));
 const AssistantsDashboard = lazy(() => import('./pages/AssistantsDashboard'));
 
 // Authentication imports
-import UserManagement from './pages/UserManagement';
-import DemoDashboard from './pages/DemoDashboard';
+const UserManagement = lazy(() => import('./pages/UserManagement'));
+const DemoDashboard = lazy(() => import('./pages/DemoDashboard'));
 const AIGoalsWithRemote = lazy(() => import('./pages/AIGoalsWithRemote'));
 
 // Bulk import page
 const BulkImportPage = lazy(() => import('./pages/BulkImportPage'));
 // Admin Dashboard page
-import AdminDashboard from './pages/AdminDashboard';
-import AdminLayout from './components/AdminLayout';
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
 const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'));
 const AdminSettings = lazy(() => import('./pages/AdminSettings'));
 
 // Feature Management page
-import FeatureManagement from './pages/FeatureManagement';
+const FeatureManagement = lazy(() => import('./pages/FeatureManagement'));
 
 // Upgrade page for paywall
-import UpgradePage from './pages/UpgradePage';
+const UpgradePage = lazy(() => import('./pages/UpgradePage'));
 
 // Credit purchase page
 const CreditPurchasePage = lazy(() => import('./pages/CreditPurchasePage'));
@@ -189,7 +189,7 @@ const UserApiSettings = lazy(() => import('./pages/Settings'));
 const AiAssistantFeaturePage = lazy(() => import('./pages/landing/FeaturePage/AiAssistantFeaturePage'));
 const AiToolsFeaturePage = lazy(() => import('./pages/landing/FeaturePage/AiToolsFeaturePage'));
 const ContactsFeaturePage = lazy(() => import('./pages/landing/FeaturePage/ContactsFeaturePage'));
-import FeaturesIndexPage from './pages/landing/FeaturePage/FeaturesIndexPage';
+const FeaturesIndexPage = lazy(() => import('./pages/landing/FeaturePage/FeaturesIndexPage'));
 const FunctionAssistantFeaturePage = lazy(() => import('./pages/landing/FeaturePage/FunctionAssistantFeaturePage'));
 const ImageGeneratorFeaturePage = lazy(() => import('./pages/landing/FeaturePage/ImageGeneratorFeaturePage'));
 const PipelineFeaturePage = lazy(() => import('./pages/landing/FeaturePage/PipelineFeaturePage'));
@@ -205,7 +205,7 @@ const WhiteLabelCustomization = lazy(() => import('./pages/WhiteLabelCustomizati
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 
 // Dashboard embed import
-import DashboardEmbed from './pages/DashboardEmbed';
+const DashboardEmbed = lazy(() => import('./pages/DashboardEmbed'));
 
 import './styles/design-system.css';
 // ElevenLabs widgets removed to prevent performance issues
