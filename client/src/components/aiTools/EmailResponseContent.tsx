@@ -69,12 +69,12 @@ const EmailResponseContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-teal-50 p-4 rounded-lg border border-teal-100">
+      <div className="bg-teal-50 p-4 rounded-lg border border-teal-100 dark:bg-teal-950/40 dark:border-teal-900">
         <div className="flex items-start">
-          <Reply className="text-teal-600 mt-1 mr-3 h-5 w-5" />
+          <Reply className="text-teal-600 mt-1 mr-3 h-5 w-5 dark:text-teal-400" />
           <div>
-            <h3 className="font-medium text-teal-800">Smart Email Response Generator</h3>
-            <p className="text-sm text-teal-700 mt-1">
+            <h3 className="font-medium text-teal-800 dark:text-teal-200">Smart Email Response Generator</h3>
+            <p className="text-sm text-teal-700 mt-1 dark:text-teal-300">
               Quickly generate personalized, effective responses to customer and prospect emails.
               Save time while maintaining the personal touch.
             </p>

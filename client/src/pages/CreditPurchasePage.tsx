@@ -102,7 +102,7 @@ const CreditPurchasePage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center dark:from-blue-950/50 dark:via-indigo-950/50 dark:to-purple-950/50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
@@ -110,7 +110,7 @@ const CreditPurchasePage: React.FC = () => {
 
   if (showCheckout && selectedPackage) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12 dark:from-blue-950/50 dark:via-indigo-950/50 dark:to-purple-950/50">
         <div className="container mx-auto px-4 max-w-2xl">
           <div className="text-center mb-8">
             <Button variant="ghost" onClick={() => setShowCheckout(false)} className="mb-4">
@@ -139,7 +139,7 @@ const CreditPurchasePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-950/50 dark:via-indigo-950/50 dark:to-purple-950/50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b dark:bg-gray-900">
         <div className="container mx-auto px-4 py-6">
@@ -217,7 +217,7 @@ const CreditPurchasePage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200 dark:bg-green-950/40 dark:border-green-900">
-                  <div className="text-lg font-semibold text-green-800">
+                  <div className="text-lg font-semibold text-green-800 dark:text-green-200">
                     {pkg.credits + (pkg.bonusCredits || 0)} Credits Total
                   </div>
                   <div className="text-sm text-green-600 dark:text-green-400">

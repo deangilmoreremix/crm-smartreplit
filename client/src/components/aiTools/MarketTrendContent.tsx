@@ -107,12 +107,12 @@ const MarketTrendContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-cyan-50 p-4 rounded-lg border border-cyan-100">
+      <div className="bg-cyan-50 p-4 rounded-lg border border-cyan-100 dark:bg-cyan-950/40 dark:border-cyan-900">
         <div className="flex items-start">
-          <TrendingUp className="text-cyan-600 mt-1 mr-3 h-5 w-5" />
+          <TrendingUp className="text-cyan-600 mt-1 mr-3 h-5 w-5 dark:text-cyan-400" />
           <div>
-            <h3 className="font-medium text-cyan-800">Market Trend Analysis</h3>
-            <p className="text-sm text-cyan-700 mt-1">
+            <h3 className="font-medium text-cyan-800 dark:text-cyan-200">Market Trend Analysis</h3>
+            <p className="text-sm text-cyan-700 mt-1 dark:text-cyan-300">
               Get insights on industry trends, market opportunities, and strategic recommendations
               for your target market.
             </p>

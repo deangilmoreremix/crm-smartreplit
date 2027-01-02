@@ -334,9 +334,9 @@ export default function SystemOverview() {
         </GlassCard>
 
         {/* Next Steps */}
-        <Card className="mt-8 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200 dark:border-blue-900">
+        <Card className="mt-8 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200 dark:border-blue-900 dark:from-blue-950/50 dark:to-purple-950/50">
           <CardHeader>
-            <CardTitle className="text-xl text-blue-900">🎯 Next Steps & Deployment</CardTitle>
+            <CardTitle className="text-xl text-blue-900 dark:text-blue-100">🎯 Next Steps & Deployment</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -344,7 +344,7 @@ export default function SystemOverview() {
                 <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-blue-950/50">
                   <CheckCircle className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
-                <h3 className="font-semibold text-blue-900 mb-2">Ready for Production</h3>
+                <h3 className="font-semibold text-blue-900 mb-2 dark:text-blue-100">Ready for Production</h3>
                 <p className="text-sm text-blue-700 dark:text-blue-300">
                   All core features implemented and tested. System is production-ready with
                   comprehensive functionality.
@@ -355,7 +355,7 @@ export default function SystemOverview() {
                 <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-purple-950/50">
                   <Users className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                 </div>
-                <h3 className="font-semibold text-purple-900 mb-2">User Training</h3>
+                <h3 className="font-semibold text-purple-900 mb-2 dark:text-purple-100">User Training</h3>
                 <p className="text-sm text-purple-700 dark:text-purple-300">
                   Comprehensive documentation and user guides available for smooth team onboarding.
                 </p>
@@ -365,7 +365,7 @@ export default function SystemOverview() {
                 <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-green-950/50">
                   <Zap className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
-                <h3 className="font-semibold text-green-900 mb-2">Continuous Improvement</h3>
+                <h3 className="font-semibold text-green-900 mb-2 dark:text-green-100">Continuous Improvement</h3>
                 <p className="text-sm text-green-700 dark:text-green-300">
                   System architecture supports easy feature additions and continuous enhancement.
                 </p>
@@ -381,7 +381,7 @@ export default function SystemOverview() {
         </Card>
 
         {/* Congratulations Footer */}
-        <div className="text-center mt-8 p-6 bg-gradient-to-r from-green-100 to-blue-100 rounded-lg">
+        <div className="text-center mt-8 p-6 bg-gradient-to-r from-green-100 to-blue-100 rounded-lg dark:from-green-950/50 dark:to-blue-950/50">
           <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">
             🎉 Congratulations! SmartCRM Development Complete!
           </h2>

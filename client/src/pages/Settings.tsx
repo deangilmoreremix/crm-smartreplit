@@ -246,12 +246,12 @@ const Settings: React.FC = () => {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Warning if no keys */}
         {!hasAnyKey && (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 dark:bg-amber-950/40 dark:border-amber-900">
             <div className="flex items-start">
-              <AlertCircle className="text-amber-600 mr-3 mt-0.5 flex-shrink-0" size={20} />
+              <AlertCircle className="text-amber-600 mr-3 mt-0.5 flex-shrink-0 dark:text-amber-400" size={20} />
               <div>
-                <h3 className="text-amber-800 font-medium mb-1">API Keys Required</h3>
-                <p className="text-amber-700 text-sm">
+                <h3 className="text-amber-800 font-medium mb-1 dark:text-amber-200">API Keys Required</h3>
+                <p className="text-amber-700 text-sm dark:text-amber-300">
                   You need to add your OpenAI API key to use AI features. All AI functions —
                   including contact enrichment, lead scoring, smart greetings, KPI analysis, deal
                   intelligence, and business intelligence — use your personal API keys.
@@ -469,7 +469,7 @@ const Settings: React.FC = () => {
           <div className="flex items-start">
             <SettingsIcon className="text-blue-600 mr-3 mt-0.5 flex-shrink-0 dark:text-blue-400" size={20} />
             <div>
-              <h3 className="text-blue-800 font-medium mb-1">How It Works</h3>
+              <h3 className="text-blue-800 font-medium mb-1 dark:text-blue-200">How It Works</h3>
               <ul className="text-blue-700 text-sm space-y-1 dark:text-blue-300">
                 <li>
                   • All AI features use <strong>your own API keys</strong> — we never provide

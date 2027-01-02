@@ -80,7 +80,11 @@ const NotificationCenter: React.FC = () => {
         ref={buttonRef}
         onClick={toggle}
         data-testid="button-notifications"
-        aria-label="Notifications"
+        aria-label={
+          unreadCount > 0
+            ? `Notifications, ${unreadCount > 99 ? '99+' : unreadCount} unread`
+            : 'Notifications'
+        }
         aria-haspopup="true"
         aria-expanded={isOpen}
         className={cn(

@@ -236,7 +236,7 @@ Readability Score: ${post.readability}/100
           {/* Tone */}
           <div>
             <label className="block text-sm font-medium mb-2">Tone</label>
-            <select
+            <select aria-label="Tone"
               value={formData.tone}
               onChange={(e) => handleInputChange('tone', e.target.value)}
               className={`w-full p-3 rounded-lg border ${

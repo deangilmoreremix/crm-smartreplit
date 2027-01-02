@@ -466,7 +466,7 @@ export default function PartnerDashboard() {
                           <td className="p-4 font-medium">{customer.name}</td>
                           <td className="p-4 text-gray-600 dark:text-gray-300">{customer.email}</td>
                           <td className="p-4">
-                            <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">{customer.status}</Badge>
+                            <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200">{customer.status}</Badge>
                           </td>
                           <td className="text-right p-4 font-semibold">
                             {formatCurrency(customer.value)}

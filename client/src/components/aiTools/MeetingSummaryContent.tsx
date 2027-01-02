@@ -84,11 +84,11 @@ const MeetingSummaryContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40">
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40 dark:border-purple-900">
         <div className="flex items-start">
           <MessageSquare className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
-            <h3 className="font-medium text-purple-800">Meeting Summarizer</h3>
+            <h3 className="font-medium text-purple-800 dark:text-purple-200">Meeting Summarizer</h3>
             <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">
               Transform meeting transcripts into concise, actionable summaries. Identify key points,
               decisions made, and action items in seconds.

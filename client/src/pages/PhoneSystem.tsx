@@ -409,7 +409,7 @@ const PhoneSystem: React.FC = () => {
                       onClick={() => playRecording(voicemail.recordingUrl!)}
                       variant="outline"
                       size="sm"
-                      className="bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-950/50"
+                      className="bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-950/50 dark:text-blue-200"
                     >
                       {recordingPlayback === voicemail.recordingUrl && isPlayingRecording ? (
                         <Pause size={14} className="mr-1" />

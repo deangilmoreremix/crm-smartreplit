@@ -305,7 +305,7 @@ const GPT5SmartKPICards: React.FC = () => {
                 className={`p-2 rounded-lg text-xs ${
                   isDark
                     ? 'bg-gradient-to-r from-blue-500/10 to-purple-500/10'
-                    : 'bg-gradient-to-r from-blue-50 to-purple-50'
+                    : 'bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/50 dark:to-purple-950/50'
                 }`}
               >
                 <div className="flex items-center gap-1 mb-1">

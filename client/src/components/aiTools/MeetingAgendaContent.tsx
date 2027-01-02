@@ -129,12 +129,12 @@ const MeetingAgendaContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
+      <div className="bg-amber-50 p-4 rounded-lg border border-amber-100 dark:bg-amber-950/40 dark:border-amber-900">
         <div className="flex items-start">
-          <Calendar className="text-amber-600 mt-1 mr-3 h-5 w-5" />
+          <Calendar className="text-amber-600 mt-1 mr-3 h-5 w-5 dark:text-amber-400" />
           <div>
-            <h3 className="font-medium text-amber-800">Meeting Agenda Generator</h3>
-            <p className="text-sm text-amber-700 mt-1">
+            <h3 className="font-medium text-amber-800 dark:text-amber-200">Meeting Agenda Generator</h3>
+            <p className="text-sm text-amber-700 mt-1 dark:text-amber-300">
               Create structured, effective meeting agendas to keep your sales meetings focused and
               productive.
             </p>
@@ -183,7 +183,7 @@ const MeetingAgendaContent: React.FC = () => {
               <button
                 type="button"
                 onClick={addAttendee}
-                className="text-xs flex items-center text-amber-600 hover:text-amber-800"
+                className="text-xs flex items-center text-amber-600 hover:text-amber-800 dark:text-amber-400"
               >
                 <Plus size={14} className="mr-1" />
                 Add Attendee
@@ -206,6 +206,7 @@ const MeetingAgendaContent: React.FC = () => {
                 </div>
                 {formData.attendees.length > 1 && (
                   <button
+                    aria-label="Remove attendee"
                     type="button"
                     onClick={() => removeAttendee(index)}
                     className="ml-2 p-2 text-red-600 hover:text-red-800 rounded dark:text-red-400"

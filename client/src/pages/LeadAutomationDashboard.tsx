@@ -701,7 +701,7 @@ export default function LeadAutomationDashboard() {
                       <div className="flex items-center gap-2">
                         <span className="text-2xl font-bold">{scoreResult.score}/100</span>
                         <Badge className={getPriorityColor(scoreResult.priority === 'hot' ? 'high' : scoreResult.priority === 'warm' ? 'medium' : 'low')}>{scoreResult.priority}</Badge>
-                        {scoreResult.qualified && <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">marked qualified</Badge>}
+                        {scoreResult.qualified && <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200">marked qualified</Badge>}
                       </div>
                       <p className="whitespace-pre-wrap">{scoreResult.rationale}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-300">Method: {scoreResult.method}. The score was saved to the contact.</p>

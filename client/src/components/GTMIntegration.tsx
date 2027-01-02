@@ -245,7 +245,7 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {contact && (
             <div className="bg-blue-50 p-4 rounded-lg dark:bg-blue-950/40">
-              <h4 className="font-medium text-blue-900">Contact Score</h4>
+              <h4 className="font-medium text-blue-900 dark:text-blue-100">Contact Score</h4>
               <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{contact.score || 'N/A'}</p>
               <p className="text-sm text-blue-700 dark:text-blue-300">Engagement level</p>
             </div>
@@ -253,14 +253,14 @@ const GTMIntegration: React.FC<GTMIntegrationProps> = ({ contactId, dealId }) =>
 
           {deal && (
             <div className="bg-green-50 p-4 rounded-lg dark:bg-green-950/40">
-              <h4 className="font-medium text-green-900">Deal Health</h4>
+              <h4 className="font-medium text-green-900 dark:text-green-100">Deal Health</h4>
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">{deal.healthScore || 'N/A'}</p>
               <p className="text-sm text-green-700 dark:text-green-300">Overall health score</p>
             </div>
           )}
 
           <div className="bg-purple-50 p-4 rounded-lg dark:bg-purple-950/40">
-            <h4 className="font-medium text-purple-900">AI Insights</h4>
+            <h4 className="font-medium text-purple-900 dark:text-purple-100">AI Insights</h4>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{recommendedPrompts.length}</p>
             <p className="text-sm text-purple-700 dark:text-purple-300">Recommendations available</p>
           </div>

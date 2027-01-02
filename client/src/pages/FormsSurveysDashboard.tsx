@@ -462,7 +462,7 @@ export default function FormsSurveysDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <GlassCard
                   variant="elevated"
-                  className="p-4 cursor-pointer hover:bg-blue-50"
+                  className="p-4 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-950/40"
                   onClick={() => openEditor(templates.feedback)}
                 >
                   <div className="text-center">
@@ -474,7 +474,7 @@ export default function FormsSurveysDashboard() {
 
                 <GlassCard
                   variant="elevated"
-                  className="p-4 cursor-pointer hover:bg-green-50"
+                  className="p-4 cursor-pointer hover:bg-green-50 dark:hover:bg-green-950/40"
                   onClick={() => openEditor(templates.event)}
                 >
                   <div className="text-center">
@@ -486,7 +486,7 @@ export default function FormsSurveysDashboard() {
 
                 <GlassCard
                   variant="elevated"
-                  className="p-4 cursor-pointer hover:bg-purple-50"
+                  className="p-4 cursor-pointer hover:bg-purple-50 dark:hover:bg-purple-950/40"
                   onClick={() => openEditor(templates.lead)}
                 >
                   <div className="text-center">

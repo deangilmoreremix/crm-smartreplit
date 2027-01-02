@@ -47,12 +47,12 @@ const AIProviderSettings: React.FC<AIProviderSettingsProps> = ({ className }) =>
               {isLoading ? (
                 <span className="text-sm text-gray-500 dark:text-gray-300">Checking...</span>
               ) : p.configured ? (
-                <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">
+                <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200">
                   <CheckCircle className="h-3 w-3 mr-1" />
                   Key saved
                 </Badge>
               ) : (
-                <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50">
+                <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50 dark:text-yellow-200">
                   <AlertCircle className="h-3 w-3 mr-1" />
                   No key
                 </Badge>

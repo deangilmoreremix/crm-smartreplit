@@ -296,7 +296,7 @@ export const TaskKanbanBoard: React.FC = () => {
                 <Filter className="h-4 w-4 mr-2" />
                 Filters
                 {filters && Object.keys(filters).length > 0 && (
-                  <Badge className="ml-2 bg-blue-100 text-blue-800 dark:bg-blue-950/50">
+                  <Badge className="ml-2 bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-200">
                     {Object.keys(filters).length}
                   </Badge>
                 )}

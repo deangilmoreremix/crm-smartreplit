@@ -216,7 +216,7 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
       case 'objection':
         return <Shield className="h-6 w-6 text-red-600 dark:text-red-400" />;
       case 'social':
-        return <Hash className="h-6 w-6 text-cyan-600" />;
+        return <Hash className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />;
       default:
         return <FileText className="h-6 w-6 text-blue-600 dark:text-blue-400" />;
     }
@@ -234,11 +234,11 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-4 rounded-lg border border-purple-100">
+      <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-4 rounded-lg border border-purple-100 dark:from-purple-950/50 dark:to-indigo-950/50 dark:border-purple-900">
         <div className="flex items-start">
           <Brain className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
-            <h3 className="font-medium text-purple-800">
+            <h3 className="font-medium text-purple-800 dark:text-purple-200">
               {getContentTitle()} Generator with AI Reasoning
             </h3>
             <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">
@@ -338,7 +338,7 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Tone</label>
-            <select
+            <select aria-label="Tone"
               name="tone"
               value={formData.tone}
               onChange={handleChange}
@@ -411,8 +411,8 @@ const ReasoningContentGenerator: React.FC<ReasoningContentGeneratorProps> = ({
           </div>
 
           {reasoningVisible && reasoningInsights && (
-            <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-4 mb-4">
-              <h4 className="font-medium text-purple-800 mb-2 flex items-center">
+            <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-4 mb-4 dark:from-purple-950/50 dark:to-blue-950/50 dark:border-purple-900">
+              <h4 className="font-medium text-purple-800 mb-2 flex items-center dark:text-purple-200">
                 <Sparkles className="h-4 w-4 mr-2" />
                 AI Strategic Reasoning
               </h4>

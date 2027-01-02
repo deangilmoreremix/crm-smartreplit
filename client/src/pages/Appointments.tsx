@@ -36,6 +36,7 @@ import {
 } from '../store/appointmentStore';
 // @ts-ignore
 import Select from 'react-select';
+import { DialogPanel } from '../components/ui/DialogPanel';
 
 const Appointments: React.FC = () => {
   const { isDark } = useTheme();
@@ -611,7 +612,7 @@ const Appointments: React.FC = () => {
                           <span className="font-medium">{timeSlot}</span>
                         </div>
                         {isTaken && (
-                          <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full dark:bg-blue-950/50">
+                          <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full dark:bg-blue-950/50 dark:text-blue-200">
                             Booked
                           </span>
                         )}
@@ -1001,7 +1002,12 @@ const Appointments: React.FC = () => {
       {/* Appointment Detail Modal */}
       {showAppointmentDetail && appointmentDetail && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
-          <GlassCard className="max-w-lg w-full overflow-hidden">
+          <DialogPanel
+            label="Appointment details"
+            onClose={() => setShowAppointmentDetail(false)}
+            className="max-w-lg w-full"
+          >
+            <GlassCard className="w-full overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center dark:border-gray-700">
               <h3 className="text-lg font-medium text-gray-900 dark:text-white">Appointment Details</h3>
               <ModernButton
@@ -1046,7 +1052,7 @@ const Appointments: React.FC = () => {
                     onClick={() => setShowAvatarGenerator(true)}
                     variant="ghost"
                     size="sm"
-                    className="text-emerald-600 hover:text-emerald-700"
+                    className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
                   >
                     <Image size={14} className="mr-1" />
                     Generate Avatar
@@ -1159,7 +1165,7 @@ const Appointments: React.FC = () => {
                     onClick={() => handleAppointmentStatusChange(appointmentDetail.id, 'canceled')}
                     variant="outline"
                     size="sm"
-                    className="border-red-300 text-red-700 hover:bg-red-50 dark:text-red-300"
+                    className="border-red-300 text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/40"
                   >
                     Cancel Appointment
                   </ModernButton>
@@ -1183,7 +1189,8 @@ const Appointments: React.FC = () => {
                 </ModernButton>
               </div>
             </div>
-          </GlassCard>
+            </GlassCard>
+          </DialogPanel>
         </div>
       )}
 

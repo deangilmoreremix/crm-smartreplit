@@ -325,7 +325,7 @@ export default function AutomatedLifecycle() {
               <div className="flex items-center gap-3">
                 <Clock className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 <div>
-                  <h3 className="font-medium text-blue-900">Automation Summary</h3>
+                  <h3 className="font-medium text-blue-900 dark:text-blue-100">Automation Summary</h3>
                   <p className="text-sm text-blue-700 dark:text-blue-300">
                     {actions.filter((a) => a.config.enabled).length} of {actions.length} automated
                     actions are currently active. These actions help maintain system health and user

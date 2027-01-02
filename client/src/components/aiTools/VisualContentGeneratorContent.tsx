@@ -164,12 +164,12 @@ Provide a comprehensive visual content idea including:
 
   return (
     <div className="space-y-6">
-      <div className="bg-rose-50 p-4 rounded-lg border border-rose-100">
+      <div className="bg-rose-50 p-4 rounded-lg border border-rose-100 dark:bg-rose-950/40 dark:border-rose-900">
         <div className="flex items-start">
-          <Image className="text-rose-600 mt-1 mr-3 h-5 w-5" />
+          <Image className="text-rose-600 mt-1 mr-3 h-5 w-5 dark:text-rose-400" />
           <div>
-            <h3 className="font-medium text-rose-800">Visual Content Generator</h3>
-            <p className="text-sm text-rose-700 mt-1">
+            <h3 className="font-medium text-rose-800 dark:text-rose-200">Visual Content Generator</h3>
+            <p className="text-sm text-rose-700 mt-1 dark:text-rose-300">
               Generate professional visual content ideas for sales presentations, marketing
               materials, and client communications.
             </p>
@@ -189,7 +189,7 @@ Provide a comprehensive visual content idea including:
             <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               Visual Content Type
             </label>
-            <select
+            <select aria-label="Visual Content Type"
               name="contentType"
               value={formData.contentType}
               onChange={handleChange}
@@ -243,7 +243,7 @@ Provide a comprehensive visual content idea including:
               <button
                 type="button"
                 onClick={addKeyPoint}
-                className="text-xs flex items-center text-rose-600 hover:text-rose-800"
+                className="text-xs flex items-center text-rose-600 hover:text-rose-800 dark:text-rose-400"
               >
                 <PlusCircle size={14} className="mr-1" />
                 Add Key Point
@@ -261,6 +261,7 @@ Provide a comprehensive visual content idea including:
                 />
                 {formData.keyPoints.length > 1 && (
                   <button
+                    aria-label="Remove key point"
                     type="button"
                     onClick={() => removeKeyPoint(index)}
                     className="ml-2 p-2 text-red-600 hover:text-red-800 rounded dark:text-red-400"
@@ -287,6 +288,7 @@ Provide a comprehensive visual content idea including:
                   <input
                     type="color"
                     name="primaryColor"
+                    aria-label="Primary colour picker"
                     value={formData.primaryColor}
                     onChange={handleChange}
                     className="w-10 h-10 rounded overflow-hidden p-0 border-0 cursor-pointer"
@@ -296,6 +298,7 @@ Provide a comprehensive visual content idea including:
                     value={formData.primaryColor}
                     onChange={handleChange}
                     name="primaryColor"
+                    aria-label="Primary colour hex value"
                     className="ml-2 flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                   />
                 </div>
@@ -306,6 +309,7 @@ Provide a comprehensive visual content idea including:
                   <input
                     type="color"
                     name="secondaryColor"
+                    aria-label="Secondary colour picker"
                     value={formData.secondaryColor}
                     onChange={handleChange}
                     className="w-10 h-10 rounded overflow-hidden p-0 border-0 cursor-pointer"
@@ -315,6 +319,7 @@ Provide a comprehensive visual content idea including:
                     value={formData.secondaryColor}
                     onChange={handleChange}
                     name="secondaryColor"
+                    aria-label="Secondary colour hex value"
                     className="ml-2 flex-1 p-2 border border-gray-300 rounded-md focus:ring-rose-500 focus:border-rose-500 dark:border-gray-600"
                   />
                 </div>

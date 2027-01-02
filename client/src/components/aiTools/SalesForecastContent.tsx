@@ -90,11 +90,11 @@ const SalesForecastContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40 dark:border-blue-900">
         <div className="flex items-start">
           <PieChart className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
-            <h3 className="font-medium text-blue-800">Sales Forecasting</h3>
+            <h3 className="font-medium text-blue-800 dark:text-blue-200">Sales Forecasting</h3>
             <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Generate AI-powered revenue projections and deal closure probability analysis for your
               sales pipeline.

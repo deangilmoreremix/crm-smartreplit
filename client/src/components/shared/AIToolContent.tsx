@@ -67,7 +67,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
       {children}
 
       {isLoading && (
-        <div className="my-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-100 shadow-sm animate-pulse transition-all duration-300">
+        <div className="my-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-100 shadow-sm animate-pulse transition-all duration-300 dark:from-blue-950/50 dark:to-indigo-950/50 dark:border-blue-900">
           <div className="flex items-center">
             <div className="relative h-12 w-12 mr-4">
               <div className="absolute inset-0 bg-blue-200 rounded-full animate-ping opacity-75"></div>
@@ -108,7 +108,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
 
       {result && !isLoading && (
         <div className="my-6 overflow-hidden rounded-xl border border-indigo-100 shadow-sm">
-          <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
+          <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-950/50 dark:via-indigo-950/50 dark:to-purple-950/50">
             {/* Header section */}
             <div className="flex justify-between items-center p-4 border-b border-indigo-100 bg-white/70 backdrop-blur-sm">
               <h3 className="text-lg font-semibold text-gray-800 flex items-center dark:text-gray-100">
@@ -171,7 +171,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   <CSVLink
                     data={csvData}
                     filename={`${resultTitle.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`}
-                    className="inline-flex items-center px-3 py-1.5 rounded-md bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors ring-1 ring-indigo-200"
+                    className="inline-flex items-center px-3 py-1.5 rounded-md bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors ring-1 ring-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300"
                     title="Download as CSV"
                   >
                     <FileText className="h-4 w-4 mr-1" />
@@ -224,7 +224,7 @@ const AIToolContent: React.FC<AIToolContentProps> = ({
                   const content = line.replace(/^\d+\.\s/, '');
                   return (
                     <div key={index} className="flex my-1.5">
-                      <span className="font-bold text-indigo-600 mr-2 flex-shrink-0">
+                      <span className="font-bold text-indigo-600 mr-2 flex-shrink-0 dark:text-indigo-400">
                         {number}.
                       </span>
                       <p className="mt-0">{content}</p>

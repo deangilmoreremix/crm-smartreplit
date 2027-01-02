@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useModalA11y } from '../../hooks/useModalA11y';
 import {
   X,
   Save,
@@ -209,6 +210,8 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
     return 'text-red-600';
   };
 
+  const dialogRef = useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const isReadOnly = mode === 'view';
@@ -217,7 +220,14 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden outline-none dark:bg-gray-900"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
           <div className="flex items-center space-x-3">
@@ -297,7 +307,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                             }))
                           }
                           disabled={isReadOnly}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                           placeholder="Enter avatar URL"
                         />
                         {!isReadOnly && (
@@ -331,7 +341,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, firstName: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                   <div>
@@ -345,7 +355,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, lastName: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                   <div>
@@ -355,7 +365,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                       value={formData.email || ''}
                       onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                       required
                     />
                   </div>
@@ -366,7 +376,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                       value={formData.phone || ''}
                       onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                 </div>
@@ -385,7 +395,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, company: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                   <div>
@@ -397,7 +407,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, position: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                   <div>
@@ -408,7 +418,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, industry: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     >
                       <option value="">Select Industry</option>
                       <option value="Technology">Technology</option>
@@ -430,7 +440,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, location: e.target.value }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                 </div>
@@ -444,7 +454,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                   onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
                   disabled={isReadOnly}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                   placeholder="Add notes about this contact..."
                 />
               </div>
@@ -464,7 +474,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, status: e.target.value as any }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     >
                       <option value="lead">Lead</option>
                       <option value="prospect">Prospect</option>
@@ -482,7 +492,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         setFormData((prev) => ({ ...prev, interestLevel: e.target.value as any }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     >
                       <option value="hot">Hot</option>
                       <option value="medium">Medium</option>
@@ -498,7 +508,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                       onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
                       disabled={isReadOnly}
                       placeholder="e.g., LinkedIn, Website, Referral"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                     />
                   </div>
                   {/* isFavorite Toggle */}
@@ -554,7 +564,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                       placeholder="https://linkedin.com/in/..."
                     />
                   </div>
@@ -570,7 +580,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                       placeholder="https://twitter.com/..."
                     />
                   </div>
@@ -586,7 +596,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                         }))
                       }
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:border-gray-600 dark:disabled:bg-gray-800"
                       placeholder="https://..."
                     />
                   </div>
@@ -618,7 +628,7 @@ const ProfessionalContactModal: React.FC<ProfessionalContactModalProps> = ({
                     {formData.tags?.map((tag, index) => (
                       <span
                         key={index}
-                        className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm dark:bg-blue-950/50"
+                        className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm dark:bg-blue-950/50 dark:text-blue-200"
                       >
                         <Tag size={12} className="mr-1" />
                         {tag}

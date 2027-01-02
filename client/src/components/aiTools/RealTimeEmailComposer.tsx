@@ -186,14 +186,14 @@ const RealTimeEmailComposer: React.FC = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
-      <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
+      <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700 dark:from-blue-950/50 dark:to-indigo-950/50">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold flex items-center">
             <Mail size={20} className="text-blue-600 mr-2 dark:text-blue-400" />
             Real-time Email Composer
           </h3>
           <div>
-            <select
+            <select aria-label="Email context"
               value={emailContext}
               onChange={(e) => setEmailContext(e.target.value)}
               className="text-sm border border-gray-300 rounded-md py-1 px-2 bg-white dark:border-gray-600 dark:bg-gray-900"
@@ -265,11 +265,11 @@ const RealTimeEmailComposer: React.FC = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4 dark:bg-blue-950/40"
+              className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4 dark:bg-blue-950/40 dark:border-blue-900"
             >
               <div className="flex items-center mb-2">
                 <Sparkles size={16} className="text-blue-600 mr-2 dark:text-blue-400" />
-                <h4 className="text-sm font-medium text-blue-900">AI Suggestions</h4>
+                <h4 className="text-sm font-medium text-blue-900 dark:text-blue-100">AI Suggestions</h4>
               </div>
               <div className="space-y-2">
                 {suggestions.map((suggestion, idx) => (

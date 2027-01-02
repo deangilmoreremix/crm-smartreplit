@@ -40,10 +40,10 @@ const AssistantStatusWidget: React.FC = () => {
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 dark:bg-gray-900 dark:border-gray-700">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold text-gray-900 flex items-center dark:text-white">
-          <Bot className="h-5 w-5 mr-2 text-indigo-600" />
+          <Bot className="h-5 w-5 mr-2 text-indigo-600 dark:text-indigo-400" />
           AI Assistants
         </h3>
-        <Link to="/assistants" className="text-sm text-indigo-600 hover:text-indigo-800">
+        <Link to="/assistants" className="text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">
           View All
         </Link>
       </div>

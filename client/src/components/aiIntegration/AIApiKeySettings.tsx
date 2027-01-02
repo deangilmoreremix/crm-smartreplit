@@ -234,7 +234,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleProviderSelect('openai')}
-                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left group dark:border-gray-700"
+                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left group dark:border-gray-700 dark:hover:bg-blue-950/40"
                 >
                   <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <Brain size={24} className="text-white" />
@@ -246,7 +246,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
                 </button>
                 <button
                   onClick={() => handleProviderSelect('openclaw')}
-                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left group dark:border-gray-700"
+                  className="p-6 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left group dark:border-gray-700 dark:hover:bg-purple-950/40"
                 >
                   <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <Bot size={24} className="text-white" />
@@ -450,7 +450,7 @@ export const AIApiKeySettings: React.FC<AIApiKeySettingsProps> = ({
               </div>
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left dark:bg-blue-950/40 dark:border-blue-900">
-                <h4 className="font-semibold text-blue-800 mb-2">What This Enables:</h4>
+                <h4 className="font-semibold text-blue-800 mb-2 dark:text-blue-200">What This Enables:</h4>
                 <ul className="text-sm text-blue-700 space-y-2 dark:text-blue-300">
                   <li className="flex items-start">
                     <Zap size={14} className="mr-2 mt-0.5" />

@@ -107,16 +107,16 @@ const SubjectLineContent: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-rose-50 to-pink-50 p-6 rounded-xl border border-rose-200">
+      <div className="bg-gradient-to-r from-rose-50 to-pink-50 p-6 rounded-xl border border-rose-200 dark:from-rose-950/50 dark:to-pink-950/50 dark:border-rose-900">
         <div className="flex items-start gap-4">
-          <div className="p-3 bg-rose-100 rounded-lg">
-            <Mail className="text-rose-600 h-6 w-6" />
+          <div className="p-3 bg-rose-100 rounded-lg dark:bg-rose-900/40">
+            <Mail className="text-rose-600 h-6 w-6 dark:text-rose-400" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-rose-800 mb-2">
+            <h3 className="text-lg font-semibold text-rose-800 mb-2 dark:text-rose-200">
               Email Subject Line Optimizer
             </h3>
-            <p className="text-rose-700">
+            <p className="text-rose-700 dark:text-rose-300">
               Generate email subject line options tailored to your purpose, audience and message.
             </p>
           </div>
@@ -126,14 +126,15 @@ const SubjectLineContent: React.FC = () => {
       {/* Main Form Section */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 dark:bg-gray-900 dark:border-gray-700">
         <h2 className="text-xl font-semibold mb-4 flex items-center gap-3">
-          <Target className="h-6 w-6 text-rose-600" />
+          <Target className="h-6 w-6 text-rose-600 dark:text-rose-400" />
           Subject Line Generator
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Email Purpose</label>
+            <label htmlFor="subject-line-purpose" className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Email Purpose</label>
             <select
+              id="subject-line-purpose"
               name="purpose"
               value={formData.purpose}
               onChange={handleChange}
@@ -153,7 +154,7 @@ const SubjectLineContent: React.FC = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-gray-200">Target Audience</label>
-            <select
+            <select aria-label="Target Audience"
               name="audience"
               value={formData.audience}
               onChange={handleChange}
@@ -215,7 +216,7 @@ const SubjectLineContent: React.FC = () => {
       {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 dark:bg-red-950/40 dark:border-red-900">
-          <div className="flex items-center gap-3 text-red-800">
+          <div className="flex items-center gap-3 text-red-800 dark:text-red-200">
             <AlertCircle className="h-5 w-5" />
             <span className="font-medium">Generation Error</span>
           </div>

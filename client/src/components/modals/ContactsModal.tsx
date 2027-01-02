@@ -278,9 +278,14 @@ export const ContactsModal: React.FC<ContactsModalProps> = ({ isOpen, onClose })
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col overflow-hidden dark:bg-gray-900">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Contacts"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col overflow-hidden dark:bg-gray-900"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
+        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700 dark:from-blue-950/50 dark:to-indigo-950/50">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-blue-100 rounded-lg dark:bg-blue-950/50">
               <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -520,7 +525,7 @@ export const ContactsModal: React.FC<ContactsModalProps> = ({ isOpen, onClose })
               <div className="flex items-center space-x-3">
                 <Loader2 className="w-5 h-5 text-blue-600 animate-spin dark:text-blue-400" />
                 <div>
-                  <p className="text-sm font-medium text-blue-900">AI Analysis in Progress</p>
+                  <p className="text-sm font-medium text-blue-900 dark:text-blue-100">AI Analysis in Progress</p>
                   {analysisProgress && (
                     <p className="text-xs text-blue-700 dark:text-blue-300">
                       Processing {analysisProgress.current} of {analysisProgress.total} contacts
@@ -549,7 +554,7 @@ export const ContactsModal: React.FC<ContactsModalProps> = ({ isOpen, onClose })
               <div className="flex items-center space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                 <div>
-                  <p className="text-sm font-medium text-green-900">Analysis Complete</p>
+                  <p className="text-sm font-medium text-green-900 dark:text-green-100">Analysis Complete</p>
                   <p className="text-xs text-green-700 dark:text-green-300">
                     {aiResults.success} contacts analyzed successfully
                     {aiResults.failed > 0 && `, ${aiResults.failed} failed`}

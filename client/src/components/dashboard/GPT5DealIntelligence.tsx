@@ -180,7 +180,7 @@ const GPT5DealIntelligence: React.FC = () => {
         className={`p-4 rounded-xl border ${
           isDark
             ? 'border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 to-purple-500/10'
-            : 'border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50'
+            : 'border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/50 dark:to-purple-950/50 dark:border-indigo-900'
         }`}
       >
         <div className="flex items-center justify-between">

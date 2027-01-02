@@ -99,7 +99,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
             You've successfully purchased {pkg.credits + (pkg.bonusCredits || 0)} AI credits.
           </p>
           <div className="bg-green-50 border border-green-200 rounded-lg p-4 dark:bg-green-950/40 dark:border-green-900">
-            <p className="text-green-800 font-medium">
+            <p className="text-green-800 font-medium dark:text-green-200">
               {pkg.credits + (pkg.bonusCredits || 0)} credits added to your account
             </p>
           </div>
@@ -144,7 +144,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ package: pkg, onSuccess }) 
         {error && (
           <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex items-center dark:bg-red-950/40 dark:border-red-900">
             <AlertCircle className="h-4 w-4 text-red-500 mr-2" />
-            <span className="text-red-800">{error}</span>
+            <span className="text-red-800 dark:text-red-200">{error}</span>
           </div>
         )}
 

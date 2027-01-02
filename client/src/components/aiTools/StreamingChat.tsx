@@ -161,13 +161,14 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
   return (
     <div className="flex flex-col h-full rounded-xl border border-gray-200 overflow-hidden bg-white shadow-md dark:border-gray-700 dark:bg-gray-900">
       {/* Header with model selection */}
-      <div className="flex justify-between items-center p-3 bg-gradient-to-r from-indigo-50 to-violet-50 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex justify-between items-center p-3 bg-gradient-to-r from-indigo-50 to-violet-50 border-b border-gray-200 dark:border-gray-700 dark:from-indigo-950/50 dark:to-violet-950/50">
         <div className="flex items-center">
-          <Zap size={20} className="text-indigo-600 mr-2" />
+          <Zap size={20} className="text-indigo-600 mr-2 dark:text-indigo-400" />
           <h3 className="font-semibold">AI Assistant</h3>
         </div>
         <div className="flex items-center gap-2">
           <button
+            aria-label="Chat settings"
             onClick={() => setShowSettings(!showSettings)}
             className="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 dark:text-gray-300"
           >
@@ -190,7 +191,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
               <div className="space-y-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">AI Model</label>
-                  <select
+                  <select aria-label="AI Model"
                     value={selectedModel}
                     onChange={(e) => setSelectedModel(e.target.value)}
                     className="w-full p-2 border rounded-md text-sm"
@@ -270,7 +271,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
                   <span className="text-xs opacity-75">
                     {message.role === 'user' ? 'You' : 'Assistant'}
                   </span>
-                  <span className="text-xs ml-2 opacity-50">{formatTime(message.timestamp)}</span>
+                  <span className="text-xs ml-2 opacity-80">{formatTime(message.timestamp)}</span>
                 </div>
 
                 <p className="whitespace-pre-line text-sm">{message.content}</p>
@@ -278,6 +279,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
                 {/* Copy button - only for assistant messages */}
                 {message.role === 'assistant' && message.content && (
                   <button
+                    aria-label="Copy message"
                     onClick={() => copyToClipboard(message.content)}
                     className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
                   >
@@ -291,7 +293,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
 
           {isStreaming && (
             <div className="flex justify-center">
-              <div className="flex items-center space-x-1 text-indigo-500 text-sm bg-indigo-50 rounded-full px-3 py-1">
+              <div className="flex items-center space-x-1 text-indigo-500 text-sm bg-indigo-50 rounded-full px-3 py-1 dark:bg-indigo-950/40">
                 <RefreshCw size={14} className="animate-spin" />
                 <span>AI is thinking...</span>
               </div>
@@ -318,6 +320,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
             disabled={isStreaming}
           />
           <button
+            aria-label="Send message"
             type="submit"
             disabled={isStreaming || !input.trim()}
             className={`p-2 rounded-md text-white ${
@@ -335,7 +338,7 @@ const StreamingChat: React.FC<StreamingChatProps> = ({
             <Clock size={12} className="mr-1" />
             <span>Responses stream in real-time</span>
           </div>
-          <span className="text-indigo-600">Powered by OpenAI</span>
+          <span className="text-indigo-600 dark:text-indigo-400">Powered by OpenAI</span>
         </div>
       </div>
     </div>

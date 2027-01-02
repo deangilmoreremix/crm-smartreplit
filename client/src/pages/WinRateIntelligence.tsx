@@ -227,7 +227,7 @@ const WinRateIntelligence: React.FC = () => {
                   <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{contact.name}</p>
                   <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{contact.company || 'No company'}</p>
                   <div className="flex items-center mt-1">
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-950/50">{contactWinRate}% win rate ({closed} closed)</span>
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200">{contactWinRate}% win rate ({closed} closed)</span>
                   </div>
                 </div>
               </div>

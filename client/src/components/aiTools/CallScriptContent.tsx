@@ -101,8 +101,8 @@ Format with clear sections and speaking points.`;
       <AIToolContent>
         <form onSubmit={handleGenerating} className="space-y-6">
           <div>
-            <h3 className="font-semibold text-indigo-800">Call Script Generator</h3>
-            <p className="text-sm text-indigo-600">
+            <h3 className="font-semibold text-indigo-800 dark:text-indigo-200">Call Script Generator</h3>
+            <p className="text-sm text-indigo-600 dark:text-indigo-400">
               Enter basic details to generate a personalized, strategic sales call script with AI.
             </p>
           </div>
@@ -175,7 +175,7 @@ Format with clear sections and speaking points.`;
           {result && (
             <div className="mt-6">
               <div className="flex justify-between items-center mb-2">
-                <h4 className="text-indigo-700 font-medium">Generated Script</h4>
+                <h4 className="text-indigo-700 font-medium dark:text-indigo-300">Generated Script</h4>
                 <button
                   type="button"
                   className="btn-secondary text-sm flex items-center gap-1"
@@ -190,9 +190,9 @@ Format with clear sections and speaking points.`;
 
           {result && reasoning && (
             <div className="mt-4">
-              <h4 className="text-indigo-700 font-medium mb-2">Strategy Reasoning</h4>
+              <h4 className="text-indigo-700 font-medium mb-2 dark:text-indigo-300">Strategy Reasoning</h4>
               <div className="bg-blue-50 p-4 rounded border-l-4 border-blue-400 dark:bg-blue-950/40">
-                <p className="text-sm text-blue-800 whitespace-pre-wrap">{reasoning}</p>
+                <p className="text-sm text-blue-800 whitespace-pre-wrap dark:text-blue-200">{reasoning}</p>
               </div>
             </div>
           )}

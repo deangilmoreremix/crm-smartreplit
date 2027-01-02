@@ -71,7 +71,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
           <div className="flex items-center space-x-3">
             <Crown className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <div>
-              <p className="text-sm font-medium text-blue-900">
+              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
                 Upgrade to access {featureName || feature}
               </p>
               <p className="text-xs text-blue-700 dark:text-blue-300">
@@ -95,7 +95,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
         <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4 dark:bg-blue-950/50">
           <Crown className="h-6 w-6 text-blue-600 dark:text-blue-400" />
         </div>
-        <CardTitle className="text-xl text-blue-900">Unlock {featureName || feature}</CardTitle>
+        <CardTitle className="text-xl text-blue-900 dark:text-blue-100">Unlock {featureName || feature}</CardTitle>
         <CardDescription className="text-blue-700 dark:text-blue-300">
           Upgrade your plan to access this premium feature
         </CardDescription>
@@ -115,7 +115,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
           <ArrowRight className="h-5 w-5 text-gray-400 dark:text-gray-300" />
           <div className="text-center">
             <Badge className="mb-2 bg-blue-600">Required Plan</Badge>
-            <p className="font-medium text-blue-900">
+            <p className="font-medium text-blue-900 dark:text-blue-100">
               {requiredTier ? getTierDisplayName(requiredTier) : 'Premium'}
             </p>
           </div>
@@ -124,13 +124,13 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
         {/* Features included in upgrade */}
         {requiredTier && (
           <div className="bg-white/50 rounded-lg p-4">
-            <h4 className="font-medium text-blue-900 mb-3 flex items-center">
+            <h4 className="font-medium text-blue-900 mb-3 flex items-center dark:text-blue-100">
               <Star className="h-4 w-4 mr-2" />
               What's included in {getTierDisplayName(requiredTier)}:
             </h4>
             <ul className="space-y-2">
               {getTierFeatures(requiredTier).map((featureItem, index) => (
-                <li key={index} className="flex items-center text-sm text-blue-800">
+                <li key={index} className="flex items-center text-sm text-blue-800 dark:text-blue-200">
                   <CheckCircle className="h-4 w-4 mr-2 text-green-600 flex-shrink-0 dark:text-green-400" />
                   {featureItem}
                 </li>

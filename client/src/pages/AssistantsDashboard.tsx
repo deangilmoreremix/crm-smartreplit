@@ -27,6 +27,7 @@ import {
   PersistentAssistant,
 } from '../services/persistentAssistantService';
 import { assistantThreadManager } from '../services/assistantThreadManager';
+import { DialogPanel } from '../components/ui/DialogPanel';
 
 const AssistantsDashboard: React.FC = () => {
   const [assistants, setAssistants] = useState<PersistentAssistant[]>([]);
@@ -222,7 +223,7 @@ const AssistantsDashboard: React.FC = () => {
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center">
-                  <div className="p-2 bg-indigo-100 rounded-lg mr-3">
+                  <div className="p-2 bg-indigo-100 rounded-lg mr-3 dark:bg-indigo-900/40">
                     {getAssistantIcon(assistant.type)}
                   </div>
                   <div>
@@ -289,11 +290,15 @@ const AssistantsDashboard: React.FC = () => {
         {/* Assistant Detail Modal */}
         {selectedAssistant && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900">
+            <DialogPanel
+              label={selectedAssistant.name}
+              onClose={() => setSelectedAssistant(null)}
+              className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900"
+            >
               <div className="p-6 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
-                    <div className="p-3 bg-indigo-100 rounded-lg mr-4">
+                    <div className="p-3 bg-indigo-100 rounded-lg mr-4 dark:bg-indigo-900/40">
                       {getAssistantIcon(selectedAssistant.type)}
                     </div>
                     <div>
@@ -409,7 +414,7 @@ const AssistantsDashboard: React.FC = () => {
                   </div>
                 )}
               </div>
-            </div>
+            </DialogPanel>
           </div>
         )}
 

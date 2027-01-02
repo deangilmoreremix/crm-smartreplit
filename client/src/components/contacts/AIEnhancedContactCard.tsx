@@ -370,7 +370,7 @@ Contact: ${JSON.stringify({
             {hasMultimodalData && (
               <div className="mt-2 flex items-center space-x-1">
                 <MessageSquare className="w-3 h-3 text-indigo-500" />
-                <span className="text-xs text-indigo-700 font-medium">
+                <span className="text-xs text-indigo-700 font-medium dark:text-indigo-300">
                   Multimodal insights available
                 </span>
               </div>
@@ -495,7 +495,7 @@ Contact: ${JSON.stringify({
 
         {/* AI Insights Section */}
         {contact.aiScore && (
-          <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200 dark:border-blue-900">
+          <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200 dark:border-blue-900 dark:from-blue-950/50 dark:to-purple-950/50">
             <div className="flex justify-between items-center mb-2">
               <h4 className="text-sm font-medium text-gray-900 flex items-center dark:text-white">
                 <BarChart className="w-4 h-4 mr-2 text-blue-500" />
@@ -535,7 +535,7 @@ Contact: ${JSON.stringify({
               e.stopPropagation();
               window.open(`mailto:${contact.email}`, '_blank');
             }}
-            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-full hover:from-blue-100 hover:to-blue-200 text-xs font-medium transition-all duration-200 border border-blue-200/50 shadow-sm dark:text-blue-300"
+            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-full hover:from-blue-100 hover:to-blue-200 text-xs font-medium transition-all duration-200 border border-blue-200/50 shadow-sm dark:text-blue-300 dark:from-blue-950/50 dark:to-blue-950/50"
           >
             <Mail className="w-3 h-3 mr-1" /> Email
           </button>
@@ -544,7 +544,7 @@ Contact: ${JSON.stringify({
               e.stopPropagation();
               if (contact.phone) window.open(`tel:${contact.phone}`, '_blank');
             }}
-            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-full hover:from-green-100 hover:to-green-200 text-xs font-medium transition-all duration-200 border border-green-200/50 shadow-sm dark:text-green-300"
+            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-full hover:from-green-100 hover:to-green-200 text-xs font-medium transition-all duration-200 border border-green-200/50 shadow-sm dark:text-green-300 dark:from-green-950/50 dark:to-green-950/50"
           >
             <Phone className="w-3 h-3 mr-1" /> Call
           </button>
@@ -553,7 +553,7 @@ Contact: ${JSON.stringify({
               e.stopPropagation();
               onClick();
             }}
-            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-700 rounded-full hover:from-purple-100 hover:to-purple-200 text-xs font-medium transition-all duration-200 border border-purple-200/50 shadow-sm dark:text-purple-300"
+            className="flex items-center justify-center py-1.5 px-2 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-700 rounded-full hover:from-purple-100 hover:to-purple-200 text-xs font-medium transition-all duration-200 border border-purple-200/50 shadow-sm dark:text-purple-300 dark:from-purple-950/50 dark:to-purple-950/50"
           >
             <User className="w-3 h-3 mr-1" /> View
           </button>

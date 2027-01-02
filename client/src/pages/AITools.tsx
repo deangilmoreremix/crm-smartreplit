@@ -60,6 +60,7 @@ import SocialMediaGenerator from '../components/aiTools/SocialMediaGenerator';
 import AgentWorkflowChat from '../components/aiTools/AgentWorkflowChat';
 import ImageGallery from '../components/ImageGallery';
 import AIAssistantChat from '../components/aiTools/AIAssistantChat';
+import { DialogPanel } from '../components/ui/DialogPanel';
 
 const AITools: React.FC = () => {
   const { openTool } = useAITools();
@@ -108,35 +109,35 @@ const AITools: React.FC = () => {
     {
       title: 'Smart Proposal Generator',
       description: 'Create professional, customized sales proposals in seconds',
-      icon: <FileText className="h-6 w-6 text-emerald-600" />,
+      icon: <FileText className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />,
       id: 'proposal-generator' as const,
       categories: ['content', 'sales'],
     },
     {
       title: 'Call Script Generator',
       description: 'Create personalized sales call scripts for more effective conversations',
-      icon: <Phone className="h-6 w-6 text-indigo-600" />,
+      icon: <Phone className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />,
       id: 'call-script' as const,
       categories: ['sales'],
     },
     {
       title: 'Subject Line Optimizer',
       description: 'Generate high-converting email subject lines with performance predictions',
-      icon: <Target className="h-6 w-6 text-rose-600" />,
+      icon: <Target className="h-6 w-6 text-rose-600 dark:text-rose-400" />,
       id: 'subject-optimizer' as const,
       categories: ['email'],
     },
     {
       title: 'Competitor Analysis',
       description: 'Analyze competitors and develop effective differentiation strategies',
-      icon: <FileSearch className="h-6 w-6 text-amber-600" />,
+      icon: <FileSearch className="h-6 w-6 text-amber-600 dark:text-amber-400" />,
       id: 'competitor-analysis' as const,
       categories: ['analysis'],
     },
     {
       title: 'Market Trend Analysis',
       description: 'Get insights on industry trends and market opportunities',
-      icon: <TrendingUp className="h-6 w-6 text-cyan-600" />,
+      icon: <TrendingUp className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />,
       id: 'market-trends' as const,
       categories: ['analysis'],
     },
@@ -157,14 +158,14 @@ const AITools: React.FC = () => {
     {
       title: 'Objection Handler',
       description: 'Get expert strategies for handling sales objections effectively',
-      icon: <Shield className="h-6 w-6 text-indigo-600" />,
+      icon: <Shield className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />,
       id: 'objection-handler' as const,
       categories: ['sales'],
     },
     {
       title: 'Customer Persona Generator',
       description: 'Create detailed, data-driven customer personas for targeted sales',
-      icon: <Users className="h-6 w-6 text-emerald-600" />,
+      icon: <Users className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />,
       id: 'customer-persona' as const,
       categories: ['sales'],
     },
@@ -178,7 +179,7 @@ const AITools: React.FC = () => {
     {
       title: 'Email Response Generator',
       description: 'Quickly create personalized responses to customer and prospect emails',
-      icon: <Reply className="h-6 w-6 text-teal-600" />,
+      icon: <Reply className="h-6 w-6 text-teal-600 dark:text-teal-400" />,
       id: 'email-response' as const,
       categories: ['email'],
     },
@@ -186,14 +187,14 @@ const AITools: React.FC = () => {
       title: 'Visual Content Generator',
       description:
         'Generate professional visual content ideas for sales presentations, marketing materials, and client communications',
-      icon: <Image className="h-6 w-6 text-rose-600" />,
+      icon: <Image className="h-6 w-6 text-rose-600 dark:text-rose-400" />,
       id: 'visual-content-generator' as const,
       categories: ['content'],
     },
     {
       title: 'Meeting Agenda Generator',
       description: 'Create structured, effective meeting agendas for your sales meetings',
-      icon: <Calendar className="h-6 w-6 text-amber-600" />,
+      icon: <Calendar className="h-6 w-6 text-amber-600 dark:text-amber-400" />,
       id: 'meeting-agenda' as const,
       categories: ['meeting'],
     },
@@ -203,7 +204,7 @@ const AITools: React.FC = () => {
       title: 'AI Assistant',
       description:
         'Interact with a persistent AI assistant that remembers context and can help with various sales tasks',
-      icon: <Brain className="h-6 w-6 text-violet-600" />,
+      icon: <Brain className="h-6 w-6 text-violet-600 dark:text-violet-400" />,
       id: 'ai-assistant' as const,
       categories: ['advanced', 'sales'],
       new: true,
@@ -212,7 +213,7 @@ const AITools: React.FC = () => {
       title: 'Vision Analyzer',
       description:
         'Analyze images, screenshots, and visual content to extract insights and information',
-      icon: <Eye className="h-6 w-6 text-fuchsia-600" />,
+      icon: <Eye className="h-6 w-6 text-fuchsia-600 dark:text-fuchsia-400" />,
       id: 'vision-analyzer' as const,
       categories: ['vision', 'analysis'],
       new: true,
@@ -221,7 +222,7 @@ const AITools: React.FC = () => {
       title: 'SmartCRM Image Generator',
       description:
         'Create branded marketing materials with SmartCRM templates, history tracking, and drag-and-drop seed images',
-      icon: <Image className="h-6 w-6 text-emerald-600" />,
+      icon: <Image className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />,
       id: 'image-generator' as const,
       categories: ['vision', 'content'],
       new: true,
@@ -285,7 +286,7 @@ const AITools: React.FC = () => {
     {
       title: 'Instant Response Generator',
       description: 'Generate professional responses to common scenarios in milliseconds',
-      icon: <Sparkles className="h-6 w-6 text-teal-600" />,
+      icon: <Sparkles className="h-6 w-6 text-teal-600 dark:text-teal-400" />,
       id: 'instant-response' as const,
       categories: ['content', 'email', 'realtime'],
       new: true,
@@ -294,7 +295,7 @@ const AITools: React.FC = () => {
     {
       title: 'Real-time Document Analyzer',
       description: 'Extract insights from documents and images with live progress updates',
-      icon: <Eye className="h-6 w-6 text-indigo-600" />,
+      icon: <Eye className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />,
       id: 'document-analyzer-realtime' as const,
       categories: ['vision', 'analysis', 'realtime'],
       new: true,
@@ -321,7 +322,7 @@ const AITools: React.FC = () => {
     {
       title: 'Structured Data Extraction',
       description: 'Turn emails, notes or documents into structured JSON fields',
-      icon: <FileSearch className="h-6 w-6 text-indigo-600" />,
+      icon: <FileSearch className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />,
       id: 'json-tools' as const,
       categories: ['advanced', 'analysis'],
       new: true,
@@ -329,7 +330,7 @@ const AITools: React.FC = () => {
     {
       title: 'Smart Search with Typeahead',
       description: 'Semantic search with AI-powered suggestions as you type',
-      icon: <Search className="h-6 w-6 text-cyan-600" />,
+      icon: <Search className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />,
       id: 'smart-search-realtime' as const,
       categories: ['advanced', 'realtime'],
       new: true,
@@ -338,7 +339,7 @@ const AITools: React.FC = () => {
     {
       title: 'AI Form Auto-completion',
       description: 'Automatically fill forms using AI-powered suggestions',
-      icon: <CheckCircle className="h-6 w-6 text-emerald-600" />,
+      icon: <CheckCircle className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />,
       id: 'auto-form-completer' as const,
       categories: ['content', 'realtime'],
       new: true,
@@ -380,7 +381,7 @@ const AITools: React.FC = () => {
     {
       title: 'AI Reasoning Social Content Generator',
       description: 'Create social media content with strategic reasoning',
-      icon: <MessagesSquare className="h-6 w-6 text-pink-600" />,
+      icon: <MessagesSquare className="h-6 w-6 text-pink-600 dark:text-pink-400" />,
       id: 'reasoning-social' as const,
       categories: ['content', 'reasoning'],
       new: true,
@@ -513,7 +514,7 @@ const AITools: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 p-8 rounded-xl shadow-sm mb-10 border border-blue-100">
+        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 p-8 rounded-xl shadow-sm mb-10 border border-blue-100 dark:from-blue-950/50 dark:via-indigo-950/50 dark:to-purple-950/50 dark:border-blue-900">
           <div className="flex flex-col md:flex-row items-center gap-6">
             <div className="p-5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full text-white shadow-lg">
               <Zap className="h-10 w-10" />
@@ -526,7 +527,7 @@ const AITools: React.FC = () => {
                 Experience our latest AI capabilities powered by OpenAI's GPT-6.2 and GPT Image 2.6
                 and other advanced models. Get intelligent responses, detailed analysis, and
                 comprehensive results for all your CRM and sales needs.
-                <span className="font-medium text-indigo-600 ml-1">
+                <span className="font-medium text-indigo-600 ml-1 dark:text-indigo-400">
                   Click any tool below to get started!
                 </span>
               </p>
@@ -579,8 +580,15 @@ const AITools: React.FC = () => {
         {/* Interactive Demo Modal */}
         {showDemo && activeDemoTool && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col dark:bg-gray-900">
-              <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-indigo-50 to-blue-50 dark:border-gray-700">
+            <DialogPanel
+              label="Interactive demo"
+              onClose={() => {
+                setShowDemo(false);
+                setActiveDemoTool(null);
+              }}
+              className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col dark:bg-gray-900"
+            >
+              <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-indigo-50 to-blue-50 dark:border-gray-700 dark:from-indigo-950/50 dark:to-blue-950/50">
                 <h3 className="font-bold text-lg flex items-center">
                   <Star className="text-yellow-500 mr-2 h-5 w-5" />
                   {activeDemoTool === 'streaming-chat'
@@ -647,7 +655,7 @@ const AITools: React.FC = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </DialogPanel>
           </div>
         )}
       </div>

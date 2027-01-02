@@ -84,11 +84,11 @@ const VoiceToneOptimizerContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40">
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40 dark:border-purple-900">
         <div className="flex items-start">
           <Volume2 className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
-            <h3 className="font-medium text-purple-800">Voice Tone Optimizer</h3>
+            <h3 className="font-medium text-purple-800 dark:text-purple-200">Voice Tone Optimizer</h3>
             <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">
               Perfect your communication tone for different audiences and purposes. Get enhanced
               messaging that resonates with your specific audience.
@@ -145,11 +145,12 @@ const VoiceToneOptimizerContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
+            <label htmlFor="voice-tone-communication-goal" className="flex items-center text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">
               <MessageCircle className="h-4 w-4 mr-1 text-gray-500 dark:text-gray-300" />
               Communication Goal
             </label>
             <select
+              id="voice-tone-communication-goal"
               name="communicationGoal"
               value={formData.communicationGoal}
               onChange={handleChange}

@@ -29,7 +29,7 @@ const StructuredAIResult: React.FC<StructuredAIResultProps> = ({
   if (isLoading) {
     return (
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 animate-pulse dark:bg-blue-950/40 dark:border-blue-900">
-        <h3 className="text-lg font-semibold text-blue-800 mb-2">Processing...</h3>
+        <h3 className="text-lg font-semibold text-blue-800 mb-2 dark:text-blue-200">Processing...</h3>
         <p className="text-blue-600 dark:text-blue-400">Analyzing data and generating insights...</p>
       </div>
     );
@@ -38,7 +38,7 @@ const StructuredAIResult: React.FC<StructuredAIResultProps> = ({
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-lg p-6 dark:bg-red-950/40 dark:border-red-900">
-        <h3 className="text-lg font-semibold text-red-800 mb-2">Error</h3>
+        <h3 className="text-lg font-semibold text-red-800 mb-2 dark:text-red-200">Error</h3>
         <p className="text-red-600 dark:text-red-400">{error}</p>
       </div>
     );
@@ -51,7 +51,7 @@ const StructuredAIResult: React.FC<StructuredAIResultProps> = ({
   return (
     <div className="bg-green-50 border border-green-200 rounded-lg p-6 dark:bg-green-950/40 dark:border-green-900">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-semibold text-green-800">{title}</h3>
+        <h3 className="text-lg font-semibold text-green-800 dark:text-green-200">{title}</h3>
         <div className="flex gap-2">
           <button
             onClick={handleCopy}
@@ -77,7 +77,7 @@ const StructuredAIResult: React.FC<StructuredAIResultProps> = ({
                 <summary className="cursor-pointer text-xs text-green-500 hover:text-green-700">
                   Show Raw Data (Debug)
                 </summary>
-                <pre className="mt-2 text-xs bg-green-100 p-2 rounded text-green-800 overflow-auto max-h-40 dark:bg-green-950/50">
+                <pre className="mt-2 text-xs bg-green-100 p-2 rounded text-green-800 overflow-auto max-h-40 dark:bg-green-950/50 dark:text-green-200">
                   {JSON.stringify(data, null, 2)}
                 </pre>
               </details>

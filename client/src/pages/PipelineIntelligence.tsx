@@ -46,7 +46,7 @@ const PipelineIntelligence: React.FC = () => {
       description="Deep insights into your sales pipeline performance"
       actions={
         <div className="flex items-center gap-2">
-          {data && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+          {data && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-900"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
           <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900"><BarChart3 className="h-3 w-3 mr-1" />Pipeline AI</Badge>
         </div>
       }

@@ -259,6 +259,7 @@ const AgentWorkflowChat: React.FC = () => {
             </div>
           </div>
           <button
+            aria-label="Workflow settings"
             onClick={() => setShowWorkflowBuilder(!showWorkflowBuilder)}
             className="p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-colors"
           >
@@ -301,7 +302,7 @@ const AgentWorkflowChat: React.FC = () => {
                           ? 'System'
                           : 'You'}
                     </span>
-                    <span className="text-xs ml-2 opacity-50">
+                    <span className="text-xs ml-2 opacity-80">
                       {message.createdAt.toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -347,6 +348,7 @@ const AgentWorkflowChat: React.FC = () => {
                 className="w-full p-3 pr-12 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
               />
               <button
+                aria-label="Send message"
                 type="submit"
                 disabled={isLoading || !input.trim()}
                 className="absolute right-2 top-2 p-2 text-purple-600 hover:text-purple-800 disabled:opacity-50 dark:text-purple-400"

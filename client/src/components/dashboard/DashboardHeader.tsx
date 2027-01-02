@@ -199,7 +199,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         className={`mt-6 p-4 rounded-xl ${
           isDark
             ? 'bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10'
-            : 'bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50'
+            : 'bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 dark:from-blue-950/50 dark:via-purple-950/50 dark:to-pink-950/50'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-4">

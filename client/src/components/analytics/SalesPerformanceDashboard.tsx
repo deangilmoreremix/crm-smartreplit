@@ -851,7 +851,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                   className={`${
                     isDark
                       ? 'bg-gradient-to-br from-green-900/20 to-emerald-900/20 border-green-800'
-                      : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 dark:border-green-900'
+                      : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 dark:border-green-900 dark:from-green-950/50 dark:to-emerald-950/50'
                   }`}
                 >
                   <CardHeader className="pb-2">
@@ -910,7 +910,7 @@ const SalesPerformanceDashboard: React.FC = () => {
                   className={`${
                     isDark
                       ? 'bg-gradient-to-br from-blue-900/20 to-indigo-900/20 border-blue-800'
-                      : 'bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200 dark:border-blue-900'
+                      : 'bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200 dark:border-blue-900 dark:from-blue-950/50 dark:to-indigo-950/50'
                   }`}
                 >
                   <CardHeader className="pb-2">

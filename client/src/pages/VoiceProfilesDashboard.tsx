@@ -420,7 +420,7 @@ export default function VoiceProfilesDashboard() {
       headerStats={headerStats}
     >
       {(profilesError || statsError) && (
-        <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 dark:bg-yellow-950/40 dark:border-yellow-900">
+        <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 dark:bg-yellow-950/40 dark:border-yellow-900 dark:text-yellow-200">
           Voice profiles are not available yet: the voice service is not set up.
         </div>
       )}

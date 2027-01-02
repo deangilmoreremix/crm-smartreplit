@@ -20,6 +20,7 @@ import { ActivityFeed } from '../components/ActivityFeed';
 import { TaskDetailsModal } from '../components/TaskDetailsModal';
 import { useTheme } from '../contexts/ThemeContext';
 import GlassCard from '../components/GlassCard';
+import { DialogPanel } from '../components/ui/DialogPanel';
 
 export const Tasks: React.FC = () => {
   const { isDark } = useTheme();
@@ -174,7 +175,7 @@ export const Tasks: React.FC = () => {
               {overdueTasks.length > 0 && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-950/40 dark:border-red-900">
                   <div className="flex items-center">
-                    <Badge className="bg-red-100 text-red-800 mr-3 dark:bg-red-950/50">
+                    <Badge className="bg-red-100 text-red-800 mr-3 dark:bg-red-950/50 dark:text-red-200">
                       {overdueTasks.length} Overdue
                     </Badge>
                     <span className="text-sm text-red-700 dark:text-red-300">
@@ -186,9 +187,9 @@ export const Tasks: React.FC = () => {
               )}
 
               {tasksDueToday.length > 0 && (
-                <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 dark:bg-orange-950/40">
+                <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 dark:bg-orange-950/40 dark:border-orange-900">
                   <div className="flex items-center">
-                    <Badge className="bg-orange-100 text-orange-800 mr-3 dark:bg-orange-950/50">
+                    <Badge className="bg-orange-100 text-orange-800 mr-3 dark:bg-orange-950/50 dark:text-orange-200">
                       {tasksDueToday.length} Due Today
                     </Badge>
                     <span className="text-sm text-orange-700 dark:text-orange-300">
@@ -354,11 +355,16 @@ export const Tasks: React.FC = () => {
       {/* Search Modal */}
       {showSearchModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 dark:bg-gray-900">
+          <DialogPanel
+            label="Search tasks"
+            onClose={() => setShowSearchModal(false)}
+            className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 dark:bg-gray-900"
+          >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Search Tasks</h3>
               <button
                 onClick={() => setShowSearchModal(false)}
+                aria-label="Close search"
                 className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
               >
                 <X className="h-4 w-4" />
@@ -378,18 +384,23 @@ export const Tasks: React.FC = () => {
                 Search through your tasks by title, description, or category.
               </div>
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* Templates Modal */}
       {showTemplatesModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 dark:bg-gray-900">
+          <DialogPanel
+            label="Task templates"
+            onClose={() => setShowTemplatesModal(false)}
+            className="bg-white rounded-lg p-6 w-96 max-w-full mx-4 dark:bg-gray-900"
+          >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Task Templates</h3>
               <button
                 onClick={() => setShowTemplatesModal(false)}
+                aria-label="Close templates"
                 className="text-gray-400 hover:text-gray-600 dark:text-gray-300"
               >
                 <X className="h-4 w-4" />
@@ -414,7 +425,7 @@ export const Tasks: React.FC = () => {
                 )
               )}
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>

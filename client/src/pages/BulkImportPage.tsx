@@ -194,7 +194,7 @@ jane.smith@business.com,Jane,Smith,Tech Solutions,(555) 987-6543,wl_user,smartcr
           <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Admin: Bulk User Import</h1>
             <div className="flex items-center space-x-2 mt-1">
-              <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full dark:bg-red-950/50">
+              <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full dark:bg-red-950/50 dark:text-red-200">
                 ADMIN ONLY
               </span>
               <span className="text-gray-500 text-sm dark:text-gray-300">Logged in as: {user?.email}</span>

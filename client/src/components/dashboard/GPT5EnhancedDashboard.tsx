@@ -47,7 +47,7 @@ const GPT5EnhancedDashboard: React.FC = () => {
         className={`p-4 rounded-xl border text-center ${
           isDark
             ? 'border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-purple-500/10'
-            : 'border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 dark:border-blue-900'
+            : 'border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 dark:border-blue-900 dark:from-blue-950/50 dark:to-purple-950/50'
         }`}
       >
         <h3 className={`font-semibold mb-2 ${isDark ? 'text-blue-300' : 'text-blue-700 dark:text-blue-300'}`}>

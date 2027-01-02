@@ -73,7 +73,7 @@ const DealRiskMonitor: React.FC = () => {
       description="Identify and manage at-risk deals to prevent revenue loss"
       actions={
         <div className="flex items-center gap-2">
-          {riskAnalysis && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+          {riskAnalysis && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-900"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
           <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900"><Shield className="h-3 w-3 mr-1" />Risk Analysis</Badge>
         </div>
       }
@@ -164,7 +164,7 @@ const DealRiskMonitor: React.FC = () => {
                     <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{getContactInfo(deal.contactId).name} • {formatCurrency(deal.value)}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <Badge variant="outline" className="text-xs bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900">{deal.probability}% probability</Badge>
-                      <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300">{daysSinceUpdate} days inactive</Badge>
+                      <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-900">{daysSinceUpdate} days inactive</Badge>
                       {riskFactors.length > 0 && riskFactors.map((rf: string, i: number) => (
                         <Badge key={i} variant="outline" className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-900">{rf}</Badge>
                       ))}

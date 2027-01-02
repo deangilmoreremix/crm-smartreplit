@@ -448,7 +448,7 @@ const DealAnalytics: React.FC = () => {
       {/* Summary Cards with Gradients */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div
-          className={`${isDark ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 border-blue-500/30' : 'bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 dark:border-blue-900'} border rounded-lg p-4`}
+          className={`${isDark ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 border-blue-500/30' : 'bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 dark:border-blue-900 dark:from-blue-950/50 dark:to-blue-950/50'} border rounded-lg p-4`}
         >
           <div className="flex justify-between items-start">
             <div>
@@ -473,7 +473,7 @@ const DealAnalytics: React.FC = () => {
         </div>
 
         <div
-          className={`${isDark ? 'bg-gradient-to-r from-green-500/20 to-green-600/20 border-green-500/30' : 'bg-gradient-to-r from-green-50 to-green-100 border-green-200 dark:border-green-900'} border rounded-lg p-4`}
+          className={`${isDark ? 'bg-gradient-to-r from-green-500/20 to-green-600/20 border-green-500/30' : 'bg-gradient-to-r from-green-50 to-green-100 border-green-200 dark:border-green-900 dark:from-green-950/50 dark:to-green-950/50'} border rounded-lg p-4`}
         >
           <div className="flex justify-between items-start">
             <div>
@@ -498,7 +498,7 @@ const DealAnalytics: React.FC = () => {
         </div>
 
         <div
-          className={`${isDark ? 'bg-gradient-to-r from-red-500/20 to-red-600/20 border-red-500/30' : 'bg-gradient-to-r from-red-50 to-red-100 border-red-200 dark:border-red-900'} border rounded-lg p-4`}
+          className={`${isDark ? 'bg-gradient-to-r from-red-500/20 to-red-600/20 border-red-500/30' : 'bg-gradient-to-r from-red-50 to-red-100 border-red-200 dark:border-red-900 dark:from-red-950/50 dark:to-red-950/50'} border rounded-lg p-4`}
         >
           <div className="flex justify-between items-start">
             <div>

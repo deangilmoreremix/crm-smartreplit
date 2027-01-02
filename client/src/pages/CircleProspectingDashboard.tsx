@@ -468,7 +468,7 @@ export default function CircleProspectingDashboard() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="font-medium">{circle.name}</h3>
-                          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-950/50">
+                          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-200">
                             {circle.members} members
                           </Badge>
                         </div>

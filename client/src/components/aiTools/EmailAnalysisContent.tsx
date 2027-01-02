@@ -54,11 +54,11 @@ const EmailAnalysisContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40 dark:border-blue-900">
         <div className="flex items-start">
           <Mail className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
-            <h3 className="font-medium text-blue-800">Email Analysis Tool</h3>
+            <h3 className="font-medium text-blue-800 dark:text-blue-200">Email Analysis Tool</h3>
             <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Extract key information, sentiment, and action items from customer emails. Helps you
               prioritize responses and identify critical requests.

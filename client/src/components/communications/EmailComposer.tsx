@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useModalA11y } from '../../hooks/useModalA11y';
 import {
   Send,
   Paperclip,
@@ -276,11 +277,20 @@ Best regards,
     }
   };
 
+  const dialogRef = useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden dark:bg-gray-900">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Compose email"
+        tabIndex={-1}
+        className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden outline-none dark:bg-gray-900"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
           <div className="flex items-center space-x-3">
@@ -421,7 +431,7 @@ Best regards,
                     <button
                       key={template.id}
                       onClick={() => applyTemplate(template)}
-                      className="text-left p-3 bg-white rounded-md border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors dark:bg-gray-900 dark:border-gray-700"
+                      className="text-left p-3 bg-white rounded-md border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors dark:bg-gray-900 dark:border-gray-700 dark:hover:bg-blue-950/40"
                     >
                       <div className="font-medium text-sm text-gray-900 dark:text-white">{template.name}</div>
                       <div className="text-xs text-gray-600 mt-1 dark:text-gray-300">{template.subject}</div>

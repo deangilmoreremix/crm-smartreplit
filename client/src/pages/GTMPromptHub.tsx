@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
+import { DialogPanel } from '../components/ui/DialogPanel';
 
 interface DashboardData {
   overview: {
@@ -258,7 +259,7 @@ const GTMPromptHub: React.FC = () => {
 
       {error && (
         <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-950/40 dark:border-red-900">
-          <p className="text-red-800">{error}</p>
+          <p className="text-red-800 dark:text-red-200">{error}</p>
         </div>
       )}
 
@@ -551,7 +552,7 @@ const GTMPromptHub: React.FC = () => {
                       </span>
                     </div>
                     {test.winner && (
-                      <span className="text-sm font-medium text-indigo-600">
+                      <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
                         Winner: {test.winner.toUpperCase()}
                       </span>
                     )}
@@ -565,7 +566,7 @@ const GTMPromptHub: React.FC = () => {
                       <p className="text-lg font-semibold">{test.a_responses}</p>
                       <p className="text-xs text-gray-400 dark:text-gray-300">responses</p>
                       {test.a_score !== null && (
-                        <p className="text-xs text-indigo-600 mt-1">Score: {(test.a_score * 100).toFixed(0)}%</p>
+                        <p className="text-xs text-indigo-600 mt-1 dark:text-indigo-400">Score: {(test.a_score * 100).toFixed(0)}%</p>
                       )}
                     </div>
                     <div className="text-center p-3 bg-gray-50 rounded dark:bg-gray-950">
@@ -573,7 +574,7 @@ const GTMPromptHub: React.FC = () => {
                       <p className="text-lg font-semibold">{test.b_responses}</p>
                       <p className="text-xs text-gray-400 dark:text-gray-300">responses</p>
                       {test.b_score !== null && (
-                        <p className="text-xs text-indigo-600 mt-1">Score: {(test.b_score * 100).toFixed(0)}%</p>
+                        <p className="text-xs text-indigo-600 mt-1 dark:text-indigo-400">Score: {(test.b_score * 100).toFixed(0)}%</p>
                       )}
                     </div>
                   </div>
@@ -589,7 +590,11 @@ const GTMPromptHub: React.FC = () => {
 
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto dark:bg-gray-900">
+          <DialogPanel
+            label="Create A/B test"
+            onClose={() => setShowCreateModal(false)}
+            className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto dark:bg-gray-900"
+          >
             <h2 className="text-xl font-bold text-gray-900 mb-4 dark:text-white">Create A/B Test</h2>
             <div className="space-y-4">
               <div>
@@ -658,7 +663,7 @@ const GTMPromptHub: React.FC = () => {
                 Create Test
               </button>
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>

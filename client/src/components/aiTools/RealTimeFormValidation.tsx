@@ -200,7 +200,7 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {formErrors.length > 0 && (
-          <div className="bg-red-50 text-red-700 p-3 rounded-md border border-red-100 dark:bg-red-950/40 dark:text-red-300">
+          <div className="bg-red-50 text-red-700 p-3 rounded-md border border-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900">
             <div className="flex items-center gap-2 mb-1">
               <AlertCircle size={16} />
               <span className="font-medium">Please correct the following errors:</span>
@@ -274,6 +274,7 @@ const RealTimeFormValidation: React.FC<RealTimeFormValidationProps> = ({
           <button
             type="submit"
             disabled={isSubmitting || validating}
+            aria-disabled={!isFormValid}
             className={`w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white ${
               isSubmitting || validating || !isFormValid
                 ? 'bg-indigo-300 cursor-not-allowed'

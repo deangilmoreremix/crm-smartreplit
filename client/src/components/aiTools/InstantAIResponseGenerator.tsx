@@ -103,9 +103,9 @@ const InstantAIResponseGenerator: React.FC = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-teal-50 to-blue-50 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-teal-50 to-blue-50 dark:border-gray-700 dark:from-teal-950/50 dark:to-blue-950/50">
         <h3 className="text-lg font-semibold flex items-center">
-          <Sparkles size={20} className="text-teal-600 mr-2" />
+          <Sparkles size={20} className="text-teal-600 mr-2 dark:text-teal-400" />
           Instant Response Generator
         </h3>
         <p className="text-sm text-gray-600 mt-1 dark:text-gray-300">
@@ -199,7 +199,7 @@ const InstantAIResponseGenerator: React.FC = () => {
                   >
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="text-sm font-medium text-gray-700 flex items-center dark:text-gray-200">
-                        <Sparkles size={16} className="text-teal-600 mr-1.5" />
+                        <Sparkles size={16} className="text-teal-600 mr-1.5 dark:text-teal-400" />
                         Generated Response
                       </h4>
                       <button
@@ -232,7 +232,7 @@ const InstantAIResponseGenerator: React.FC = () => {
 
               {isGenerating && !generatedResponse && (
                 <div className="flex items-center justify-center p-4">
-                  <RefreshCw size={20} className="text-teal-600 animate-spin mr-2" />
+                  <RefreshCw size={20} className="text-teal-600 animate-spin mr-2 dark:text-teal-400" />
                   <span className="text-sm text-gray-600 dark:text-gray-300">Generating response...</span>
                 </div>
               )}

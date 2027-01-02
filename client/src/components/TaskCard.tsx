@@ -42,7 +42,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, index }) => {
 
   const getCardClass = (highlighted: boolean) => {
     if (highlighted) {
-      return `${isDark ? 'bg-gradient-to-br from-green-400/20 to-emerald-500/20 border-green-400/30' : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200'}`;
+      return `${isDark ? 'bg-gradient-to-br from-green-400/20 to-emerald-500/20 border-green-400/30' : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 dark:from-green-950/50 dark:to-emerald-950/50 dark:border-green-900'}`;
     }
     return `${isDark ? 'bg-gray-800/50 border-white/10' : 'bg-white border-gray-200'}`;
   };

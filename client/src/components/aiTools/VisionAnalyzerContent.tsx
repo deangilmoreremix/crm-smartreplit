@@ -123,11 +123,11 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40">
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 dark:bg-purple-950/40 dark:border-purple-900">
         <div className="flex items-start">
           <Image className="text-purple-600 mt-1 mr-3 h-5 w-5 dark:text-purple-400" />
           <div>
-            <h3 className="font-medium text-purple-800">{title}</h3>
+            <h3 className="font-medium text-purple-800 dark:text-purple-200">{title}</h3>
             <p className="text-sm text-purple-700 mt-1 dark:text-purple-300">{description}</p>
           </div>
         </div>
@@ -151,10 +151,10 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
                   ? 'border-purple-400 bg-purple-50 dark:bg-purple-950/40'
                   : imageUrl
                     ? 'border-green-300 bg-green-50 dark:bg-green-950/40'
-                    : 'border-gray-300 hover:border-purple-300 hover:bg-purple-50 dark:border-gray-600'
+                    : 'border-gray-300 hover:border-purple-300 hover:bg-purple-50 dark:border-gray-600 dark:hover:bg-purple-950/40'
               }`}
             >
-              <input {...getInputProps()} />
+              <input {...getInputProps({ 'aria-label': 'Upload files' })} />
 
               {imageUrl ? (
                 <div className="text-center">
@@ -188,7 +188,7 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
                         : 'Drag & drop image here or click to browse'}
                     </span>
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300">Supported formats: JPG, PNG, GIF, WebP</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">Supported formats: JPG, PNG, GIF, WebP</p>
                 </div>
               )}
             </div>
@@ -213,6 +213,7 @@ const VisionAnalyzerContent: React.FC<VisionAnalyzerContentProps> = ({ type = 'g
                 className="flex-1 rounded-l-md border border-gray-300 focus:ring-purple-500 focus:border-purple-500 dark:border-gray-600"
               />
               <button
+                aria-label="Load image from URL"
                 type="button"
                 onClick={handleUrlSubmit}
                 className="px-4 bg-purple-600 text-white rounded-r-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"

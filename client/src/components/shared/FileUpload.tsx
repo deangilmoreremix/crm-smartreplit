@@ -141,16 +141,16 @@ const FileUpload: React.FC<FileUploadProps> = ({
             ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/40'
             : uploadedFiles.length > 0
               ? 'border-green-300 bg-green-50 dark:bg-green-950/40'
-              : 'border-gray-300 hover:border-blue-300 hover:bg-blue-50 dark:border-gray-600'
+              : 'border-gray-300 hover:border-blue-300 hover:bg-blue-50 dark:border-gray-600 dark:hover:bg-blue-950/40'
         }`}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps({ 'aria-label': 'Upload files' })} />
 
         {isUploading ? (
           <div className="text-center py-4">
             <RefreshCw size={32} className="mx-auto text-blue-500 animate-spin mb-2" />
             <p className="text-sm text-gray-600 font-medium dark:text-gray-300">Uploading...</p>
-            <p className="text-xs text-gray-500 dark:text-gray-300">
+            <p className="text-xs text-gray-600 dark:text-gray-300">
               Please wait while your files are being processed
             </p>
           </div>
@@ -174,7 +174,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                       e.stopPropagation();
                       removeFile(index);
                     }}
-                    className="p-1 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:text-gray-300"
+                    className="p-1 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:text-gray-300 dark:hover:bg-red-950/40"
                   >
                     <X size={16} />
                   </button>
@@ -198,7 +198,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                 {isDragActive ? 'Drop files here' : 'Drag & drop files here or click to browse'}
               </span>
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-300">
+            <p className="text-xs text-gray-600 dark:text-gray-300">
               {fileType === 'document' && 'Supported formats: PDF, DOC, DOCX, PPT, TXT'}
               {fileType === 'image' && 'Supported formats: JPG, PNG, GIF, WebP'}
               {fileType === 'any' && 'Upload any files for processing'}

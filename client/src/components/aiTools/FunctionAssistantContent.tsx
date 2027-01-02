@@ -157,12 +157,12 @@ const FunctionAssistantContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-indigo-50 to-violet-50 p-4 rounded-lg border border-indigo-100">
+      <div className="bg-gradient-to-r from-indigo-50 to-violet-50 p-4 rounded-lg border border-indigo-100 dark:from-indigo-950/50 dark:to-violet-950/50 dark:border-indigo-900">
         <div className="flex items-start">
-          <Zap className="text-indigo-600 mt-1 mr-3 h-5 w-5" />
+          <Zap className="text-indigo-600 mt-1 mr-3 h-5 w-5 dark:text-indigo-400" />
           <div>
-            <h3 className="font-medium text-indigo-800">Function-Calling Assistant</h3>
-            <p className="text-sm text-indigo-700 mt-1">
+            <h3 className="font-medium text-indigo-800 dark:text-indigo-200">Function-Calling Assistant</h3>
+            <p className="text-sm text-indigo-700 mt-1 dark:text-indigo-300">
               Chat with an AI assistant that can perform actual CRM actions through function
               calling. This assistant can search your data, create tasks, schedule appointments, and
               more.
@@ -174,9 +174,9 @@ const FunctionAssistantContent: React.FC = () => {
       <AIToolContent isLoading={false} error={error} result={null} loadingMessage="" resultTitle="">
         <div className="border border-gray-200 rounded-lg overflow-hidden bg-white dark:border-gray-700 dark:bg-gray-900">
           {/* Header with settings */}
-          <div className="flex justify-between items-center p-3 bg-indigo-50 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex justify-between items-center p-3 bg-indigo-50 border-b border-gray-200 dark:border-gray-700 dark:bg-indigo-950/40">
             <div className="flex items-center">
-              <Zap size={18} className="text-indigo-600 mr-2" />
+              <Zap size={18} className="text-indigo-600 mr-2 dark:text-indigo-400" />
               <span className="font-medium">CRM Function-Enabled AI Assistant</span>
             </div>
 
@@ -212,7 +212,7 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('searchDeals')}
                     onChange={() => toggleFunctionStatus('searchDeals')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600 dark:text-indigo-400"
                   />
                 </div>
 
@@ -225,7 +225,7 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('searchContacts')}
                     onChange={() => toggleFunctionStatus('searchContacts')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600 dark:text-indigo-400"
                   />
                 </div>
 
@@ -238,7 +238,7 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('createTask')}
                     onChange={() => toggleFunctionStatus('createTask')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600 dark:text-indigo-400"
                   />
                 </div>
 
@@ -251,7 +251,7 @@ const FunctionAssistantContent: React.FC = () => {
                     type="checkbox"
                     checked={enabledFunctions.includes('scheduleFollowUp')}
                     onChange={() => toggleFunctionStatus('scheduleFollowUp')}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600 dark:text-indigo-400"
                   />
                 </div>
 
@@ -275,14 +275,14 @@ const FunctionAssistantContent: React.FC = () => {
                         setEnabledFunctions((prev) => [...prev, 'getContactInfo', 'getDealInfo']);
                       }
                     }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:border-gray-600 dark:text-indigo-400"
                   />
                 </div>
               </div>
 
               <button
                 onClick={() => setShowFunctionLogs(!showFunctionLogs)}
-                className="mt-4 text-xs text-indigo-600 hover:text-indigo-800"
+                className="mt-4 text-xs text-indigo-600 hover:text-indigo-800 dark:text-indigo-400"
               >
                 {showFunctionLogs ? 'Hide' : 'Show'} Function Execution Logs
               </button>
@@ -341,7 +341,7 @@ const FunctionAssistantContent: React.FC = () => {
                           ? `Function: ${message.name}`
                           : 'Assistant'}
                     </span>
-                    <span className="ml-2 text-xs opacity-50">{formatTime(message.timestamp)}</span>
+                    <span className="ml-2 text-xs opacity-80">{formatTime(message.timestamp)}</span>
                   </div>
                   <div className="text-sm whitespace-pre-wrap">{message.content}</div>
 
@@ -375,6 +375,7 @@ const FunctionAssistantContent: React.FC = () => {
                 disabled={isProcessing}
               />
               <button
+                aria-label="Send message"
                 type="submit"
                 disabled={isProcessing || !input.trim()}
                 className={`px-4 py-2 rounded-md text-white ${
@@ -393,7 +394,7 @@ const FunctionAssistantContent: React.FC = () => {
 
             {/* Function status indicator */}
             <div className="mt-2 flex justify-end">
-              <div className="flex items-center text-xs text-indigo-600">
+              <div className="flex items-center text-xs text-indigo-600 dark:text-indigo-400">
                 <Zap size={12} className="mr-1" />
                 <span>
                   {enabledFunctions.length === functionService.functionSchemas.length

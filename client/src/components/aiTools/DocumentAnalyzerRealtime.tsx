@@ -195,11 +195,11 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700 dark:from-blue-950/50 dark:to-indigo-950/50">
         <h3 className="text-lg font-semibold flex items-center">
-          <Eye size={20} className="text-indigo-600 mr-2" />
+          <Eye size={20} className="text-indigo-600 mr-2 dark:text-indigo-400" />
           Real-time Document Analyzer
-          <span className="ml-2 text-xs px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full font-medium">
+          <span className="ml-2 text-xs px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full font-medium dark:bg-indigo-900/40 dark:text-indigo-300">
             {analysisType === 'document'
               ? 'Document Analysis'
               : analysisType === 'competitor'
@@ -216,10 +216,10 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
             className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition ${
               isDragActive
                 ? 'border-indigo-400 bg-indigo-50'
-                : 'border-gray-300 hover:border-indigo-300 hover:bg-indigo-50 dark:border-gray-600'
+                : 'border-gray-300 hover:border-indigo-300 hover:bg-indigo-50 dark:border-gray-600 dark:hover:bg-indigo-950/40'
             }`}
           >
-            <input {...getInputProps()} />
+            <input {...getInputProps({ 'aria-label': 'Upload files' })} />
             <div className="space-y-2">
               <Upload size={36} className="mx-auto text-gray-400 dark:text-gray-300" />
               <p className="text-sm text-gray-600 font-medium dark:text-gray-300">
@@ -227,7 +227,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   ? 'Drop the document here'
                   : 'Drag & drop a document, or click to select'}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-300">Supported formats: JPG, PNG, PDF (Max 10MB)</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">Supported formats: JPG, PNG, PDF (Max 10MB)</p>
             </div>
           </div>
         ) : (
@@ -310,16 +310,16 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                         )}
                         {isCopying ? 'Copied!' : 'Copy'}
                       </button>
-                      <button className="p-2 rounded-md bg-indigo-100 text-indigo-700 hover:bg-indigo-200 text-sm flex items-center">
+                      <button className="p-2 rounded-md bg-indigo-100 text-indigo-700 hover:bg-indigo-200 text-sm flex items-center dark:bg-indigo-900/40 dark:text-indigo-300">
                         <Download size={14} className="mr-1" />
                         Save
                       </button>
                     </div>
                   </div>
 
-                  <div className="bg-indigo-50 p-4 rounded-lg">
-                    <h5 className="font-medium text-indigo-900 mb-2">Summary</h5>
-                    <p className="text-sm text-indigo-800">{analysisResult.summary}</p>
+                  <div className="bg-indigo-50 p-4 rounded-lg dark:bg-indigo-950/40">
+                    <h5 className="font-medium text-indigo-900 mb-2 dark:text-indigo-100">Summary</h5>
+                    <p className="text-sm text-indigo-800 dark:text-indigo-200">{analysisResult.summary}</p>
                   </div>
 
                   <div>
@@ -339,11 +339,11 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   {analysisResult.contractTerms && (
                     <div>
                       <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Key Contract Terms</h5>
-                      <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
+                      <div className="bg-amber-50 p-4 rounded-lg border border-amber-100 dark:bg-amber-950/40 dark:border-amber-900">
                         <ul className="space-y-2">
                           {analysisResult.contractTerms.map((term, idx) => (
                             <li key={idx} className="flex items-start">
-                              <span className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 mr-2 flex-shrink-0 text-xs font-medium">
+                              <span className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 mr-2 flex-shrink-0 text-xs font-medium dark:bg-amber-900/40 dark:text-amber-300">
                                 {idx + 1}
                               </span>
                               <span className="text-sm text-gray-800 dark:text-gray-100">{term}</span>
@@ -357,7 +357,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   {analysisResult.competitorStrengths && (
                     <div>
                       <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Competitor Strengths</h5>
-                      <div className="bg-red-50 p-4 rounded-lg border border-red-100 dark:bg-red-950/40">
+                      <div className="bg-red-50 p-4 rounded-lg border border-red-100 dark:bg-red-950/40 dark:border-red-900">
                         <ul className="space-y-2">
                           {analysisResult.competitorStrengths.map((strength, idx) => (
                             <li key={idx} className="flex items-start">
@@ -393,7 +393,7 @@ const DocumentAnalyzerRealtime: React.FC<DocumentAnalyzerRealtimeProps> = ({
                   {analysisResult.recommendations && (
                     <div>
                       <h5 className="font-medium text-gray-900 mb-2 dark:text-white">Recommendations</h5>
-                      <div className="bg-green-50 p-4 rounded-lg border border-green-100 dark:bg-green-950/40">
+                      <div className="bg-green-50 p-4 rounded-lg border border-green-100 dark:bg-green-950/40 dark:border-green-900">
                         <ul className="space-y-2">
                           {analysisResult.recommendations.map((rec, idx) => (
                             <li key={idx} className="flex items-start">

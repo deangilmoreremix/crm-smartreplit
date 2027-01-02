@@ -145,7 +145,7 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
       case 'note':
         return <MessageSquare size={16} className="text-gray-600 dark:text-gray-300" />;
       case 'sms':
-        return <MessageSquare size={16} className="text-indigo-600" />;
+        return <MessageSquare size={16} className="text-indigo-600 dark:text-indigo-400" />;
       default:
         return <MessageSquare size={16} className="text-gray-600 dark:text-gray-300" />;
     }
@@ -368,12 +368,12 @@ const CommunicationHub: React.FC<CommunicationHubProps> = ({
                               {activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
                             </span>
                             {activity.direction === 'incoming' && (
-                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full dark:bg-green-950/50">
+                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full dark:bg-green-950/50 dark:text-green-200">
                                 Incoming
                               </span>
                             )}
                             {activity.priority === 'high' && (
-                              <span className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full dark:bg-red-950/50">
+                              <span className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full dark:bg-red-950/50 dark:text-red-200">
                                 High Priority
                               </span>
                             )}

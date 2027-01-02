@@ -105,11 +105,11 @@ const EmailComposerContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40 dark:border-blue-900">
         <div className="flex items-start">
           <Mail className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
-            <h3 className="font-medium text-blue-800">Smart Email Composer</h3>
+            <h3 className="font-medium text-blue-800 dark:text-blue-200">Smart Email Composer</h3>
             <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Generate personalized, professional emails for your contacts with just a few details.
               Perfect for introductions, follow-ups, and more.

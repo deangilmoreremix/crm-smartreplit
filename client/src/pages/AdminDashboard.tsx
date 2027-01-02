@@ -387,14 +387,14 @@ const AdminDashboard: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50">
+            <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50 dark:text-red-200">
               ADMIN ACCESS
             </span>
             <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>
               System Administrator
             </span>
             {error && (
-              <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50">
+              <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full dark:bg-red-950/50 dark:text-red-200">
                 CONNECTION ERROR
               </span>
             )}
@@ -407,7 +407,7 @@ const AdminDashboard: React.FC = () => {
             <div className="flex items-center">
               <AlertTriangle className="w-5 h-5 text-red-600 mr-3 dark:text-red-400" />
               <div className="flex-1">
-                <h3 className="text-sm font-medium text-red-800">Failed to load statistics</h3>
+                <h3 className="text-sm font-medium text-red-800 dark:text-red-200">Failed to load statistics</h3>
                 <p className="text-sm text-red-700 mt-1 dark:text-red-300">{error}</p>
               </div>
               <button

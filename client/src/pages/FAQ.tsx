@@ -26,7 +26,7 @@ const FAQ: React.FC = () => {
     {
       id: 'ai-features',
       name: 'AI Features',
-      icon: <div className="w-5 h-5 text-indigo-600">🧠</div>,
+      icon: <div className="w-5 h-5 text-indigo-600 dark:text-indigo-400">🧠</div>,
     },
     {
       id: 'pricing',
@@ -36,7 +36,7 @@ const FAQ: React.FC = () => {
     {
       id: 'setup',
       name: 'Setup & Configuration',
-      icon: <div className="w-5 h-5 text-amber-600">⚙️</div>,
+      icon: <div className="w-5 h-5 text-amber-600 dark:text-amber-400">⚙️</div>,
     },
     {
       id: 'security',
@@ -411,7 +411,7 @@ const FAQ: React.FC = () => {
               ))}
             </div>
 
-            <div className="mt-8 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
+            <div className="mt-8 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100 dark:from-blue-950/50 dark:to-indigo-950/50 dark:border-blue-900">
               <h3 className="font-medium text-gray-900 mb-2 dark:text-white">Still have questions?</h3>
               <p className="text-sm text-gray-600 mb-4 dark:text-gray-300">
                 Can't find the answer you're looking for? Please contact our support team.
@@ -539,7 +539,7 @@ const FAQ: React.FC = () => {
           )}
 
           {/* Not finding your answer section */}
-          <div className="mt-12 p-6 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl border border-blue-100 text-center">
+          <div className="mt-12 p-6 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl border border-blue-100 text-center dark:from-indigo-950/50 dark:to-blue-950/50 dark:border-blue-900">
             <h3 className="text-xl font-semibold text-gray-900 mb-4 dark:text-white">
               Not finding what you're looking for?
             </h3>

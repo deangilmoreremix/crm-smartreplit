@@ -87,13 +87,13 @@ const SalesInsightsContent: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200 dark:border-green-900">
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200 dark:border-green-900 dark:from-green-950/50 dark:to-emerald-950/50">
         <div className="flex items-start gap-4">
           <div className="p-3 bg-green-100 rounded-lg dark:bg-green-950/50">
             <BarChart3 className="text-green-600 h-6 w-6 dark:text-green-400" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-green-800 mb-2">AI Pipeline Intelligence</h3>
+            <h3 className="text-lg font-semibold text-green-800 mb-2 dark:text-green-200">AI Pipeline Intelligence</h3>
             <p className="text-green-700 dark:text-green-300">
               Generate comprehensive insights and strategic recommendations based on your CRM data
               to optimize sales performance and identify growth opportunities.
@@ -235,7 +235,7 @@ const SalesInsightsContent: React.FC = () => {
       {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 dark:bg-red-950/40 dark:border-red-900">
-          <div className="flex items-center gap-3 text-red-800">
+          <div className="flex items-center gap-3 text-red-800 dark:text-red-200">
             <AlertTriangle className="h-5 w-5" />
             <span className="font-medium">Analysis Error</span>
           </div>

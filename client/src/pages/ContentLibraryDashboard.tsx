@@ -634,7 +634,7 @@ export default function ContentLibraryDashboard() {
             </CardHeader>
             <CardContent className="px-0 pb-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-blue-50">
+                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-950/40">
                   <div className="text-center">
                     <FileText className="h-8 w-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                     <h3 className="font-medium">Blog Post</h3>
@@ -642,7 +642,7 @@ export default function ContentLibraryDashboard() {
                   </div>
                 </GlassCard>
 
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-green-50">
+                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-green-50 dark:hover:bg-green-950/40">
                   <div className="text-center">
                     <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-600 dark:text-green-400" />
                     <h3 className="font-medium">Social Media</h3>
@@ -650,7 +650,7 @@ export default function ContentLibraryDashboard() {
                   </div>
                 </GlassCard>
 
-                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-purple-50">
+                <GlassCard variant="elevated" className="p-4 cursor-pointer hover:bg-purple-50 dark:hover:bg-purple-950/40">
                   <div className="text-center">
                     <Video className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
                     <h3 className="font-medium">Video Script</h3>

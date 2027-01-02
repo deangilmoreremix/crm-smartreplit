@@ -94,12 +94,12 @@ const ObjectionHandlerContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+      <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-900">
         <div className="flex items-start">
-          <Shield className="text-indigo-600 mt-1 mr-3 h-5 w-5" />
+          <Shield className="text-indigo-600 mt-1 mr-3 h-5 w-5 dark:text-indigo-400" />
           <div>
-            <h3 className="font-medium text-indigo-800">Objection Handler</h3>
-            <p className="text-sm text-indigo-700 mt-1">
+            <h3 className="font-medium text-indigo-800 dark:text-indigo-200">Objection Handler</h3>
+            <p className="text-sm text-indigo-700 mt-1 dark:text-indigo-300">
               Get expert strategies for handling common sales objections. Turn obstacles into
               opportunities with personalized objection responses.
             </p>
@@ -136,7 +136,7 @@ const ObjectionHandlerContent: React.FC = () => {
                   <button
                     key={index}
                     type="button"
-                    className="text-xs px-2 py-1 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100 transition-colors"
+                    className="text-xs px-2 py-1 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100 transition-colors dark:bg-indigo-950/40 dark:text-indigo-300"
                     onClick={() => setFormData({ ...formData, objection })}
                   >
                     {objection}
@@ -163,7 +163,7 @@ const ObjectionHandlerContent: React.FC = () => {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Deal Stage</label>
-              <select
+              <select aria-label="Deal Stage"
                 name="dealStage"
                 value={formData.dealStage}
                 onChange={handleChange}

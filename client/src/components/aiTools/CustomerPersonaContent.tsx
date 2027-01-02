@@ -131,12 +131,12 @@ const CustomerPersonaContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+      <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900">
         <div className="flex items-start">
-          <Users className="text-emerald-600 mt-1 mr-3 h-5 w-5" />
+          <Users className="text-emerald-600 mt-1 mr-3 h-5 w-5 dark:text-emerald-400" />
           <div>
-            <h3 className="font-medium text-emerald-800">Customer Persona Generator</h3>
-            <p className="text-sm text-emerald-700 mt-1">
+            <h3 className="font-medium text-emerald-800 dark:text-emerald-200">Customer Persona Generator</h3>
+            <p className="text-sm text-emerald-700 mt-1 dark:text-emerald-300">
               Create detailed, data-driven customer personas to better understand your target
               audience and personalize your sales approach.
             </p>
@@ -203,7 +203,7 @@ const CustomerPersonaContent: React.FC = () => {
               <button
                 type="button"
                 onClick={addPainPoint}
-                className="text-xs flex items-center text-emerald-600 hover:text-emerald-800"
+                className="text-xs flex items-center text-emerald-600 hover:text-emerald-800 dark:text-emerald-400"
               >
                 <Plus size={14} className="mr-1" />
                 Add Pain Point
@@ -221,6 +221,7 @@ const CustomerPersonaContent: React.FC = () => {
                 />
                 {formData.painPoints.length > 1 && (
                   <button
+                    aria-label="Remove pain point"
                     type="button"
                     onClick={() => removePainPoint(index)}
                     className="ml-2 p-2 text-red-600 hover:text-red-800 rounded dark:text-red-400"

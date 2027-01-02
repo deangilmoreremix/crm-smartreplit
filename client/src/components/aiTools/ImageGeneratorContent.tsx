@@ -100,12 +100,12 @@ const ImageGeneratorContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+      <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900">
         <div className="flex items-start">
-          <Image className="text-emerald-600 mt-1 mr-3 h-5 w-5" />
+          <Image className="text-emerald-600 mt-1 mr-3 h-5 w-5 dark:text-emerald-400" />
           <div>
-            <h3 className="font-medium text-emerald-800">GPT Image 2.6 Generator</h3>
-            <p className="text-sm text-emerald-700 mt-1">
+            <h3 className="font-medium text-emerald-800 dark:text-emerald-200">GPT Image 2.6 Generator</h3>
+            <p className="text-sm text-emerald-700 mt-1 dark:text-emerald-300">
               Create professional images for presentations, proposals, and marketing materials.
               Flare is fastest; Sunburst gives more detail.
             </p>
@@ -159,7 +159,7 @@ const ImageGeneratorContent: React.FC = () => {
                 <Grid3X3 size={16} className="mr-1 text-gray-500 dark:text-gray-300" />
                 Image Size
               </label>
-              <select
+              <select aria-label="Image Size"
                 value={imageSize}
                 onChange={(e) => setImageSize(e.target.value as any)}
                 className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
@@ -176,7 +176,7 @@ const ImageGeneratorContent: React.FC = () => {
                 <Layout size={16} className="mr-1 text-gray-500 dark:text-gray-300" />
                 Model
               </label>
-              <select
+              <select aria-label="Model"
                 value={imageModel}
                 onChange={(e) => setImageModel(e.target.value as any)}
                 className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
@@ -191,7 +191,7 @@ const ImageGeneratorContent: React.FC = () => {
                 <Camera size={16} className="mr-1 text-gray-500 dark:text-gray-300" />
                 Quality
               </label>
-              <select
+              <select aria-label="Quality"
                 value={imageQuality}
                 onChange={(e) => setImageQuality(e.target.value as any)}
                 className="w-full p-2 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"

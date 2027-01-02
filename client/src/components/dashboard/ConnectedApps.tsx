@@ -116,7 +116,7 @@ const ConnectedApps: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <div
-            className={`p-2 rounded-lg ${isDark ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300' : 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-600 dark:text-purple-400'} mr-3`}
+            className={`p-2 rounded-lg ${isDark ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300' : 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-600 dark:text-purple-400 dark:from-purple-950/50 dark:to-indigo-950/50'} mr-3`}
           >
             <Grid3X3 size={20} />
           </div>

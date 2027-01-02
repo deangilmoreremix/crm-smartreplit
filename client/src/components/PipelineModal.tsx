@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModalA11y } from '../hooks/useModalA11y';
 import { useDealStore } from '../store/dealStore';
 import { X, ArrowRight, BarChart3, DollarSign } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -12,6 +13,8 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
   const { deals, stageValues, totalPipelineValue } = useDealStore();
   const { isDark } = useTheme();
   const [activeView, setActiveView] = useState<'pipeline' | 'analysis'>('pipeline');
+
+  const dialogRef = useModalA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -51,7 +54,12 @@ const PipelineModal: React.FC<PipelineModalProps> = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 flex items-center justify-center overflow-y-auto">
       <div
-        className={`relative w-full max-w-4xl mx-auto ${isDark ? 'bg-gray-900' : 'bg-white dark:bg-gray-900'} rounded-2xl shadow-xl transition-all duration-300 transform`}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sales pipeline"
+        tabIndex={-1}
+        className={`outline-none relative w-full max-w-4xl mx-auto ${isDark ? 'bg-gray-900' : 'bg-white dark:bg-gray-900'} rounded-2xl shadow-xl transition-all duration-300 transform`}
       >
         {/* Header */}
         <div

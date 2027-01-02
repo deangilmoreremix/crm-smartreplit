@@ -42,7 +42,7 @@ export const OnboardingWidget: React.FC = () => {
   };
 
   return (
-    <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 dark:border-blue-900">
+    <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 dark:border-blue-900 dark:from-blue-950/50 dark:to-indigo-950/50">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -50,13 +50,13 @@ export const OnboardingWidget: React.FC = () => {
               <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <CardTitle className="text-lg text-blue-900">Welcome to SmartCRM!</CardTitle>
+              <CardTitle className="text-lg text-blue-900 dark:text-blue-100">Welcome to SmartCRM!</CardTitle>
               <CardDescription className="text-blue-700 dark:text-blue-300">
                 Let's get you set up in just a few steps
               </CardDescription>
             </div>
           </div>
-          <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/50 dark:border-blue-900">
+          <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/50 dark:border-blue-900 dark:text-blue-200">
             {progress.completed}/{progress.total} Complete
           </Badge>
         </div>
@@ -79,7 +79,7 @@ export const OnboardingWidget: React.FC = () => {
               <div className="flex-1">
                 <div className="flex items-center space-x-2 mb-2">
                   {getCategoryIcon(nextStep.category)}
-                  <h3 className="font-medium text-blue-900">{nextStep.title}</h3>
+                  <h3 className="font-medium text-blue-900 dark:text-blue-100">{nextStep.title}</h3>
                   <Badge className={`text-xs ${getPriorityColor(nextStep.priority)}`}>
                     {nextStep.priority}
                   </Badge>
@@ -104,7 +104,7 @@ export const OnboardingWidget: React.FC = () => {
         {/* All Remaining Steps */}
         {steps.length > 1 && (
           <div className="space-y-2">
-            <h4 className="text-sm font-medium text-blue-900">Upcoming Steps:</h4>
+            <h4 className="text-sm font-medium text-blue-900 dark:text-blue-100">Upcoming Steps:</h4>
             <div className="space-y-2 max-h-32 overflow-y-auto" tabIndex={0} role="region" aria-label="Upcoming setup steps">
               {steps.slice(1, 4).map((step) => (
                 <div
@@ -113,7 +113,7 @@ export const OnboardingWidget: React.FC = () => {
                 >
                   <div className="flex items-center space-x-2 flex-1 min-w-0">
                     {getCategoryIcon(step.category)}
-                    <span className="text-sm text-blue-800 truncate">{step.title}</span>
+                    <span className="text-sm text-blue-800 truncate dark:text-blue-200">{step.title}</span>
                   </div>
                   <Badge variant="outline" className={`text-xs ${getPriorityColor(step.priority)}`}>
                     {step.priority}

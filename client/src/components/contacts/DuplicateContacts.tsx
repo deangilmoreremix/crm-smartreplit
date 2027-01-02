@@ -160,7 +160,7 @@ export const DuplicateContacts: React.FC = () => {
             <div key={mergeKey} className={`rounded-xl border p-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'} shadow-sm`}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
+                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
                     {reasonLabel[group.reason] || 'Potential duplicate'}
                   </span>

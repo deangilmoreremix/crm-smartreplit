@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useModalA11y } from '../hooks/useModalA11y';
 import { useTheme } from '../contexts/ThemeContext';
 import { useDemoData } from '../contexts/DemoDataContext';
 import { X, AlertTriangle, CheckCircle } from 'lucide-react';
@@ -13,6 +14,8 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
   const { clearDemoData } = useDemoData();
   const [isClearing, setIsClearing] = useState(false);
   const [isCleared, setIsCleared] = useState(false);
+
+  const dialogRef = useModalA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -42,7 +45,12 @@ const ClearDemoDataModal = ({ isOpen, onClose }: ClearDemoDataModalProps) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div
-        className={`${
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Clear demo data"
+        tabIndex={-1}
+        className={`outline-none ${
           isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700'
         } rounded-2xl border shadow-2xl max-w-md w-full p-6`}
       >

@@ -108,12 +108,12 @@ const CompetitorAnalysisContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
+      <div className="bg-amber-50 p-4 rounded-lg border border-amber-100 dark:bg-amber-950/40 dark:border-amber-900">
         <div className="flex items-start">
-          <FileSearch className="text-amber-600 mt-1 mr-3 h-5 w-5" />
+          <FileSearch className="text-amber-600 mt-1 mr-3 h-5 w-5 dark:text-amber-400" />
           <div>
-            <h3 className="font-medium text-amber-800">Competitor Analysis</h3>
-            <p className="text-sm text-amber-700 mt-1">
+            <h3 className="font-medium text-amber-800 dark:text-amber-200">Competitor Analysis</h3>
+            <p className="text-sm text-amber-700 mt-1 dark:text-amber-300">
               Analyze competitors and develop effective differentiation strategies. Get insights on
               their strengths, weaknesses, and how to position against them.
             </p>
@@ -151,7 +151,7 @@ const CompetitorAnalysisContent: React.FC = () => {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">Industry</label>
-              <select
+              <select aria-label="Industry"
                 name="industry"
                 value={formData.industry}
                 onChange={handleChange}
@@ -220,6 +220,7 @@ const CompetitorAnalysisContent: React.FC = () => {
                     className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500 dark:border-gray-600"
                   />
                   <button
+                    aria-label="Remove strength"
                     type="button"
                     onClick={() => removeStrength(index)}
                     className="p-2 text-red-600 hover:text-red-800 dark:text-red-400"

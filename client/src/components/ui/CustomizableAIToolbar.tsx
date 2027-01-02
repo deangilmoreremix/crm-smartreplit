@@ -22,7 +22,7 @@ export const CustomizableAIToolbar: React.FC<CustomizableAIToolbarProps> = ({
 }) => {
   return (
     <div className="flex items-center space-x-2">
-      <div className="p-2 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg">
+      <div className="p-2 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg dark:from-purple-950/50 dark:to-blue-950/50">
         <Zap className="w-4 h-4 text-purple-600 dark:text-purple-400" />
       </div>
       <span className="text-xs text-gray-600 dark:text-gray-300">AI Tools Available</span>

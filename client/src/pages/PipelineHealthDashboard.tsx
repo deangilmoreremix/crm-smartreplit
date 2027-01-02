@@ -70,7 +70,7 @@ const PipelineHealthDashboard: React.FC = () => {
             <p className={`mt-2 ${isDark ? 'text-gray-300' : 'text-gray-600 dark:text-gray-300'}`}>Monitor your pipeline health and identify potential issues early</p>
           </div>
           <div className="flex items-center gap-2">
-            {health && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+            {health && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-900"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
             <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900"><Heart className="h-3 w-3 mr-1" />Health Monitor</Badge>
           </div>
         </div>

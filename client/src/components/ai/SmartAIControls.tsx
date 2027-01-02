@@ -300,14 +300,14 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
           {/* Results Display */}
           {Object.keys(results).length > 0 && (
             <div className="mt-6 p-4 bg-green-50 rounded-lg dark:bg-green-950/40">
-              <h4 className="font-semibold text-green-900 mb-2 flex items-center">
+              <h4 className="font-semibold text-green-900 mb-2 flex items-center dark:text-green-100">
                 <CheckCircle className="w-4 h-4 mr-2" />
                 Analysis Complete
               </h4>
               <div className="space-y-2">
                 {Object.entries(results).map(([key, result]: [string, any]) => (
                   <div key={key} className="text-sm">
-                    <span className="font-medium text-green-800">{key}:</span>
+                    <span className="font-medium text-green-800 dark:text-green-200">{key}:</span>
                     <span className="text-green-700 ml-2 dark:text-green-300">
                       {result.modelUsed && `Used ${result.modelUsed}`}
                       {result.results &&
@@ -323,7 +323,7 @@ export const SmartAIControls: React.FC<SmartAIControlsProps> = ({
           {/* Errors Display */}
           {Object.keys(errors).length > 0 && (
             <div className="mt-6 p-4 bg-red-50 rounded-lg dark:bg-red-950/40">
-              <h4 className="font-semibold text-red-900 mb-2 flex items-center">
+              <h4 className="font-semibold text-red-900 mb-2 flex items-center dark:text-red-100">
                 <AlertCircle className="w-4 h-4 mr-2" />
                 Analysis Errors
               </h4>

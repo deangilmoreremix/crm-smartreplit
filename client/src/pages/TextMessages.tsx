@@ -450,7 +450,7 @@ const TextMessages: React.FC = () => {
                     <div className="flex-1">
                       <div className="flex items-center mb-2">
                         <Brain size={16} className="text-blue-600 mr-2 dark:text-blue-400" />
-                        <span className="text-sm font-medium text-blue-900">AI Suggestion</span>
+                        <span className="text-sm font-medium text-blue-900 dark:text-blue-100">AI Suggestion</span>
                       </div>
                       <p className="text-sm text-gray-700 dark:text-gray-200">{generatedText}</p>
                     </div>

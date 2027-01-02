@@ -461,10 +461,10 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 dark:border-gray-700 dark:from-emerald-950/50 dark:to-teal-950/50">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold flex items-center">
-            <FileText size={20} className="text-emerald-600 mr-2" />
+            <FileText size={20} className="text-emerald-600 mr-2 dark:text-emerald-400" />
             AI-Powered {formType === 'contact'
               ? 'Contact'
               : formType === 'deal'
@@ -667,7 +667,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
             <div className="p-4">
               <div className="flex justify-between items-center mb-3">
                 <h4 className="font-medium text-gray-800 flex items-center dark:text-gray-100">
-                  <Sparkles size={18} className="text-emerald-600 mr-2" />
+                  <Sparkles size={18} className="text-emerald-600 mr-2 dark:text-emerald-400" />
                   AI Suggestions
                 </h4>
                 <button onClick={dismissSuggestions} className="text-gray-400 hover:text-gray-600 dark:text-gray-300">
@@ -687,11 +687,11 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
                     >
                       <div>
                         <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{field.label}</p>
-                        <p className="text-sm text-emerald-600">{value}</p>
+                        <p className="text-sm text-emerald-600 dark:text-emerald-400">{value}</p>
                       </div>
                       <button
                         onClick={() => applySuggestion(fieldName, value)}
-                        className="p-1.5 bg-emerald-100 rounded text-emerald-700 hover:bg-emerald-200 transition-colors"
+                        className="p-1.5 bg-emerald-100 rounded text-emerald-700 hover:bg-emerald-200 transition-colors dark:bg-emerald-900/40 dark:text-emerald-300"
                       >
                         <CheckCircle size={16} />
                       </button>
@@ -715,7 +715,7 @@ const AutoFormCompleter: React.FC<AutoFormCompleterProps> = ({ onSubmit, formTyp
                     });
                     setShowSuggestionPopup(false);
                   }}
-                  className="text-sm text-emerald-600 hover:text-emerald-800 font-medium"
+                  className="text-sm text-emerald-600 hover:text-emerald-800 font-medium dark:text-emerald-400"
                 >
                   Apply All
                 </button>

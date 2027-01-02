@@ -322,7 +322,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-900 dark:border-gray-700">
-      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700">
+      <div className="border-b border-gray-200 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-gray-700 dark:from-blue-950/50 dark:to-indigo-950/50">
         <h3 className="text-lg font-semibold flex items-center">
           <Search size={20} className="text-blue-600 mr-2 dark:text-blue-400" />
           Smart Search
@@ -335,18 +335,18 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
       <div className="p-6 space-y-6">
         {/* Show API quota error message if applicable */}
         {embedData.quotaExceeded && (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 dark:bg-amber-950/40 dark:border-amber-900">
             <div className="flex items-start">
-              <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0 dark:text-amber-400" />
               <div className="flex-1">
-                <h4 className="text-sm font-medium text-amber-800 mb-1">
+                <h4 className="text-sm font-medium text-amber-800 mb-1 dark:text-amber-200">
                   OpenAI API Quota Exceeded
                 </h4>
-                <p className="text-sm text-amber-700 mb-3">
+                <p className="text-sm text-amber-700 mb-3 dark:text-amber-300">
                   The smart search feature requires OpenAI embeddings but your API quota has been
                   exceeded. The search will use basic keyword matching as a fallback.
                 </p>
-                <div className="flex items-center text-xs text-amber-600">
+                <div className="flex items-center text-xs text-amber-600 dark:text-amber-400">
                   <ExternalLink size={12} className="mr-1" />
                   <a
                     href="https://platform.openai.com/account/billing"
@@ -368,7 +368,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
             <div className="flex items-start">
               <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0 dark:text-red-400" />
               <div className="flex-1">
-                <h4 className="text-sm font-medium text-red-800 mb-1">OpenAI API Key Required</h4>
+                <h4 className="text-sm font-medium text-red-800 mb-1 dark:text-red-200">OpenAI API Key Required</h4>
                 <p className="text-sm text-red-700 mb-3 dark:text-red-300">
                   The smart search feature requires a valid OpenAI API key. Please check your API
                   configuration. Using basic keyword search instead.
@@ -395,7 +395,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
             <div className="flex items-start">
               <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0 dark:text-red-400" />
               <div className="flex-1">
-                <h4 className="text-sm font-medium text-red-800 mb-1">Smart Search Unavailable</h4>
+                <h4 className="text-sm font-medium text-red-800 mb-1 dark:text-red-200">Smart Search Unavailable</h4>
                 <p className="text-sm text-red-700 dark:text-red-300">
                   Unable to initialize AI-powered search. Using basic keyword search instead.
                 </p>
@@ -436,7 +436,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
               onClick={() => setFilters({ ...filters, type: 'all' })}
               className={`px-3 py-1.5 text-sm rounded-md ${
                 filters.type === 'all'
-                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900'
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900 dark:text-blue-200'
                   : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
               }`}
             >
@@ -446,7 +446,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
               onClick={() => setFilters({ ...filters, type: 'contacts' })}
               className={`px-3 py-1.5 text-sm rounded-md flex items-center ${
                 filters.type === 'contacts'
-                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900'
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900 dark:text-blue-200'
                   : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
               }`}
             >
@@ -457,7 +457,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
               onClick={() => setFilters({ ...filters, type: 'deals' })}
               className={`px-3 py-1.5 text-sm rounded-md flex items-center ${
                 filters.type === 'deals'
-                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900'
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:border-blue-900 dark:text-blue-200'
                   : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
               }`}
             >
@@ -540,7 +540,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                 )}
                 {searchResults.length} Results for "{searchQuery}"
                 {!embedData.ready && (
-                  <span className="ml-2 text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
+                  <span className="ml-2 text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full dark:bg-amber-900/40 dark:text-amber-300">
                     Keyword Search
                   </span>
                 )}
@@ -553,7 +553,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="p-4 border rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors cursor-pointer"
+                    className="p-4 border rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors cursor-pointer dark:hover:bg-blue-950/40"
                   >
                     {result.type === 'contact' ? (
                       <div className="flex justify-between">
@@ -575,7 +575,7 @@ const SmartSearchRealtime: React.FC<SmartSearchRealtimeProps> = ({ onSearchResul
                               ? `Match: ${Math.round((result.score ?? 0) * 100)}%`
                               : 'Keyword Match'}
                           </div>
-                          <div className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 capitalize dark:bg-blue-950/50">
+                          <div className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 capitalize dark:bg-blue-950/50 dark:text-blue-200">
                             {(result.item as Contact).status}
                           </div>
                         </div>

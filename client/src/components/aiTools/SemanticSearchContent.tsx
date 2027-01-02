@@ -125,11 +125,11 @@ const SemanticSearchContent: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 dark:bg-blue-950/40 dark:border-blue-900">
         <div className="flex items-start">
           <Search className="text-blue-600 mt-1 mr-3 h-5 w-5 dark:text-blue-400" />
           <div>
-            <h3 className="font-medium text-blue-800">Semantic Search</h3>
+            <h3 className="font-medium text-blue-800 dark:text-blue-200">Semantic Search</h3>
             <p className="text-sm text-blue-700 mt-1 dark:text-blue-300">
               Search your contacts, deals, and content using natural language and semantic
               understanding.
@@ -170,7 +170,7 @@ const SemanticSearchContent: React.FC = () => {
               </div>
 
               <div>
-                <select
+                <select aria-label="Search scope"
                   value={searchType}
                   onChange={(e) => setSearchType(e.target.value as 'all' | 'contacts' | 'deals')}
                   className="block w-full py-2 pl-3 pr-10 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600"

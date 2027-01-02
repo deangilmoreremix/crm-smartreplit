@@ -52,7 +52,7 @@ const SmartConversionInsights: React.FC = () => {
       description="AI-powered conversion optimization and funnel analysis"
       actions={
         <div className="flex items-center gap-2">
-          {optimization && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
+          {optimization && <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-900"><Sparkles className="h-3 w-3 mr-1" />AI-Powered</Badge>}
           <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900"><Zap className="h-3 w-3 mr-1" />Conversion AI</Badge>
         </div>
       }
@@ -183,7 +183,7 @@ const SmartConversionInsights: React.FC = () => {
                   <p className={`font-medium text-sm truncate ${isDark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{deal.title}</p>
                   <p className={`text-sm truncate ${isDark ? 'text-gray-300' : 'text-gray-500 dark:text-gray-300'}`}>{formatCurrency(deal.value)} • {deal.probability}% probability</p>
                 </div>
-                <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50">High Potential</Badge>
+                <Badge className="bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-200">High Potential</Badge>
               </div>
             ))
           )}
